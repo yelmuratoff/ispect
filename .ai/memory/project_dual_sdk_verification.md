@@ -14,4 +14,4 @@ Since 2026-11-23 the repo root `.fvmrc` is the single source of the Flutter rele
 
 **Why:** a publish run with PATH Flutter 3.44.2 half-failed on 2026-11-23 (the Flutter packages need >=3.47.0), and the formatter difference between SDKs dirtied the tree.
 
-**How to apply:** to bump the SDK, run `fvm use <release> --skip-pub-get` and commit `.fvmrc` together with `.vscode/settings.json`; CI, the tool and the IDE all follow it. See [[audit_fences]] for designs that look like defects but are deliberate.
+**How to apply:** to bump the SDK, run `fvm use <release> --skip-pub-get` and commit `.fvmrc` together with `.vscode/settings.json`; CI, the tool and the IDE all follow it. See [[project_audit_fences]] for designs that look like defects but are deliberate.

@@ -16,4 +16,4 @@ metadata:
 
 **Why:** I once added a fix under the already-released 7.0.0 section, and the `--version` propagation misplaced the entry.
 
-**How to apply:** Run the version check before any changelog edit, and use full-copy propagation. Related: [[feedback_changelog_style]].
+**How to apply:** Run the version check before any changelog edit, and use full-copy propagation.

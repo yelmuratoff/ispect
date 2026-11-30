@@ -13,5 +13,3 @@ In the ispect repo, `CLAUDE.md`, `AGENTS.md`, `.claude/rules/`, `.claude/command
 **Why:** Editing a generated file looks like it works, but the change is untracked and `agentsync sync` reverts it from the stale source. As of 2026-08-14 this had already happened to 5 files (testing rule, check-package command, add-log-type and package-quality-check skills, CLAUDE.md) — all carried a corrected test command that `.ai/src/` never received.
 
 **How to apply:** Make the edit in `.ai/src/`, then run `agentsync sync` (needs `dangerouslyDisableSandbox`; `agentsync check` verifies). If a generated file already holds a good manual edit, `agentsync adopt <file>` pulls it back into `.ai/src/`. Sync refuses to overwrite manual edits unless given `--force`, so diff each source against its output first.
-
-Related: [[feedback_verify_agent_claims]]

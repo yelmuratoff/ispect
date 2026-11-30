@@ -12,4 +12,4 @@ The `main` ruleset on yelmuratoff/ispect needs 0 approvals but has `required_rev
 
 **Why:** 7.3.0-dev.5 (PR #114, 2026-11-07) hit this after CI was green; both Sourcery findings were non-blocking after verification.
 
-**How to apply:** Release flow is: branch → `ispect_tool` checks + `publish --dry-run` → push (needs explicit user OK) → PR → `gh pr checks --watch` → resolve threads → `gh pr merge --merge` → `git switch main && git pull --ff-only` → `publish --auto`. See [[changelog-propagation]] and [[dual-sdk-verification]].
+**How to apply:** Release flow is: branch → `ispect_tool` checks + `publish --dry-run` → push (needs explicit user OK) → PR → `gh pr checks --watch` → resolve threads → `gh pr merge --merge` → `git switch main && git pull --ff-only` → `publish --auto`. See [[project-changelog-propagation]] and [[dual-sdk-verification]].
