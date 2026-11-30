@@ -1,7 +1,7 @@
 # AgentSync - Project Configuration
 # All keys are optional - remove any that you leave at the default.
 
-exuno_version: "0.49.1"
+exuno_version: "0.50.0"
 
 # Tools: which ones to sync for this project.
 # Each name must match a base tool (see `agentsync list`) or a custom override
@@ -35,3 +35,8 @@ post_sync:
 gitignore:
   update: true
 format: 3
+
+# Project memory: notes agents keep between sessions go to .ai/memory/,
+# committed with the code; every tool's agents file points there.
+memory:
+  enabled: true
