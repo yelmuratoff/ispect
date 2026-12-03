@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.0.0-dev.6
+
+### Improvements
+
+- **Severity filter in the log viewer:** Tap the warning or error count under the log viewer title to show only those logs, and tap it again to show every log. The counts stay in place, so you can switch between warnings and errors.
+
 ## 8.0.0-dev.5
 
 ### Bug Fixes

@@ -88,10 +88,9 @@ void main() {
       await tester.pumpWidget(buildAppBar(total: 1, warnings: 2, errors: 1));
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('1 log · 2 warnings · 1 error', findRichText: true),
-        findsOneWidget,
-      );
+      expect(find.text('1 log · '), findsOneWidget);
+      expect(find.text('2 warnings'), findsOneWidget);
+      expect(find.text('1 error'), findsOneWidget);
     });
 
     testWidgets('uses Russian one, few and many plural forms', (tester) async {
@@ -100,10 +99,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('21 лог · 3 предупреждения · 5 ошибок', findRichText: true),
-        findsOneWidget,
-      );
+      expect(find.text('21 лог · '), findsOneWidget);
+      expect(find.text('3 предупреждения'), findsOneWidget);
+      expect(find.text('5 ошибок'), findsOneWidget);
     });
   });
 

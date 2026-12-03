@@ -9,14 +9,14 @@ import 'package:ispectify/ispectify.dart';
 class FilterCache {
   List<ISpectLogData> _cachedData = [];
   UnmodifiableListView<ISpectLogData>? _cachedView;
-  ISpectFilter? _lastFilter;
+  Filter<ISpectLogData>? _lastFilter;
   int _cacheGeneration = -1;
 
   /// Returns cached filtered data if generation and filter match,
   /// otherwise recomputes.
   List<ISpectLogData> getFiltered(
     List<ISpectLogData> data,
-    ISpectFilter filter,
+    Filter<ISpectLogData> filter,
     int generation,
   ) {
     if (_isCacheValid(filter, generation)) {
@@ -30,7 +30,7 @@ class FilterCache {
     return _cachedView!;
   }
 
-  bool _isCacheValid(ISpectFilter filter, int generation) =>
+  bool _isCacheValid(Filter<ISpectLogData> filter, int generation) =>
       _cacheGeneration == generation && _lastFilter == filter;
 
   void invalidate() {

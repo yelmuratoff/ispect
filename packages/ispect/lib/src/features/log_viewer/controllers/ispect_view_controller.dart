@@ -4,6 +4,7 @@ import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/managers/filter_manager.dart';
 import 'package:ispect/src/common/managers/settings_manager.dart';
 import 'package:ispect/src/common/utils/resource_limits.dart';
+import 'package:ispect/src/common/utils/severity_bar.dart';
 import 'package:ispect/src/features/log_viewer/controllers/display_controller.dart';
 import 'package:ispect/src/features/log_viewer/controllers/search_highlight_controller.dart';
 import 'package:ispect/src/features/log_viewer/controllers/selection_controller.dart';
@@ -320,10 +321,16 @@ class ISpectViewController implements Listenable {
   int get activeLogTypeFilterCount =>
       filter.logTypeKeys.length + hiddenLogTypeKeys.length;
 
+  LogSeverity? get severityFilter => _filterManager.severity;
+
+  void toggleSeverityFilter(LogSeverity severity) =>
+      _filterManager.toggleSeverity(severity);
+
   void clearAllFilters() => _filterManager.clearAllFilters();
 
   bool get hasClearableFilters =>
       activeLogTypeFilterCount > 0 ||
+      severityFilter != null ||
       (searchMode == SearchMode.filter &&
           (filter.searchQuery?.isNotEmpty ?? false));
 

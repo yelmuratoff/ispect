@@ -4,6 +4,7 @@ import 'dart:collection';
 import 'package:flutter/foundation.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/cache/filter_cache.dart';
+import 'package:ispect/src/common/utils/severity_bar.dart';
 
 typedef LogTypeKeysResult = ({Map<String, int> counts, List<String> unique});
 
@@ -42,6 +43,12 @@ class FilterManager {
 
   Set<String> get hiddenLogTypeKeys => _hiddenLogTypeKeys;
 
+  LogSeverity? _severity;
+
+  LogSeverity? get severity => _severity;
+
+  ({ISpectFilter base, Filter<ISpectLogData> scoped})? _scopedFilterCache;
+
   Set<String> get _vetoedLogTypeKeys => _hiddenLogTypeKeys.isEmpty
       ? _excludedLogTypeKeys
       : {..._excludedLogTypeKeys, ..._hiddenLogTypeKeys};
@@ -63,7 +70,7 @@ class FilterManager {
   // Cannot use FilterCache here because ISpectFilter uses identity equality.
   List<ISpectLogData>? _cachedNoSearchResult;
   int _noSearchResultGeneration = -1;
-  ISpectFilter? _cachedNoSearchFilter;
+  Filter<ISpectLogData>? _cachedNoSearchFilter;
 
   List<ISpectLogData> _cachedSearchMatches = const [];
   int _searchMatchesGeneration = -1;
@@ -183,10 +190,17 @@ class FilterManager {
     _updateFilter(logTypeKeys: [key]);
   }
 
-  /// Clear all filters (log type keys, types, search query).
+  void toggleSeverity(LogSeverity severity) {
+    _severity = _severity == severity ? null : severity;
+    _invalidateFilterCache();
+    _notify();
+  }
+
+  /// Clear all filters (log type keys, types, search query, severity).
   void clearAllFilters() {
     _filterDebounce?.cancel();
     _hiddenLogTypeKeys = const {};
+    _severity = null;
     _updateFilter(logTypeKeys: <String>[], types: <Type>[], searchQuery: '');
   }
 
@@ -226,7 +240,20 @@ class FilterManager {
 
   List<ISpectLogData> applyCurrentFilters(List<ISpectLogData> logsData) {
     if (logsData.isEmpty) return <ISpectLogData>[];
-    return _filterCache.getFiltered(logsData, filter, _dataGeneration);
+    return _filterCache.getFiltered(logsData, _scopedFilter, _dataGeneration);
+  }
+
+  Filter<ISpectLogData> get _scopedFilter {
+    final cached = _scopedFilterCache;
+    if (cached != null && identical(cached.base, _filter)) return cached.scoped;
+    final scoped = _withSeverity(_filter);
+    _scopedFilterCache = (base: _filter, scoped: scoped);
+    return scoped;
+  }
+
+  Filter<ISpectLogData> _withSeverity(ISpectFilter base) {
+    final severity = _severity;
+    return severity == null ? base : _SeverityScopedFilter(base, severity);
   }
 
   /// Applies only log type key/type filters (no search query).
@@ -235,18 +262,21 @@ class FilterManager {
     if (logsData.isEmpty) return <ISpectLogData>[];
     if (_filter.types.isEmpty &&
         _filter.logTypeKeys.isEmpty &&
-        _filter.excludedLogTypeKeys.isEmpty) {
+        _filter.excludedLogTypeKeys.isEmpty &&
+        _severity == null) {
       return logsData;
     }
     if (_noSearchResultGeneration == _outputGeneration &&
         _cachedNoSearchResult != null) {
       return _cachedNoSearchResult!;
     }
-    final noSearchFilter = _cachedNoSearchFilter ??= ISpectFilter(
-      types: _filter.types.toList(),
-      logTypeKeys: _filter.logTypeKeys.toList(),
-      excludedLogTypeKeys: _filter.excludedLogTypeKeys,
-      resourceLimits: resourceLimits,
+    final noSearchFilter = _cachedNoSearchFilter ??= _withSeverity(
+      ISpectFilter(
+        types: _filter.types.toList(),
+        logTypeKeys: _filter.logTypeKeys.toList(),
+        excludedLogTypeKeys: _filter.excludedLogTypeKeys,
+        resourceLimits: resourceLimits,
+      ),
     );
     final result = logsData.where(noSearchFilter.apply).toList(growable: false);
     _cachedNoSearchResult = UnmodifiableListView(result);
@@ -315,6 +345,7 @@ class FilterManager {
     _noSearchResultGeneration = -1;
     _cachedNoSearchResult = null;
     _cachedNoSearchFilter = null;
+    _scopedFilterCache = null;
     _searchMatchesGeneration = -1;
     _lastSearchMatchInput = null;
   }
@@ -354,4 +385,15 @@ class FilterManager {
     final cb = _onChanged;
     if (cb != null) cb();
   }
+}
+
+final class _SeverityScopedFilter implements Filter<ISpectLogData> {
+  const _SeverityScopedFilter(this._base, this._severity);
+
+  final Filter<ISpectLogData> _base;
+  final LogSeverity _severity;
+
+  @override
+  bool apply(ISpectLogData item) =>
+      _base.apply(item) && classifySeverity(item) == _severity;
 }

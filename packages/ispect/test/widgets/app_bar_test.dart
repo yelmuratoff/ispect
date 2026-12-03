@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ispect/src/common/utils/severity_bar.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/app_bar.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/filter_button.dart';
@@ -28,6 +29,8 @@ void main() {
       VoidCallback? onShareTap,
       VoidCallback? onMoreTap,
       int? totalCount,
+      int? warningCount,
+      int? errorCount,
     }) => appShell(
       CustomScrollView(
         slivers: [
@@ -41,6 +44,8 @@ void main() {
             onShareTap: onShareTap,
             onMoreTap: onMoreTap,
             totalCount: totalCount,
+            warningCount: warningCount,
+            errorCount: errorCount,
           ),
           const SliverFillRemaining(),
         ],
@@ -86,6 +91,88 @@ void main() {
       );
       expect(titleSemantics.properties.button, isNot(isTrue));
       expect(titleSemantics.properties.hint, isNull);
+    });
+
+    group('severity counts', () {
+      Finder errorCount() =>
+          find.bySemanticsIdentifier('ispect-logs-error-filter');
+      Finder warningCount() =>
+          find.bySemanticsIdentifier('ispect-logs-warning-filter');
+
+      testWidgets('tapping the error count narrows the list to errors '
+          'and tapping it again restores every log', (tester) async {
+        await tester.pumpWidget(
+          buildAppBar(totalCount: 5, warningCount: 1, errorCount: 2),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(errorCount());
+        await tester.pump();
+        expect(controller.severityFilter, LogSeverity.error);
+
+        await tester.tap(errorCount());
+        await tester.pump();
+        expect(controller.severityFilter, isNull);
+      });
+
+      testWidgets('tapping the warning count narrows the list to warnings', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          buildAppBar(totalCount: 5, warningCount: 1, errorCount: 2),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(warningCount());
+        await tester.pump();
+
+        expect(controller.severityFilter, LogSeverity.warning);
+      });
+
+      testWidgets('the selected count is announced as a toggled control', (
+        tester,
+      ) async {
+        controller.toggleSeverityFilter(LogSeverity.error);
+        await tester.pumpWidget(
+          buildAppBar(totalCount: 5, warningCount: 1, errorCount: 2),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.getSemantics(errorCount()),
+          isSemantics(
+            label: '2 errors',
+            hasToggledState: true,
+            isToggled: true,
+            hasTapAction: true,
+          ),
+        );
+        expect(
+          tester.getSemantics(warningCount()),
+          isSemantics(
+            label: '1 warning',
+            hasToggledState: true,
+            isToggled: false,
+            hasTapAction: true,
+          ),
+        );
+      });
+
+      testWidgets('a selected severity stays visible after its count drops '
+          'to zero', (tester) async {
+        controller.toggleSeverityFilter(LogSeverity.error);
+        await tester.pumpWidget(buildAppBar(totalCount: 3, errorCount: 0));
+        await tester.pumpAndSettle();
+        expect(
+          tester.getSemantics(errorCount()),
+          isSemantics(label: '0 errors', isToggled: true),
+        );
+
+        await tester.tap(errorCount());
+        await tester.pump();
+
+        expect(controller.severityFilter, isNull);
+      });
     });
 
     testWidgets('Given an ISpectAppBar, '

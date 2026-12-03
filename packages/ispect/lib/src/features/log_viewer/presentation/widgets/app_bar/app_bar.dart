@@ -3,10 +3,13 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/screen_size.dart';
+import 'package:ispect/src/common/utils/severity_bar.dart';
+import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/adaptive_sheet.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
+import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/filter_button.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/filter_sheet.dart';
@@ -159,6 +162,8 @@ class _ISpectAppBarState extends State<ISpectAppBar> {
             totalCount: widget.totalCount,
             errorCount: widget.errorCount,
             warningCount: widget.warningCount,
+            selectedSeverity: widget.controller.severityFilter,
+            onSeverityPressed: widget.controller.toggleSeverityFilter,
           ),
         ),
         bottom: PreferredSize(
@@ -239,6 +244,8 @@ class _ISpectAppBarState extends State<ISpectAppBar> {
 class _AppBarTitle extends StatelessWidget {
   const _AppBarTitle({
     required this.title,
+    required this.selectedSeverity,
+    required this.onSeverityPressed,
     this.totalCount,
     this.errorCount,
     this.warningCount,
@@ -248,13 +255,16 @@ class _AppBarTitle extends StatelessWidget {
   final int? totalCount;
   final int? errorCount;
   final int? warningCount;
+  final LogSeverity? selectedSeverity;
+  final ValueChanged<LogSeverity> onSeverityPressed;
 
   @override
   Widget build(BuildContext context) {
     final hasCounter =
         (totalCount ?? 0) > 0 ||
         (errorCount ?? 0) > 0 ||
-        (warningCount ?? 0) > 0;
+        (warningCount ?? 0) > 0 ||
+        selectedSeverity != null;
     return Semantics(
       label: title ?? 'ISpect',
       child: Column(
@@ -279,6 +289,8 @@ class _AppBarTitle extends StatelessWidget {
               total: totalCount,
               errors: errorCount,
               warnings: warningCount,
+              selectedSeverity: selectedSeverity,
+              onSeverityPressed: onSeverityPressed,
             ),
         ],
       ),
@@ -287,11 +299,19 @@ class _AppBarTitle extends StatelessWidget {
 }
 
 class _AppBarCounter extends StatelessWidget {
-  const _AppBarCounter({this.total, this.errors, this.warnings});
+  const _AppBarCounter({
+    required this.selectedSeverity,
+    required this.onSeverityPressed,
+    this.total,
+    this.errors,
+    this.warnings,
+  });
 
   final int? total;
   final int? errors;
   final int? warnings;
+  final LogSeverity? selectedSeverity;
+  final ValueChanged<LogSeverity> onSeverityPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -301,46 +321,137 @@ class _AppBarCounter extends StatelessWidget {
 
     final l10n = context.ispectL10n;
 
-    const accent = TextStyle(fontWeight: FontWeight.w700);
-    final spans = <InlineSpan>[];
-
     final totalValue = total ?? 0;
-    if (totalValue > 0) {
-      spans.add(TextSpan(text: l10n.logCount(totalValue)));
-    }
     final warningValue = warnings ?? 0;
-    if (warningValue > 0) {
-      if (spans.isNotEmpty) spans.add(const TextSpan(text: ' · '));
-      spans.add(
-        TextSpan(
-          text: l10n.warningCount(warningValue),
-          style: accent.copyWith(color: warningColor),
-        ),
-      );
-    }
     final errorValue = errors ?? 0;
-    if (errorValue > 0) {
-      if (spans.isNotEmpty) spans.add(const TextSpan(text: ' · '));
-      spans.add(
-        TextSpan(
-          text: l10n.errorCount(errorValue),
-          style: accent.copyWith(color: errorColor),
-        ),
-      );
-    }
 
-    return Text.rich(
-      TextSpan(
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w500,
-          color: neutral,
-          height: 1.2,
+    final severityButtons = <Widget>[
+      if (warningValue > 0 || selectedSeverity == LogSeverity.warning)
+        _SeverityCountButton(
+          identifier: 'ispect-logs-warning-filter',
+          label: l10n.warningCount(warningValue),
+          color: warningColor,
+          isSelected: selectedSeverity == LogSeverity.warning,
+          onPressed: () => onSeverityPressed(LogSeverity.warning),
         ),
-        children: spans,
+      if (errorValue > 0 || selectedSeverity == LogSeverity.error)
+        _SeverityCountButton(
+          identifier: 'ispect-logs-error-filter',
+          label: l10n.errorCount(errorValue),
+          color: errorColor,
+          isSelected: selectedSeverity == LogSeverity.error,
+          onPressed: () => onSeverityPressed(LogSeverity.error),
+        ),
+    ];
+    const separator = ' · ';
+
+    return DefaultTextStyle.merge(
+      style: TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w500,
+        color: neutral,
+        height: 1.2,
       ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (totalValue > 0)
+              Flexible(
+                child: Text(
+                  severityButtons.isEmpty
+                      ? l10n.logCount(totalValue)
+                      : '${l10n.logCount(totalValue)}$separator',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            if (severityButtons.isNotEmpty)
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final (index, button)
+                          in severityButtons.indexed) ...[
+                        if (index > 0) const Text(separator),
+                        button,
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SeverityCountButton extends StatelessWidget {
+  const _SeverityCountButton({
+    required this.identifier,
+    required this.label,
+    required this.color,
+    required this.isSelected,
+    required this.onPressed,
+  });
+
+  final String identifier;
+  final String label;
+  final Color color;
+  final bool isSelected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final hitPadding = context.screenSizeWhen(
+      phone: () => 8.0,
+      tablet: () => 8.0,
+      desktop: () => 4.0,
+    );
+
+    return Semantics(
+      identifier: identifier,
+      toggled: isSelected,
+      label: label,
+      excludeSemantics: true,
+      onTap: onPressed,
+      child: InkWell(
+        excludeFromSemantics: true,
+        customBorder: ISpectSquircle.border(
+          radius: ISpectConstants.smallBorderRadius,
+        ),
+        onTap: onPressed,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: hitPadding),
+          child: AnimatedContainer(
+            duration: ISpectMotion.short,
+            curve: ISpectMotion.standardCurve,
+            decoration: ISpectSquircle.decoration(
+              color: isSelected
+                  ? color.withValues(alpha: 0.1)
+                  : Colors.transparent,
+              radius: ISpectConstants.smallBorderRadius,
+              side: BorderSide(
+                color: isSelected
+                    ? color.withValues(alpha: 0.4)
+                    : Colors.transparent,
+              ),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontWeight: FontWeight.w700, color: color),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

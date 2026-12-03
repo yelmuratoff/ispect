@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
+import 'package:ispect/src/common/utils/severity_bar.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/controllers/logs_screen_controller.dart';
 import 'package:ispect/src/features/log_viewer/controllers/logs_view_pipeline.dart';
@@ -285,6 +286,128 @@ void main() {
       final state = pipeline.compute(appended);
 
       expect(state.headerCounts, (total: 3, errors: 2, warnings: 0));
+    });
+  });
+
+  group('severity filter', () {
+    final logs = [
+      plain('A'),
+      plain('E', key: ISpectLogType.error.key, level: LogLevel.error),
+      ISpectLogData(
+        'failed trace',
+        id: 'T',
+        key: ISpectLogType.info.key,
+        additionalData: const {TraceKeys.success: false},
+      ),
+      plain('W', key: ISpectLogType.warning.key, level: LogLevel.warning),
+    ];
+
+    test('lists exactly the logs the header counts as errors', () {
+      view.toggleSeverityFilter(LogSeverity.error);
+
+      final state = pipeline.compute(logs);
+
+      expect(ids(state.filtered), ['E', 'T']);
+      expect(state.filtered, hasLength(state.headerCounts.errors));
+    });
+
+    test('keeps the header counts while the list is narrowed', () {
+      view.toggleSeverityFilter(LogSeverity.warning);
+
+      final state = pipeline.compute(logs);
+
+      expect(ids(state.filtered), ['W']);
+      expect(state.headerCounts, (total: 4, errors: 2, warnings: 1));
+    });
+
+    test('narrows the list in filter search mode too', () {
+      view
+        ..searchMode = SearchMode.filter
+        ..toggleSeverityFilter(LogSeverity.error);
+
+      final state = pipeline.compute(logs);
+
+      expect(ids(state.filtered), ['E', 'T']);
+    });
+
+    test('keeps only errors that also match a filtering search', () {
+      view
+        ..searchMode = SearchMode.filter
+        ..toggleSeverityFilter(LogSeverity.error)
+        ..searchByCorrelationId('failed trace');
+
+      final state = pipeline.compute(logs);
+
+      expect(ids(state.filtered), ['T']);
+    });
+
+    test('highlights search matches only among the narrowed logs', () {
+      view
+        ..toggleSeverityFilter(LogSeverity.error)
+        ..searchByCorrelationId('message');
+
+      final state = pipeline.compute(logs);
+
+      expect(ids(state.filtered), ['E', 'T']);
+      expect(ids(state.searchMatches!), ['E']);
+    });
+
+    test('switches to the other severity when it is picked', () {
+      view.toggleSeverityFilter(LogSeverity.error);
+      pipeline.compute(logs);
+      view.toggleSeverityFilter(LogSeverity.warning);
+
+      final state = pipeline.compute(logs);
+
+      expect(view.severityFilter, LogSeverity.warning);
+      expect(ids(state.filtered), ['W']);
+    });
+
+    test('restores every log when the same severity is picked again', () {
+      view.toggleSeverityFilter(LogSeverity.error);
+      pipeline.compute(logs);
+      view.toggleSeverityFilter(LogSeverity.error);
+
+      final state = pipeline.compute(logs);
+
+      expect(view.severityFilter, isNull);
+      expect(ids(state.filtered), ['A', 'E', 'T', 'W']);
+    });
+
+    test('combines with a selected log type', () {
+      view
+        ..setOnlyLogTypeKey(ISpectLogType.info.key)
+        ..toggleSeverityFilter(LogSeverity.error);
+
+      final state = pipeline.compute(logs);
+
+      expect(ids(state.filtered), ['T']);
+    });
+
+    test('is dropped by clearing search and filters', () {
+      view.toggleSeverityFilter(LogSeverity.error);
+      expect(view.hasClearableFilters, isTrue);
+
+      view.clearSearchAndFilters();
+      final state = pipeline.compute(logs);
+
+      expect(view.severityFilter, isNull);
+      expect(view.hasClearableFilters, isFalse);
+      expect(ids(state.filtered), ['A', 'E', 'T', 'W']);
+    });
+
+    test('applies to logs appended while the list is narrowed', () {
+      view.toggleSeverityFilter(LogSeverity.error);
+      pipeline.compute(logs);
+      view.onDataChanged();
+
+      final state = pipeline.compute([
+        ...logs,
+        plain('E2', key: ISpectLogType.error.key, level: LogLevel.error),
+        plain('B'),
+      ]);
+
+      expect(ids(state.filtered), ['E', 'T', 'E2']);
     });
   });
 }
