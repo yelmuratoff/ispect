@@ -14,7 +14,7 @@ dependency_overrides:
 dependencies:
   flutter:
     sdk: flutter
-  ispectify: ^8.0.0-dev.5
+  ispectify: ^8.0.0-dev.6
   ispectify_ws:
     path: ..
 

@@ -59,9 +59,9 @@
 ```yaml
 dependencies:
   dio: ^5.8.0+1
-  ispect: ^8.0.0-dev.5
-  ispectify: ^8.0.0-dev.5
-  ispectify_dio: ^8.0.0-dev.5
+  ispect: ^8.0.0-dev.6
+  ispectify: ^8.0.0-dev.6
+  ispectify_dio: ^8.0.0-dev.6
   material_ui: ^1.11.0
 ```
 
