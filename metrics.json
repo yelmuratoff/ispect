@@ -1,0 +1,122 @@
+{
+  "dart-version": "3.13.4 (stable) (Tue Sep 15 01:01:15 2026 -0700) on \"linux_x64\"",
+  "operating-system": "linux",
+  "results": [
+    {
+      "name": "logger.metadata-only",
+      "microseconds-per-run": 10.5531215109532
+    },
+    {
+      "name": "logger.with-payload",
+      "microseconds-per-run": 32.3226571767497
+    },
+    {
+      "name": "logger.with-payload.strict",
+      "microseconds-per-run": 32.46420380484103
+    },
+    {
+      "name": "logger.with-payload.redaction-disabled",
+      "microseconds-per-run": 31.088896
+    },
+    {
+      "name": "logger.metadata-only.console",
+      "microseconds-per-run": 13.42777681852939
+    },
+    {
+      "name": "logger.with-payload.console",
+      "microseconds-per-run": 33.73088415292678
+    },
+    {
+      "name": "capture.with-payload",
+      "microseconds-per-run": 18.21248896529294
+    },
+    {
+      "name": "export.history.json-lines.100",
+      "microseconds-per-run": 2459.713759213759
+    },
+    {
+      "name": "export.history.text.100",
+      "microseconds-per-run": 4041.6979591836734
+    },
+    {
+      "name": "logger.history-disabled",
+      "microseconds-per-run": 0.01009507
+    },
+    {
+      "name": "logger.bounded-history",
+      "microseconds-per-run": 10.33882
+    },
+    {
+      "name": "redaction.1kb",
+      "microseconds-per-run": 12.362405506769713
+    },
+    {
+      "name": "redaction.10kb",
+      "microseconds-per-run": 115.52968361180234
+    },
+    {
+      "name": "redaction.100kb",
+      "microseconds-per-run": 1169.497
+    },
+    {
+      "name": "redaction.export.1kb",
+      "microseconds-per-run": 49.47702252297748
+    },
+    {
+      "name": "snapshot.1kb",
+      "microseconds-per-run": 5.393378561587517
+    },
+    {
+      "name": "export.json-lines.100",
+      "microseconds-per-run": 3120.3418290854574
+    },
+    {
+      "name": "export.json-lines.1000",
+      "microseconds-per-run": 31588.612903225807
+    },
+    {
+      "name": "export.json-lines.100.redaction-disabled",
+      "microseconds-per-run": 500.6645
+    },
+    {
+      "name": "export.json-lines.1000.redaction-disabled",
+      "microseconds-per-run": 5831.299450549451
+    },
+    {
+      "name": "db.direct-operation",
+      "microseconds-per-run": 0.00260310125
+    },
+    {
+      "name": "db.trace-sync",
+      "microseconds-per-run": 91.17306090450292
+    },
+    {
+      "name": "dio.baseline",
+      "microseconds-per-run": 23.998
+    },
+    {
+      "name": "dio.metadata-only",
+      "microseconds-per-run": 140.388
+    },
+    {
+      "name": "dio.body-enabled",
+      "microseconds-per-run": 179.702
+    },
+    {
+      "name": "http.baseline",
+      "microseconds-per-run": 5.486
+    },
+    {
+      "name": "http.metadata-only",
+      "microseconds-per-run": 69.878
+    },
+    {
+      "name": "http.body-enabled",
+      "microseconds-per-run": 135.896
+    }
+  ],
+  "release-size": {
+    "disabled-apk-bytes": 17248293,
+    "enabled-apk-bytes": 21377061
+  }
+}
