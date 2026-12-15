@@ -58,7 +58,6 @@ export 'src/observer/observer.dart';
 export 'src/options.dart';
 export 'src/redaction/constants/detection_patterns.dart';
 export 'src/redaction/constants/placeholders.dart';
-export 'src/redaction/redaction_result.dart';
 export 'src/redaction/redaction_service.dart';
 export 'src/redaction/redaction_stats.dart';
 export 'src/redaction/redaction_toggle.dart';

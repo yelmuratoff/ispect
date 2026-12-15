@@ -277,10 +277,6 @@ const Set<String> defaultSensitiveKeys = <String>{
   'vat-number',
 };
 
-/// Backward-compatible alias for [defaultSensitiveKeys].
-@Deprecated('Use defaultSensitiveKeys instead. Will be removed in 8.0.0.')
-const Set<String> kDefaultSensitiveKeys = defaultSensitiveKeys;
-
 /// Regex patterns that match sensitive key name fragments.
 ///
 /// Used alongside [defaultSensitiveKeys] for fuzzy matching - the Set provides

@@ -1,8 +1,7 @@
 /// Lightweight counters tracking what a single redaction traversal redacted.
 ///
 /// Useful for debugging ("why is my field hidden?") and observability.
-/// Each traversal owns one [RedactionStats] that is populated during the walk
-/// and exposed via [RedactionResult] or [HeaderRedactionResult].
+/// Each traversal owns one [RedactionStats] that is populated during the walk.
 final class RedactionStats {
   int _keyBased = 0;
   int _patternBased = 0;

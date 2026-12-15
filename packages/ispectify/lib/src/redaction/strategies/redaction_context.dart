@@ -193,20 +193,6 @@ final class RedactionContext {
   /// Whether [keyName] is classified as sensitive. See [classifyKey].
   bool isSensitiveKey(String? keyName) => classifyKey(keyName).sensitive;
 
-  /// Same as [isSensitiveKey] but expects an already-lowercased key.
-  ///
-  /// Cannot recover camelCase boundaries from an already-lowercased key, so
-  /// prefer [isSensitiveKey] when the original-case key is available.
-  @Deprecated(
-    'Use isSensitiveKey, which classifies the original-case key. '
-    'Will be removed in 8.0.0.',
-  )
-  bool isSensitiveKeyLower(String lowerKey) {
-    final trimmed = lowerKey.trim();
-    if (isIgnoredKey(trimmed)) return false;
-    return _matchesSensitive(trimmed);
-  }
-
   /// Whether [keyName]'s value must be fully replaced with the placeholder
   /// (no edge-visible characters). See [classifyKey].
   bool isFullyMaskedKey(String? keyName) => classifyKey(keyName).fullyMasked;

@@ -54,11 +54,6 @@ abstract final class JsonValueNormalizer {
     int maxCollectionItems = defaultMaxCollectionItems,
     bool preserveTypes = false,
     bool allowCustomSerialization = false,
-    @Deprecated(
-      'Use allowCustomSerialization. Unknown values are never stringified. '
-      'Will be removed in 8.0.0.',
-    )
-    bool stringifyUnknown = false,
   }) {
     if (maxDepth < 1) {
       throw RangeError.range(maxDepth, 1, null, 'maxDepth');
@@ -74,15 +69,13 @@ abstract final class JsonValueNormalizer {
         'maxCollectionItems',
       );
     }
-    final customSerializationEnabled =
-        allowCustomSerialization || stringifyUnknown;
     return _normalize(
       value,
       depth: 0,
       maxDepth: maxDepth,
       maxCollectionItems: maxCollectionItems,
       preserveTypes: preserveTypes,
-      allowCustomSerialization: customSerializationEnabled,
+      allowCustomSerialization: allowCustomSerialization,
       ancestors: HashSet<Object>.identity(),
       budget: TraversalBudget(maxNodes),
     );

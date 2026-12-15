@@ -90,19 +90,6 @@ final class NetworkPayloadSanitizer {
     }
   }
 
-  /// Returns null if the headers map is empty after sanitization.
-  @Deprecated(
-    'Use headersMap and check isEmpty at the call site. '
-    'Will be removed in 8.0.0.',
-  )
-  Map<String, dynamic>? headersOrNull(
-    Map<dynamic, dynamic>? headers, {
-    required bool enableRedaction,
-  }) {
-    final sanitized = headersMap(headers, enableRedaction: enableRedaction);
-    return sanitized.isEmpty ? null : sanitized;
-  }
-
   /// Redacts (if enabled) and returns the provided body, optionally applying
   /// a [normalizer] before redaction.
   Object? body(
@@ -203,37 +190,6 @@ final class NetworkPayloadSanitizer {
         _ => false,
       };
 
-  /// Ensures the value is represented as a string-keyed map. Non-map values are
-  /// wrapped in `{ 'data': value }`.
-  @Deprecated(
-    'Use NetworkPayloadSanitizer.toStringKeyMap for map values. '
-    'Will be removed in 8.0.0.',
-  )
-  Map<String, dynamic> ensureMap(Object? value) {
-    final bounded = _boundedSnapshot(
-      value,
-      redactionActive: false,
-      preserveTypes: true,
-      resourceLimits: _resourceLimits,
-    );
-    if (bounded == null) return <String, dynamic>{};
-    if (bounded is Map<String, Object?>) {
-      return Map<String, dynamic>.from(bounded);
-    }
-    return <String, dynamic>{'data': bounded};
-  }
-
-  /// Converts a map with arbitrary key types into a string-keyed map.
-  ///
-  /// Also available as [toStringKeyMap] for call sites without a sanitizer
-  /// instance (e.g. data serialization classes).
-  @Deprecated(
-    'Use NetworkPayloadSanitizer.toStringKeyMap instead. '
-    'Will be removed in 8.0.0.',
-  )
-  Map<String, dynamic> stringKeyMap(Map<dynamic, dynamic>? input) =>
-      toStringKeyMap(input, resourceLimits: _resourceLimits);
-
   /// Converts a map with arbitrary key types into a `Map<String, dynamic>`.
   ///
   /// The result is always bounded. Strict capture replaces caller-defined
@@ -259,13 +215,6 @@ final class NetworkPayloadSanitizer {
         : <String, dynamic>{};
     return maxEntries == null ? result : _limitStringMap(result, maxEntries);
   }
-
-  /// Returns null when the provided map is null or empty; otherwise returns the map.
-  @Deprecated(
-    'Check isEmpty at the call site instead. Will be removed in 8.0.0.',
-  )
-  Map<K, V>? nullIfEmpty<K, V>(Map<K, V>? map) =>
-      map == null || map.isEmpty ? null : map;
 
   /// Attempts to decode [value] as bounded JSON.
   ///

@@ -1,4 +1,3 @@
-// ignore_for_file: deprecated_member_use_from_same_package
 import 'package:ispectify/ispectify.dart';
 import 'package:test/test.dart';
 
@@ -138,22 +137,6 @@ void main() {
         expect(service.redactUrlsInText(text), text);
       });
 
-      test('redactWithStats reports no redactions', () {
-        final service = RedactionService();
-        final result = service.redactWithStats({'password': 'p@ss'});
-        expect(result.data, {'password': 'p@ss'});
-        expect(result.stats.total, 0);
-        expect(result.stats.hasRedactions, isFalse);
-      });
-
-      test('redactHeadersWithStats reports no redactions', () {
-        final service = RedactionService();
-        final result =
-            service.redactHeadersWithStats({'authorization': 'Bearer abc'});
-        expect(result.headers, {'authorization': 'Bearer abc'});
-        expect(result.stats.total, 0);
-      });
-
       test('static redactByKeys returns data verbatim', () {
         final out = RedactionService.redactByKeys(
           {'password': 'p@ss', 'keep': 'v'},
@@ -162,20 +145,9 @@ void main() {
         expect(out, {'password': 'p@ss', 'keep': 'v'});
       });
 
-      test('static redactExportString keeps tokens', () {
+      test('redactForExport keeps bearer tokens in text', () {
         const value = 'Authorization: Bearer super-secret-token';
-        expect(
-          RedactionService.redactExportString(value, defaultSensitiveKeys),
-          value,
-        );
-      });
-
-      test('static redactTarget keeps query params and credentials', () {
-        const target = 'https://user:pw@api.test/p?token=abc123';
-        expect(
-          RedactionService.redactTarget(target, defaultSensitiveKeys),
-          target,
-        );
+        expect(RedactionService().redactForExport(value), value);
       });
     });
 
@@ -202,11 +174,9 @@ void main() {
         expect(out['password'], defaultPlaceholder);
       });
 
-      test('static redactExportString masks bearer tokens', () {
-        final out = RedactionService.redactExportString(
-          'Authorization: Bearer super-secret-token',
-          defaultSensitiveKeys,
-        );
+      test('redactForExport masks bearer tokens in text', () {
+        final out = RedactionService()
+            .redactForExport('Authorization: Bearer super-secret-token');
         expect(out, isNot(contains('super-secret-token')));
       });
     });

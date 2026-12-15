@@ -1,4 +1,3 @@
-// ignore_for_file: deprecated_member_use_from_same_package
 import 'dart:typed_data';
 
 import 'package:ispectify/ispectify.dart';
@@ -130,9 +129,6 @@ final class _HostileExtensionLogGetters extends ISpectLogData {
   String get textMessage => _forged();
 
   @override
-  String get header => _forged();
-
-  @override
   String? get stackTraceText => _forged();
 
   @override
@@ -159,8 +155,6 @@ final class _HostileExtensionLogGetters extends ISpectLogData {
   String? get baseLowerMessage => super.lowerMessage;
 
   String get baseTextMessage => super.textMessage;
-
-  String get baseHeader => super.header;
 
   String? get baseStackTraceText => super.stackTraceText;
 
@@ -517,7 +511,6 @@ void main() {
 
       expect(data.baseLowerMessage, 'trusted-extension-message');
       expect(data.baseTextMessage, contains('trusted-extension-message'));
-      expect(data.baseHeader, contains('http-request'));
       expect(data.baseStackTraceText, isNotNull);
       expect(data.baseExceptionText, isNotNull);
       expect(data.baseErrorText, isNotNull);

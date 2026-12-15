@@ -1,10 +1,11 @@
-// ignore_for_file: cascade_invocations, avoid_redundant_argument_values, prefer_const_declarations, prefer_int_literals, deprecated_member_use_from_same_package
+// ignore_for_file: cascade_invocations, avoid_redundant_argument_values, prefer_const_declarations, prefer_int_literals
 
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 
 import 'package:ispectify/ispectify.dart';
+import 'package:ispectify/src/redaction/scrub/export_string_scrubber.dart';
 import 'package:ispectify/src/trace/trace_helpers.dart';
 import 'package:ispectify/src/trace/trace_message.dart';
 import 'package:test/test.dart';
@@ -1696,34 +1697,30 @@ void main() {
 
   // ── RedactionService ─────────────────────────────────────────────
   group('RedactionService', () {
-    test('redactTarget masks URL credentials', () {
-      final result = RedactionService.redactTarget(
-        'https://user:pass@host/path',
-        defaultSensitiveKeys,
-      );
+    test('redactUrl masks URL credentials', () {
+      final result = RedactionService(sensitiveKeys: defaultSensitiveKeys)
+          .redactUrl('https://user:pass@host/path');
       expect(result, contains('://REDACTED@'));
       expect(result, isNot(contains('user:pass')));
     });
 
-    test('redactTarget masks query params', () {
-      final result = RedactionService.redactTarget(
-        '/api?token=abc&name=test',
-        const {'token'},
-      );
+    test('redactUrl masks query params', () {
+      final result = RedactionService(sensitiveKeys: const {'token'})
+          .redactUrl('/api?token=abc&name=test');
       expect(Uri.decodeFull(result), contains('token=[REDACTED]'));
       expect(result, contains('name=test'));
     });
 
-    test('redactTarget leaves non-URL unchanged', () {
-      final result =
-          RedactionService.redactTarget('users', defaultSensitiveKeys);
+    test('redactUrl leaves non-URL unchanged', () {
+      final result = RedactionService(sensitiveKeys: defaultSensitiveKeys)
+          .redactUrl('users');
       expect(result, 'users');
     });
 
-    test('redactTarget masks sensitive URL fragment params', () {
-      final result = RedactionService.redactTarget(
+    test('redactUrl masks sensitive URL fragment params', () {
+      final result =
+          RedactionService(sensitiveKeys: defaultSensitiveKeys).redactUrl(
         'https://app/callback#access_token=abc123&id_token=xyz789',
-        defaultSensitiveKeys,
       );
       expect(
         Uri.decodeFull(result),
@@ -1733,17 +1730,15 @@ void main() {
       expect(result, isNot(contains('xyz789')));
     });
 
-    test('redactTarget scrubs credentials in encoded nested URLs', () {
+    test('redactUrl scrubs credentials in encoded nested URLs', () {
       var nested =
           'https://alice:hunter2@inner.test/path?token=NESTED_TARGET_SECRET';
       for (var index = 0; index < 2; index++) {
         nested = Uri.encodeQueryComponent(nested);
       }
 
-      final result = RedactionService.redactTarget(
-        'https://outer.test/callback?redirect=$nested',
-        defaultSensitiveKeys,
-      );
+      final result = RedactionService(sensitiveKeys: defaultSensitiveKeys)
+          .redactUrl('https://outer.test/callback?redirect=$nested');
       var decoded = result;
       for (var index = 0; index < 2; index++) {
         decoded = Uri.decodeFull(decoded);
@@ -1754,15 +1749,13 @@ void main() {
       expect(decoded, contains(defaultPlaceholder));
     });
 
-    test('redactTarget scrubs encoded relative callback URLs', () {
+    test('redactUrl scrubs encoded relative callback URLs', () {
       final nested = Uri.encodeQueryComponent(
         '/callback?token=RELATIVE_TARGET_SECRET&safe=visible',
       );
 
-      final result = RedactionService.redactTarget(
-        'https://outer.test/start?redirect=$nested',
-        defaultSensitiveKeys,
-      );
+      final result = RedactionService(sensitiveKeys: defaultSensitiveKeys)
+          .redactUrl('https://outer.test/start?redirect=$nested');
       final decoded = Uri.decodeComponent(result);
 
       expect(decoded, isNot(contains('RELATIVE_TARGET_SECRET')));
@@ -1770,23 +1763,31 @@ void main() {
       expect(decoded, contains(Uri.encodeComponent(defaultPlaceholder)));
     });
 
-    test('redactExportString masks Bearer tokens', () {
-      final result = RedactionService.redactExportString(
+    test('export scrubber masks Bearer tokens', () {
+      final result = ExportStringScrubber.scrub(
         'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9',
-        defaultSensitiveKeys,
+        ExportStringScrubber.patternsFor(defaultSensitiveKeys),
       );
       expect(result, 'Authorization: [REDACTED]');
     });
 
-    test('redactExportString with null keys returns unchanged', () {
+    test('export scrubber with null keys returns unchanged', () {
       const input = 'some text with token=abc';
-      expect(RedactionService.redactExportString(input, null), input);
+      expect(
+        ExportStringScrubber.scrub(
+          input,
+          ExportStringScrubber.patternsFor(null),
+        ),
+        input,
+      );
     });
 
-    test('redactExportString redacts every key in query params', () {
-      final result = RedactionService.redactExportString(
+    test('export scrubber redacts every key in query params', () {
+      final result = ExportStringScrubber.scrub(
         'https://api.test/x?token=abc&password=p1&keep=ok&secret=s1',
-        const {'token', 'password', 'secret'},
+        ExportStringScrubber.patternsFor(
+          const {'token', 'password', 'secret'},
+        ),
       );
       expect(result, contains('token=[REDACTED]'));
       expect(result, contains('password=[REDACTED]'));
@@ -1794,30 +1795,32 @@ void main() {
       expect(result, contains('keep=ok'));
     });
 
-    test('redactExportString redacts every key in JSON form', () {
-      final result = RedactionService.redactExportString(
+    test('export scrubber redacts every key in JSON form', () {
+      final result = ExportStringScrubber.scrub(
         '{"token": "abc", "password": "p1", "keep": "ok"}',
-        const {'token', 'password'},
+        ExportStringScrubber.patternsFor(const {'token', 'password'}),
       );
       expect(result, contains('"token": "[REDACTED]"'));
       expect(result, contains('"password": "[REDACTED]"'));
       expect(result, contains('"keep": "ok"'));
     });
 
-    test('redactExportString redacts numeric JSON values for sensitive keys',
-        () {
-      final result = RedactionService.redactExportString(
+    test('export scrubber redacts numeric JSON values for sensitive keys', () {
+      final result = ExportStringScrubber.scrub(
         '{"ssn": 123456789, "age": 42}',
-        const {'ssn'},
+        ExportStringScrubber.patternsFor(const {'ssn'}),
       );
       expect(result, isNot(contains('123456789')));
       expect(result, contains('42'));
     });
 
-    test('redactExportString leaves keys outside the set untouched', () {
+    test('export scrubber leaves keys outside the set untouched', () {
       const input = 'https://api.test/x?session=keepme';
       expect(
-        RedactionService.redactExportString(input, const {'token'}),
+        ExportStringScrubber.scrub(
+          input,
+          ExportStringScrubber.patternsFor(const {'token'}),
+        ),
         input,
       );
     });
