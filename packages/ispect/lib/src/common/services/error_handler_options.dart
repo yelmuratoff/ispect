@@ -25,8 +25,3 @@ final class ISpectErrorHandlerOptions {
   final bool isUncaughtErrorsHandlingEnabled;
   final bool isBlocHandlingEnabled;
 }
-
-/// Renamed to [ISpectErrorHandlerOptions] in 5.0.0 to disambiguate from
-/// [ISpectOptions] (UI configuration). Will be removed in 8.0.0.
-@Deprecated('Use ISpectErrorHandlerOptions instead. Will be removed in 8.0.0.')
-typedef ISpectLogOptions = ISpectErrorHandlerOptions;

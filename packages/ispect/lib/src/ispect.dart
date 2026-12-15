@@ -242,9 +242,6 @@ final class ISpect {
 
   /// Reads the nearest [ISpectScopeModel] from the widget tree.
   ///
-  /// This is the canonical way to access the scope model; prefer it over
-  /// `ISpectScopeController.of(context)`, which is deprecated.
-  ///
   /// Throws an [ISpectScopeNotFoundError] if no `ISpectScopeController` is an
   /// ancestor - ensure `ISpectBuilder` wraps the widget that uses this context.
   static ISpectScopeModel read(BuildContext context) {

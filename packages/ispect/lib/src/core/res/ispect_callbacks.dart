@@ -188,11 +188,6 @@ final class ISpectSettingsState {
   final bool isInspectorEnabled;
   final bool isColorPickerEnabled;
 
-  @Deprecated(
-    'Check disabledLogTypes.isEmpty instead. Will be removed in 8.0.0.',
-  )
-  bool get isAllLogTypesEnabled => disabledLogTypes.isEmpty;
-
   bool isLogTypeEnabled(String logTypeKey) =>
       !disabledLogTypes.contains(logTypeKey);
 

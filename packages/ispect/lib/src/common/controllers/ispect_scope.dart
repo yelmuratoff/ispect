@@ -132,12 +132,6 @@ class ISpectScopeController extends InheritedNotifier<ISpectScopeModel> {
     required ISpectScopeModel model,
     required super.child,
   }) : super(notifier: model);
-
-  /// Retrieves the nearest `ISpectScopeModel` in the widget tree.
-  ///
-  /// Throws a [FlutterError] if no `ISpectScopeController` is found.
-  @Deprecated('Use ISpect.read(context) instead. Will be removed in 8.0.0.')
-  static ISpectScopeModel of(BuildContext context) => ISpect.read(context);
 }
 
 /// Shorter, idiomatic alias for [ISpectScopeController].

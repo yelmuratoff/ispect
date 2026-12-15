@@ -1,4 +1,4 @@
-// ignore_for_file: avoid_dynamic_calls, deprecated_member_use_from_same_package
+// ignore_for_file: avoid_dynamic_calls
 
 import 'dart:convert';
 import 'dart:typed_data';
@@ -883,17 +883,6 @@ void main() {
       expect(result.logs[1].message, equals('Another valid log'));
     });
 
-    test(
-      'should handle empty logs gracefully in shareLogsAsJsonFile',
-      () async {
-        // Act & Assert - should not throw
-        await expectLater(
-          service.shareLogsAsJsonFile([], onShare: (_) async {}),
-          completes,
-        );
-      },
-    );
-
     test('exportToJson applies redactionService when provided alongside '
         'enableRedaction', () async {
       final sensitiveLog = ISpectLogData(
@@ -1050,25 +1039,6 @@ void main() {
 
       expect(jsonString, contains('JSON_GLOBAL_RAW'));
     });
-
-    test(
-      'should handle empty filtered logs gracefully in shareFilteredLogsAsJsonFile',
-      () async {
-        // Arrange
-        final filter = ISpectFilter();
-
-        // Act & Assert - should not throw
-        await expectLater(
-          service.shareFilteredLogsAsJsonFile(
-            [],
-            [],
-            filter,
-            onShare: (_) async {},
-          ),
-          completes,
-        );
-      },
-    );
 
     group('environment metadata', () {
       test('merges supplied metadata into the export metadata block', () async {
@@ -1288,21 +1258,19 @@ void main() {
         expect(metadata['truncated'], isFalse);
       });
 
-      test('custom redactor failure aborts before sharing', () async {
-        var shared = false;
+      test('custom redactor failure aborts filtered formatting', () {
         final log = sensitiveLog();
 
-        await expectLater(
-          service.shareFilteredLogsAsJsonFile(
-            [log],
-            [log],
-            ISpectFilter(),
-            onShare: (_) async => shared = true,
+        expect(
+          () => service.formatFilteredContent(
+            logs: [log],
+            filteredLogs: [log],
+            filter: ISpectFilter(),
+            fileType: 'json',
             redactionService: _ThrowingRedactionService(),
           ),
           throwsA(isA<StateError>()),
         );
-        expect(shared, isFalse);
       });
 
       for (final fileType in const ['txt', 'md', 'csv']) {

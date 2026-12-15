@@ -1,7 +1,3 @@
-// The deprecated `ISpectBuilder(...)` constructor is the only way to reach
-// `_ISpectBuilderState` in tests; `wrap` short-circuits in disabled builds.
-// ignore_for_file: deprecated_member_use_from_same_package
-
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -126,7 +122,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             localizationsDelegates: ISpectLocalizations.delegate(),
-            home: ISpectBuilder(
+            home: ISpectBuilder.wrap(
               options: const ISpectOptions(),
               child: Scaffold(
                 body: Center(
@@ -156,7 +152,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             localizationsDelegates: ISpectLocalizations.delegate(),
-            home: ISpectBuilder(
+            home: ISpectBuilder.wrap(
               options: const ISpectOptions(),
               child: Scaffold(
                 body: Center(
@@ -186,7 +182,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             localizationsDelegates: ISpectLocalizations.delegate(),
-            home: ISpectBuilder(
+            home: ISpectBuilder.wrap(
               options: const ISpectOptions(),
               child: Scaffold(
                 body: Center(
@@ -239,7 +235,7 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               localizationsDelegates: ISpectLocalizations.delegate(),
-              home: ISpectBuilder(
+              home: ISpectBuilder.wrap(
                 options: ISpectOptions(plugins: [plugin]),
                 child: const Scaffold(body: Text('app-text')),
               ),
@@ -272,9 +268,9 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             localizationsDelegates: ISpectLocalizations.delegate(),
-            home: const ISpectBuilder(
-              options: ISpectOptions(),
-              child: Text('child'),
+            home: ISpectBuilder.wrap(
+              options: const ISpectOptions(),
+              child: const Text('child'),
             ),
           ),
         );

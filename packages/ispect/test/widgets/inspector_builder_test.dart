@@ -1,7 +1,3 @@
-// Tests pin down `_ISpectBuilderState` lifecycle, which is unreachable
-// through `ISpectBuilder.wrap` in disabled builds.
-// ignore_for_file: deprecated_member_use_from_same_package
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,7 +69,7 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               localizationsDelegates: ISpectLocalizations.delegate(),
-              home: ISpectBuilder(
+              home: ISpectBuilder.wrap(
                 options: ISpectOptions(plugins: [plugin]),
                 child: const SizedBox.shrink(),
               ),
@@ -93,7 +89,7 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               localizationsDelegates: ISpectLocalizations.delegate(),
-              home: ISpectBuilder(
+              home: ISpectBuilder.wrap(
                 options: ISpectOptions(plugins: [plugin]),
                 child: const SizedBox.shrink(),
               ),
@@ -116,7 +112,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             localizationsDelegates: ISpectLocalizations.delegate(),
-            home: ISpectBuilder(
+            home: ISpectBuilder.wrap(
               options: ISpectOptions(plugins: [p1, p2]),
               child: const SizedBox.shrink(),
             ),
@@ -135,7 +131,7 @@ void main() {
         final added = _TestPlugin(pluginId: 'added');
         Widget app(List<InspectorPlugin> plugins) => MaterialApp(
           localizationsDelegates: ISpectLocalizations.delegate(),
-          home: ISpectBuilder(
+          home: ISpectBuilder.wrap(
             options: ISpectOptions(plugins: plugins),
             child: const SizedBox.shrink(),
           ),
@@ -167,7 +163,7 @@ void main() {
           late ISpectScopeModel model;
           Widget app(InspectorPlugin plugin) => MaterialApp(
             localizationsDelegates: ISpectLocalizations.delegate(),
-            home: ISpectBuilder(
+            home: ISpectBuilder.wrap(
               options: ISpectOptions(plugins: [plugin]),
               child: Builder(
                 builder: (context) {
@@ -199,7 +195,7 @@ void main() {
         late ISpectScopeModel model;
         Widget app(InspectorPlugin plugin) => MaterialApp(
           localizationsDelegates: ISpectLocalizations.delegate(),
-          home: ISpectBuilder(
+          home: ISpectBuilder.wrap(
             options: ISpectOptions(plugins: [plugin]),
             child: Builder(
               builder: (context) {
@@ -235,7 +231,7 @@ void main() {
           ISpectTheme? theme,
         }) => MaterialApp(
           localizationsDelegates: ISpectLocalizations.delegate(),
-          home: ISpectBuilder(
+          home: ISpectBuilder.wrap(
             isISpectEnabled: enabled,
             options: ISpectOptions(enableJankLogging: jankLogging),
             theme: theme,
@@ -271,9 +267,9 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               localizationsDelegates: ISpectLocalizations.delegate(),
-              home: const ISpectBuilder(
-                options: ISpectOptions(),
-                child: SizedBox.shrink(),
+              home: ISpectBuilder.wrap(
+                options: const ISpectOptions(),
+                child: const SizedBox.shrink(),
               ),
             ),
           );
@@ -292,14 +288,14 @@ void main() {
           final original = ErrorWidget.builder;
 
           await tester.pumpWidget(
-            const MaterialApp(
-              home: ISpectBuilder(
+            MaterialApp(
+              home: ISpectBuilder.wrap(
                 // Analyzer runs without the compile-time enable flag, while
                 // this case also runs in the enabled security test matrix.
                 // ignore: avoid_redundant_argument_values
                 isISpectEnabled: false,
-                options: ISpectOptions(),
-                child: SizedBox.shrink(),
+                options: const ISpectOptions(),
+                child: const SizedBox.shrink(),
               ),
             ),
           );
@@ -318,7 +314,7 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               localizationsDelegates: ISpectLocalizations.delegate(),
-              home: ISpectBuilder(
+              home: ISpectBuilder.wrap(
                 options: const ISpectOptions(),
                 controller: external,
                 child: const SizedBox.shrink(),
@@ -342,9 +338,9 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               localizationsDelegates: ISpectLocalizations.delegate(),
-              home: const ISpectBuilder(
-                options: ISpectOptions(),
-                child: SizedBox.shrink(),
+              home: ISpectBuilder.wrap(
+                options: const ISpectOptions(),
+                child: const SizedBox.shrink(),
               ),
             ),
           );
@@ -363,9 +359,9 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             localizationsDelegates: ISpectLocalizations.delegate(),
-            home: const ISpectBuilder(
-              options: ISpectOptions(),
-              child: SizedBox.shrink(),
+            home: ISpectBuilder.wrap(
+              options: const ISpectOptions(),
+              child: const SizedBox.shrink(),
             ),
           ),
         );
@@ -393,7 +389,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             localizationsDelegates: ISpectLocalizations.delegate(),
-            home: ISpectBuilder(
+            home: ISpectBuilder.wrap(
               options: ISpectOptions(
                 panelItems: [PanelAction(icon: Icons.cookie, onPressed: () {})],
                 panelButtons: [
@@ -509,7 +505,7 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               localizationsDelegates: ISpectLocalizations.delegate(),
-              home: ISpectBuilder(
+              home: ISpectBuilder.wrap(
                 options: const ISpectOptions(),
                 child: Builder(
                   builder: (context) {
@@ -537,7 +533,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             localizationsDelegates: ISpectLocalizations.delegate(),
-            home: ISpectBuilder(
+            home: ISpectBuilder.wrap(
               options: ISpectOptions(observer: explicit),
               child: Builder(
                 builder: (context) {
@@ -560,7 +556,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             localizationsDelegates: ISpectLocalizations.delegate(),
-            home: ISpectBuilder(
+            home: ISpectBuilder.wrap(
               options: const ISpectOptions(),
               child: Builder(
                 builder: (context) {
