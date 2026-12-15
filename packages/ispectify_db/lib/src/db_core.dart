@@ -29,30 +29,6 @@ final class ISpectDbCore {
     return value;
   }
 
-  /// Redacts values in [data] whose keys match any of the provided [keys].
-  ///
-  /// Delegates to [RedactionService.redactByKeys].
-  @Deprecated(
-    'Use RedactionService.redactByKeys instead. Will be removed in 8.0.0.',
-  )
-  static Object? redact(Object? data, Iterable<String> keys) =>
-      RedactionService.redactByKeys(data, keys);
-
-  /// Conditionally redacts [data] if [shouldRedact] is `true`, otherwise
-  /// returns [data] unchanged. Returns `null` when [data] is `null`.
-  @Deprecated(
-    'Call RedactionService.redactByKeys when redaction applies. '
-    'Will be removed in 8.0.0.',
-  )
-  static Object? redactIfNeeded(
-    Object? data, {
-    required bool shouldRedact,
-    required Iterable<String> keys,
-  }) {
-    if (data == null) return null;
-    return shouldRedact ? RedactionService.redactByKeys(data, keys) : data;
-  }
-
   /// Redacts every positional argument in [args].
   ///
   /// Positional parameters cannot be reliably mapped to columns across SQL
