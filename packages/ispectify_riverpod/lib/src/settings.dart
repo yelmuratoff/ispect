@@ -105,43 +105,6 @@ class ISpectRiverpodSettings {
   /// Whether redaction is active for this configuration.
   bool get isRedactionActive => enableRedaction && ISpectRedaction.enabled;
 
-  /// Applies redaction to a meta map if redaction is active.
-  ///
-  /// Returns a bounded copy using [captureMode]. When redaction is disabled,
-  /// values remain unmasked but still cannot bypass outbound byte and
-  /// traversal limits. A redaction failure returns an empty map.
-  @Deprecated(
-    'Use StateTracePreparer.prepareAdditionalData, which the observer already '
-    'applies. Will be removed in 8.0.0.',
-  )
-  Map<String, dynamic>? redactAdditionalData(
-    Map<String, dynamic>? data,
-  ) {
-    if (data == null) return null;
-    return StateTracePreparer.prepareAdditionalData(
-      data,
-      enableRedaction: isRedactionActive,
-      redactor: redactor,
-      captureMode: captureMode,
-      resourceLimits: resourceLimits ?? DiagnosticResourceLimits.balanced,
-    );
-  }
-
-  /// Formats a provider value for display based on [printValues].
-  ///
-  /// Returns the full object when verbose, otherwise its type label.
-  @Deprecated(
-    'The observer formats values from printValues itself. '
-    'Will be removed in 8.0.0.',
-  )
-  Object formatValue(Object? value) => printValues
-      ? (value ?? 'null')
-      : safeValueTypeLabel(
-          value,
-          captureMode: captureMode,
-          resourceLimits: resourceLimits ?? DiagnosticResourceLimits.balanced,
-        );
-
   /// Returns a copy with the provided overrides.
   ///
   /// Set [inheritRedactionService] or [inheritResourceLimits] to `true` to

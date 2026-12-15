@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use_from_same_package
-
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -627,7 +625,6 @@ void main() {
             returnsNormally,
           );
 
-          expect(observer.settings.formatValue(newValue), same(newValue));
           expect(provider.runtimeTypeCalls, 0);
           for (final value in <_HostileRuntimeTypeValue>[
             previousValue,
@@ -1064,12 +1061,12 @@ void main() {
         test('default settings activate redaction without a custom service',
             () {
           const settings = ISpectRiverpodSettings.verbose;
-          final redacted = settings.redactAdditionalData(
+          final redacted = settings.prepareAdditionalData(
             <String, dynamic>{'password': 'DEFAULT_REDACTION_SECRET'},
           );
 
           expect(settings.isRedactionActive, isTrue);
-          expect(redacted?['password'], '[REDACTED]');
+          expect(redacted['password'], '[REDACTED]');
         });
 
         test('default settings use the globally configured service', () {
@@ -1080,16 +1077,16 @@ void main() {
             ),
           );
 
-          final redacted = ISpectRiverpodSettings.verbose.redactAdditionalData(
+          final redacted = ISpectRiverpodSettings.verbose.prepareAdditionalData(
             <String, dynamic>{'business_marker': 'riverpod-secret'},
           );
 
           expect(
-            redacted?['business_marker'],
+            redacted['business_marker'],
             contains('<GLOBAL_RIVERPOD>'),
           );
           expect(
-            redacted?['business_marker'],
+            redacted['business_marker'],
             isNot(contains('riverpod-secret')),
           );
         });
@@ -1199,7 +1196,7 @@ void main() {
 
         test('additionalData helper bounds active and opt-out strings', () {
           final payload = List<String>.filled(2 * 1024 * 1024, 'a').join();
-          final redacted = ISpectRiverpodSettings.compact.redactAdditionalData(
+          final redacted = ISpectRiverpodSettings.compact.prepareAdditionalData(
             <String, dynamic>{
               'payload': payload,
               'prebounded':
@@ -1208,14 +1205,14 @@ void main() {
           );
           final unredacted = const ISpectRiverpodSettings(
             enableRedaction: false,
-          ).redactAdditionalData(
+          ).prepareAdditionalData(
             <String, dynamic>{'payload': payload},
           );
 
-          expect(redacted?['payload'], LogExportOutput.truncatedMarker);
-          expect(redacted?['prebounded'], LogExportOutput.truncatedMarker);
+          expect(redacted['payload'], LogExportOutput.truncatedMarker);
+          expect(redacted['prebounded'], LogExportOutput.truncatedMarker);
           expect(unredacted, isNotNull);
-          expect(unredacted!['payload'], startsWith('a'));
+          expect(unredacted['payload'], startsWith('a'));
           expect(
             unredacted['payload'],
             endsWith(LogExportOutput.truncatedMarker),
@@ -1229,11 +1226,11 @@ void main() {
         test('additionalData helper bounds custom redactor expansion', () {
           final result = ISpectRiverpodSettings(
             redactor: _ExpandingRedactor(),
-          ).redactAdditionalData(
+          ).prepareAdditionalData(
             <String, dynamic>{'label': 'visible'},
           );
 
-          expect(result?['expansion'], LogExportOutput.truncatedMarker);
+          expect(result['expansion'], LogExportOutput.truncatedMarker);
           expect(
             LogExportOutput.utf8Length(jsonEncode(result)),
             lessThanOrEqualTo(LogExportOutput.maxPreparedValueBytes),
@@ -1243,7 +1240,7 @@ void main() {
         test('additionalData helper never formats hostile keys or values', () {
           final hostileValue = _HostilePayload();
           final valueResult =
-              ISpectRiverpodSettings.compact.redactAdditionalData(
+              ISpectRiverpodSettings.compact.prepareAdditionalData(
             <String, dynamic>{'payload': hostileValue},
           );
           final hostileKey = _HostilePayload();
@@ -1251,16 +1248,16 @@ void main() {
             hostileKey: 'visible',
           }.cast<String, dynamic>();
           final keyResult =
-              ISpectRiverpodSettings.compact.redactAdditionalData(hostileMap);
+              ISpectRiverpodSettings.compact.prepareAdditionalData(hostileMap);
           final redactorKey = _HostilePayload();
           final redactorValue = _HostilePayload();
           final redactorResult = ISpectRiverpodSettings(
             redactor: _HostileMapRedactor(redactorKey, redactorValue),
-          ).redactAdditionalData(
+          ).prepareAdditionalData(
             <String, dynamic>{'label': 'visible'},
           );
 
-          expect(valueResult?['payload'], isA<String>());
+          expect(valueResult['payload'], isA<String>());
           expect(hostileValue.toJsonCalls, 0);
           expect(hostileValue.toStringCalls, 0);
           expect(hostileKey.toJsonCalls, 0);
@@ -1727,4 +1724,15 @@ void main() {
     },
     skip: !kISpectEnabled,
   );
+}
+
+extension on ISpectRiverpodSettings {
+  Map<String, dynamic> prepareAdditionalData(Map<String, dynamic> data) =>
+      StateTracePreparer.prepareAdditionalData(
+        data,
+        enableRedaction: isRedactionActive,
+        redactor: redactor,
+        captureMode: captureMode,
+        resourceLimits: resourceLimits ?? DiagnosticResourceLimits.balanced,
+      );
 }

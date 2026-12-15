@@ -133,43 +133,6 @@ class ISpectBlocSettings {
   /// Whether redaction is active for this configuration.
   bool get isRedactionActive => enableRedaction && ISpectRedaction.enabled;
 
-  /// Applies redaction to an additionalData map if redaction is active.
-  ///
-  /// Returns a bounded copy using [captureMode]. When redaction is disabled,
-  /// values remain unmasked but still cannot bypass outbound byte and
-  /// traversal limits. A redaction failure returns an empty map.
-  @Deprecated(
-    'Use StateTracePreparer.prepareAdditionalData, which the observer already '
-    'applies. Will be removed in 8.0.0.',
-  )
-  Map<String, dynamic>? redactAdditionalData(
-    Map<String, dynamic>? data,
-  ) {
-    if (data == null) return null;
-    return StateTracePreparer.prepareAdditionalData(
-      data,
-      enableRedaction: isRedactionActive,
-      redactor: redactor,
-      captureMode: captureMode,
-      resourceLimits: resourceLimits ?? DiagnosticResourceLimits.balanced,
-    );
-  }
-
-  /// Formats an event payload for display based on [printEventFullData].
-  ///
-  /// Returns the full object when verbose, otherwise its type label.
-  @Deprecated(
-    'The observer formats events from printEventFullData itself. '
-    'Will be removed in 8.0.0.',
-  )
-  Object formatEvent(Object? event) => printEventFullData
-      ? (event ?? 'null')
-      : safeValueTypeLabel(
-          event,
-          captureMode: captureMode,
-          resourceLimits: resourceLimits ?? DiagnosticResourceLimits.balanced,
-        );
-
   /// Formats a state payload for display based on [printStateFullData].
   ///
   /// Returns the full object when verbose, otherwise its type label.
