@@ -1,4 +1,3 @@
-// ignore_for_file: deprecated_member_use_from_same_package
 import 'package:ispectify/ispectify.dart';
 
 /// WebSocket-specific defaults layered on [NetworkInterceptorDefaults].
@@ -15,10 +14,6 @@ abstract final class ISpectWSInterceptorDefaults {
 /// Extends [BaseNetworkInterceptorSettings] to reuse shared fields
 /// (`enabled`, `enableRedaction`, pens, print toggles) while providing
 /// WS-specific convenience aliases (`printSentData`, `sentPen`, etc.).
-///
-/// **v5.0 breaking change:** Filter function signatures changed from
-/// typed log subclasses to `ISpectLogData`. Filters now receive the
-/// actual log data instead of `null`.
 class ISpectWSInterceptorSettings extends BaseNetworkInterceptorSettings {
   const ISpectWSInterceptorSettings({
     super.enabled,
@@ -38,12 +33,6 @@ class ISpectWSInterceptorSettings extends BaseNetworkInterceptorSettings {
     AnsiPen? sentPen,
     AnsiPen? receivedPen,
     super.errorPen,
-    @Deprecated('Use sentChain instead. Will be removed in 8.0.0.')
-    this.sentFilter,
-    @Deprecated('Use receivedChain instead. Will be removed in 8.0.0.')
-    this.receivedFilter,
-    @Deprecated('Use errorChain instead. Will be removed in 8.0.0.')
-    this.errorFilter,
     this.sentChain,
     this.receivedChain,
     this.errorChain,
@@ -58,25 +47,13 @@ class ISpectWSInterceptorSettings extends BaseNetworkInterceptorSettings {
           responsePen: receivedPen,
         );
 
-  /// Filter for sent messages. Return `false` to suppress logging.
-  @Deprecated('Use sentChain instead. Will be removed in 8.0.0.')
-  final bool Function(ISpectLogData data)? sentFilter;
-
-  /// Filter for received messages. Return `false` to suppress logging.
-  @Deprecated('Use receivedChain instead. Will be removed in 8.0.0.')
-  final bool Function(ISpectLogData data)? receivedFilter;
-
-  /// Filter for error events. Return `false` to suppress logging.
-  @Deprecated('Use errorChain instead. Will be removed in 8.0.0.')
-  final bool Function(ISpectLogData data)? errorFilter;
-
-  /// Filter chain for sent messages. Takes priority over [sentFilter].
+  /// Filter chain for sent messages.
   final NetworkFilterChain<ISpectLogData>? sentChain;
 
-  /// Filter chain for received messages. Takes priority over [receivedFilter].
+  /// Filter chain for received messages.
   final NetworkFilterChain<ISpectLogData>? receivedChain;
 
-  /// Filter chain for errors. Takes priority over [errorFilter].
+  /// Filter chain for errors.
   final NetworkFilterChain<ISpectLogData>? errorChain;
 
   /// Whether raw client connection-state details are retained.
@@ -85,22 +62,16 @@ class ISpectWSInterceptorSettings extends BaseNetworkInterceptorSettings {
   final bool printStateData;
 
   /// Returns `true` when the sent message should be logged.
-  bool shouldProcessSent(ISpectLogData value) {
-    if (sentChain != null) return sentChain!.apply(value);
-    return sentFilter?.call(value) ?? true;
-  }
+  bool shouldProcessSent(ISpectLogData value) =>
+      sentChain?.apply(value) ?? true;
 
   /// Returns `true` when the received message should be logged.
-  bool shouldProcessReceived(ISpectLogData value) {
-    if (receivedChain != null) return receivedChain!.apply(value);
-    return receivedFilter?.call(value) ?? true;
-  }
+  bool shouldProcessReceived(ISpectLogData value) =>
+      receivedChain?.apply(value) ?? true;
 
   /// Returns `true` when the error should be logged.
-  bool shouldProcessError(ISpectLogData value) {
-    if (errorChain != null) return errorChain!.apply(value);
-    return errorFilter?.call(value) ?? true;
-  }
+  bool shouldProcessError(ISpectLogData value) =>
+      errorChain?.apply(value) ?? true;
 
   bool get printSentData => printRequestData;
 
@@ -160,12 +131,6 @@ class ISpectWSInterceptorSettings extends BaseNetworkInterceptorSettings {
     // Accepted for interface compatibility; has no effect on WS.
     // ignore: avoid_unused_constructor_parameters
     bool? printErrorHeaders,
-    @Deprecated('Use sentChain instead. Will be removed in 8.0.0.')
-    bool Function(ISpectLogData data)? sentFilter,
-    @Deprecated('Use receivedChain instead. Will be removed in 8.0.0.')
-    bool Function(ISpectLogData data)? receivedFilter,
-    @Deprecated('Use errorChain instead. Will be removed in 8.0.0.')
-    bool Function(ISpectLogData data)? errorFilter,
     NetworkFilterChain<ISpectLogData>? sentChain,
     NetworkFilterChain<ISpectLogData>? receivedChain,
     NetworkFilterChain<ISpectLogData>? errorChain,
@@ -196,9 +161,6 @@ class ISpectWSInterceptorSettings extends BaseNetworkInterceptorSettings {
         sentPen: sentPen ?? requestPen ?? this.sentPen,
         receivedPen: receivedPen ?? responsePen ?? this.receivedPen,
         errorPen: errorPen ?? this.errorPen,
-        sentFilter: sentFilter ?? this.sentFilter,
-        receivedFilter: receivedFilter ?? this.receivedFilter,
-        errorFilter: errorFilter ?? this.errorFilter,
         sentChain: sentChain ?? this.sentChain,
         receivedChain: receivedChain ?? this.receivedChain,
         errorChain: errorChain ?? this.errorChain,

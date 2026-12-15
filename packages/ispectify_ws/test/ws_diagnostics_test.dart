@@ -274,15 +274,15 @@ void main() {
 
     setUp(() => logger = ISpectLogger());
 
-    test('sentFilter receives the actual log data and can suppress', () {
+    test('sentChain receives the actual log data and can suppress', () {
       ISpectLogData? captured;
       WsDiagnostics(
         logger: logger,
         settings: ISpectWSInterceptorSettings(
-          sentFilter: (log) {
+          sentChain: NetworkFilterChain<ISpectLogData>.fromPredicate((log) {
             captured = log;
             return false;
-          },
+          }),
         ),
       ).onSent({'k': 'v'});
 
@@ -294,10 +294,13 @@ void main() {
       );
     });
 
-    test('receivedFilter can suppress received frames', () {
+    test('receivedChain can suppress received frames', () {
       WsDiagnostics(
         logger: logger,
-        settings: ISpectWSInterceptorSettings(receivedFilter: (_) => false),
+        settings: ISpectWSInterceptorSettings(
+          receivedChain:
+              NetworkFilterChain<ISpectLogData>.fromPredicate((_) => false),
+        ),
       ).onReceived({'k': 'v'});
 
       expect(
@@ -312,10 +315,10 @@ void main() {
       WsDiagnostics(
         logger: logger,
         settings: ISpectWSInterceptorSettings(
-          sentFilter: (_) {
+          sentChain: NetworkFilterChain<ISpectLogData>.fromPredicate((_) {
             logger.disable();
             return true;
-          },
+          }),
         ),
       ).onSent(payload);
 
@@ -323,10 +326,13 @@ void main() {
       expect(logger.history, isEmpty);
     });
 
-    test('errorFilter can suppress connection errors', () {
+    test('errorChain can suppress connection errors', () {
       WsDiagnostics(
         logger: logger,
-        settings: ISpectWSInterceptorSettings(errorFilter: (_) => false),
+        settings: ISpectWSInterceptorSettings(
+          errorChain:
+              NetworkFilterChain<ISpectLogData>.fromPredicate((_) => false),
+        ),
       ).onError(Exception('boom'), StackTrace.current);
 
       expect(logger.history, isEmpty);
@@ -339,10 +345,10 @@ void main() {
         logger: logger,
         redactor: redactor,
         settings: ISpectWSInterceptorSettings(
-          errorFilter: (_) {
+          errorChain: NetworkFilterChain<ISpectLogData>.fromPredicate((_) {
             logger.disable();
             return true;
-          },
+          }),
         ),
       ).onError('FILTER-ERROR-PAYLOAD', StackTrace.empty);
 

@@ -1,4 +1,3 @@
-// ignore_for_file: deprecated_member_use_from_same_package
 import 'package:dio/dio.dart';
 import 'package:ispectify/ispectify.dart';
 import 'package:ispectify_dio/ispectify_dio.dart';
@@ -28,25 +27,29 @@ void main() {
         updatedSettings.requestPen,
         isNot(same(originalSettings.requestPen)),
       );
-      expect(updatedSettings.responseFilter, isNull);
+      expect(updatedSettings.responseChain, isNull);
     });
 
-    test('requestFilter should return true for allowed paths', () {
+    test('requestChain logs only allowed paths', () {
       final settings = ISpectDioInterceptorSettings(
-        requestFilter: (requestOptions) => requestOptions.path == '/allowed',
+        requestChain: NetworkFilterChain<RequestOptions>.fromPredicate(
+          (requestOptions) => requestOptions.path == '/allowed',
+        ),
       );
       final allowedRequestOptions =
           RequestOptions(path: '/allowed', method: 'GET');
       final disallowedRequestOptions =
           RequestOptions(path: '/disallowed', method: 'GET');
 
-      expect(settings.requestFilter!(allowedRequestOptions), equals(true));
-      expect(settings.requestFilter!(disallowedRequestOptions), equals(false));
+      expect(settings.shouldProcessRequest(allowedRequestOptions), isTrue);
+      expect(settings.shouldProcessRequest(disallowedRequestOptions), isFalse);
     });
 
-    test('responseFilter should return true for successful responses', () {
+    test('responseChain logs only successful responses', () {
       final settings = ISpectDioInterceptorSettings(
-        responseFilter: (response) => response.statusCode == 200,
+        responseChain: NetworkFilterChain<Response<dynamic>>.fromPredicate(
+          (response) => response.statusCode == 200,
+        ),
       );
       final successfulResponse = Response<dynamic>(
         requestOptions: RequestOptions(path: '/test'),
@@ -57,13 +60,15 @@ void main() {
         statusCode: 404,
       );
 
-      expect(settings.responseFilter!(successfulResponse), equals(true));
-      expect(settings.responseFilter!(unsuccessfulResponse), equals(false));
+      expect(settings.shouldProcessResponse(successfulResponse), isTrue);
+      expect(settings.shouldProcessResponse(unsuccessfulResponse), isFalse);
     });
 
-    test('errorFilter should return true for cancelled responses', () {
+    test('errorChain logs only cancelled requests', () {
       final settings = ISpectDioInterceptorSettings(
-        errorFilter: (err) => err.type == DioExceptionType.cancel,
+        errorChain: NetworkFilterChain<DioException>.fromPredicate(
+          (err) => err.type == DioExceptionType.cancel,
+        ),
       );
       final cancelledResponse = DioException(
         requestOptions: RequestOptions(path: '/test'),
@@ -74,8 +79,8 @@ void main() {
         type: DioExceptionType.sendTimeout,
       );
 
-      expect(settings.errorFilter!(cancelledResponse), equals(true));
-      expect(settings.errorFilter!(timeoutResponse), equals(false));
+      expect(settings.shouldProcessError(cancelledResponse), isTrue);
+      expect(settings.shouldProcessError(timeoutResponse), isFalse);
     });
 
     test('copyWith preserves enabled flag when changing other settings', () {

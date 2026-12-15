@@ -1,4 +1,3 @@
-// ignore_for_file: deprecated_member_use_from_same_package
 import 'package:http_interceptor/http_interceptor.dart';
 import 'package:ispectify/ispectify.dart';
 
@@ -22,40 +21,19 @@ class ISpectHttpInterceptorSettings extends BaseNetworkInterceptorSettings {
     super.requestPen,
     super.responsePen,
     super.errorPen,
-    @Deprecated('Use requestChain instead. Will be removed in 8.0.0.')
-    this.requestFilter,
-    @Deprecated('Use responseChain instead. Will be removed in 8.0.0.')
-    this.responseFilter,
-    @Deprecated('Use errorChain instead. Will be removed in 8.0.0.')
-    this.errorFilter,
     this.requestChain,
     this.responseChain,
     this.errorChain,
     this.responseDataConverter,
   });
 
-  /// For request filtering.
-  /// You can add your custom logic to log only specific HTTP requests.
-  @Deprecated('Use requestChain instead. Will be removed in 8.0.0.')
-  final bool Function(BaseRequest request)? requestFilter;
-
-  /// For response filtering.
-  /// You can add your custom logic to log only specific HTTP responses.
-  @Deprecated('Use responseChain instead. Will be removed in 8.0.0.')
-  final bool Function(BaseResponse response)? responseFilter;
-
-  /// For error filtering.
-  /// You can add your custom logic to log only specific HTTP errors.
-  @Deprecated('Use errorChain instead. Will be removed in 8.0.0.')
-  final bool Function(BaseResponse response)? errorFilter;
-
-  /// Filter chain for requests. Takes priority over [requestFilter].
+  /// Filter chain for requests.
   final NetworkFilterChain<BaseRequest>? requestChain;
 
-  /// Filter chain for responses. Takes priority over [responseFilter].
+  /// Filter chain for responses.
   final NetworkFilterChain<BaseResponse>? responseChain;
 
-  /// Filter chain for errors. Takes priority over [errorFilter].
+  /// Filter chain for errors.
   final NetworkFilterChain<BaseResponse>? errorChain;
 
   /// Renders response bodies ISpect cannot read on its own, for successful
@@ -65,22 +43,16 @@ class ISpectHttpInterceptorSettings extends BaseNetworkInterceptorSettings {
   final ISpectResponseDataConverter<Response>? responseDataConverter;
 
   /// Returns `true` when the request should be logged.
-  bool shouldProcessRequest(BaseRequest value) {
-    if (requestChain != null) return requestChain!.apply(value);
-    return requestFilter?.call(value) ?? true;
-  }
+  bool shouldProcessRequest(BaseRequest value) =>
+      requestChain?.apply(value) ?? true;
 
   /// Returns `true` when the response should be logged.
-  bool shouldProcessResponse(BaseResponse value) {
-    if (responseChain != null) return responseChain!.apply(value);
-    return responseFilter?.call(value) ?? true;
-  }
+  bool shouldProcessResponse(BaseResponse value) =>
+      responseChain?.apply(value) ?? true;
 
   /// Returns `true` when the error should be logged.
-  bool shouldProcessError(BaseResponse value) {
-    if (errorChain != null) return errorChain!.apply(value);
-    return errorFilter?.call(value) ?? true;
-  }
+  bool shouldProcessError(BaseResponse value) =>
+      errorChain?.apply(value) ?? true;
 
   @override
   ISpectHttpInterceptorSettings copyWith({
@@ -102,12 +74,6 @@ class ISpectHttpInterceptorSettings extends BaseNetworkInterceptorSettings {
     AnsiPen? requestPen,
     AnsiPen? responsePen,
     AnsiPen? errorPen,
-    @Deprecated('Use requestChain instead. Will be removed in 8.0.0.')
-    bool Function(BaseRequest request)? requestFilter,
-    @Deprecated('Use responseChain instead. Will be removed in 8.0.0.')
-    bool Function(BaseResponse response)? responseFilter,
-    @Deprecated('Use errorChain instead. Will be removed in 8.0.0.')
-    bool Function(BaseResponse response)? errorFilter,
     NetworkFilterChain<BaseRequest>? requestChain,
     NetworkFilterChain<BaseResponse>? responseChain,
     NetworkFilterChain<BaseResponse>? errorChain,
@@ -133,9 +99,6 @@ class ISpectHttpInterceptorSettings extends BaseNetworkInterceptorSettings {
         requestPen: requestPen ?? this.requestPen,
         responsePen: responsePen ?? this.responsePen,
         errorPen: errorPen ?? this.errorPen,
-        requestFilter: requestFilter ?? this.requestFilter,
-        responseFilter: responseFilter ?? this.responseFilter,
-        errorFilter: errorFilter ?? this.errorFilter,
         requestChain: requestChain ?? this.requestChain,
         responseChain: responseChain ?? this.responseChain,
         errorChain: errorChain ?? this.errorChain,

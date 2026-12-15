@@ -1,4 +1,3 @@
-// ignore_for_file: deprecated_member_use_from_same_package
 import 'package:http_interceptor/http_interceptor.dart';
 import 'package:ispectify/ispectify.dart';
 import 'package:ispectify_http/ispectify_http.dart';
@@ -28,7 +27,7 @@ void main() {
         updatedSettings.requestPen,
         isNot(same(originalSettings.requestPen)),
       );
-      expect(updatedSettings.responseFilter, isNull);
+      expect(updatedSettings.responseChain, isNull);
     });
 
     test('copyWith preserves enabled flag when changing other settings', () {
@@ -55,39 +54,45 @@ void main() {
       expect(updatedEnabledSettings.printRequestData, equals(false));
     });
 
-    test('requestFilter should return true for allowed paths', () {
+    test('requestChain logs only allowed paths', () {
       final settings = ISpectHttpInterceptorSettings(
-        requestFilter: (request) => request.url.path == '/allowed',
+        requestChain: NetworkFilterChain<BaseRequest>.fromPredicate(
+          (request) => request.url.path == '/allowed',
+        ),
       );
       final allowedRequest =
           Request('GET', Uri.parse('https://example.com/allowed'));
       final disallowedRequest =
           Request('GET', Uri.parse('https://example.com/disallowed'));
 
-      expect(settings.requestFilter!(allowedRequest), equals(true));
-      expect(settings.requestFilter!(disallowedRequest), equals(false));
+      expect(settings.shouldProcessRequest(allowedRequest), isTrue);
+      expect(settings.shouldProcessRequest(disallowedRequest), isFalse);
     });
 
-    test('responseFilter should return true for successful responses', () {
+    test('responseChain logs only successful responses', () {
       final settings = ISpectHttpInterceptorSettings(
-        responseFilter: (response) => response.statusCode == 200,
+        responseChain: NetworkFilterChain<BaseResponse>.fromPredicate(
+          (response) => response.statusCode == 200,
+        ),
       );
       final successfulResponse = Response('OK', 200);
       final unsuccessfulResponse = Response('Not Found', 404);
 
-      expect(settings.responseFilter!(successfulResponse), equals(true));
-      expect(settings.responseFilter!(unsuccessfulResponse), equals(false));
+      expect(settings.shouldProcessResponse(successfulResponse), isTrue);
+      expect(settings.shouldProcessResponse(unsuccessfulResponse), isFalse);
     });
 
-    test('errorFilter should return true for error responses', () {
+    test('errorChain logs only server errors', () {
       final settings = ISpectHttpInterceptorSettings(
-        errorFilter: (response) => response.statusCode == 500,
+        errorChain: NetworkFilterChain<BaseResponse>.fromPredicate(
+          (response) => response.statusCode == 500,
+        ),
       );
       final errorResponse = Response('Internal Server Error', 500);
       final clientErrorResponse = Response('Bad Request', 400);
 
-      expect(settings.errorFilter!(errorResponse), equals(true));
-      expect(settings.errorFilter!(clientErrorResponse), equals(false));
+      expect(settings.shouldProcessError(errorResponse), isTrue);
+      expect(settings.shouldProcessError(clientErrorResponse), isFalse);
     });
 
     test('copyWith preserves and replaces adapter resource limits', () {

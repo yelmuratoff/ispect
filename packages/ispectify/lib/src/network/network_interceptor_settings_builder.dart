@@ -1,6 +1,6 @@
 import 'package:ispectify/ispectify.dart';
 
-// ignore_for_file: avoid_returning_this, deprecated_member_use_from_same_package
+// ignore_for_file: avoid_returning_this
 
 /// Base builder for network interceptor settings.
 ///
@@ -57,13 +57,6 @@ abstract class BaseNetworkInterceptorSettingsBuilder<
   AnsiPen? requestPen;
   AnsiPen? responsePen;
   AnsiPen? errorPen;
-
-  @Deprecated('Use requestChain instead. Will be removed in 8.0.0.')
-  bool Function(TReq)? requestFilter;
-  @Deprecated('Use responseChain instead. Will be removed in 8.0.0.')
-  bool Function(TRes)? responseFilter;
-  @Deprecated('Use errorChain instead. Will be removed in 8.0.0.')
-  bool Function(TErr)? errorFilter;
 
   NetworkFilterChain<TReq>? requestChain;
   NetworkFilterChain<TRes>? responseChain;
@@ -313,29 +306,6 @@ abstract class BaseNetworkInterceptorSettingsBuilder<
   /// Sets custom color for error logs.
   B withErrorPen(AnsiPen pen) {
     errorPen = pen;
-    return _self;
-  }
-
-  // Filters (legacy - prefer filter chains)
-
-  /// Sets a custom request filter callback.
-  @Deprecated('Use withRequestChain instead. Will be removed in 8.0.0.')
-  B withRequestFilter(bool Function(TReq) filter) {
-    requestFilter = filter;
-    return _self;
-  }
-
-  /// Sets a custom response filter callback.
-  @Deprecated('Use withResponseChain instead. Will be removed in 8.0.0.')
-  B withResponseFilter(bool Function(TRes) filter) {
-    responseFilter = filter;
-    return _self;
-  }
-
-  /// Sets a custom error filter callback.
-  @Deprecated('Use withErrorChain instead. Will be removed in 8.0.0.')
-  B withErrorFilter(bool Function(TErr) filter) {
-    errorFilter = filter;
     return _self;
   }
 
