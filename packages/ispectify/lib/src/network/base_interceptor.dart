@@ -25,13 +25,4 @@ mixin BaseNetworkInterceptor
     on NetworkLoggerMixin, NetworkRedactionMixin, NetworkConfigurationMixin {
   /// Alias for [NetworkRedactionMixin.noRedactConfig].
   static const noRedactConfig = NetworkRedactionMixin.noRedactConfig;
-
-  /// Alias for [NetworkLoggerMixin.asStringMap].
-  @Deprecated(
-    'Use NetworkPayloadSanitizer.toStringKeyMap, which also bounds the copy. '
-    'Will be removed in 8.0.0.',
-  )
-  static Map<String, dynamic>? asStringMap(Object? value) =>
-      // ignore: deprecated_member_use_from_same_package
-      NetworkLoggerMixin.asStringMap(value);
 }

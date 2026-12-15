@@ -1,11 +1,8 @@
-// ignore_for_file: avoid_returning_this, deprecated_member_use, deprecated_member_use_from_same_package
+// ignore_for_file: avoid_returning_this
 import 'package:ispectify/ispectify.dart';
 import 'package:ispectify_ws/ispectify_ws.dart';
 
 /// Builder for [ISpectWSInterceptorSettings] providing fluent API.
-///
-/// Provides WS-specific aliases: [withSentFilter] / [withReceivedFilter]
-/// map to the base [withRequestFilter] / [withResponseFilter] methods.
 class ISpectWSInterceptorSettingsBuilder
     extends BaseNetworkInterceptorSettingsBuilder<
         ISpectWSInterceptorSettingsBuilder,
@@ -55,20 +52,6 @@ class ISpectWSInterceptorSettingsBuilder
     return this;
   }
 
-  /// Alias for [withRequestFilter] using WS naming convention.
-  @Deprecated('Use withSentChain instead. Will be removed in 8.0.0.')
-  ISpectWSInterceptorSettingsBuilder withSentFilter(
-    bool Function(ISpectLogData data) filter,
-  ) =>
-      withRequestFilter(filter);
-
-  /// Alias for [withResponseFilter] using WS naming convention.
-  @Deprecated('Use withReceivedChain instead. Will be removed in 8.0.0.')
-  ISpectWSInterceptorSettingsBuilder withReceivedFilter(
-    bool Function(ISpectLogData data) filter,
-  ) =>
-      withResponseFilter(filter);
-
   /// Sets a [NetworkFilterChain] for sent message filtering (WS alias).
   ISpectWSInterceptorSettingsBuilder withSentChain(
     NetworkFilterChain<ISpectLogData> chain,
@@ -100,9 +83,6 @@ class ISpectWSInterceptorSettingsBuilder
         sentPen: requestPen,
         receivedPen: responsePen,
         errorPen: errorPen,
-        sentFilter: requestFilter,
-        receivedFilter: responseFilter,
-        errorFilter: errorFilter,
         sentChain: requestChain,
         receivedChain: responseChain,
         errorChain: errorChain,

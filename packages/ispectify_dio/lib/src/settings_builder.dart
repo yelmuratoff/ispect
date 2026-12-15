@@ -1,4 +1,4 @@
-// ignore_for_file: avoid_returning_this, deprecated_member_use, deprecated_member_use_from_same_package
+// ignore_for_file: avoid_returning_this
 import 'package:dio/dio.dart';
 import 'package:ispectify/ispectify.dart';
 import 'package:ispectify_dio/src/settings.dart';
@@ -73,9 +73,6 @@ class ISpectDioInterceptorSettingsBuilder
         requestPen: requestPen,
         responsePen: responsePen,
         errorPen: errorPen,
-        requestFilter: requestFilter,
-        responseFilter: responseFilter,
-        errorFilter: errorFilter,
         requestChain: requestChain,
         responseChain: responseChain,
         errorChain: errorChain,

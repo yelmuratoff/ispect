@@ -13,9 +13,8 @@ class FileViewerPage extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           title,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+          style: Theme.of(context).textTheme.headlineSmall
+              ?.copyWith(fontWeight: FontWeight.bold),
         ),
       ),
       body: const HomeLayout(dropZone: DropZone()),

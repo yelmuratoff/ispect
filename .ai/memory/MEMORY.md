@@ -3,6 +3,7 @@
 - [project_changelog_propagation.md](project_changelog_propagation.md) — Check VERSION is unreleased before changelog edits; propagate with --full-copy (--version appends at file end)
 - [project_colorpicker_synthesized_move.md](project_colorpicker_synthesized_move.md) — Color-picker loupe jerk on touch release = engine synthesized PointerMove; only reproduces on real device, not flutter_test
 - [project_draggable_panel_sibling.md](project_draggable_panel_sibling.md) — draggable_panel is the user's sibling repo; release flow, 3.35 floor, ISpect hides panel via `visible` not hide()/show()
+- [project_deprecation_removal_8_0.md](project_deprecation_removal_8_0.md) — Remove all 8.0.0-targeted deprecations, ship as 8.0.0-dev.7, then stable 8.0.0; per-package commit plan
 - [project_dual_sdk_verification.md](project_dual_sdk_verification.md) — `.fvmrc` pins Flutter for local, CI and ispect_tool; use fvm flutter/dart, not PATH 3.44.2; flutter test needs sandbox off
 - [project_ispect_theme_restyle.md](project_ispect_theme_restyle.md) — Ongoing: restyle all ISpect to owned dark Linear-style theme by default (useHostColors flag); injection architecture + remaining phases
 - [project_readme_sync.md](project_readme_sync.md) — Root README.md mirrors packages/ispect/README.md; keep their sources in sync by default

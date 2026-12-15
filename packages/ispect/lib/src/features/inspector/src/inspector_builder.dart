@@ -28,12 +28,10 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// ## Safe Usage
 ///
-/// Prefer the [ISpectBuilder.wrap] factory - it short-circuits before
-/// constructing the widget when `kISpectEnabled` is `false`, which lets the
-/// Dart compiler tree-shake the ISpect widget tree out of release builds.
-/// The public constructor is kept for backwards compatibility but defers
-/// the disabled-build short-circuit to `build()`, which keeps the state
-/// class reachable from a code-size standpoint.
+/// Create it through the [ISpectBuilder.wrap] factory. It short-circuits
+/// before constructing the widget when `kISpectEnabled` is `false`, which
+/// lets the Dart compiler tree-shake the ISpect widget tree out of release
+/// builds.
 ///
 /// ```dart
 /// MaterialApp(
@@ -51,23 +49,12 @@ import 'package:material_ui/material_ui.dart';
 /// flutter build apk
 /// ```
 class ISpectBuilder extends StatefulWidget {
-  /// Creates an ISpectBuilder that wraps [child] with debugging tools.
-  ///
-  /// Set [isISpectEnabled] to false to hide the panel at runtime (e.g. non-admin users).
-  /// Compile-time gating is handled by [kISpectEnabled] via `--dart-define=ISPECT_ENABLED=true`.
-  @Deprecated(
-    'Use ISpectBuilder.wrap. The wrap factory short-circuits before '
-    'constructing the widget when kISpectEnabled is false, preserving '
-    'tree-shaking in release builds. The constructor will be made private '
-    'in 8.0.0.',
-  )
-  const ISpectBuilder({
+  const ISpectBuilder._({
     required this.child,
     required this.options,
-    this.isISpectEnabled = kISpectEnabled,
+    required this.isISpectEnabled,
     this.theme,
     this.controller,
-    super.key,
   });
 
   /// Wraps [child] with ISpect debugging tools when enabled.
@@ -90,8 +77,7 @@ class ISpectBuilder extends StatefulWidget {
   }) {
     if (!kISpectEnabled) return child;
 
-    // ignore: deprecated_member_use_from_same_package
-    return ISpectBuilder(
+    return ISpectBuilder._(
       options: options,
       theme: theme,
       controller: controller,

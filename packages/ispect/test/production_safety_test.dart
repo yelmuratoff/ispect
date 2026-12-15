@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use_from_same_package
-
 import 'dart:developer' show ServiceExtensionResponse, registerExtension;
 import 'dart:io';
 
@@ -84,7 +82,7 @@ void main() {
       final originalErrorBuilder = ErrorWidget.builder;
       await tester.pumpWidget(
         MaterialApp(
-          home: ISpectBuilder(
+          home: ISpectBuilder.wrap(
             options: ISpectOptions(
               plugins: [plugin],
               initialSettings: const ISpectSettingsState(

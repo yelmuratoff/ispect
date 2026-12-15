@@ -34,10 +34,6 @@ class InspectorController {
     this.decimalPlaces = 2,
     int maxRenderTreeClipboardCharacters = 10000,
     InspectorTheme theme = InspectorTheme.defaults,
-    this.widgetInspectorShortcuts,
-    this.widgetInspectAndCompareShortcuts,
-    this.colorPickerShortcuts,
-    this.zoomShortcuts,
     this.widgetInspectorShortcutActivators,
     this.widgetInspectAndCompareShortcutActivators,
     this.colorPickerShortcutActivators,
@@ -74,25 +70,6 @@ class InspectorController {
   set theme(InspectorTheme value) => themeNotifier.value = value;
 
   static const int maxAllowedRenderTreeClipboardCharacters = 4 * 1024 * 1024;
-
-  /// Deprecated. Use [widgetInspectorShortcutActivators] - it supports
-  /// multi-key chords and the full [ShortcutActivator] API. Will be removed
-  /// in 8.0.0.
-  @Deprecated(
-    'Use widgetInspectorShortcutActivators. Will be removed in 8.0.0.',
-  )
-  final List<LogicalKeyboardKey>? widgetInspectorShortcuts;
-
-  @Deprecated(
-    'Use widgetInspectAndCompareShortcutActivators. Will be removed in 8.0.0.',
-  )
-  final List<LogicalKeyboardKey>? widgetInspectAndCompareShortcuts;
-
-  @Deprecated('Use colorPickerShortcutActivators. Will be removed in 8.0.0.')
-  final List<LogicalKeyboardKey>? colorPickerShortcuts;
-
-  @Deprecated('Use zoomShortcutActivators. Will be removed in 8.0.0.')
-  final List<LogicalKeyboardKey>? zoomShortcuts;
 
   final List<ShortcutActivator>? widgetInspectorShortcutActivators;
   final List<ShortcutActivator>? widgetInspectAndCompareShortcutActivators;
@@ -154,8 +131,6 @@ class InspectorController {
       case InspectorMode.none:
         return const InspectorIdleState();
       case InspectorMode.inspector:
-      // ignore: deprecated_member_use_from_same_package
-      case InspectorMode.inspectAndCompare:
       case InspectorMode.compareSelect:
         return InspectorInspectState(
           selected: currentRenderBoxNotifier.value,
@@ -214,17 +189,9 @@ class InspectorController {
   /// live in `inspector_controller_shortcuts.dart`.
   late final InspectorShortcuts _shortcuts = InspectorShortcuts(
     inspectorActivators: widgetInspectorShortcutActivators,
-    // ignore: deprecated_member_use_from_same_package
-    inspectorLegacyKeys: widgetInspectorShortcuts,
     compareActivators: widgetInspectAndCompareShortcutActivators,
-    // ignore: deprecated_member_use_from_same_package
-    compareLegacyKeys: widgetInspectAndCompareShortcuts,
     colorPickerActivators: colorPickerShortcutActivators,
-    // ignore: deprecated_member_use_from_same_package
-    colorPickerLegacyKeys: colorPickerShortcuts,
     zoomActivators: zoomShortcutActivators,
-    // ignore: deprecated_member_use_from_same_package
-    zoomLegacyKeys: zoomShortcuts,
   );
 
   void dispose() {

@@ -50,8 +50,6 @@ class _InspectorPanelState extends State<InspectorPanel> {
     final mode = controller.modeNotifier.value;
     switch (mode) {
       case InspectorMode.inspector:
-      // ignore: deprecated_member_use_from_same_package
-      case InspectorMode.inspectAndCompare:
         return Icons.format_shapes;
       case InspectorMode.compareSelect:
         return Icons.format_shapes;

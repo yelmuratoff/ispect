@@ -1,4 +1,3 @@
-// ignore_for_file: deprecated_member_use_from_same_package
 import 'package:dio/dio.dart';
 import 'package:ispectify/ispectify.dart';
 
@@ -22,40 +21,19 @@ class ISpectDioInterceptorSettings extends BaseNetworkInterceptorSettings {
     super.requestPen,
     super.responsePen,
     super.errorPen,
-    @Deprecated('Use requestChain instead. Will be removed in 8.0.0.')
-    this.requestFilter,
-    @Deprecated('Use responseChain instead. Will be removed in 8.0.0.')
-    this.responseFilter,
-    @Deprecated('Use errorChain instead. Will be removed in 8.0.0.')
-    this.errorFilter,
     this.requestChain,
     this.responseChain,
     this.errorChain,
     this.responseDataConverter,
   });
 
-  /// For request filtering.
-  /// You can add your custom logic to log only specific HTTP requests.
-  @Deprecated('Use requestChain instead. Will be removed in 8.0.0.')
-  final bool Function(RequestOptions requestOptions)? requestFilter;
-
-  /// For response filtering.
-  /// You can add your custom logic to log only specific HTTP responses.
-  @Deprecated('Use responseChain instead. Will be removed in 8.0.0.')
-  final bool Function(Response<dynamic> response)? responseFilter;
-
-  /// For error filtering.
-  /// You can add your custom logic to log only specific Dio errors.
-  @Deprecated('Use errorChain instead. Will be removed in 8.0.0.')
-  final bool Function(DioException response)? errorFilter;
-
-  /// Filter chain for requests. Takes priority over [requestFilter].
+  /// Filter chain for requests.
   final NetworkFilterChain<RequestOptions>? requestChain;
 
-  /// Filter chain for responses. Takes priority over [responseFilter].
+  /// Filter chain for responses.
   final NetworkFilterChain<Response<dynamic>>? responseChain;
 
-  /// Filter chain for errors. Takes priority over [errorFilter].
+  /// Filter chain for errors.
   final NetworkFilterChain<DioException>? errorChain;
 
   /// Renders response bodies ISpect cannot read on its own, for both
@@ -64,28 +42,16 @@ class ISpectDioInterceptorSettings extends BaseNetworkInterceptorSettings {
   final ISpectResponseDataConverter<Response<dynamic>>? responseDataConverter;
 
   /// Returns `true` when the request should be logged.
-  ///
-  /// [requestChain] takes priority over the legacy [requestFilter].
-  bool shouldProcessRequest(RequestOptions value) {
-    if (requestChain != null) return requestChain!.apply(value);
-    return requestFilter?.call(value) ?? true;
-  }
+  bool shouldProcessRequest(RequestOptions value) =>
+      requestChain?.apply(value) ?? true;
 
   /// Returns `true` when the response should be logged.
-  ///
-  /// [responseChain] takes priority over the legacy [responseFilter].
-  bool shouldProcessResponse(Response<dynamic> value) {
-    if (responseChain != null) return responseChain!.apply(value);
-    return responseFilter?.call(value) ?? true;
-  }
+  bool shouldProcessResponse(Response<dynamic> value) =>
+      responseChain?.apply(value) ?? true;
 
   /// Returns `true` when the error should be logged.
-  ///
-  /// [errorChain] takes priority over the legacy [errorFilter].
-  bool shouldProcessError(DioException value) {
-    if (errorChain != null) return errorChain!.apply(value);
-    return errorFilter?.call(value) ?? true;
-  }
+  bool shouldProcessError(DioException value) =>
+      errorChain?.apply(value) ?? true;
 
   @override
   ISpectDioInterceptorSettings copyWith({
@@ -107,12 +73,6 @@ class ISpectDioInterceptorSettings extends BaseNetworkInterceptorSettings {
     AnsiPen? requestPen,
     AnsiPen? responsePen,
     AnsiPen? errorPen,
-    @Deprecated('Use requestChain instead. Will be removed in 8.0.0.')
-    bool Function(RequestOptions requestOptions)? requestFilter,
-    @Deprecated('Use responseChain instead. Will be removed in 8.0.0.')
-    bool Function(Response<dynamic> response)? responseFilter,
-    @Deprecated('Use errorChain instead. Will be removed in 8.0.0.')
-    bool Function(DioException response)? errorFilter,
     NetworkFilterChain<RequestOptions>? requestChain,
     NetworkFilterChain<Response<dynamic>>? responseChain,
     NetworkFilterChain<DioException>? errorChain,
@@ -138,9 +98,6 @@ class ISpectDioInterceptorSettings extends BaseNetworkInterceptorSettings {
         requestPen: requestPen ?? this.requestPen,
         responsePen: responsePen ?? this.responsePen,
         errorPen: errorPen ?? this.errorPen,
-        requestFilter: requestFilter ?? this.requestFilter,
-        responseFilter: responseFilter ?? this.responseFilter,
-        errorFilter: errorFilter ?? this.errorFilter,
         requestChain: requestChain ?? this.requestChain,
         responseChain: responseChain ?? this.responseChain,
         errorChain: errorChain ?? this.errorChain,

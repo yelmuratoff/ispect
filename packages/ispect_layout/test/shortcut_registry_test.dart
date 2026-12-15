@@ -5,29 +5,13 @@ import 'package:ispect_layout/src/shortcut_registry.dart';
 
 InspectorShortcuts _shortcuts({
   List<ShortcutActivator>? inspector,
-  List<LogicalKeyboardKey>? inspectorLegacy,
-  List<LogicalKeyboardKey>? compareLegacy,
   List<ShortcutActivator>? colorPicker,
-  List<LogicalKeyboardKey>? colorPickerLegacy,
 }) => InspectorShortcuts(
   inspectorActivators: inspector,
-  inspectorLegacyKeys: inspectorLegacy,
   compareActivators: null,
-  compareLegacyKeys: compareLegacy,
   colorPickerActivators: colorPicker,
-  colorPickerLegacyKeys: colorPickerLegacy,
   zoomActivators: null,
-  zoomLegacyKeys: null,
 );
-
-Matcher _nonRepeating(LogicalKeyboardKey trigger) => isA<SingleActivator>()
-    .having((a) => a.trigger, 'trigger', trigger)
-    .having((a) => a.includeRepeats, 'includeRepeats', isFalse)
-    .having(
-      (a) => a.alt || a.control || a.meta || a.shift,
-      'modifiers',
-      isFalse,
-    );
 
 final class _TriggerActivator extends ShortcutActivator {
   const _TriggerActivator(this.keys);
@@ -80,12 +64,9 @@ void main() {
       ]);
     });
 
-    test('explicit activators win over legacy keys', () {
+    test('explicit activators replace the default', () {
       const explicit = SingleActivator(LogicalKeyboardKey.keyI, control: true);
-      final shortcuts = _shortcuts(
-        inspector: const [explicit],
-        inspectorLegacy: const [LogicalKeyboardKey.keyQ],
-      );
+      final shortcuts = _shortcuts(inspector: const [explicit]);
 
       expect(shortcuts.effectiveInspectorActivators, const [explicit]);
     });
@@ -101,42 +82,6 @@ void main() {
         ),
         throwsUnsupportedError,
       );
-    });
-
-    test('legacy hold keys map modifiers to key sets and others to '
-        'non-repeating single activators', () {
-      final shortcuts = _shortcuts(
-        inspectorLegacy: const [
-          LogicalKeyboardKey.altLeft,
-          LogicalKeyboardKey.keyQ,
-        ],
-      );
-
-      final activators = shortcuts.effectiveInspectorActivators;
-      expect(activators.first, isA<LogicalKeySet>());
-      expect(activators.last, _nonRepeating(LogicalKeyboardKey.keyQ));
-    });
-
-    test('legacy compare keys map to non-repeating single activators', () {
-      final shortcuts = _shortcuts(
-        compareLegacy: const [LogicalKeyboardKey.keyQ],
-      );
-
-      expect(shortcuts.effectiveCompareActivators, [
-        _nonRepeating(LogicalKeyboardKey.keyQ),
-      ]);
-    });
-
-    test('legacy compare modifier keys resolve without a SingleActivator', () {
-      final shortcuts = _shortcuts(
-        compareLegacy: const [LogicalKeyboardKey.shiftLeft],
-      );
-
-      final activators = shortcuts.effectiveCompareActivators;
-
-      expect(activators, hasLength(1));
-      expect(activators.single, isNot(isA<SingleActivator>()));
-      expect(activators.single.triggers, [LogicalKeyboardKey.shiftLeft]);
     });
   });
 
@@ -161,11 +106,9 @@ void main() {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.alt);
     });
 
-    testWidgets('a legacy modifier key set matches either side', (
-      tester,
-    ) async {
+    testWidgets('a modifier key set matches either side', (tester) async {
       final shortcuts = _shortcuts(
-        colorPickerLegacy: const [LogicalKeyboardKey.altLeft],
+        colorPicker: [LogicalKeySet(LogicalKeyboardKey.altLeft)],
       );
       final keyboard = HardwareKeyboard.instance;
 
@@ -228,40 +171,6 @@ void main() {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.alt);
 
       expect(accepted, ['colorPicker']);
-    });
-
-    testWidgets('a legacy compare modifier key toggles once per press', (
-      tester,
-    ) async {
-      final shortcuts = _shortcuts(
-        compareLegacy: const [LogicalKeyboardKey.shiftLeft],
-      );
-      final keyboard = HardwareKeyboard.instance;
-      final accepted = <KeyEvent>[];
-      final focusNode = FocusNode();
-      addTearDown(focusNode.dispose);
-
-      await tester.pumpWidget(
-        Focus(
-          focusNode: focusNode,
-          autofocus: true,
-          onKeyEvent: (node, event) {
-            if (shortcuts.acceptsCompare(event, keyboard)) {
-              accepted.add(event);
-            }
-            return KeyEventResult.ignored;
-          },
-          child: const SizedBox(),
-        ),
-      );
-      await tester.pump();
-
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.shiftLeft);
-      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.shiftLeft);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-
-      expect(accepted, [isA<KeyDownEvent>()]);
     });
   });
 }

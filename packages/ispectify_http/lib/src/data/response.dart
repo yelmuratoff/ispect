@@ -7,21 +7,14 @@ import 'package:ispectify/ispectify.dart';
 import 'package:ispectify_http/src/data/request.dart';
 import 'package:ispectify_http/src/utils/multipart_serializer.dart';
 
-const _bodyNotPrepared = _BodyNotPrepared();
-
 class HttpResponseData {
   HttpResponseData({
     required this.response,
     required this.baseResponse,
     required this.requestData,
     required this.multipartRequest,
-    @Deprecated(
-      'The interceptor decodes response.bodyBytes itself; omit this argument. '
-      'Will be removed in 8.0.0.',
-    )
-    Object? preDecodedBody = _bodyNotPrepared,
     this.dataConverter,
-  }) : _preDecodedBody = preDecodedBody;
+  });
 
   final BaseResponse baseResponse;
   final Response? response;
@@ -31,11 +24,6 @@ class HttpResponseData {
   /// Renders [response] bodies ISpect cannot read on its own. A thrown
   /// exception propagates to the interceptor's capture guard.
   final ISpectResponseDataConverter<Response>? dataConverter;
-
-  /// Optional prepared body to avoid repeated bounded byte decoding.
-  /// When provided, [toJson] snapshots this value instead of inspecting
-  /// [response.bodyBytes].
-  final Object? _preDecodedBody;
 
   Map<String, dynamic> toJson({
     bool includeData = true,
@@ -195,18 +183,12 @@ class HttpResponseData {
     }
     try {
       final bytes = response.bodyBytes;
-      final prepared = identical(_preDecodedBody, _bodyNotPrepared)
-          ? _decodeBody(
-              bytes,
-              response.headers,
-              redactionActive: redactionActive,
-              resourceLimits: requestData.resourceLimits,
-            )
-          : _boundPrepared(
-              _preDecodedBody,
-              redactionActive: redactionActive,
-              captureMode: captureMode,
-            );
+      final prepared = _decodeBody(
+        bytes,
+        response.headers,
+        redactionActive: redactionActive,
+        resourceLimits: requestData.resourceLimits,
+      );
       return (body: prepared, bodyBytes: bytes.lengthInBytes);
     } on Object {
       return (
@@ -267,7 +249,3 @@ class HttpResponseData {
 }
 
 typedef _PreparedHttpBody = ({Object? body, int bodyBytes});
-
-final class _BodyNotPrepared {
-  const _BodyNotPrepared();
-}

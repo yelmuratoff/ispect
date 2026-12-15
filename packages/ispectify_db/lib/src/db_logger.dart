@@ -638,11 +638,6 @@ extension ISpectLoggerDb on ISpectLogger {
   Future<T> dbTransaction<T>({
     required Future<T> Function() run,
     String source = dbDefaultSource,
-    @Deprecated(
-      'Ignored by transaction markers; pass meta to the db calls inside run. '
-      'Will be removed in 8.0.0.',
-    )
-    Map<String, Object?>? meta,
     bool? logMarkers,
     ISpectDbConfig config = const ISpectDbConfig(),
   }) async {

@@ -643,59 +643,6 @@ class RedactionService {
       _config.ignoredKeyNamesLower.contains(normalized) ||
       (ignoredKeys?.any((key) => key.toLowerCase() == normalized) ?? false);
 
-  /// Like [redactHeaders], but also returns [RedactionStats] describing
-  /// what was redacted and why.
-  @Deprecated(
-    'Redaction provenance is reported by NetworkPayloadSanitizer. '
-    'Will be removed in 8.0.0.',
-  )
-  HeaderRedactionResult redactHeadersWithStats(
-    Map<String, Object?> headers, {
-    Set<String>? ignoredValues,
-    Set<String>? ignoredKeys,
-    DiagnosticResourceLimits resourceLimits = DiagnosticResourceLimits.balanced,
-  }) {
-    if (!ISpectRedaction.enabled) {
-      return HeaderRedactionResult(headers: headers, stats: RedactionStats());
-    }
-    resourceLimits.validate();
-    final request = RedactionRequest.fromOverrides(ignoredValues, ignoredKeys);
-    final walker = _createWalker(request);
-    final headerAware = walker.redactHeaders(headers);
-    final result = _hardenRedactedHeaders(
-      originalHeaders: headers,
-      headerAware: headerAware,
-      request: request,
-      ignoredValues: ignoredValues,
-      ignoredKeys: ignoredKeys,
-      resourceLimits: resourceLimits,
-      stats: walker.stats,
-    );
-    return HeaderRedactionResult(headers: result, stats: walker.stats);
-  }
-
-  /// Like [redact], but also returns [RedactionStats] describing
-  /// what was redacted and why.
-  @Deprecated(
-    'Redaction provenance is reported by NetworkPayloadSanitizer. '
-    'Will be removed in 8.0.0.',
-  )
-  RedactionResult redactWithStats(
-    Object? data, {
-    String? keyName,
-    Set<String>? ignoredValues,
-    Set<String>? ignoredKeys,
-  }) {
-    if (!ISpectRedaction.enabled) {
-      return RedactionResult(data: data, stats: RedactionStats());
-    }
-    final walker = _createWalker(
-      RedactionRequest.fromOverrides(ignoredValues, ignoredKeys),
-    );
-    final result = walker.redact(data, keyName: keyName);
-    return RedactionResult(data: result, stats: walker.stats);
-  }
-
   RedactionWalker _createWalker(RedactionRequest request) =>
       RedactionWalker(_config, request, _strategy);
 
@@ -794,39 +741,6 @@ class RedactionService {
   String redactUrlsInText(String text) {
     if (!ISpectRedaction.enabled) return text;
     return _urlRedactor.redactUrlsInText(text);
-  }
-
-  // Target redaction (static - Layer 2, trace pipeline)
-
-  /// Redacts URL credentials and query params with sensitive keys in a target
-  /// string.
-  @Deprecated(
-    'Unused by the toolkit; call redactUrl on a configured service instead. '
-    'Will be removed in 8.0.0.',
-  )
-  static String redactTarget(String target, Set<String> redactKeys) {
-    if (!ISpectRedaction.enabled) return target;
-    return RedactionService(sensitiveKeys: redactKeys).redactUrl(target);
-  }
-
-  // Export string redaction (static - Layer 3, export)
-
-  /// Regex-based redaction for export strings. Covers URL credentials,
-  /// authentication schemes, sensitive assignments, query params, and JSON.
-  ///
-  /// URL credentials and authentication scheme tokens carry no key dependency
-  /// and are always scrubbed. Key-based assignments, query parameters, and
-  /// JSON patterns run only when [redactKeys] is non-empty.
-  @Deprecated(
-    'Use redactForExport on a configured RedactionService instead. '
-    'Will be removed in 8.0.0.',
-  )
-  static String redactExportString(String value, Set<String>? redactKeys) {
-    if (!ISpectRedaction.enabled) return value;
-    return ExportStringScrubber.scrub(
-      value,
-      ExportStringScrubber.patternsFor(redactKeys),
-    );
   }
 
   // Lightweight key-based redaction (static)

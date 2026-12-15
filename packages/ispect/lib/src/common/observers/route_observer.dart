@@ -6,19 +6,6 @@ import 'package:ispect/src/common/observers/route_sanitizer.dart';
 import 'package:ispect/src/common/observers/transition.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Extension on `StringBuffer` to conditionally write a line.
-extension StringBufferExtension on StringBuffer {
-  /// Writes `value` to the buffer if [condition] is true.
-  @Deprecated(
-    'Use `if (condition) buffer.writeln(value)` instead. '
-    'Will be removed in 8.0.0.',
-  )
-  // ignore: avoid_positional_boolean_parameters
-  void writelnIf(bool condition, String value) {
-    if (condition) writeln(value);
-  }
-}
-
 /// A custom `NavigatorObserver` for logging navigation events.
 ///
 /// This observer logs page transitions, modals, gestures, and other navigation events.

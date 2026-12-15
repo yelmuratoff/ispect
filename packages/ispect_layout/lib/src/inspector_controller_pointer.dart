@@ -131,24 +131,12 @@ extension InspectorControllerPointer on InspectorController {
     }
 
     if (mode.isInspecting) {
-      // ignore: deprecated_member_use_from_same_package
-      if (mode == InspectorMode.inspectAndCompare) {
-        hoveredRenderBoxNotifier.value = null;
-        final compare = _computeBoxInfoAt(pointerOffset);
-        if (compare?.targetRenderBox !=
-            currentRenderBoxNotifier.value?.targetRenderBox) {
-          comparedRenderBoxNotifier.value = compare;
-        } else {
-          comparedRenderBoxNotifier.value = null;
-        }
+      final hover = _computeBoxInfoAt(pointerOffset);
+      if (hover?.targetRenderBox !=
+          currentRenderBoxNotifier.value?.targetRenderBox) {
+        hoveredRenderBoxNotifier.value = hover;
       } else {
-        final hover = _computeBoxInfoAt(pointerOffset);
-        if (hover?.targetRenderBox !=
-            currentRenderBoxNotifier.value?.targetRenderBox) {
-          hoveredRenderBoxNotifier.value = hover;
-        } else {
-          hoveredRenderBoxNotifier.value = null;
-        }
+        hoveredRenderBoxNotifier.value = null;
       }
     }
   }

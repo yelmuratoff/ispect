@@ -1,4 +1,4 @@
-// ignore_for_file: avoid_dynamic_calls, deprecated_member_use_from_same_package
+// ignore_for_file: avoid_dynamic_calls
 
 import 'dart:convert';
 
@@ -105,7 +105,7 @@ void main() {
       expect(jsonData[NetworkJsonKeys.queryParameters], isEmpty);
     });
 
-    test('response capture mode applies to a prepared typed body', () {
+    test('response capture mode applies to a converted typed body', () {
       final request =
           http.Request('GET', Uri.parse('https://example.com/typed'));
       final response = http.Response('', 200, request: request);
@@ -115,7 +115,7 @@ void main() {
         baseResponse: response,
         requestData: HttpRequestData(request),
         multipartRequest: null,
-        preDecodedBody: body,
+        dataConverter: (_) => body,
       );
 
       final balanced = responseData.toJson(redactionActive: true);

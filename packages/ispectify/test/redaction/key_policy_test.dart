@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use_from_same_package
-
 import 'dart:typed_data';
 
 import 'package:ispectify/ispectify.dart';
@@ -99,9 +97,9 @@ void main() {
 
     test('masks separator-less credential keys with the static export scrub',
         () {
-      final out = RedactionService.redactExportString(
+      final out = ExportStringScrubber.scrub(
         'callback accesstoken=$_secret sig=$_secret page=2',
-        defaultSensitiveKeys,
+        ExportStringScrubber.patternsFor(defaultSensitiveKeys),
       );
 
       expect(out, isNot(contains(_secret)));
@@ -148,9 +146,9 @@ void main() {
         allOf(isNot(contains('sig=abc')), contains('is_sig_valid=1')),
       );
       expect(
-        RedactionService.redactExportString(
+        ExportStringScrubber.scrub(
           'sig=abc x_sig=abc is_sig_valid=yes',
-          defaultSensitiveKeys,
+          ExportStringScrubber.patternsFor(defaultSensitiveKeys),
         ),
         allOf(
           isNot(contains('sig=abc')),
@@ -203,9 +201,9 @@ void main() {
     });
 
     test('keeps metadata assignments visible in the static export scrub', () {
-      final out = RedactionService.redactExportString(
+      final out = ExportStringScrubber.scrub(
         'email_verified=true password=$_secret token_type=Bearer',
-        defaultSensitiveKeys,
+        ExportStringScrubber.patternsFor(defaultSensitiveKeys),
       );
 
       expect(out, contains('token_type=Bearer'));
@@ -286,9 +284,9 @@ void main() {
       expect(out['token_type'], 'bearer');
       expect(out['token_format'], 'JWT');
       expect(
-        RedactionService.redactExportString(
+        ExportStringScrubber.scrub(
           'credential_format=Summer2024 password_set=1234 token_type=Bearer',
-          defaultSensitiveKeys,
+          ExportStringScrubber.patternsFor(defaultSensitiveKeys),
         ),
         allOf(
           isNot(contains('Summer2024')),
@@ -323,13 +321,16 @@ void main() {
       expect(service.redactUrl(url), isNot(contains('hunter2')));
       expect(service.redactForExport(text), isNot(contains('hunter2')));
       expect(
-        RedactionService.redactExportString(text, defaultSensitiveKeys),
+        ExportStringScrubber.scrub(
+          text,
+          ExportStringScrubber.patternsFor(defaultSensitiveKeys),
+        ),
         isNot(contains('hunter2')),
       );
       expect(
-        RedactionService.redactExportString(
+        ExportStringScrubber.scrub(
           'GET $url failed',
-          defaultSensitiveKeys,
+          ExportStringScrubber.patternsFor(defaultSensitiveKeys),
         ),
         isNot(contains('hunter2')),
       );
@@ -349,7 +350,10 @@ void main() {
 
       expect(service.redactForExport(text), text);
       expect(
-        RedactionService.redactExportString(text, defaultSensitiveKeys),
+        ExportStringScrubber.scrub(
+          text,
+          ExportStringScrubber.patternsFor(defaultSensitiveKeys),
+        ),
         text,
       );
       expect(
@@ -445,7 +449,6 @@ void main() {
       );
       expect(context.isSensitiveKey('token_type'), isTrue);
       expect(context.isFullyMaskedKey('password_set'), isTrue);
-      expect(context.isSensitiveKeyLower('password_set'), isTrue);
       expect(
         context.classifyEntry('password_set', true),
         (fullyMasked: false, sensitive: false),

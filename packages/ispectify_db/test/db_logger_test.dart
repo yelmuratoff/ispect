@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use_from_same_package
-
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
@@ -2310,12 +2308,17 @@ dollar-secret$audit$''',
       expect(ISpectDbTxn.currentTransactionId(), isNull);
     });
 
-    test('returns txnId inside transaction zone', () async {
+    test('returns the id of the enclosing dbTransaction', () async {
       String? captured;
-      await ISpectDbTxn.runInTransactionZone('txn-123', () async {
-        captured = ISpectDbTxn.currentTransactionId();
-      });
-      expect(captured, 'txn-123');
+      await logger.dbTransaction(
+        run: () async {
+          captured = ISpectDbTxn.currentTransactionId();
+        },
+      );
+
+      expect(captured, isNotNull);
+      expect(captured, isNotEmpty);
+      expect(ISpectDbTxn.currentTransactionId(), isNull);
     });
   });
 

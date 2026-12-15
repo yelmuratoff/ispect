@@ -2,8 +2,8 @@ import 'dart:collection';
 import 'dart:convert';
 import 'dart:typed_data';
 
-// ignore_for_file: deprecated_member_use_from_same_package
 import 'package:ispectify/ispectify.dart';
+import 'package:ispectify/src/redaction/scrub/export_string_scrubber.dart';
 import 'package:test/test.dart';
 
 class _ThrowingStrategy implements RedactionStrategy {
@@ -481,10 +481,6 @@ void main() {
       expect(redacted, isNotNull);
       expect(identical(redacted, data), isFalse);
       expect(redacted, '[binary 16 bytes]'.codeUnits);
-    });
-
-    test('deprecated kDefaultSensitiveKeys alias still works', () {
-      expect(kDefaultSensitiveKeys, equals(defaultSensitiveKeys));
     });
 
     group('camelCase and whitespace key matching', () {
@@ -1131,27 +1127,27 @@ void main() {
       });
     });
 
-    group('redactExportString', () {
+    group('ExportStringScrubber', () {
       test('scrubs Bearer tokens even when no keys are provided', () {
-        final result = RedactionService.redactExportString(
+        final result = ExportStringScrubber.scrub(
           'Request failed with header Authorization: Bearer secret-jwt-token',
-          null,
+          ExportStringScrubber.patternsFor(null),
         );
         expect(result, isNot(contains('secret-jwt-token')));
       });
 
       test('scrubs URL credentials even when keys are empty', () {
-        final result = RedactionService.redactExportString(
+        final result = ExportStringScrubber.scrub(
           'connect to https://user:pass@db.internal/path',
-          const <String>{},
+          ExportStringScrubber.patternsFor(const <String>{}),
         );
         expect(result, isNot(contains('user:pass')));
       });
 
       test('applies key-based query redaction when keys are provided', () {
-        final result = RedactionService.redactExportString(
+        final result = ExportStringScrubber.scrub(
           'GET /api?token=leaked',
-          const {'token'},
+          ExportStringScrubber.patternsFor(const {'token'}),
         );
         expect(result, isNot(contains('leaked')));
         expect(result, contains('token='));
@@ -1159,9 +1155,9 @@ void main() {
 
       test('scrubs escape-aware JSON string values completely', () {
         const secret = r'prefix\"still-secret\\tail';
-        final result = RedactionService.redactExportString(
+        final result = ExportStringScrubber.scrub(
           '{"token":"$secret","safe":"visible"}',
-          const {'token'},
+          ExportStringScrubber.patternsFor(const {'token'}),
         );
 
         expect(result, isNot(contains('still-secret')));
@@ -1171,9 +1167,9 @@ void main() {
       });
 
       test('scrubs sensitive assignments embedded in prose', () {
-        final result = RedactionService.redactExportString(
+        final result = ExportStringScrubber.scrub(
           'login failed password=hunter2; retry token: "token-secret"',
-          const {'password', 'token'},
+          ExportStringScrubber.patternsFor(const {'password', 'token'}),
         );
 
         expect(result, isNot(contains('hunter2')));
@@ -1188,9 +1184,9 @@ void main() {
             'github_pat_abcdefghijklmnopqrstuvwxyz0123456789';
         const jwt = 'aaaaaaaaaaa.bbbbbbbbbbb.ccccccccccc';
 
-        final result = RedactionService.redactExportString(
+        final result = ExportStringScrubber.scrub(
           'request carried $prefixedToken, $fineGrainedToken, and $jwt',
-          null,
+          ExportStringScrubber.patternsFor(null),
         );
 
         expect(result, isNot(contains(prefixedToken)));
@@ -1212,9 +1208,9 @@ void main() {
           'Mutual',
           'SCRAM-SHA-256',
         ]) {
-          final result = RedactionService.redactExportString(
+          final result = ExportStringScrubber.scrub(
             '$scheme scheme-secret',
-            null,
+            ExportStringScrubber.patternsFor(null),
           );
           expect(result, '$scheme $defaultPlaceholder');
         }
@@ -1223,17 +1219,29 @@ void main() {
       test('preserves diagnostic prose after one authentication token', () {
         const input = 'Bearer auth-secret requestId=visible retry=3';
 
-        final result = RedactionService.redactExportString(input, null);
+        final result = ExportStringScrubber.scrub(
+          input,
+          ExportStringScrubber.patternsFor(null),
+        );
 
         expect(result, 'Bearer $defaultPlaceholder requestId=visible retry=3');
-        expect(RedactionService.redactExportString(result, null), result);
+        expect(
+          ExportStringScrubber.scrub(
+            result,
+            ExportStringScrubber.patternsFor(null),
+          ),
+          result,
+        );
       });
 
       test('scrubs a multi-field Digest challenge', () {
         const input =
             'Digest username="alice", realm="private", nonce="secret" retry=3';
 
-        final result = RedactionService.redactExportString(input, null);
+        final result = ExportStringScrubber.scrub(
+          input,
+          ExportStringScrubber.patternsFor(null),
+        );
 
         expect(result, isNot(contains('alice')));
         expect(result, isNot(contains('private')));
@@ -1243,9 +1251,9 @@ void main() {
 
       test('scrubs spaced Digest and OAuth authentication parameters', () {
         for (final scheme in const ['Digest', 'OAuth']) {
-          final result = RedactionService.redactExportString(
+          final result = ExportStringScrubber.scrub(
             '$scheme username = "alice", nonce = "SPACED_AUTH_SECRET" retry=3',
-            null,
+            ExportStringScrubber.patternsFor(null),
           );
 
           expect(result, '$scheme $defaultPlaceholder retry=3');
@@ -1255,10 +1263,10 @@ void main() {
       test('fails closed for unterminated Digest and OAuth quoted values', () {
         for (final scheme in const ['Digest', 'OAuth']) {
           for (final quote in const ['"', "'"]) {
-            final result = RedactionService.redactExportString(
+            final result = ExportStringScrubber.scrub(
               '$scheme username=$quote'
               'UNFINISHED AUTH SECRET WITH SPACE; requestId=42',
-              null,
+              ExportStringScrubber.patternsFor(null),
             );
 
             expect(result, '$scheme $defaultPlaceholder');
@@ -1272,7 +1280,10 @@ void main() {
       test('scrubs semicolons inside balanced authentication values', () {
         const input = 'Digest opaque="AUTH;SECRET", nonce="N" retry=3';
 
-        final result = RedactionService.redactExportString(input, null);
+        final result = ExportStringScrubber.scrub(
+          input,
+          ExportStringScrubber.patternsFor(null),
+        );
 
         expect(result, 'Digest $defaultPlaceholder retry=3');
         expect(result, isNot(contains('AUTH;SECRET')));
@@ -1283,7 +1294,10 @@ void main() {
         const input = 'OAuth oauth_consumer_key="id", '
             'oauth_token="OAUTH_SECRET", oauth_signature="SIGNATURE" retry=3';
 
-        final result = RedactionService.redactExportString(input, null);
+        final result = ExportStringScrubber.scrub(
+          input,
+          ExportStringScrubber.patternsFor(null),
+        );
 
         expect(result, 'OAuth $defaultPlaceholder retry=3');
       });
@@ -1291,7 +1305,10 @@ void main() {
       test('fails closed for unknown authorization header schemes', () {
         const input = 'Authorization: DPoP FUTURE_SCHEME_SECRET requestId=42';
 
-        final result = RedactionService.redactExportString(input, null);
+        final result = ExportStringScrubber.scrub(
+          input,
+          ExportStringScrubber.patternsFor(null),
+        );
 
         expect(result, 'Authorization: $defaultPlaceholder');
         expect(result, isNot(contains('FUTURE_SCHEME_SECRET')));
@@ -1300,17 +1317,20 @@ void main() {
       test('fails closed for proxy authorization assignments', () {
         const input = 'Proxy-Authorization=ApiKey PROXY_SECRET';
 
-        final result = RedactionService.redactExportString(input, null);
+        final result = ExportStringScrubber.scrub(
+          input,
+          ExportStringScrubber.patternsFor(null),
+        );
 
         expect(result, 'Proxy-Authorization=$defaultPlaceholder');
       });
 
       test('scrubs absolute and file URI paths from diagnostic text', () {
-        final result = RedactionService.redactExportString(
+        final result = ExportStringScrubber.scrub(
           'at file:///Users/alice/project/lib/auth.dart:12:3 '
           'from /home/alice/secrets/config.json '
           r'and C:\Users\alice\secrets.txt',
-          defaultSensitiveKeys,
+          ExportStringScrubber.patternsFor(defaultSensitiveKeys),
         );
 
         expect(result, isNot(contains('alice')));
@@ -1332,10 +1352,19 @@ void main() {
           final quoted = 'route="$path"';
 
           expect(
-            RedactionService.redactExportString(unquoted, null),
+            ExportStringScrubber.scrub(
+              unquoted,
+              ExportStringScrubber.patternsFor(null),
+            ),
             unquoted,
           );
-          expect(RedactionService.redactExportString(quoted, null), quoted);
+          expect(
+            ExportStringScrubber.scrub(
+              quoted,
+              ExportStringScrubber.patternsFor(null),
+            ),
+            quoted,
+          );
           expect(
             RedactionService().redactForExport({'route': path}),
             {'route': path},
@@ -1351,9 +1380,9 @@ void main() {
           '/users/$defaultPlaceholder?tab=1 (Push)',
         );
         expect(
-          RedactionService.redactExportString(
+          ExportStringScrubber.scrub(
             'GET /v1/users/bob.smith@mail.co.uk/orders failed',
-            null,
+            ExportStringScrubber.patternsFor(null),
           ),
           'GET /v1/users/$defaultPlaceholder/orders failed',
         );
@@ -1365,7 +1394,10 @@ void main() {
           '/u/alice@example.com;jsessionid=1',
           '/users/alice%40example.com/profile',
         ]) {
-          final result = RedactionService.redactExportString(text, null);
+          final result = ExportStringScrubber.scrub(
+            text,
+            ExportStringScrubber.patternsFor(null),
+          );
           expect(result, isNot(contains('alice')), reason: text);
           expect(result, contains('/$defaultPlaceholder'), reason: text);
         }
@@ -1374,13 +1406,19 @@ void main() {
       test('keeps density-suffixed asset paths', () {
         const text = 'loaded /assets/images/logo@2x.png';
 
-        expect(RedactionService.redactExportString(text, null), text);
+        expect(
+          ExportStringScrubber.scrub(
+            text,
+            ExportStringScrubber.patternsFor(null),
+          ),
+          text,
+        );
       });
 
       test('keeps URL userinfo hosts out of path segment masking', () {
-        final result = RedactionService.redactExportString(
+        final result = ExportStringScrubber.scrub(
           'GET https://api.example.com/users/42 and ftp://alice@files.example.com/x',
-          null,
+          ExportStringScrubber.patternsFor(null),
         );
 
         expect(result, contains('https://api.example.com/users/42'));
@@ -1401,9 +1439,9 @@ void main() {
           '/private/var/mobile/Containers/Data/Application/ABC/tmp/x',
           '/app/lib/main.dart',
         ]) {
-          final result = RedactionService.redactExportString(
+          final result = ExportStringScrubber.scrub(
             'failed at $path',
-            null,
+            ExportStringScrubber.patternsFor(null),
           );
 
           expect(result, 'failed at $defaultPlaceholder', reason: path);
@@ -1416,9 +1454,9 @@ void main() {
             '''file="file:///home/alice/My Files/token.txt" '''
             r'''windows='C:\Users\Alice Smith\private\secret.txt' safe=visible''';
 
-        final result = RedactionService.redactExportString(
+        final result = ExportStringScrubber.scrub(
           input,
-          defaultSensitiveKeys,
+          ExportStringScrubber.patternsFor(defaultSensitiveKeys),
         );
 
         expect(result, isNot(contains('My Project')));
@@ -1433,7 +1471,10 @@ void main() {
         const input = 'at /Users/Alice Smith/project/customer-secret.dart:12\n'
             r'at \\server\Team Share\private\secret.txt:4';
 
-        final result = RedactionService.redactExportString(input, null);
+        final result = ExportStringScrubber.scrub(
+          input,
+          ExportStringScrubber.patternsFor(null),
+        );
 
         expect(
           result,
@@ -1451,11 +1492,17 @@ void main() {
           r'at C:\Users\request failed\private\secret.txt',
           r'at \\server\before and after\private\secret.txt',
         ]) {
-          final result = RedactionService.redactExportString(input, null);
+          final result = ExportStringScrubber.scrub(
+            input,
+            ExportStringScrubber.patternsFor(null),
+          );
 
           expect(result, 'at $defaultPlaceholder');
           expect(
-            RedactionService.redactExportString(result, null),
+            ExportStringScrubber.scrub(
+              result,
+              ExportStringScrubber.patternsFor(null),
+            ),
             result,
           );
         }
@@ -1465,14 +1512,20 @@ void main() {
         const input =
             'failed at /Users/alice/foo.dart:12:3 because request timed out';
 
-        final result = RedactionService.redactExportString(input, null);
+        final result = ExportStringScrubber.scrub(
+          input,
+          ExportStringScrubber.patternsFor(null),
+        );
 
         expect(
           result,
           'failed at $defaultPlaceholder because request timed out',
         );
         expect(
-          RedactionService.redactExportString(result, null),
+          ExportStringScrubber.scrub(
+            result,
+            ExportStringScrubber.patternsFor(null),
+          ),
           result,
         );
       });
@@ -1481,7 +1534,10 @@ void main() {
         const input =
             'copied from /Users/alice/source.dart:4 and /home/bob/target.dart:8';
 
-        final result = RedactionService.redactExportString(input, null);
+        final result = ExportStringScrubber.scrub(
+          input,
+          ExportStringScrubber.patternsFor(null),
+        );
 
         expect(
           result,
@@ -1493,7 +1549,10 @@ void main() {
         const input =
             r'''path='\\server\Team Share\private\secret.txt' safe=visible''';
 
-        final result = RedactionService.redactExportString(input, null);
+        final result = ExportStringScrubber.scrub(
+          input,
+          ExportStringScrubber.patternsFor(null),
+        );
 
         expect(result, "path='$defaultPlaceholder' safe=visible");
         expect(result, isNot(contains('Team Share')));
@@ -1505,7 +1564,10 @@ void main() {
             "path='file://server/share/Team Secret.txt' safe=visible\n"
             'at file://localhost/C:/Users/Alice Smith/private.txt';
 
-        final result = RedactionService.redactExportString(input, null);
+        final result = ExportStringScrubber.scrub(
+          input,
+          ExportStringScrubber.patternsFor(null),
+        );
 
         expect(
           result,
@@ -1995,9 +2057,9 @@ void main() {
         const input = 'headers[Authorization]=DPoP STATIC_AUTHORIZATION_SECRET '
             'safe=visible';
 
-        final result = RedactionService.redactExportString(
+        final result = ExportStringScrubber.scrub(
           input,
-          defaultSensitiveKeys,
+          ExportStringScrubber.patternsFor(defaultSensitiveKeys),
         );
 
         expect(result, isNot(contains('STATIC_AUTHORIZATION_SECRET')));
@@ -2254,9 +2316,9 @@ void main() {
 
         for (final result in [
           RedactionService().redactForExport(input).toString(),
-          RedactionService.redactExportString(
+          ExportStringScrubber.scrub(
             input,
-            defaultSensitiveKeys,
+            ExportStringScrubber.patternsFor(defaultSensitiveKeys),
           ),
         ]) {
           expect(result, isNot(contains('alice:hunter2')));
@@ -2273,136 +2335,61 @@ void main() {
       });
     });
 
-    group('redactWithStats', () {
-      test('returns stats with key-based redaction count', () {
-        final service = RedactionService();
-        final result = service.redactWithStats({
-          'authorization': 'Bearer secret-token',
-          'username': 'john',
-          'safe_field': 'visible',
-        });
-
-        expect(result.data, isA<Map<String, Object?>>());
-        expect(result.stats.keyBased, 2);
-        expect(result.stats.patternBased, 0);
-        expect(result.stats.total, 2);
-        expect(result.stats.hasRedactions, isTrue);
-      });
-
-      test('returns stats with pattern-based redaction count', () {
-        final service = RedactionService();
-        final result = service.redactWithStats({
-          'data': 'ghp_abc123def456ghi789',
-        });
-
-        expect(result.stats.patternBased, greaterThan(0));
-        expect(result.stats.hasRedactions, isTrue);
-      });
-
-      test('returns zero stats when nothing redacted', () {
-        final service = RedactionService();
-        final result = service.redactWithStats({
-          'name': 'hello',
-          'count': 42,
-        });
-
-        expect(result.stats.total, 0);
-        expect(result.stats.hasRedactions, isFalse);
-      });
-    });
-
-    group('redactHeadersWithStats', () {
-      test('returns stats for header redaction', () {
-        final service = RedactionService();
-        final result = service.redactHeadersWithStats({
-          'Authorization': 'Bearer secret-token',
-          'Content-Type': 'application/json',
-        });
-
-        expect(result.headers['Content-Type'], 'application/json');
-        expect(result.stats.hasRedactions, isTrue);
-        expect(result.stats.keyBased, greaterThan(0));
-      });
-
-      test('scrubs names and arbitrary values on the stats path', () {
-        const rawName = 'sk-STATSHEADERNAMESECRET123456';
-        const valueSecret = 'STATS-ARBITRARY-HEADER-VALUE';
-        final service = RedactionService();
-
-        final result = service.redactHeadersWithStats({
-          rawName: 'password=$valueSecret',
-        });
-
-        expect(result.headers.keys, contains(defaultPlaceholder));
-        expect(result.headers.toString(), isNot(contains(rawName)));
-        expect(result.headers.toString(), isNot(contains(valueSecret)));
-        expect(result.stats.patternBased, greaterThan(0));
-      });
-    });
-
     group('tokenPrefixRegex coverage', () {
       test('detects OpenAI tokens (sk-)', () {
         final service = RedactionService();
-        final result = service.redactWithStats({
-          'data': 'sk-proj-abc123def456ghi789jkl012',
-        });
-        expect(result.stats.hasRedactions, isTrue);
+        const token = 'sk-proj-abc123def456ghi789jkl012';
+        final result = service.redact({'data': token});
+        expect(result.toString(), isNot(contains(token)));
       });
 
       test('detects Anthropic tokens (sk-ant-)', () {
         final service = RedactionService();
-        final result = service.redactWithStats({
-          'data': 'sk-ant-api03-abc123def456',
-        });
-        expect(result.stats.hasRedactions, isTrue);
+        const token = 'sk-ant-api03-abc123def456';
+        final result = service.redact({'data': token});
+        expect(result.toString(), isNot(contains(token)));
       });
 
       test('detects Stripe tokens (sk_live_)', () {
         final service = RedactionService();
-        final result = service.redactWithStats({
-          'data': 'sk_live_abc123def456ghi789',
-        });
-        expect(result.stats.hasRedactions, isTrue);
+        const token = 'sk_live_abc123def456ghi789';
+        final result = service.redact({'data': token});
+        expect(result.toString(), isNot(contains(token)));
       });
 
       test('detects AWS access keys (AKIA)', () {
         final service = RedactionService();
-        final result = service.redactWithStats({
-          'data': 'AKIAIOSFODNN7EXAMPLE',
-        });
-        expect(result.stats.hasRedactions, isTrue);
+        const token = 'AKIAIOSFODNN7EXAMPLE';
+        final result = service.redact({'data': token});
+        expect(result.toString(), isNot(contains(token)));
       });
 
       test('detects GitLab PATs (glpat-)', () {
         final service = RedactionService();
-        final result = service.redactWithStats({
-          'data': 'glpat-xxxxxxxxxxxxxxxxxxxx',
-        });
-        expect(result.stats.hasRedactions, isTrue);
+        const token = 'glpat-xxxxxxxxxxxxxxxxxxxx';
+        final result = service.redact({'data': token});
+        expect(result.toString(), isNot(contains(token)));
       });
 
       test('detects GitHub fine-grained PATs (github_pat_)', () {
         final service = RedactionService();
-        final result = service.redactWithStats({
-          'data': 'github_pat_abcdefghijklmnopqrstuvwxyz0123456789',
-        });
-        expect(result.stats.hasRedactions, isTrue);
+        const token = 'github_pat_abcdefghijklmnopqrstuvwxyz0123456789';
+        final result = service.redact({'data': token});
+        expect(result.toString(), isNot(contains(token)));
       });
 
       test('detects Groq tokens (gsk_)', () {
         final service = RedactionService();
-        final result = service.redactWithStats({
-          'data': 'gsk_abc123def456ghi789jkl',
-        });
-        expect(result.stats.hasRedactions, isTrue);
+        const token = 'gsk_abc123def456ghi789jkl';
+        final result = service.redact({'data': token});
+        expect(result.toString(), isNot(contains(token)));
       });
 
       test('detects npm tokens (npm_)', () {
         final service = RedactionService();
-        final result = service.redactWithStats({
-          'data': 'npm_abc123def456ghi789jkl',
-        });
-        expect(result.stats.hasRedactions, isTrue);
+        const token = 'npm_abc123def456ghi789jkl';
+        final result = service.redact({'data': token});
+        expect(result.toString(), isNot(contains(token)));
       });
     });
   });

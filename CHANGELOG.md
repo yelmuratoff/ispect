@@ -1,5 +1,20 @@
 # Changelog
 
+## 8.0.0-dev.7
+
+### Breaking Changes
+
+The APIs deprecated for removal in 8.0.0 are gone. `docs/DEPRECATIONS.md` lists each one with its replacement.
+
+- **`ISpectBuilder`:** The constructor is private. Wrap the app with `ISpectBuilder.wrap`.
+- **`ispect` aliases and helpers:** `ISpectScopeController.of` is removed in favor of `ISpect.read`, `ISpectLogOptions` in favor of `ISpectErrorHandlerOptions`, and `LogPageController` in favor of `ISpectLogPageController`. `ISpectLocalizations.delegates()` is removed; list the Material, Cupertino and Widgets delegates yourself and add `ISpectLocalizations.delegate()`. Also removed: the `l10n` parameter of `ISpectToaster.showErrorToast`, `showInfoToast` and `showSuccessToast`, `ISpectSettingsState.isAllLogTypesEnabled`, and `StringBuffer.writelnIf`.
+- **Log export:** `LogsJsonService.shareLogsAsJsonFile`, `shareFilteredLogsAsJsonFile` and `saveFilteredLogsToDevice` are removed. Pass the output of `exportToJson` or `formatFilteredContent` to `LogsFileFactory.shareFile` or `saveToDevice`.
+- **Layout inspector:** `InspectorController` no longer takes `widgetInspectorShortcuts`, `widgetInspectAndCompareShortcuts`, `colorPickerShortcuts` or `zoomShortcuts`; use the matching `*ShortcutActivators` lists. `InspectorMode.inspectAndCompare` is removed; call `enterCompareMode()`.
+- **Network filters:** The per-callback `requestFilter`, `responseFilter` and `errorFilter` settings (`sentFilter` and `receivedFilter` for WebSocket) and their `with*Filter` builder methods are removed from `ispectify`, Dio, http and WebSocket. Use the request, response, error, sent and received chains. `HttpResponseData` no longer takes `preDecodedBody`.
+- **Redaction:** `kDefaultSensitiveKeys`, `redactedMask`, `JsonValueNormalizer.normalize(stringifyUnknown:)`, `ISpectLogData.header`, `RedactionContext.isSensitiveKeyLower`, and the static `RedactionService.redactTarget`, `redactWithStats`, `redactHeadersWithStats` and `redactExportString` are removed, along with the `RedactionResult` and `HeaderRedactionResult` types they returned. So are `NetworkLoggerMixin.shouldProcess`, the `asStringMap` helpers, and `NetworkPayloadSanitizer.headersOrNull`, `ensureMap`, `stringKeyMap` and `nullIfEmpty`.
+- **Database tracing:** The `DbLogKeys` that duplicated `TraceKeys` (`source`, `operation`, `target`, `durationMs`, `slow`, `success`, `meta`, `transactionId`, `error`), `dbReadOperations`, `DbTxnOps`, `ISpectDbCore.redact` and `redactIfNeeded`, `dbTransaction(meta:)` and `ISpectDbTxn.runInTransactionZone` are removed.
+- **BLoC and Riverpod:** The static `redact` helpers on the observer data classes, `redactAdditionalData`, `ISpectBlocSettings.formatEvent` and `ISpectRiverpodSettings.formatValue` are removed. Payloads go through `StateTracePreparer`.
+
 ## 8.0.0-dev.6
 
 ### Improvements

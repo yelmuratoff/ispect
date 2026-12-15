@@ -214,13 +214,23 @@ void main() {
       expect(settings.errorPen, redPen);
     });
 
-    test('withRequestFilter() sets custom request filter', () {
-      bool filter(RequestOptions options) => options.path.contains('/api/');
+    test('withRequestChain() filters requests through the chain', () {
       final settings = ISpectDioInterceptorSettingsBuilder()
-          .withRequestFilter(filter)
+          .withRequestChain(
+            NetworkFilterChain<RequestOptions>.fromPredicate(
+              (options) => options.path.contains('/api/'),
+            ),
+          )
           .build();
 
-      expect(settings.requestFilter, isNotNull);
+      expect(
+        settings.shouldProcessRequest(RequestOptions(path: '/api/users')),
+        isTrue,
+      );
+      expect(
+        settings.shouldProcessRequest(RequestOptions(path: '/health')),
+        isFalse,
+      );
     });
 
     test('method chaining works correctly', () {
