@@ -4,10 +4,16 @@ APIs that still exist for compatibility but are no longer the preferred path.
 
 ## Current deprecations
 
-The 7.x line keeps these APIs source-compatible. Their removal is grouped into
-the next major release so a patch or minor release cannot break consumers.
+None. The 8.x line removed every API deprecated during 7.x; the table under
+"Already removed" maps each one to its replacement.
 
-| Deprecated API | Replacement | Removal target | Notes |
+## Already removed
+
+### Removed in 8.0.0
+
+These APIs were deprecated during 7.x and removed in `8.0.0-dev.7`.
+
+| Removed API | Replacement | Removed in | Notes |
 | --- | --- | --- | --- |
 | `ISpectScopeController.of(context)` | `ISpect.read(context)` | `8.0.0` | Both resolve the same scope model. |
 | `ISpectLogOptions` | `ISpectErrorHandlerOptions` | `8.0.0` | The alias predates the split between logger error handling and UI options. |
@@ -43,7 +49,7 @@ the next major release so a patch or minor release cannot break consumers.
 | `ISpectToaster.showErrorToast(l10n:)`, `showInfoToast(l10n:)`, `showSuccessToast(l10n:)` | Omit the argument | `8.0.0` | These toasts render only the caller's `title` and `message`, so the parameter was never read. |
 | `InspectorMode.inspectAndCompare` (`ispect_layout`) | `InspectorController.enterCompareMode()` (`InspectorMode.compareSelect`) | `8.0.0` | The compare shortcut and button use `compareSelect`; the hover-compare mode was reachable only through `setMode`. |
 
-## Already removed
+### Earlier removals
 
 `ispect`'s panel types moved to `draggable_panel` 4.0 in `7.0.0`.
 `DraggablePanelItem` became `PanelAction` (`enableBadge` → `badge`,
@@ -64,10 +70,11 @@ adapter from the package example when needed.
 
 ## Migration guidance
 
-Migrate deprecated APIs while adopting the 7.x line. Deprecated APIs stay
-source-compatible until their 8.0.0 removal.
+Code still calling an API from the "Removed in 8.0.0" table stops compiling on
+8.x; switch it to the replacement listed there. A deprecated API stays
+source-compatible until the major release that removes it.
 
-Before 8.0.0:
+Before removing a deprecated API:
 
 - Search every package, example, and `web_logs_viewer` for consumers before
   removing a symbol.
