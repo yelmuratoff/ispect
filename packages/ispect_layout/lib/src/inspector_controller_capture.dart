@@ -69,8 +69,6 @@ extension InspectorControllerCapture on InspectorController {
         break;
       case InspectorMode.none:
       case InspectorMode.inspector:
-      // ignore: deprecated_member_use_from_same_package
-      case InspectorMode.inspectAndCompare:
       case InspectorMode.compareSelect:
         break;
     }

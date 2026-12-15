@@ -397,8 +397,6 @@ class InspectorState extends State<Inspector> {
       case InspectorMode.zoom:
         return _controller.isZoomShortcutStillPressed(state);
       case InspectorMode.none:
-      // ignore: deprecated_member_use_from_same_package
-      case InspectorMode.inspectAndCompare:
       case InspectorMode.compareSelect:
         return false;
     }

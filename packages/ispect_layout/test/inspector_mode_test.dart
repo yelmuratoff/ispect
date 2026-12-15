@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use_from_same_package
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect_layout/ispect_layout.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,7 +17,6 @@ void main() {
     test('covers every widget-inspection mode', () {
       expect(InspectorMode.values.where((mode) => mode.isInspecting), [
         InspectorMode.inspector,
-        InspectorMode.inspectAndCompare,
         InspectorMode.compareSelect,
       ]);
     });
@@ -36,21 +33,6 @@ void main() {
       final controller = _getController(tester);
       controller.setMode(InspectorMode.inspector);
       await tester.pump();
-
-      await tester.tap(inspectorButton);
-      await tester.pump();
-
-      expect(controller.modeNotifier.value, InspectorMode.none);
-    });
-
-    testWidgets('turns inspection off from inspect-and-compare mode', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_buildBody());
-      final controller = _getController(tester);
-      controller.setMode(InspectorMode.inspectAndCompare);
-      await tester.pump();
-      expect(controller.modeNotifier.value, InspectorMode.inspectAndCompare);
 
       await tester.tap(inspectorButton);
       await tester.pump();

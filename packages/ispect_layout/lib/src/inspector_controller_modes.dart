@@ -3,20 +3,12 @@ part of 'inspector_controller.dart';
 enum InspectorMode {
   none,
   inspector,
-  @Deprecated(
-    'Use enterCompareMode(), which selects InspectorMode.compareSelect. '
-    'Will be removed in 8.0.0.',
-  )
-  inspectAndCompare,
   compareSelect,
   colorPicker,
   zoom;
 
   bool get isInspecting => switch (this) {
-    InspectorMode.inspector ||
-    // ignore: deprecated_member_use_from_same_package
-    InspectorMode.inspectAndCompare ||
-    InspectorMode.compareSelect => true,
+    InspectorMode.inspector || InspectorMode.compareSelect => true,
     InspectorMode.none ||
     InspectorMode.colorPicker ||
     InspectorMode.zoom => false,
@@ -103,12 +95,6 @@ extension InspectorControllerModes on InspectorController {
       case InspectorMode.inspector:
         if (!isWidgetInspectorEnabled) return;
         break;
-      // ignore: deprecated_member_use_from_same_package
-      case InspectorMode.inspectAndCompare:
-        if (!isWidgetInspectorEnabled || !isWidgetInspectAndCompareEnabled) {
-          return;
-        }
-        break;
       case InspectorMode.compareSelect:
         if (!isWidgetInspectorEnabled || !isWidgetInspectAndCompareEnabled) {
           return;
@@ -149,8 +135,6 @@ extension InspectorControllerModes on InspectorController {
   ) {
     switch (oldMode) {
       case InspectorMode.inspector:
-      // ignore: deprecated_member_use_from_same_package
-      case InspectorMode.inspectAndCompare:
       case InspectorMode.compareSelect:
         if (!newMode.isInspecting) {
           currentRenderBoxNotifier.value = null;
@@ -184,8 +168,6 @@ extension InspectorControllerModes on InspectorController {
   void _setupMode(InspectorMode mode) {
     switch (mode) {
       case InspectorMode.inspector:
-      // ignore: deprecated_member_use_from_same_package
-      case InspectorMode.inspectAndCompare:
       case InspectorMode.compareSelect:
         break;
       case InspectorMode.colorPicker:

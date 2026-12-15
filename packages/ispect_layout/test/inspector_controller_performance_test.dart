@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use_from_same_package
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect_layout/ispect_layout.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,11 +31,10 @@ void main() {
     final pointer = tester.getCenter(find.byKey(targetKey));
     final context = tester.element(find.byKey(targetKey));
     controller.onPointerHoverDebounced(pointer, context);
-    final hovered = controller.hoveredRenderBoxNotifier.value;
-    expect(hovered, isNotNull);
+    expect(controller.hoveredRenderBoxNotifier.value, isNotNull);
 
-    controller.setMode(InspectorMode.inspectAndCompare);
-    controller.hoveredRenderBoxNotifier.value = hovered;
+    await tester.pump();
+    controller.hoveredRenderBoxNotifier.value = null;
 
     var stateEmissions = 0;
     var hoveredEmissions = 0;
@@ -49,7 +46,7 @@ void main() {
     controller.onPointerHoverDebounced(pointer, context);
 
     expect(hoveredEmissions, 1);
-    expect(comparedEmissions, 1);
+    expect(comparedEmissions, 0);
     expect(stateEmissions, 1);
 
     stateEmissions = 0;
