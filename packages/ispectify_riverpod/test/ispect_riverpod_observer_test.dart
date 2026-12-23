@@ -547,7 +547,10 @@ void main() {
               .join('\n');
 
           expect(serialized, isNot(contains(secret)));
-          expect(logger.byOperation('fail').single.stackTrace, isNotNull);
+          expect(
+            logger.byOperation('fail').single.stackTrace.toString(),
+            'customerCode=[REDACTED]',
+          );
         });
 
         test('redaction failures fail closed without retaining diagnostics',

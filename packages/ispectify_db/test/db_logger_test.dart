@@ -1657,7 +1657,7 @@ dollar-secret$audit$''',
 
       final entry = logger.history.last;
       expect(entry.key, 'db-error');
-      expect(entry.stackTrace, isNotNull);
+      expect(entry.stackTraceText, contains('db_logger_test.dart'));
       final add = entry.additionalData ?? {};
       expect(add['success'], isFalse);
       expect(add['key'], 'a');

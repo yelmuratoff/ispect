@@ -605,6 +605,87 @@ void main() {
       expect(value.toStringCalls, 0);
     });
 
+    test('keeps the redacted stack of a failed trace', () {
+      logger.trace(
+        category: networkCategory,
+        source: 'dio',
+        operation: 'GET',
+        error: StateError('failed'),
+        errorStackTrace: StackTrace.fromString(
+          '#0      Api.load (package:app/api.dart:12:3)\n'
+          'password=STACK_SECRET',
+        ),
+        config: const ISpectTraceConfig(attachStackOnError: true),
+      );
+
+      final log = logger.traces.single;
+      expect(
+        log.stackTrace.toString(),
+        '#0      Api.load (package:app/api.dart:12:3)\npassword=[REDACTED]',
+      );
+      expect(log.stackTraceText, contains('Api.load'));
+    });
+
+    test('keeps the stack unmasked for an explicit opt-out', () {
+      logger.trace(
+        category: networkCategory,
+        source: 'dio',
+        operation: 'GET',
+        error: StateError('failed'),
+        errorStackTrace: StackTrace.fromString('password=STACK_RAW'),
+        config: const ISpectTraceConfig(
+          redact: false,
+          attachStackOnError: true,
+        ),
+      );
+
+      expect(logger.traces.single.stackTrace.toString(), 'password=STACK_RAW');
+    });
+
+    test('bounds the stack to the captured value limit', () {
+      logger.trace(
+        category: networkCategory,
+        source: 'dio',
+        operation: 'GET',
+        error: StateError('failed'),
+        errorStackTrace: StackTrace.fromString('#0 frame ' * 1000),
+        config: const ISpectTraceConfig(
+          redact: false,
+          attachStackOnError: true,
+          resourceLimits: DiagnosticResourceLimits(maxCapturedValueBytes: 256),
+        ),
+      );
+
+      final text = logger.traces.single.stackTrace.toString();
+      expect(text, startsWith('#0 frame '));
+      expect(LogExportOutput.utf8Length(text), lessThanOrEqualTo(256));
+    });
+
+    test('strict mode keeps the stack opaque', () {
+      logger
+        ..configure(
+          options: logger.options.copyWith(
+            captureMode: DiagnosticCaptureMode.strict,
+          ),
+        )
+        ..trace(
+          category: networkCategory,
+          source: 'dio',
+          operation: 'GET',
+          error: StateError('failed'),
+          errorStackTrace: StackTrace.fromString('#0 frame'),
+          config: const ISpectTraceConfig(
+            redact: false,
+            attachStackOnError: true,
+          ),
+        );
+
+      expect(
+        logger.traces.single.stackTrace.toString(),
+        JsonValueNormalizer.unprintableValue,
+      );
+    });
+
     test('balanced mode captures and redacts typed trace values', () {
       final value = _ReadableTraceValue();
 

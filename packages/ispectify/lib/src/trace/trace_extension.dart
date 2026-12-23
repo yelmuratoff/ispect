@@ -198,9 +198,7 @@ extension ISpectTrace on ISpectLogger {
         final safeErrorText = error == null ? null : prepareText(error);
         final safeStackTrace = errorStackTrace == null
             ? null
-            : StackTrace.fromString(
-                prepareText(errorStackTrace),
-              );
+            : capturedDiagnosticStackTrace(prepareText(errorStackTrace));
         final safeCorrelationId =
             correlationId == null ? null : prepareText(correlationId);
 
