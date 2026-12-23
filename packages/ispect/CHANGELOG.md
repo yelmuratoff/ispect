@@ -9,10 +9,15 @@
 - **Jumping between errors:** Arrows at the bottom of the log viewer go to the next or previous error, show its position such as 2/7 and leave the logs around it in place. On desktop, press `E` or `Shift+E`.
 - **Time gaps in the log viewer:** A divider shows how much time passed when two rows are at least 10 seconds apart.
 - **Error summary:** A new item in the log viewer menu lists unique errors with a count and the first and last time each one happened. Exceptions are grouped by type and place in the code, failed requests by method, path and status. Ids and numbers don't split a group. It also works for saved and imported sessions.
-- **Log export and import:** The app stays responsive while the log viewer exports a long history in any format, on web too. The exported files are the same. In code, use `LogExporter.toTextAsync`, `toMarkdownAsync` and `toCsvAsync`; `LogsJsonService` export and import work this way already.
+- **Log export and import:** The app stays responsive while the log viewer exports a long history in any format, on web too. The exported files are the same. In code, use `LogsJsonService` or the new `LogExporter.toTextAsync`, `toMarkdownAsync` and `toCsvAsync`.
+
+### Security
+
+- **Redaction during export and import:** Turning redaction off while `LogsJsonService` exports or imports logs no longer leaves the remaining logs unmasked. `ISpectRedaction.runWithPolicy` gives your own async work the same guarantee.
 
 ### Bug Fixes
 
+- **Export sheet:** A failed share or download shows an error instead of closing silently. Changing the format during an export no longer saves the file with the wrong extension, and screen readers announce the progress bar.
 - **Stack traces on failed traces:** Errors logged through `ISpectLogger.trace` and by the BLoC, Riverpod, WebSocket and database packages keep their redacted stack trace. Before, it was dropped.
 - **New logs in the log viewer:** The "New logs" button and following the newest log keep working after the history reaches its size limit. The button no longer appears while the newest log is already in view.
 - **Search in the log viewer:** The selected match stays selected when new matches arrive.
