@@ -1,5 +1,15 @@
 # Changelog
 
+## 8.0.0-dev.8
+
+### Improvements
+
+- **Repeated logs in the log viewer:** Identical logs that follow each other now show as one row with a count and the time of the latest one. Open the row or its menu to list every log behind it. Log counts and exports still include them all. Turn it off with "Group identical logs" in the filter sheet or `ISpectSettingsState.groupRepeatedLogs`.
+- **Repeated requests in the log viewer:** Identical successful `GET` and `HEAD` requests that follow each other, such as polling, show as one row with a count and the range of their durations. Failed requests, requests that took a second or longer and requests that change data keep their own rows. The same setting turns it off.
+- **Jumping between errors:** Arrows at the bottom of the log viewer go to the next or previous error and leave the logs around it in place. On desktop, press `E` or `Shift+E`.
+- **Time gaps in the log viewer:** A divider shows how much time passed when two rows are at least 10 seconds apart.
+- **Error summary:** A new item in the log viewer menu lists unique errors with a count and the first and last time each one happened. Exceptions are grouped by type and place in the code, failed requests by method, path and status. Ids and numbers don't split a group. It also works for saved and imported sessions.
+
 ## 8.0.0-dev.7
 
 ### Breaking Changes
