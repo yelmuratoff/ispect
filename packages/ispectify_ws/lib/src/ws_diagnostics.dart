@@ -198,7 +198,7 @@ final class WsDiagnostics
       error: safeError,
       errorStackTrace: safeStackTrace,
       correlationId: correlationId,
-      config: capturedTraceConfig,
+      config: capturedTraceConfig.copyWith(attachStackOnError: true),
       meta: {NetworkJsonKeys.url: normalizedUrl, NetworkJsonKeys.path: path},
     );
   }

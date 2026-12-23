@@ -520,6 +520,7 @@ void main() {
 
       final log = _firstByKey(logger, ISpectLogType.wsError.key);
       expect(log.textMessage, isNot(contains(secret)));
+      expect(log.stackTrace.toString(), contains('api.example.com'));
       expect(log.stackTrace.toString(), isNot(contains(secret)));
     });
 
@@ -528,6 +529,7 @@ void main() {
         logger: logger,
         settings: const ISpectWSInterceptorSettings(
           printErrorMessage: false,
+          printErrorData: false,
         ),
       ).onError(Exception('secret'), StackTrace.current);
 
@@ -551,7 +553,7 @@ void main() {
       final log = _firstByKey(logger, ISpectLogType.wsError.key);
       expect(log.exception, isNull);
       expect(log.additionalData?[TraceKeys.error], contains(error));
-      expect(log.stackTrace, isNull);
+      expect(log.stackTrace.toString(), contains('WS-RAW-STACK-SECRET'));
     });
 
     test('redactor kill switch stops before error and stack stringification',
