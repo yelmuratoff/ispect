@@ -164,6 +164,11 @@ isolate on native platforms. Flutter web yields before processing but remains
 single-isolate, so validate near-limit imports and exports separately in the
 target browser.
 
+JSON log exports, and imports through `LogsJsonService`, stay on the calling
+isolate and let other events run about every 4 ms on every platform. A single
+large record can hold the isolate longer, and an import decodes the whole
+document before it starts yielding.
+
 Record the device model, OS, commit, and generated report alongside any
 published comparison. The 16 ms counters are a common comparison budget, not
 the actual missed-frame count on a high-refresh display; interpret them next to
