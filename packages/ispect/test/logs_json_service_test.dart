@@ -1,5 +1,6 @@
 // ignore_for_file: avoid_dynamic_calls
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -1446,6 +1447,59 @@ void main() {
         );
       });
 
+      test('export lets other events run between slow records', () async {
+        final logs = List.generate(20, (index) => ISpectLogData('slow $index'));
+
+        final (:content, :turns) = await _countEventLoopTurns(
+          () => service.exportToJson(
+            logs,
+            redactionService: RedactionService(strategy: _SlowStrategy()),
+          ),
+        );
+
+        expect(turns, greaterThanOrEqualTo(5));
+        final decoded = jsonDecode(content) as Map<String, dynamic>;
+        expect(
+          (decoded['logs'] as List).map((log) => log['message']),
+          logs.map((log) => log.message),
+        );
+      });
+
+      test('import lets other events run between slow records', () async {
+        final source = jsonEncode([
+          for (var index = 0; index < 20; index++)
+            {'time': '2026-01-01T00:00:00.000Z', 'message': 'slow $index'},
+        ]);
+
+        final (:content, :turns) = await _countEventLoopTurns(
+          () => service.importFromJson(
+            source,
+            redactionService: RedactionService(strategy: _SlowStrategy()),
+          ),
+        );
+
+        expect(turns, greaterThanOrEqualTo(5));
+        expect(content.map((log) => log.message), [
+          for (var index = 0; index < 20; index++) 'slow $index',
+        ]);
+      });
+
+      test('export completes when the source list grows meanwhile', () async {
+        final logs = List.generate(20, (index) => ISpectLogData('slow $index'));
+
+        final (:content, turns: _) = await _countEventLoopTurns(
+          () => service.exportToJson(
+            logs,
+            redactionService: RedactionService(strategy: _SlowStrategy()),
+          ),
+          onTurn: () => logs.add(ISpectLogData('late')),
+        );
+
+        expect(logs.length, greaterThan(20));
+        final decoded = jsonDecode(content) as Map<String, dynamic>;
+        expect(decoded['logs'], hasLength(20));
+      });
+
       test('local processing policy is validated before work starts', () async {
         const invalidService = LogsJsonService(
           processingPolicy: DiagnosticProcessingPolicy(importChunkSize: 0),
@@ -1458,6 +1512,41 @@ void main() {
       });
     });
   });
+}
+
+Future<({T content, int turns})> _countEventLoopTurns<T>(
+  Future<T> Function() operation, {
+  void Function()? onTurn,
+}) async {
+  var turns = 0;
+  var running = true;
+  void turn() {
+    if (!running) return;
+    turns++;
+    onTurn?.call();
+    Timer.run(turn);
+  }
+
+  Timer.run(turn);
+  try {
+    return (content: await operation(), turns: turns);
+  } finally {
+    running = false;
+  }
+}
+
+final class _SlowStrategy implements RedactionStrategy {
+  @override
+  Object? tryRedact(
+    Object? node, {
+    required RedactionContext context,
+    String? keyName,
+  }) {
+    if (keyName != 'message') return null;
+    final watch = Stopwatch()..start();
+    while (watch.elapsedMilliseconds < 5) {}
+    return null;
+  }
 }
 
 final class _NullRedactionService extends RedactionService {

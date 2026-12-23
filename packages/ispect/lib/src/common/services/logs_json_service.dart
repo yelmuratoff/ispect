@@ -112,10 +112,12 @@ class LogsJsonService {
       redactor: effectiveRedactor,
       resourceLimits: limits,
     );
+    final slice = EventLoopSlice();
     var processed = 0;
     exportLoop:
     for (final chunk in Chunking.chunks(logs, scheduling.exportChunkSize)) {
       for (final log in chunk) {
+        if (slice.isSpent) await slice.renew();
         if (!encoder.addLog(log)) break exportLoop;
       }
       processed++;
@@ -247,9 +249,11 @@ class LogsJsonService {
     final limits = resourceLimits ?? _resourceLimits;
     final scheduling = processingPolicy ?? _processingPolicy;
     final logs = <ISpectLogData>[];
+    final slice = EventLoopSlice();
     var processed = 0;
     for (final chunk in Chunking.chunks(logsJson, scheduling.importChunkSize)) {
       for (final logJson in chunk) {
+        if (slice.isSpent) await slice.renew();
         try {
           if (logJson is! Map<String, dynamic>) continue;
           final prepared = _prepareJsonLog(logJson, redactor, limits);
