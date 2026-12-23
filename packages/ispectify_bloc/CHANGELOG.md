@@ -12,7 +12,7 @@
 
 ### Bug Fixes
 
-- **Stack traces on failed traces:** Errors logged through `ISpectLogger.trace` and by the BLoC, Riverpod and database packages keep their redacted stack trace. Before, it was dropped.
+- **Stack traces on failed traces:** Errors logged through `ISpectLogger.trace` and by the BLoC, Riverpod, WebSocket and database packages keep their redacted stack trace. Before, it was dropped.
 - **New logs in the log viewer:** The "New logs" button and following the newest log keep working after the history reaches its size limit. The button no longer appears while the newest log is already in view.
 - **Search in the log viewer:** The selected match stays selected when new matches arrive.
 - **Request rows on desktop:** A right click opens the menu, the open request is highlighted and relative times keep updating. Buttons shown on hover no longer overflow in a narrow pane.
