@@ -1,10 +1,11 @@
-- [project_agentsync_source_of_truth.md](project_agentsync_source_of_truth.md) — Edit .ai/src/ not CLAUDE.md/.claude/*; generated agent files are gitignored and regress on sync
-- [project_audit_fences.md](project_audit_fences.md) — Deliberate ISpect designs that look like defects (method canary, dio strict URL, lazy sweep, dispose) + reliable benchmarking protocol
-- [project_changelog_propagation.md](project_changelog_propagation.md) — Check VERSION is unreleased before changelog edits; propagate with --full-copy (--version appends at file end)
-- [project_colorpicker_synthesized_move.md](project_colorpicker_synthesized_move.md) — Color-picker loupe jerk on touch release = engine synthesized PointerMove; only reproduces on real device, not flutter_test
-- [project_draggable_panel_sibling.md](project_draggable_panel_sibling.md) — draggable_panel is the user's sibling repo; release flow, 3.35 floor, ISpect hides panel via `visible` not hide()/show()
-- [project_deprecation_removal_8_0.md](project_deprecation_removal_8_0.md) — Remove all 8.0.0-targeted deprecations, ship as 8.0.0-dev.7, then stable 8.0.0; per-package commit plan
-- [project_dual_sdk_verification.md](project_dual_sdk_verification.md) — `.fvmrc` pins Flutter for local, CI and ispect_tool; use fvm flutter/dart, not PATH 3.44.2; flutter test needs sandbox off
-- [project_ispect_theme_restyle.md](project_ispect_theme_restyle.md) — Ongoing: restyle all ISpect to owned dark Linear-style theme by default (useHostColors flag); injection architecture + remaining phases
-- [project_readme_sync.md](project_readme_sync.md) — Root README.md mirrors packages/ispect/README.md; keep their sources in sync by default
-- [project_release_merge_gate.md](project_release_merge_gate.md) — main ruleset blocks merge on unresolved Sourcery threads; full PR → merge → publish release flow
+<!-- exuno sync builds this file from each note's frontmatter. Edit the notes, not this file. -->
+- [project_agentsync_source_of_truth](project_agentsync_source_of_truth.md) — Edit .ai/src/ not CLAUDE.md/.claude/* — generated agent files are gitignored and regress on agentsync sync
+- [project_audit_fences](project_audit_fences.md) — Deliberate designs in ISpect that look like defects (do not re-propose them) plus how to benchmark reliably on this laptop
+- [project-changelog-propagation](project_changelog_propagation.md) — Before adding a changelog entry, check whether VERSION is already released; package changelogs are byte copies of root, propagate with --full-copy
+- [project_colorpicker_synthesized_move](project_colorpicker_synthesized_move.md) — ispect_layout color-picker/loupe jerks on touch release because the engine injects a synthesized PointerMove; not reproducible in flutter_test
+- [project_deprecation_removal_8_0](project_deprecation_removal_8_0.md) — Decided 2026-12-15 to remove every API that DEPRECATIONS.md targets for 8.0.0, ship it as 8.0.0-dev.7, then cut stable 8.0.0
+- [draggable-panel-sibling](project_draggable_panel_sibling.md) — draggable_panel is the user's own package in a sibling repo; release flow, Flutter floor, and why ISpect hides its panel with `visible` instead of hide()/show()
+- [dual-sdk-verification](project_dual_sdk_verification.md) — Since 2026-11-23 `.fvmrc` pins Flutter (3.47.5) for local work, CI and ispect_tool; run fvm flutter/fvm dart, never PATH flutter (3.44.2); flutter test needs sandbox off
+- [project_ispect_theme_restyle](project_ispect_theme_restyle.md) — Ongoing initiative — restyle all of ISpect to an owned dark Linear/Raycast design language by default
+- [Root README mirrors ispect README](project_readme_sync.md) — Root README.md (for GitHub) intentionally mirrors packages/ispect/README.md (for pub.dev). Keep their sources in sync by default.
+- [release-merge-gate](project_release_merge_gate.md) — ISpect main ruleset blocks merge until every PR review thread is resolved; Sourcery opens threads on release PRs; release flow is PR → green CI → merge commit → publish --auto from main
