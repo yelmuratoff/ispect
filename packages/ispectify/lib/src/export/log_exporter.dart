@@ -72,6 +72,53 @@ abstract final class LogExporter {
     ISpectMetadata? metadata,
     bool enableRedaction = true,
     DiagnosticResourceLimits resourceLimits = DiagnosticResourceLimits.balanced,
+  }) =>
+      _textDocument(
+        logs,
+        maxLogs: maxLogs,
+        redactKeys: redactKeys,
+        redactionService: redactionService,
+        metadata: metadata,
+        enableRedaction: enableRedaction,
+        resourceLimits: resourceLimits,
+      ).write();
+
+  /// Builds the same document as [toText] while other events keep running.
+  ///
+  /// Works on the calling isolate and yields every few milliseconds, so a UI
+  /// stays responsive on every platform. Changes made to [logs] or
+  /// [ISpectRedaction] after the call do not affect the result.
+  static Future<String> toTextAsync(
+    List<ISpectLogData> logs, {
+    int? maxLogs,
+    Set<String>? redactKeys,
+    RedactionService? redactionService,
+    ISpectMetadata? metadata,
+    bool enableRedaction = true,
+    DiagnosticResourceLimits resourceLimits = DiagnosticResourceLimits.balanced,
+  }) {
+    final snapshot = List<ISpectLogData>.of(logs);
+    return _writeAsync(
+      () => _textDocument(
+        snapshot,
+        maxLogs: maxLogs,
+        redactKeys: redactKeys,
+        redactionService: redactionService,
+        metadata: metadata,
+        enableRedaction: enableRedaction,
+        resourceLimits: resourceLimits,
+      ),
+    );
+  }
+
+  static _ExportDocument _textDocument(
+    List<ISpectLogData> logs, {
+    required int? maxLogs,
+    required Set<String>? redactKeys,
+    required RedactionService? redactionService,
+    required ISpectMetadata? metadata,
+    required bool enableRedaction,
+    required DiagnosticResourceLimits resourceLimits,
   }) {
     resourceLimits.validate();
     final limits = resourceLimits;
@@ -96,18 +143,22 @@ abstract final class LogExporter {
     header.writeln('---');
     final output = _BoundedExportBuffer(limits.maxExportDocumentBytes)
       ..writeBounded(header.toString());
-    for (final log in capped) {
-      final record = log.toText(
-        redactionService: effectiveRedactionService,
-        enableRedaction: enableRedaction,
-        maxOutputBytes: limits.maxLogRecordBytes,
-      );
-      if (!output.writeAll([record, '\n'])) {
-        output.writeAll([LogExportOutput.truncatedMarker, '\n']);
-        break;
-      }
-    }
-    return output.toString();
+    return _ExportDocument(
+      capped,
+      output,
+      (log) {
+        final record = log.toText(
+          redactionService: effectiveRedactionService,
+          enableRedaction: enableRedaction,
+          maxOutputBytes: limits.maxLogRecordBytes,
+        );
+        if (!output.writeAll([record, '\n'])) {
+          output.writeAll([LogExportOutput.truncatedMarker, '\n']);
+          return false;
+        }
+        return true;
+      },
+    );
   }
 
   /// Export as Markdown.
@@ -119,6 +170,53 @@ abstract final class LogExporter {
     ISpectMetadata? metadata,
     bool enableRedaction = true,
     DiagnosticResourceLimits resourceLimits = DiagnosticResourceLimits.balanced,
+  }) =>
+      _markdownDocument(
+        logs,
+        maxLogs: maxLogs,
+        redactKeys: redactKeys,
+        redactionService: redactionService,
+        metadata: metadata,
+        enableRedaction: enableRedaction,
+        resourceLimits: resourceLimits,
+      ).write();
+
+  /// Builds the same document as [toMarkdown] while other events keep running.
+  ///
+  /// Works on the calling isolate and yields every few milliseconds, so a UI
+  /// stays responsive on every platform. Changes made to [logs] or
+  /// [ISpectRedaction] after the call do not affect the result.
+  static Future<String> toMarkdownAsync(
+    List<ISpectLogData> logs, {
+    int? maxLogs,
+    Set<String>? redactKeys,
+    RedactionService? redactionService,
+    ISpectMetadata? metadata,
+    bool enableRedaction = true,
+    DiagnosticResourceLimits resourceLimits = DiagnosticResourceLimits.balanced,
+  }) {
+    final snapshot = List<ISpectLogData>.of(logs);
+    return _writeAsync(
+      () => _markdownDocument(
+        snapshot,
+        maxLogs: maxLogs,
+        redactKeys: redactKeys,
+        redactionService: redactionService,
+        metadata: metadata,
+        enableRedaction: enableRedaction,
+        resourceLimits: resourceLimits,
+      ),
+    );
+  }
+
+  static _ExportDocument _markdownDocument(
+    List<ISpectLogData> logs, {
+    required int? maxLogs,
+    required Set<String>? redactKeys,
+    required RedactionService? redactionService,
+    required ISpectMetadata? metadata,
+    required bool enableRedaction,
+    required DiagnosticResourceLimits resourceLimits,
   }) {
     resourceLimits.validate();
     final limits = resourceLimits;
@@ -145,18 +243,22 @@ abstract final class LogExporter {
     header.writeln();
     final output = _BoundedExportBuffer(limits.maxExportDocumentBytes)
       ..writeBounded(header.toString());
-    for (final log in capped) {
-      final record = log.toMarkdown(
-        redactionService: effectiveRedactionService,
-        enableRedaction: enableRedaction,
-        maxOutputBytes: limits.maxLogRecordBytes,
-      );
-      if (!output.writeAll([record, '---\n'])) {
-        output.writeAll([LogExportOutput.truncatedMarker, '\n']);
-        break;
-      }
-    }
-    return output.toString();
+    return _ExportDocument(
+      capped,
+      output,
+      (log) {
+        final record = log.toMarkdown(
+          redactionService: effectiveRedactionService,
+          enableRedaction: enableRedaction,
+          maxOutputBytes: limits.maxLogRecordBytes,
+        );
+        if (!output.writeAll([record, '---\n'])) {
+          output.writeAll([LogExportOutput.truncatedMarker, '\n']);
+          return false;
+        }
+        return true;
+      },
+    );
   }
 
   /// Export as CSV with formula injection protection.
@@ -171,6 +273,49 @@ abstract final class LogExporter {
     RedactionService? redactionService,
     bool enableRedaction = true,
     DiagnosticResourceLimits resourceLimits = DiagnosticResourceLimits.balanced,
+  }) =>
+      _csvDocument(
+        logs,
+        maxLogs: maxLogs,
+        redactKeys: redactKeys,
+        redactionService: redactionService,
+        enableRedaction: enableRedaction,
+        resourceLimits: resourceLimits,
+      ).write();
+
+  /// Builds the same document as [toCsv] while other events keep running.
+  ///
+  /// Works on the calling isolate and yields every few milliseconds, so a UI
+  /// stays responsive on every platform. Changes made to [logs] or
+  /// [ISpectRedaction] after the call do not affect the result.
+  static Future<String> toCsvAsync(
+    List<ISpectLogData> logs, {
+    int? maxLogs,
+    Set<String>? redactKeys,
+    RedactionService? redactionService,
+    bool enableRedaction = true,
+    DiagnosticResourceLimits resourceLimits = DiagnosticResourceLimits.balanced,
+  }) {
+    final snapshot = List<ISpectLogData>.of(logs);
+    return _writeAsync(
+      () => _csvDocument(
+        snapshot,
+        maxLogs: maxLogs,
+        redactKeys: redactKeys,
+        redactionService: redactionService,
+        enableRedaction: enableRedaction,
+        resourceLimits: resourceLimits,
+      ),
+    );
+  }
+
+  static _ExportDocument _csvDocument(
+    List<ISpectLogData> logs, {
+    required int? maxLogs,
+    required Set<String>? redactKeys,
+    required RedactionService? redactionService,
+    required bool enableRedaction,
+    required DiagnosticResourceLimits resourceLimits,
   }) {
     resourceLimits.validate();
     final limits = resourceLimits;
@@ -182,44 +327,48 @@ abstract final class LogExporter {
       ..writeAll([
         'time,level,key,category,source,operation,target,durationMs,success,message\n',
       ]);
-    for (final log in capped) {
-      final captured = captureISpectLogDataForEgress(log);
-      final ad = captured.additionalData;
-      String scrub(Object? value) => _redactText(
-            value,
-            redactionService: effectiveRedactionService,
-            enableRedaction: enableRedaction,
-            resourceLimits: limits,
-          );
-      final row = [
-        escapeCsvValue(
-          ISpectDateTimeFormatter(captured.time).defaultFormat,
-        ),
-        escapeCsvValue(captured.logLevel?.name ?? ''),
-        escapeCsvValue(scrub(captured.key)),
-        escapeCsvValue(scrub(ad?[TraceKeys.category])),
-        escapeCsvValue(scrub(ad?[TraceKeys.source])),
-        escapeCsvValue(scrub(ad?[TraceKeys.operation])),
-        escapeCsvValue(scrub(ad?[TraceKeys.target])),
-        escapeCsvValue(scrub(ad?[TraceKeys.durationMs])),
-        escapeCsvValue(scrub(ad?[TraceKeys.success])),
-        escapeCsvValue(scrub(captured.message)),
-      ].join(',');
-      final safeRow = LogExportOutput.utf8Length(
-                row,
-                limit: limits.maxLogRecordBytes,
-              ) <=
-              limits.maxLogRecordBytes
-          ? row
-          : ',,,,,,,,,"${LogExportOutput.truncatedMarker}"';
-      if (!output.writeAll([safeRow, '\n'])) {
-        output.writeAll([
-          ',,,,,,,,,"${LogExportOutput.truncatedMarker}"\n',
-        ]);
-        break;
-      }
-    }
-    return output.toString();
+    return _ExportDocument(
+      capped,
+      output,
+      (log) {
+        final captured = captureISpectLogDataForEgress(log);
+        final ad = captured.additionalData;
+        String scrub(Object? value) => _redactText(
+              value,
+              redactionService: effectiveRedactionService,
+              enableRedaction: enableRedaction,
+              resourceLimits: limits,
+            );
+        final row = [
+          escapeCsvValue(
+            ISpectDateTimeFormatter(captured.time).defaultFormat,
+          ),
+          escapeCsvValue(captured.logLevel?.name ?? ''),
+          escapeCsvValue(scrub(captured.key)),
+          escapeCsvValue(scrub(ad?[TraceKeys.category])),
+          escapeCsvValue(scrub(ad?[TraceKeys.source])),
+          escapeCsvValue(scrub(ad?[TraceKeys.operation])),
+          escapeCsvValue(scrub(ad?[TraceKeys.target])),
+          escapeCsvValue(scrub(ad?[TraceKeys.durationMs])),
+          escapeCsvValue(scrub(ad?[TraceKeys.success])),
+          escapeCsvValue(scrub(captured.message)),
+        ].join(',');
+        final safeRow = LogExportOutput.utf8Length(
+                  row,
+                  limit: limits.maxLogRecordBytes,
+                ) <=
+                limits.maxLogRecordBytes
+            ? row
+            : ',,,,,,,,,"${LogExportOutput.truncatedMarker}"';
+        if (!output.writeAll([safeRow, '\n'])) {
+          output.writeAll([
+            ',,,,,,,,,"${LogExportOutput.truncatedMarker}"\n',
+          ]);
+          return false;
+        }
+        return true;
+      },
+    );
   }
 
   /// Appends each non-null metadata field as a `key: value` line, prefixing
@@ -292,6 +441,13 @@ abstract final class LogExporter {
       .replaceAll(']', r'\]')
       .replaceAll('(', r'\(')
       .replaceAll(')', r'\)');
+
+  static Future<String> _writeAsync(_ExportDocument Function() build) =>
+      ISpectRedaction.runWithPolicy(
+        enabled: ISpectRedaction.enabled,
+        service: ISpectRedaction.service,
+        body: () async => build().writeAsync(),
+      );
 
   static List<ISpectLogData> _cap(List<ISpectLogData> logs, int maxLogs) {
     if (logs.length <= maxLogs) return logs;
@@ -463,6 +619,35 @@ abstract final class LogExporter {
       return '"${result.replaceAll('"', '""')}"';
     }
     return result;
+  }
+}
+
+final class _ExportDocument {
+  const _ExportDocument(this._logs, this._output, this._addLog);
+
+  static const _maxSlice = Duration(milliseconds: 4);
+
+  final List<ISpectLogData> _logs;
+  final _BoundedExportBuffer _output;
+  final bool Function(ISpectLogData log) _addLog;
+
+  String write() {
+    for (final log in _logs) {
+      if (!_addLog(log)) break;
+    }
+    return _output.toString();
+  }
+
+  Future<String> writeAsync() async {
+    final slice = Stopwatch()..start();
+    for (final log in _logs) {
+      if (slice.elapsed >= _maxSlice) {
+        await Future<void>.delayed(Duration.zero);
+        slice.reset();
+      }
+      if (!_addLog(log)) break;
+    }
+    return _output.toString();
   }
 }
 
