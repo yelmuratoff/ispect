@@ -214,6 +214,27 @@ void main() {
     expect(find.text('×2'), findsOneWidget);
   });
 
+  testWidgets('a cause keeps its place while the summary is open', (
+    tester,
+  ) async {
+    logger
+      ..logData(error('first', 1))
+      ..logData(error('first', 2))
+      ..logData(error('second', 3));
+    await pump(tester, const ErrorSummaryScreen());
+
+    for (var i = 4; i < 7; i++) {
+      logger.logData(error('second', i));
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.text('×4'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('first')).dy,
+      lessThan(tester.getTopLeft(find.text('second')).dy),
+    );
+  });
+
   testWidgets('a session without errors says so', (tester) async {
     await pump(tester, ErrorSummaryScreen(logs: httpLogs('1')));
 

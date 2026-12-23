@@ -41,117 +41,124 @@ class CollapsedBody extends StatelessWidget {
   final int? repeatCount;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      DecoratedLeadingIcon(icon: icon, color: color),
-      const Gap(ISpectConstants.standardGap),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Wrap(
-              spacing: 6,
-              runSpacing: 2,
-              crossAxisAlignment: WrapCrossAlignment.end,
-              children: [
-                Text(
-                  title ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: color,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                    height: 1.1,
-                    letterSpacing: -0.1,
-                  ),
-                ),
-                Text(
-                  dateTime,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: context.appTheme.textColor.withValues(alpha: 0.45),
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w500,
-                    height: 1.1,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
-            ),
-            if (expanded) ...[
-              if (subtitle != null && subtitle!.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    subtitle!,
+  Widget build(BuildContext context) {
+    final badges = [
+      if (repeatCount case final count?) RepeatCountBadge(count: count),
+      if (statusCode case final code?) _StatusCodeBadge(statusCode: code),
+      if (slowDurationMs case final duration?) SlowBadge(durationMs: duration),
+    ];
+    final stackBadges =
+        (repeatCount != null && badges.length > 1) ||
+        MediaQuery.textScalerOf(context).scale(12) > 18;
+    return Row(
+      children: [
+        DecoratedLeadingIcon(icon: icon, color: color),
+        const Gap(ISpectConstants.standardGap),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Wrap(
+                spacing: 6,
+                runSpacing: 2,
+                crossAxisAlignment: WrapCrossAlignment.end,
+                children: [
+                  Text(
+                    title ?? '',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: context.appTheme.textColor.withValues(alpha: 0.5),
+                      color: color,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                      height: 1.1,
+                      letterSpacing: -0.1,
+                    ),
+                  ),
+                  Text(
+                    dateTime,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: context.appTheme.textColor.withValues(alpha: 0.7),
                       fontSize: 10.5,
                       fontWeight: FontWeight.w500,
                       height: 1.1,
-                      letterSpacing: 0.1,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                ),
-            ] else
-              _CollapsedMessage(
-                color: color,
-                message: message,
-                errorMessage: errorMessage,
+                ],
               ),
-          ],
-        ),
-      ),
-      if (repeatCount != null) ...[
-        const Gap(4),
-        RepeatCountBadge(count: repeatCount!),
-      ],
-      if (statusCode != null) ...[
-        const Gap(4),
-        _StatusCodeBadge(statusCode: statusCode!),
-      ],
-      if (slowDurationMs != null) ...[
-        const Gap(4),
-        SlowBadge(durationMs: slowDurationMs!),
-      ],
-      if (onToggleExpanded != null)
-        Semantics(
-          expanded: expanded,
-          child: SquareIconButton(
-            icon: expanded
-                ? Icons.keyboard_arrow_up_rounded
-                : Icons.keyboard_arrow_down_rounded,
-            color: context.ispectActionColor,
-            tooltip: expanded
-                ? context.ispectL10n.collapseLogs
-                : context.ispectL10n.expandLogs,
-            chipPadding: SquareIconButton.leadPadding,
-            onPressed: onToggleExpanded,
+              if (expanded) ...[
+                if (subtitle != null && subtitle!.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: context.appTheme.textColor.withValues(
+                          alpha: 0.7,
+                        ),
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
+                        height: 1.1,
+                        letterSpacing: 0.1,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+              ] else
+                _CollapsedMessage(
+                  color: color,
+                  message: message,
+                  errorMessage: errorMessage,
+                ),
+              if (stackBadges && badges.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Wrap(spacing: 4, runSpacing: 4, children: badges),
+                ),
+            ],
           ),
-        )
-      else
-        SquareIconButton(
-          icon: Icons.open_in_full_rounded,
-          color: context.ispectActionColor,
-          tooltip: context.ispectL10n.expandLogs,
-          chipPadding: SquareIconButton.leadPadding,
-          onPressed: onExpandTap,
         ),
-      SquareIconButton(
-        icon: Icons.more_vert_rounded,
-        color: context.ispectActionColor,
-        tooltip: context.ispectL10n.actions,
-        chipPadding: SquareIconButton.trailPadding,
-        onPressed: onMenuTap,
-      ),
-    ],
-  );
+        if (!stackBadges)
+          for (final badge in badges) ...[const Gap(4), badge],
+        if (onToggleExpanded != null)
+          Semantics(
+            expanded: expanded,
+            child: SquareIconButton(
+              icon: expanded
+                  ? Icons.keyboard_arrow_up_rounded
+                  : Icons.keyboard_arrow_down_rounded,
+              color: context.ispectActionColor,
+              tooltip: expanded
+                  ? context.ispectL10n.collapseLogs
+                  : context.ispectL10n.expandLogs,
+              chipPadding: SquareIconButton.leadPadding,
+              onPressed: onToggleExpanded,
+            ),
+          )
+        else
+          SquareIconButton(
+            icon: Icons.open_in_full_rounded,
+            color: context.ispectActionColor,
+            tooltip: context.ispectL10n.open,
+            chipPadding: SquareIconButton.leadPadding,
+            onPressed: onExpandTap,
+          ),
+        SquareIconButton(
+          icon: Icons.more_vert_rounded,
+          color: context.ispectActionColor,
+          tooltip: context.ispectL10n.actions,
+          chipPadding: SquareIconButton.trailPadding,
+          onPressed: onMenuTap,
+        ),
+      ],
+    );
+  }
 }
 
 class _CollapsedMessage extends StatelessWidget {
@@ -335,14 +342,14 @@ class _StatusCodeBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bgColor, textColor) = JsonColors.statusCodeColors(statusCode);
+    final (color, _) = JsonColors.statusCodeColors(statusCode);
     return Semantics(
       container: true,
       label: context.ispectL10n.httpStatus(statusCode),
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: ISpectSquircle.decoration(
-          color: bgColor.withValues(alpha: 0.12),
+          color: color.withValues(alpha: 0.12),
           radius: ISpectConstants.mediumBorderRadius,
         ),
         child: Padding(
@@ -350,7 +357,10 @@ class _StatusCodeBadge extends StatelessWidget {
           child: Text(
             '$statusCode',
             style: TextStyle(
-              color: textColor,
+              color: JsonColors.statusTextColorFor(
+                color,
+                context.appTheme.brightness,
+              ),
               fontSize: 11,
               fontWeight: FontWeight.w700,
               fontFeatures: const [FontFeature.tabularFigures()],

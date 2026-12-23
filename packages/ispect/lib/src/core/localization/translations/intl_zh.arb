@@ -455,9 +455,18 @@
     "unknownLaunch": "未知启动",
     "openLogViewerWithNewErrors": "{count, plural, other{打开日志查看器，{count} 个新错误}}",
     "errorSummary": "错误汇总",
-    "errorSummaryDesc": "按原因归类重复的错误，并显示次数",
+    "errorSummaryDesc": "按原因归类错误，并显示次数",
     "errorFirstSeen": "首次：{time}",
     "errorLastSeen": "最近：{time}",
     "noErrors": "没有错误",
-    "noErrorsHint": "日志中的错误会按原因归类显示在这里"
+    "noErrorsHint": "日志中的错误会按原因归类显示在这里",
+    "newLogs": "新日志",
+    "scrollToTop": "滚动到顶部",
+    "scrollToBottom": "滚动到底部",
+    "errorPosition": "第 {position} 个错误，共 {total} 个",
+    "slowCall": "较慢：{duration}",
+    "timeGapMinutesSeconds": "间隔 {minutes} 分 {seconds} 秒",
+    "timeGapHoursMinutes": "间隔 {hours} 小时 {minutes} 分钟",
+    "timeGapDays": "间隔 {count} 天",
+    "timeGapDaysHours": "间隔 {days} 天 {hours} 小时"
 }

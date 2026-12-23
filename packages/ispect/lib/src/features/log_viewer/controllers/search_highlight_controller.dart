@@ -73,12 +73,16 @@ class SearchHighlightController extends ChangeNotifier {
     final newIds = matches.map((e) => e.id).toList(growable: false);
     if (listEquals(_searchMatchIds, newIds)) return;
 
+    final focusedId = focusedMatchId;
+    final keptIndex = focusedId == null ? -1 : newIds.indexOf(focusedId);
     _searchMatchIds = newIds;
     _searchMatchIdSet = newIds.toSet();
     if (newIds.isEmpty) {
       _focusedMatchIndex = -1;
-    } else if (_focusedMatchIndex < 0 || _focusedMatchIndex >= newIds.length) {
-      _focusedMatchIndex = 0;
+    } else if (keptIndex >= 0) {
+      _focusedMatchIndex = keptIndex;
+    } else {
+      _focusedMatchIndex = _focusedMatchIndex.clamp(0, newIds.length - 1);
     }
     notifyListeners();
   }

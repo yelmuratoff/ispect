@@ -55,7 +55,7 @@ class LimitTile extends StatelessWidget {
 
     return ISpectBorderedSurface(
       onTap: () => _openEditor(context),
-      semanticsLabel: label,
+      semanticsLabel: [label, formatter(value), description].join(', '),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [

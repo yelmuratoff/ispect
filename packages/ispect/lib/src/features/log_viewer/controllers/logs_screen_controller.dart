@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:collection/collection.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/utils/copy_clipboard.dart';
@@ -23,7 +25,9 @@ class LogsScreenController {
     required this.logsScrollController,
     required this.searchFocusNode,
     required VoidCallback onStateChanged,
-  }) : _onStateChanged = onStateChanged {
+  }) : _onStateChanged = onStateChanged,
+       _lastActiveId = logsViewController.activeData?.id,
+       _lastSearchQuery = logsViewController.filter.searchQuery {
     keyboardFocusNode = FocusNode(debugLabel: 'DesktopLogKeyboard');
     listController = ListController();
     scrollDirection = ValueNotifier<bool?>(null);
@@ -51,7 +55,7 @@ class LogsScreenController {
   double timeColumnWidth = 140;
 
   bool isLiveTailPaused = false;
-  int lastLogCount = 0;
+  String? newestLogId;
 
   Timer? _relativeTimeTimer;
   Timer? _errorJumpTimer;
@@ -119,28 +123,30 @@ class LogsScreenController {
 
   void onFabPressed() {
     final sc = logsScrollController;
-    final target = (scrollDirection.value ?? false)
-        ? 0.0
-        : sc.position.maxScrollExtent;
-    sc.animateTo(
-      target,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOutCubic,
+    _scrollToOffset(
+      (scrollDirection.value ?? false) ? 0.0 : sc.position.maxScrollExtent,
     );
   }
 
   void scrollToNewest() {
     final sc = logsScrollController;
     if (!sc.hasClients) return;
-    final target = logsViewController.isNewestFirst
-        ? 0.0
-        : sc.position.maxScrollExtent;
-    sc.animateTo(
+    _scrollToOffset(
+      logsViewController.isNewestFirst ? 0.0 : sc.position.maxScrollExtent,
+    );
+    hasNewLogs.value = false;
+  }
+
+  void _scrollToOffset(double target) {
+    if (SemanticsBinding.instance.disableAnimations) {
+      logsScrollController.jumpTo(target);
+      return;
+    }
+    logsScrollController.animateTo(
       target,
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeOutCubic,
     );
-    hasNewLogs.value = false;
   }
 
   // --- Column resizing ---
@@ -238,7 +244,7 @@ class LogsScreenController {
 
     // Enter: open detail panel for selected log
     if (event.logicalKey == LogicalKeyboardKey.enter) {
-      if (activeData != null) {
+      if (activeData != null && node.hasPrimaryFocus) {
         logsViewController.openLogDetail(activeData);
         return KeyEventResult.handled;
       }
@@ -282,12 +288,10 @@ class LogsScreenController {
 
       _select(nextEntry);
 
-      listController.animateToItem(
-        index: targetVisualIndex,
-        scrollController: logsScrollController,
+      _scrollToItem(
+        targetVisualIndex,
         alignment: 0.5,
-        duration: (_) => const Duration(milliseconds: 200),
-        curve: (_) => Curves.easeOutCubic,
+        duration: const Duration(milliseconds: 200),
       );
 
       return KeyEventResult.handled;
@@ -339,6 +343,15 @@ class LogsScreenController {
     _errorJumpTimer = Timer(_rowScrollDuration, () => _errorJumpTimer = null);
   }
 
+  /// Place of the focused error among the error rows of [state], counted from
+  /// one, or null when no error is focused.
+  int? focusedErrorPosition(LogsViewState state) {
+    final row = state.idToVisualIndex[_focusedErrorId];
+    if (row == null) return null;
+    final index = binarySearch(state.errorRows, row);
+    return index < 0 ? null : index + 1;
+  }
+
   int _errorSearchStart(LogsViewState state, {required bool forward}) {
     final visible = listController.isAttached
         ? listController.unobstructedVisibleRange
@@ -370,16 +383,32 @@ class LogsScreenController {
 
   void scrollToRow(int row) {
     try {
-      listController.animateToItem(
-        index: row,
-        scrollController: logsScrollController,
-        alignment: 0.3,
-        duration: (_) => _rowScrollDuration,
-        curve: (_) => Curves.easeOutCubic,
-      );
+      _scrollToItem(row, alignment: 0.3, duration: _rowScrollDuration);
     } on Object catch (error, stackTrace) {
       ISpect.logger.handle(exception: error, stackTrace: stackTrace);
     }
+  }
+
+  void _scrollToItem(
+    int index, {
+    required double alignment,
+    required Duration duration,
+  }) {
+    if (SemanticsBinding.instance.disableAnimations) {
+      listController.jumpToItem(
+        index: index,
+        scrollController: logsScrollController,
+        alignment: alignment,
+      );
+      return;
+    }
+    listController.animateToItem(
+      index: index,
+      scrollController: logsScrollController,
+      alignment: alignment,
+      duration: (_) => duration,
+      curve: (_) => Curves.easeOutCubic,
+    );
   }
 
   // --- Expanded requests ---
@@ -431,21 +460,6 @@ class LogsScreenController {
     return sorted;
   }
 
-  /// Get the log entry at a visual index, accounting for sort order.
-  ISpectLogData getEntryAtVisualIndex(
-    List<ISpectLogData> sortedEntries,
-    int index,
-  ) {
-    if (logsViewController.sortColumn == LogSortColumn.time) {
-      final result = logsViewController.getLogEntryAtIndex(
-        sortedEntries,
-        index,
-      );
-      if (result != null) return result.entry;
-    }
-    return sortedEntries[index];
-  }
-
   // --- Relative time timer ---
 
   /// Advances every five seconds while relative timestamps are shown, so
@@ -486,13 +500,14 @@ class LogsScreenController {
   // --- Live tail ---
 
   void checkForNewLogs(
-    int rawCount, {
+    String? newestId, {
     required bool isDesktop,
     required VoidCallback onMount,
   }) {
-    if (rawCount == lastLogCount) return;
-    final hasNewLogsArrived = rawCount > lastLogCount && lastLogCount > 0;
-    lastLogCount = rawCount;
+    if (newestId == newestLogId) return;
+    final hasNewLogsArrived = newestId != null && newestLogId != null;
+    newestLogId = newestId;
+    if (!hasNewLogsArrived) _onScroll();
     if (!isDesktop || !hasNewLogsArrived) return;
     if (liveTailActive.value) {
       WidgetsBinding.instance.addPostFrameCallback((_) => onMount());

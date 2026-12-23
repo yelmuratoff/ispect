@@ -155,35 +155,41 @@ class _LogContextMenuSheet extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           children: [
             _ActionTile(
+              identifier: 'ispect-log-action-copy',
               icon: Icons.content_copy_rounded,
               label: l10n.copy,
               onTap: () => Navigator.pop(context, LogContextAction.copyMessage),
             ),
             _ActionTile(
+              identifier: 'ispect-log-action-share',
               icon: Icons.share_rounded,
               label: l10n.share,
               onTap: () => Navigator.pop(context, LogContextAction.share),
             ),
             if (hasCurl)
               _ActionTile(
+                identifier: 'ispect-log-action-copy-curl',
                 icon: Icons.terminal_rounded,
                 label: l10n.copyAsCurl,
                 onTap: () => Navigator.pop(context, LogContextAction.copyCurl),
               ),
             if (hasEditResend)
               _ActionTile(
+                identifier: 'ispect-log-action-edit-resend',
                 icon: Icons.api_rounded,
                 label: l10n.composerEditAndResend,
                 onTap: () =>
                     Navigator.pop(context, LogContextAction.editAndResend),
               ),
             _ActionTile(
+              identifier: 'ispect-log-action-open',
               icon: Icons.open_in_full_rounded,
-              label: l10n.expandLogs,
+              label: l10n.open,
               onTap: () => Navigator.pop(context, LogContextAction.openDetail),
             ),
             if (repeatCount case final count?)
               _ActionTile(
+                identifier: 'ispect-log-action-show-repeats',
                 icon: Icons.repeat_rounded,
                 label: l10n.showAllRepeats(count),
                 onTap: () =>
@@ -191,6 +197,7 @@ class _LogContextMenuSheet extends StatelessWidget {
               ),
             if (hasNavigationFlow)
               _ActionTile(
+                identifier: 'ispect-log-action-navigation-flow',
                 icon: Icons.compare_arrows_rounded,
                 label: l10n.navigationFlow,
                 onTap: () =>
@@ -208,12 +215,14 @@ class _LogContextMenuSheet extends StatelessWidget {
               ),
               ISpectSectionLabel(title: l10n.filters),
               _ActionTile(
+                identifier: 'ispect-log-action-show-only-type',
                 icon: Icons.filter_alt_rounded,
                 label: l10n.showOnlyThisType,
                 onTap: () =>
                     Navigator.pop(context, LogContextAction.showOnlyType),
               ),
               _ActionTile(
+                identifier: 'ispect-log-action-hide-type',
                 icon: Icons.filter_alt_off_rounded,
                 label: l10n.hideThisType,
                 onTap: () => Navigator.pop(context, LogContextAction.hideType),
@@ -228,11 +237,13 @@ class _LogContextMenuSheet extends StatelessWidget {
 
 class _ActionTile extends StatelessWidget {
   const _ActionTile({
+    required this.identifier,
     required this.icon,
     required this.label,
     required this.onTap,
   });
 
+  final String identifier;
   final IconData icon;
   final String label;
   final VoidCallback onTap;
@@ -244,6 +255,7 @@ class _ActionTile extends StatelessWidget {
       onTap: onTap,
       backgroundColor: Colors.transparent,
       semanticsLabel: label,
+      semanticsIdentifier: identifier,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       child: Row(
         children: [

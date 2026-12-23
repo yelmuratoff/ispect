@@ -18,6 +18,7 @@ class ISpectBorderedSurface extends StatelessWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
     this.borderRadius = const BorderRadius.all(Radius.circular(12)),
     this.semanticsLabel,
+    this.semanticsIdentifier,
     super.key,
   });
 
@@ -40,8 +41,11 @@ class ISpectBorderedSurface extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final BorderRadius borderRadius;
 
-  /// Optional semantics label for the tap region.
+  /// What a screen reader announces for the tap region instead of [child].
   final String? semanticsLabel;
+
+  /// A stable handle for UI automation, never announced.
+  final String? semanticsIdentifier;
 
   bool get _isInteractive => onTap != null || onLongPress != null;
 
@@ -72,18 +76,21 @@ class ISpectBorderedSurface extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       customBorder: shape,
-      child: shell,
+      child: semanticsLabel == null ? shell : ExcludeSemantics(child: shell),
     );
 
     return Material(
       color: resolvedBg,
       shape: shape,
-      child: semanticsLabel == null
+      child: semanticsLabel == null && semanticsIdentifier == null
           ? inkWell
           : Semantics(
+              container: true,
               button: true,
+              identifier: semanticsIdentifier,
               label: semanticsLabel,
               onTap: onTap,
+              onLongPress: onLongPress,
               child: inkWell,
             ),
     );

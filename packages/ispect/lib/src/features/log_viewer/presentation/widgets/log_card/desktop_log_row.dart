@@ -311,7 +311,7 @@ class _DesktopLogRowState extends State<DesktopLogRow> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: onSurface.withValues(alpha: 0.45),
+                              color: onSurface.withValues(alpha: 0.7),
                               fontSize: 11,
                               fontFamily: 'monospace',
                             ),
@@ -443,7 +443,7 @@ class _DesktopRowActions extends StatelessWidget {
       _DesktopActionIcon(
         icon: Icons.open_in_full_rounded,
         color: color,
-        tooltip: context.ispectL10n.expandLogs,
+        tooltip: context.ispectL10n.open,
         onPressed: onOpenDetail,
       ),
     ],
@@ -478,7 +478,7 @@ class _DesktopActionIcon extends StatelessWidget {
         ),
         onTap: onPressed,
         child: Padding(
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.all(4.5),
           child: Icon(icon, size: 15, color: color.withValues(alpha: 0.6)),
         ),
       ),

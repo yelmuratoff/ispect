@@ -1566,8 +1566,7 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get errorSummary => 'Қателер жиынтығы';
 
   @override
-  String get errorSummaryDesc =>
-      'Қайталанатын қателер себебі бойынша, санымен бірге';
+  String get errorSummaryDesc => 'Қателер себебі бойынша, санымен бірге';
 
   @override
   String errorFirstSeen(String time) {
@@ -1585,4 +1584,43 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   @override
   String get noErrorsHint =>
       'Логтардағы қателер осында себебі бойынша топталып шығады';
+
+  @override
+  String get newLogs => 'Жаңа логтар';
+
+  @override
+  String get scrollToTop => 'Басына айналдыру';
+
+  @override
+  String get scrollToBottom => 'Соңына айналдыру';
+
+  @override
+  String errorPosition(int position, int total) {
+    return 'Қате $position / $total';
+  }
+
+  @override
+  String slowCall(String duration) {
+    return 'Баяу: $duration';
+  }
+
+  @override
+  String timeGapMinutesSeconds(int minutes, int seconds) {
+    return '$minutes мин $seconds сек аралық';
+  }
+
+  @override
+  String timeGapHoursMinutes(int hours, int minutes) {
+    return '$hours сағ $minutes мин аралық';
+  }
+
+  @override
+  String timeGapDays(int count) {
+    return '$count күн аралық';
+  }
+
+  @override
+  String timeGapDaysHours(int days, int hours) {
+    return '$days күн $hours сағ аралық';
+  }
 }

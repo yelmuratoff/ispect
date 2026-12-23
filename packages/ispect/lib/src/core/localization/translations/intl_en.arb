@@ -626,7 +626,7 @@
       }
    },
    "errorSummary": "Error summary",
-   "errorSummaryDesc": "Repeated errors grouped by cause, with counts",
+   "errorSummaryDesc": "Errors grouped by cause, with counts",
    "errorFirstSeen": "First: {time}",
    "@errorFirstSeen": {
       "placeholders": {
@@ -644,5 +644,68 @@
       }
    },
    "noErrors": "No errors",
-   "noErrorsHint": "Errors in the logs show up here, grouped by cause"
+   "noErrorsHint": "Errors in the logs show up here, grouped by cause",
+   "newLogs": "New logs",
+   "scrollToTop": "Scroll to top",
+   "scrollToBottom": "Scroll to bottom",
+   "errorPosition": "Error {position} of {total}",
+   "@errorPosition": {
+      "placeholders": {
+         "position": {
+            "type": "int"
+         },
+         "total": {
+            "type": "int"
+         }
+      }
+   },
+   "slowCall": "Slow: {duration}",
+   "@slowCall": {
+      "placeholders": {
+         "duration": {
+            "type": "String"
+         }
+      }
+   },
+   "timeGapMinutesSeconds": "{minutes} min {seconds} sec gap",
+   "@timeGapMinutesSeconds": {
+      "placeholders": {
+         "minutes": {
+            "type": "int"
+         },
+         "seconds": {
+            "type": "int"
+         }
+      }
+   },
+   "timeGapHoursMinutes": "{hours} h {minutes} min gap",
+   "@timeGapHoursMinutes": {
+      "placeholders": {
+         "hours": {
+            "type": "int"
+         },
+         "minutes": {
+            "type": "int"
+         }
+      }
+   },
+   "timeGapDays": "{count} d gap",
+   "@timeGapDays": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "timeGapDaysHours": "{days} d {hours} h gap",
+   "@timeGapDaysHours": {
+      "placeholders": {
+         "days": {
+            "type": "int"
+         },
+         "hours": {
+            "type": "int"
+         }
+      }
+   }
 }

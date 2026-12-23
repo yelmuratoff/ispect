@@ -1,7 +1,8 @@
 import 'package:ispect/ispect.dart';
 
 /// The request and response (or error, for a failed [statusCode]) logs of one
-/// HTTP exchange, with ids `REQUEST-$id` and `RESPONSE-$id`.
+/// HTTP exchange, with ids `REQUEST-$id` and `RESPONSE-$id`. [body] is the
+/// captured response body.
 List<ISpectLogData> httpLogs(
   String id, {
   String method = 'GET',
@@ -10,6 +11,7 @@ List<ISpectLogData> httpLogs(
   int durationMs = 120,
   bool slow = false,
   DateTime? time,
+  Object? body,
 }) {
   final start = time ?? DateTime(2026, 1, 1, 12);
   final isError = statusCode >= 400;
@@ -47,6 +49,8 @@ List<ISpectLogData> httpLogs(
         TraceKeys.meta: {
           'requestId': 'request-$id',
           NetworkJsonKeys.statusCode: statusCode,
+          if (body != null)
+            NetworkJsonKeys.responseData: {NetworkJsonKeys.data: body},
         },
       }),
     ),

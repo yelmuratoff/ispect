@@ -451,10 +451,11 @@ void main() {
       find.byType(_ViewerHarness),
     )..showLogs([for (var i = 0; i < 100; i++) _plainLog('row $i', id: 'L$i')]);
     await tester.pumpAndSettle();
-    expect(find.text('LIVE'), findsNothing);
+    expect(find.text('LIVE'), findsOneWidget);
 
     harness.logsScrollController.jumpTo(1000);
     await tester.pumpAndSettle();
+    expect(find.text('LIVE'), findsNothing);
     harness.logsScrollController.jumpTo(0);
     await tester.pumpAndSettle();
 

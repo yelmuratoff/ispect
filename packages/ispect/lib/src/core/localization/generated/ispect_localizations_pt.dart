@@ -939,7 +939,7 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   String get pending => 'Pendente';
 
   @override
-  String get groupRepeatedLogs => 'Agrupar idênticos';
+  String get groupRepeatedLogs => 'Agrupar registros idênticos';
 
   @override
   String identicalLogCount(int count) {
@@ -1578,8 +1578,7 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   String get errorSummary => 'Resumo de erros';
 
   @override
-  String get errorSummaryDesc =>
-      'Erros repetidos agrupados por causa, com contagem';
+  String get errorSummaryDesc => 'Erros agrupados por causa, com contagem';
 
   @override
   String errorFirstSeen(String time) {
@@ -1597,4 +1596,43 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   @override
   String get noErrorsHint =>
       'Os erros dos logs aparecem aqui, agrupados por causa';
+
+  @override
+  String get newLogs => 'Novos registros';
+
+  @override
+  String get scrollToTop => 'Ir para o início';
+
+  @override
+  String get scrollToBottom => 'Ir para o fim';
+
+  @override
+  String errorPosition(int position, int total) {
+    return 'Erro $position de $total';
+  }
+
+  @override
+  String slowCall(String duration) {
+    return 'Lento: $duration';
+  }
+
+  @override
+  String timeGapMinutesSeconds(int minutes, int seconds) {
+    return 'Intervalo de $minutes min $seconds s';
+  }
+
+  @override
+  String timeGapHoursMinutes(int hours, int minutes) {
+    return 'Intervalo de $hours h $minutes min';
+  }
+
+  @override
+  String timeGapDays(int count) {
+    return 'Intervalo de $count d';
+  }
+
+  @override
+  String timeGapDaysHours(int days, int hours) {
+    return 'Intervalo de $days d $hours h';
+  }
 }

@@ -66,7 +66,11 @@ class PolicyProfileTile<T> extends StatelessWidget {
 
     return ISpectBorderedSurface(
       onTap: () => _openSelector(context),
-      semanticsLabel: label,
+      semanticsLabel: [
+        label,
+        _selectedOption?.label ?? 'Custom',
+        description,
+      ].join(', '),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
@@ -177,7 +181,7 @@ class _PolicyProfileOptionTile<T> extends StatelessWidget {
     final textColor = context.appTheme.textColor;
     return ISpectBorderedSurface(
       onTap: () => Navigator.of(context).pop(option.value),
-      semanticsLabel: option.label,
+      semanticsLabel: '${option.label}, ${option.description}',
       backgroundColor: selected ? primaryColor.withValues(alpha: 0.12) : null,
       borderColor: selected ? primaryColor.withValues(alpha: 0.35) : null,
       child: Row(

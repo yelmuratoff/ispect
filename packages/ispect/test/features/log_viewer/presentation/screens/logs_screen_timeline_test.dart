@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
@@ -239,19 +240,21 @@ void main() {
     expect(markedLogs(tester), ['31']);
   });
 
-  testWidgets('a pause between logs is labelled in its largest unit', (
+  testWidgets('a pause between logs is labelled in its two largest units', (
     tester,
   ) async {
     add('A', 0);
     add('B', 12);
     add('C', 12 + 150);
     add('D', 12 + 150 + 7300);
+    add('E', 12 + 150 + 7300 + 51 * 3600);
     await pumpScreen(tester);
 
-    expect(find.byType(TimeGapDivider), findsNWidgets(3));
+    expect(find.byType(TimeGapDivider), findsNWidgets(4));
     expect(find.text(l10n.timeGapSeconds(12)), findsOneWidget);
-    expect(find.text(l10n.timeGapMinutes(2)), findsOneWidget);
-    expect(find.text(l10n.timeGapHours(2)), findsOneWidget);
+    expect(find.text(l10n.timeGapMinutesSeconds(2, 30)), findsOneWidget);
+    expect(find.text(l10n.timeGapHoursMinutes(2, 1)), findsOneWidget);
+    expect(find.text(l10n.timeGapDaysHours(2, 3)), findsOneWidget);
   });
 
   testWidgets('an expanded request stays open when a pause appears above it', (
@@ -353,6 +356,107 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(controller.detailData?.id, 'RESPONSE-A');
+    expect(
+      tester
+          .widget<NetworkTransactionCard>(find.byType(NetworkTransactionCard))
+          .isSelected,
+      isTrue,
+    );
+  });
+
+  testWidgets('a right click on a request opens its menu', (tester) async {
+    httpLogs('A').forEach(logger.logData);
+    await pumpScreen(tester, size: _desktop);
+
+    await tester.tap(
+      find.byType(NetworkTransactionCard),
+      buttons: kSecondaryButton,
+    );
+    await tester.pumpAndSettle();
+
+    expect(jump('ispect-log-action-copy'), findsOneWidget);
+  });
+
+  testWidgets('a jump tells which error out of how many is marked', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    addErrorsAmongLogs();
+    await pumpScreen(tester);
+    expect(find.text('1/3'), findsNothing);
+
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(find.text('1/3'), findsOneWidget);
+    expect(find.bySemanticsLabel(l10n.errorPosition(1, 3)), findsOneWidget);
+
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(find.text('2/3'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('the control stays above the system navigation bar', (
+    tester,
+  ) async {
+    addErrorsAmongLogs();
+    tester.view.padding = const FakeViewPadding(bottom: 34);
+    await pumpScreen(tester);
+
+    expect(tester.getRect(next).bottom, lessThanOrEqualTo(_phone.height - 34));
+  });
+
+  testWidgets('a jump lands at once with reduced motion', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addErrorsAmongLogs();
+    await pumpScreen(tester);
+
+    await tester.tap(next);
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('message 30'), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the new logs button goes away once used while paused', (
+    tester,
+  ) async {
+    addErrorsAmongLogs();
+    await pumpScreen(tester, size: _desktop);
+    await tester.tap(jump('ispect-live-tail'));
+    await tester.pumpAndSettle();
+    add('60', 60);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    final pill = jump('ispect-new-logs').hitTestable();
+    expect(pill, findsOneWidget);
+
+    await tester.tap(pill);
+    await tester.pumpAndSettle();
+
+    expect(pill, findsNothing);
+  });
+
+  testWidgets('new logs are announced after the history is full', (
+    tester,
+  ) async {
+    logger.configure(options: logger.options.copyWith(maxHistoryItems: 60));
+    addErrorsAmongLogs();
+    await pumpScreen(tester, size: _desktop);
+    final pill = jump('ispect-new-logs').hitTestable();
+    await tester.drag(find.text('message 50'), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(pill, findsNothing);
+
+    add('60', 60);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(logger.history, hasLength(60));
+    expect(pill, findsOneWidget);
   });
 
   for (final locale in ISpectLocalization.supportedLocales.where(

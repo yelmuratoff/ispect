@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:collection/collection.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/managers/filter_manager.dart';
 import 'package:ispect/src/common/services/network_transaction_service.dart';
@@ -23,6 +24,7 @@ final class LogsViewState {
     required this.headerCounts,
     required this.logTypeKeys,
     required this.idToVisualIndex,
+    required this.errorRows,
     required this.timeGaps,
     required this.canJumpBetweenErrors,
   });
@@ -61,6 +63,9 @@ final class LogsViewState {
   /// grouped layouts.
   final Map<String, int> idToVisualIndex;
 
+  /// Indexes of the rows that show an error, in ascending order.
+  final List<int> errorRows;
+
   /// Time between a row and the row above it, keyed by the index of the lower
   /// row. Empty unless the list is ordered by time.
   final Map<int, Duration> timeGaps;
@@ -82,11 +87,9 @@ final class LogsViewState {
   /// The search continues from the other end of the list and reaches [start]
   /// last, so null means that no row is an error.
   int? errorRowFrom(int start, {required bool forward}) {
-    for (var step = 1; step <= rowCount; step++) {
-      final index = (forward ? start + step : start - step) % rowCount;
-      if (isErrorRow(rowAt(index))) return index;
-    }
-    return null;
+    if (errorRows.isEmpty) return null;
+    final next = lowerBound(errorRows, forward ? start + 1 : start);
+    return errorRows[(forward ? next : next - 1) % errorRows.length];
   }
 }
 
@@ -112,6 +115,7 @@ final class LogsViewPipeline {
   final _headerTally = LogHeaderTally();
 
   Map<String, int> _idToVisualIndex = const {};
+  List<int> _errorRows = const [];
   Map<int, Duration> _timeGaps = const {};
   List<ISpectLogData>? _lastVisualIndexInput;
   int _lastVisualIndexGeneration = -1;
@@ -153,8 +157,7 @@ final class LogsViewPipeline {
         ? _groupRepeats(sorted, transactions)
         : transactions;
 
-    _updateVisualIndexes(sorted, grouped: grouped, isReversed: isReversed);
-    final headerCounts = _headerTally.update(logs, filter: _view.filter);
+    _updateRowIndexes(sorted, grouped: grouped, isReversed: isReversed);
 
     return LogsViewState(
       totalCount: logs.length,
@@ -170,17 +173,16 @@ final class LogsViewPipeline {
               isGrouped: grouped != null,
             )
           : null,
-      headerCounts: headerCounts,
+      headerCounts: _headerTally.update(logs, filter: _view.filter),
       logTypeKeys: _logTypeKeyTally.update(
         logs,
         excludedKeys: _view.settings.disabledLogTypes,
       ),
       idToVisualIndex: _idToVisualIndex,
+      errorRows: _errorRows,
       timeGaps: isTimeline ? _timeGaps : const {},
       canJumpBetweenErrors:
-          headerCounts.errors > 0 &&
-          _view.severityFilter == null &&
-          (isHighlightMode || filtered.any(isErrorRow)),
+          _errorRows.isNotEmpty && _view.severityFilter == null,
     );
   }
 
@@ -222,7 +224,7 @@ final class LogsViewPipeline {
     return matchByRow.values.toList(growable: false);
   }
 
-  void _updateVisualIndexes(
+  void _updateRowIndexes(
     List<ISpectLogData> sorted, {
     required List<Object>? grouped,
     required bool isReversed,
@@ -235,25 +237,21 @@ final class LogsViewPipeline {
       return;
     }
 
+    final rows = grouped ?? sorted;
     final visualIndexes = <String, int>{};
-    if (grouped case final entries?) {
-      for (var visualIndex = 0; visualIndex < entries.length; visualIndex++) {
-        final dataIndex = isReversed
-            ? entries.length - 1 - visualIndex
-            : visualIndex;
-        for (final log in logsInRow(entries[dataIndex])) {
-          visualIndexes[log.id] = visualIndex;
-        }
+    final errorRows = <int>[];
+    for (var visualIndex = 0; visualIndex < rows.length; visualIndex++) {
+      final row =
+          rows[isReversed ? rows.length - 1 - visualIndex : visualIndex];
+      for (final log in logsInRow(row)) {
+        visualIndexes[log.id] = visualIndex;
       }
-    } else {
-      for (var visualIndex = 0; visualIndex < sorted.length; visualIndex++) {
-        final entry = _screen.getEntryAtVisualIndex(sorted, visualIndex);
-        visualIndexes[entry.id] = visualIndex;
-      }
+      if (isErrorRow(row)) errorRows.add(visualIndex);
     }
 
     _idToVisualIndex = visualIndexes;
-    _timeGaps = _findTimeGaps(grouped ?? sorted, isReversed: isReversed);
+    _errorRows = errorRows;
+    _timeGaps = _findTimeGaps(rows, isReversed: isReversed);
     _lastVisualIndexInput = sorted;
     _lastVisualIndexGeneration = generation;
     _lastVisualIndexGrouped = grouped;

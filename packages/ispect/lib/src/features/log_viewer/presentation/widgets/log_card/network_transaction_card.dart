@@ -33,6 +33,7 @@ class NetworkTransactionCard extends StatelessWidget {
     this.useRelativeTime = false,
     this.repeats,
     this.onShowRepeats,
+    this.isSelected = false,
     this.isExpanded = false,
     this.onExpansionChanged,
     super.key,
@@ -52,6 +53,10 @@ class NetworkTransactionCard extends StatelessWidget {
   final RepeatedRequests? repeats;
   final VoidCallback? onShowRepeats;
 
+  /// Whether one of the logs of this row is open in the detail pane. Shown by
+  /// the desktop row only.
+  final bool isSelected;
+
   /// Whether the details are shown. A tap also toggles them, and a later
   /// change of this value overrides the toggle.
   final bool isExpanded;
@@ -63,9 +68,9 @@ class NetworkTransactionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void openMenu() => showLogContextMenu(
+    void openMenuAt(Offset position) => showLogContextMenu(
       context: context,
-      position: Offset.zero,
+      position: position,
       data: transaction.request,
       onShareTap: () => shareTransaction(context, transaction),
       onOpenDetail: onOpenResponseDetail ?? onOpenRequestDetail,
@@ -73,11 +78,15 @@ class NetworkTransactionCard extends StatelessWidget {
       onShowRepeats: onShowRepeats,
     );
 
+    void openMenu() => openMenuAt(Offset.zero);
+
     if (context.screenSize.isDesktop) {
       return NetworkTransactionDesktopRow(
         transaction: transaction,
+        isSelected: isSelected,
         onTap: onTap,
         onLongPress: openMenu,
+        onSecondaryTapUp: (details) => openMenuAt(details.globalPosition),
         onOpenRequestDetail: onOpenRequestDetail,
         onOpenResponseDetail: onOpenResponseDetail,
         typeColumnWidth: typeColumnWidth,
@@ -197,7 +206,7 @@ class _MobileTransactionCardState extends State<_MobileTransactionCard> {
               button: true,
               expanded: openDetail == null ? _expanded : null,
               label: [
-                '${tx.method ?? "HTTP"} $displayUrl - ${tx.statusCode ?? "pending"}',
+                '${tx.method ?? "HTTP"} $displayUrl - ${tx.statusCode ?? context.ispectL10n.pending}',
                 if (repeats != null)
                   context.ispectL10n.identicalRequestCount(repeats.count),
               ].join(', '),
@@ -303,7 +312,7 @@ class _MobileHeader extends StatelessWidget {
       if (transactionDurationText(tx, repeats) case final duration?)
         StatusBadge(
           text: duration,
-          color: context.appTheme.textColor.withValues(alpha: 0.5),
+          color: context.appTheme.textColor.withValues(alpha: 0.7),
         ),
       if (tx.isPending)
         StatusBadge(

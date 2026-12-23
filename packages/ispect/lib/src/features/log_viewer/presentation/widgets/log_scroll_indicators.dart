@@ -2,6 +2,7 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/floating_control.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Indicator shown when new logs arrive while user is scrolled away.
@@ -20,40 +21,45 @@ class NewLogsIndicator extends StatelessWidget {
     final primary = context.ispectPrimaryColor;
 
     return Center(
-      child: Material(
-        color: primary,
-        shape: ISpectSquircle.border(
-          radius: ISpectConstants.snackbarBorderRadius,
-        ),
-        elevation: 4,
-        shadowColor: Colors.black26,
-        child: InkWell(
-          customBorder: ISpectSquircle.border(
+      child: Semantics(
+        container: true,
+        identifier: 'ispect-new-logs',
+        button: true,
+        child: Material(
+          color: primary,
+          shape: ISpectSquircle.border(
             radius: ISpectConstants.snackbarBorderRadius,
           ),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  pointUp
-                      ? Icons.arrow_upward_rounded
-                      : Icons.arrow_downward_rounded,
-                  size: 14,
-                  color: context.appTheme.colorScheme.onPrimary,
-                ),
-                const Gap(6),
-                Text(
-                  'New logs',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+          elevation: 4,
+          shadowColor: Colors.black26,
+          child: InkWell(
+            customBorder: ISpectSquircle.border(
+              radius: ISpectConstants.snackbarBorderRadius,
+            ),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    pointUp
+                        ? Icons.arrow_upward_rounded
+                        : Icons.arrow_downward_rounded,
+                    size: 14,
                     color: context.appTheme.colorScheme.onPrimary,
                   ),
-                ),
-              ],
+                  const Gap(6),
+                  Text(
+                    context.ispectL10n.newLogs,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: context.appTheme.colorScheme.onPrimary,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -75,36 +81,18 @@ class ScrollToEdgeFab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardColor = context.ispectRowCardColor;
-    final borderColor = context.ispectSubtleBorderColor;
-
-    return SizedBox(
-      width: 40,
-      height: 40,
-      child: Material(
-        color: cardColor,
-        shape: ISpectSquircle.border(),
-        elevation: 2,
-        shadowColor: Colors.black26,
-        child: InkWell(
-          customBorder: ISpectSquircle.border(),
+    final l10n = context.ispectL10n;
+    return FloatingControl(
+      children: [
+        FloatingControlButton(
+          identifier: 'ispect-scroll-to-edge',
+          icon: isAtBottom
+              ? Icons.keyboard_arrow_up_rounded
+              : Icons.keyboard_arrow_down_rounded,
+          label: isAtBottom ? l10n.scrollToTop : l10n.scrollToBottom,
           onTap: onPressed,
-          child: DecoratedBox(
-            decoration: ISpectSquircle.decoration(
-              side: BorderSide(color: borderColor),
-            ),
-            child: Icon(
-              isAtBottom
-                  ? Icons.keyboard_arrow_up_rounded
-                  : Icons.keyboard_arrow_down_rounded,
-              size: 22,
-              color: context.appTheme.colorScheme.onSurface.withValues(
-                alpha: 0.6,
-              ),
-            ),
-          ),
         ),
-      ),
+      ],
     );
   }
 }

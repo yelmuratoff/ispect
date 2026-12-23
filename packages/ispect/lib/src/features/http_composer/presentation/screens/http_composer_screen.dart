@@ -586,7 +586,7 @@ class _SelectPill<T> extends StatelessWidget {
       ],
       builder: (context, menu, _) => ISpectBorderedSurface(
         onTap: () => menu.isOpen ? menu.close() : menu.open(),
-        semanticsLabel: semanticsLabel,
+        semanticsLabel: '$semanticsLabel, ${labelOf(value)}',
         backgroundColor: context.ispectCardColor,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         child: Row(

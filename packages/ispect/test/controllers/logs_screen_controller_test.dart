@@ -119,10 +119,10 @@ void main() {
       expect(screen.applySortingIfNeeded(second).map((e) => e.id), ['D', 'E']);
     });
 
-    test('a narrow layout still records the latest log count', () {
-      screen.checkForNewLogs(5, isDesktop: false, onMount: () {});
+    test('a narrow layout still records the newest log', () {
+      screen.checkForNewLogs('LOG-5', isDesktop: false, onMount: () {});
 
-      expect(screen.lastLogCount, 5);
+      expect(screen.newestLogId, 'LOG-5');
     });
   });
 }

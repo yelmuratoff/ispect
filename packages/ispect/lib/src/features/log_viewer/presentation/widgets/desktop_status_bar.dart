@@ -3,6 +3,7 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/json_color.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Status bar at the bottom of the desktop log view.
@@ -17,6 +18,7 @@ class DesktopStatusBar extends StatelessWidget {
     this.isLiveTailActive = false,
     this.isLiveTailPaused = false,
     this.onToggleLiveTail,
+    this.canJumpBetweenErrors = false,
     super.key,
   });
 
@@ -29,13 +31,15 @@ class DesktopStatusBar extends StatelessWidget {
   final bool useRelativeTime;
   final VoidCallback onToggleTimestamp;
   final VoidCallback? onToggleLiveTail;
+  final bool canJumpBetweenErrors;
 
   @override
   Widget build(BuildContext context) {
     final cardColor = context.ispectRowCardColor;
     final onSurface = context.appTheme.colorScheme.onSurface;
     final borderColor = onSurface.withValues(alpha: 0.1);
-    final labelColor = onSurface.withValues(alpha: 0.55);
+    final labelColor = onSurface.withValues(alpha: 0.7);
+    final brightness = context.appTheme.brightness;
 
     final l10n = context.ispectL10n;
     final countText = isFiltered
@@ -52,7 +56,12 @@ class DesktopStatusBar extends StatelessWidget {
         border: Border(top: BorderSide(color: borderColor)),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          6,
+          16,
+          6 + MediaQuery.paddingOf(context).bottom,
+        ),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final showAllHints = constraints.maxWidth >= 700;
@@ -62,63 +71,54 @@ class DesktopStatusBar extends StatelessWidget {
               children: [
                 // Live tail indicator (clickable to pause/resume)
                 if (isLiveTailActive || isLiveTailPaused) ...[
-                  Tooltip(
-                    message: isLiveTailPaused
+                  _StatusBarButton(
+                    identifier: 'ispect-live-tail',
+                    tooltip: isLiveTailPaused
                         ? l10n.resumeLiveTail
                         : l10n.pauseLiveTail,
-                    child: InkWell(
-                      customBorder: ISpectSquircle.border(
-                        radius: ISpectConstants.smallBorderRadius,
-                      ),
-                      onTap: onToggleLiveTail,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 2,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (isLiveTailPaused)
-                              Icon(
-                                Icons.pause_circle_filled_rounded,
-                                size: 12,
-                                color: Colors.orange.withValues(alpha: 0.8),
-                              )
-                            else
-                              Container(
-                                width: 7,
-                                height: 7,
-                                decoration: BoxDecoration(
-                                  color: Colors.green,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.green.withValues(
-                                        alpha: 0.4,
-                                      ),
-                                      blurRadius: 4,
-                                    ),
-                                  ],
+                    onTap: onToggleLiveTail,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (isLiveTailPaused)
+                          Icon(
+                            Icons.pause_circle_filled_rounded,
+                            size: 12,
+                            color: Colors.orange.withValues(alpha: 0.8),
+                          )
+                        else
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: Colors.green,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.green.withValues(alpha: 0.4),
+                                  blurRadius: 4,
                                 ),
-                              ),
-                            const Gap(6),
-                            Text(
-                              isLiveTailPaused
-                                  ? l10n.liveTailPaused
-                                  : l10n.liveTailLive,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: isLiveTailPaused
-                                    ? Colors.orange
-                                    : Colors.green,
-                                letterSpacing: 0.5,
-                              ),
+                              ],
                             ),
-                          ],
+                          ),
+                        const Gap(6),
+                        Text(
+                          isLiveTailPaused
+                              ? l10n.liveTailPaused
+                              : l10n.liveTailLive,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: JsonColors.statusTextColorFor(
+                              isLiveTailPaused
+                                  ? JsonColors.statusWarning
+                                  : JsonColors.statusSuccess,
+                              brightness,
+                            ),
+                            letterSpacing: 0.5,
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
                   const Gap(10),
@@ -154,10 +154,7 @@ class DesktopStatusBar extends StatelessWidget {
                             '${selectedLog!.formattedTime}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: onSurface.withValues(alpha: 0.45),
-                            ),
+                            style: TextStyle(fontSize: 12, color: labelColor),
                           ),
                         ),
                       ],
@@ -165,30 +162,20 @@ class DesktopStatusBar extends StatelessWidget {
                   ),
                 ),
                 // Timestamp format toggle
-                Tooltip(
-                  message: useRelativeTime
+                _StatusBarButton(
+                  identifier: 'ispect-time-format',
+                  tooltip: useRelativeTime
                       ? l10n.absoluteTime
                       : l10n.relativeTime,
-                  child: InkWell(
-                    customBorder: ISpectSquircle.border(
-                      radius: ISpectConstants.smallBorderRadius,
-                    ),
-                    onTap: onToggleTimestamp,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 2,
-                      ),
-                      child: Icon(
-                        useRelativeTime
-                            ? Icons.access_time_rounded
-                            : Icons.schedule_rounded,
-                        size: 14,
-                        color: useRelativeTime
-                            ? context.ispectPrimaryColor
-                            : labelColor,
-                      ),
-                    ),
+                  onTap: onToggleTimestamp,
+                  child: Icon(
+                    useRelativeTime
+                        ? Icons.access_time_rounded
+                        : Icons.schedule_rounded,
+                    size: 14,
+                    color: useRelativeTime
+                        ? context.ispectPrimaryColor
+                        : labelColor,
                   ),
                 ),
                 // Keyboard hints - hidden when there's not enough space
@@ -216,6 +203,14 @@ class DesktopStatusBar extends StatelessWidget {
                             labelColor: labelColor,
                           ),
                           if (showAllHints) ...[
+                            if (canJumpBetweenErrors) ...[
+                              const Gap(12),
+                              _KeyHint(
+                                badge: 'E',
+                                label: l10n.nextError.toLowerCase(),
+                                labelColor: labelColor,
+                              ),
+                            ],
                             const Gap(12),
                             _KeyHint(
                               badge:
@@ -251,6 +246,43 @@ class DesktopStatusBar extends StatelessWidget {
       ),
     );
   }
+}
+
+class _StatusBarButton extends StatelessWidget {
+  const _StatusBarButton({
+    required this.identifier,
+    required this.tooltip,
+    required this.onTap,
+    required this.child,
+  });
+
+  final String identifier;
+  final String tooltip;
+  final VoidCallback? onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    identifier: identifier,
+    button: true,
+    child: Tooltip(
+      message: tooltip,
+      child: InkWell(
+        customBorder: ISpectSquircle.border(
+          radius: ISpectConstants.smallBorderRadius,
+        ),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 24, minWidth: 24),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            child: child,
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// A keyboard shortcut hint: [badge] + label.
@@ -298,7 +330,7 @@ class _KeyBadge extends StatelessWidget {
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w600,
-            color: onSurface.withValues(alpha: 0.5),
+            color: onSurface.withValues(alpha: 0.7),
             height: 1.3,
           ),
         ),

@@ -136,6 +136,22 @@ class JsonColors {
   static const Color statusError = Color(0xFFF44336);
   static const Color statusErrorDark = Color(0xFFC62828);
 
+  /// Returns the shade of a status palette base [color] that stays readable as
+  /// small text on a [brightness] surface tinted with that color.
+  ///
+  /// Colors outside the palette are returned unchanged.
+  static Color statusTextColorFor(Color color, Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    return switch (color) {
+      statusSuccess =>
+        isDark ? const Color(0xFF81C784) : const Color(0xFF1B5E20),
+      statusWarning =>
+        isDark ? const Color(0xFFFFB74D) : const Color(0xFFA84300),
+      statusError => isDark ? const Color(0xFFE57373) : const Color(0xFFB71C1C),
+      _ => color,
+    };
+  }
+
   /// Returns the `(base, dark)` badge colours for an HTTP [statusCode]:
   /// green for 2xx, orange for 3xx, red for 4xx/5xx.
   static (Color, Color) statusCodeColors(int statusCode) =>

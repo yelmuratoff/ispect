@@ -24,7 +24,7 @@ Future<ISpectLogData?> showRepeatedLogsSheet(
     message: repeats.latest.textMessage,
     entries: repeats.entries,
     isNewestFirst: isNewestFirst,
-    timeOf: (entry) => entry.formattedTime,
+    timeOf: (entry) => entry.timeWithin(repeats.first, repeats.latest),
   ),
 );
 
@@ -46,7 +46,10 @@ Future<NetworkTransaction?> showRepeatedRequestsSheet(
     message: repeats.latest.url ?? '',
     entries: repeats.transactions,
     isNewestFirst: isNewestFirst,
-    timeOf: (transaction) => transaction.request.formattedTime,
+    timeOf: (transaction) => transaction.request.timeWithin(
+      repeats.first.request,
+      repeats.latest.request,
+    ),
     detailOf: (transaction) => transactionDurationText(transaction, null),
   ),
 );
@@ -159,6 +162,7 @@ class _RepeatTile extends StatelessWidget {
         onTap: onTap,
         backgroundColor: Colors.transparent,
         semanticsLabel: ['#$number', time, ?detail].join(', '),
+        semanticsIdentifier: 'ispect-repeat-$number',
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         child: ConstrainedBox(
           constraints: const BoxConstraints(

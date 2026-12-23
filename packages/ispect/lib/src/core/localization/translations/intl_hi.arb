@@ -455,9 +455,18 @@
    "unknownLaunch": "अज्ञात लॉन्च",
    "openLogViewerWithNewErrors": "{count, plural, one{लॉग व्यूअर खोलें, {count} नई त्रुटि} other{लॉग व्यूअर खोलें, {count} नई त्रुटियाँ}}",
    "errorSummary": "त्रुटि सारांश",
-   "errorSummaryDesc": "बार-बार आने वाली त्रुटियाँ, कारण के अनुसार और गिनती के साथ",
+   "errorSummaryDesc": "त्रुटियाँ, कारण के अनुसार और गिनती के साथ",
    "errorFirstSeen": "पहली: {time}",
    "errorLastSeen": "आखिरी: {time}",
    "noErrors": "कोई त्रुटि नहीं",
-   "noErrorsHint": "लॉग की त्रुटियाँ यहाँ कारण के अनुसार समूहों में दिखेंगी"
+   "noErrorsHint": "लॉग की त्रुटियाँ यहाँ कारण के अनुसार समूहों में दिखेंगी",
+   "newLogs": "नए लॉग",
+   "scrollToTop": "सबसे ऊपर जाएं",
+   "scrollToBottom": "सबसे नीचे जाएं",
+   "errorPosition": "त्रुटि {position}, कुल {total}",
+   "slowCall": "धीमा: {duration}",
+   "timeGapMinutesSeconds": "{minutes} मिनट {seconds} सेकंड का अंतराल",
+   "timeGapHoursMinutes": "{hours} घंटे {minutes} मिनट का अंतराल",
+   "timeGapDays": "{count} दिन का अंतराल",
+   "timeGapDaysHours": "{days} दिन {hours} घंटे का अंतराल"
 }

@@ -1557,8 +1557,7 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   String get errorSummary => 'Error summary';
 
   @override
-  String get errorSummaryDesc =>
-      'Repeated errors grouped by cause, with counts';
+  String get errorSummaryDesc => 'Errors grouped by cause, with counts';
 
   @override
   String errorFirstSeen(String time) {
@@ -1576,4 +1575,43 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   @override
   String get noErrorsHint =>
       'Errors in the logs show up here, grouped by cause';
+
+  @override
+  String get newLogs => 'New logs';
+
+  @override
+  String get scrollToTop => 'Scroll to top';
+
+  @override
+  String get scrollToBottom => 'Scroll to bottom';
+
+  @override
+  String errorPosition(int position, int total) {
+    return 'Error $position of $total';
+  }
+
+  @override
+  String slowCall(String duration) {
+    return 'Slow: $duration';
+  }
+
+  @override
+  String timeGapMinutesSeconds(int minutes, int seconds) {
+    return '$minutes min $seconds sec gap';
+  }
+
+  @override
+  String timeGapHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min gap';
+  }
+
+  @override
+  String timeGapDays(int count) {
+    return '$count d gap';
+  }
+
+  @override
+  String timeGapDaysHours(int days, int hours) {
+    return '$days d $hours h gap';
+  }
 }

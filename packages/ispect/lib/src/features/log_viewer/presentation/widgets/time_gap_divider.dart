@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/core/localization/generated/ispect_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Marks the time that passed between two rows.
@@ -12,9 +13,29 @@ class TimeGapDivider extends StatelessWidget {
 
   final Duration gap;
 
+  static String _labelOf(Duration gap, ISpectGeneratedLocalization l10n) {
+    final hours = gap.inHours % Duration.hoursPerDay;
+    final minutes = gap.inMinutes % Duration.minutesPerHour;
+    final seconds = gap.inSeconds % Duration.secondsPerMinute;
+    return switch (gap) {
+      Duration(inDays: final days) when days > 0 =>
+        hours == 0
+            ? l10n.timeGapDays(days)
+            : l10n.timeGapDaysHours(days, hours),
+      Duration(inHours: > 0) =>
+        minutes == 0
+            ? l10n.timeGapHours(hours)
+            : l10n.timeGapHoursMinutes(hours, minutes),
+      Duration(inMinutes: > 0) =>
+        seconds == 0
+            ? l10n.timeGapMinutes(minutes)
+            : l10n.timeGapMinutesSeconds(minutes, seconds),
+      _ => l10n.timeGapSeconds(seconds),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
-    final l10n = context.ispectL10n;
     final line = Expanded(
       child: Divider(height: 1, color: context.ispectSubtleBorderColor),
     );
@@ -33,13 +54,7 @@ class TimeGapDivider extends StatelessWidget {
                 ),
               ),
               child: Text(
-                switch (gap) {
-                  Duration(inHours: final hours) when hours > 0 =>
-                    l10n.timeGapHours(hours),
-                  Duration(inMinutes: final minutes) when minutes > 0 =>
-                    l10n.timeGapMinutes(minutes),
-                  _ => l10n.timeGapSeconds(gap.inSeconds),
-                },
+                _labelOf(gap, context.ispectL10n),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: context.appTheme.textColor.withValues(alpha: 0.7),

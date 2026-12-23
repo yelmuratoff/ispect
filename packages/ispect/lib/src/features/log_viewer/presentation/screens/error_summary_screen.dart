@@ -153,59 +153,55 @@ class _ErrorGroupTile extends StatelessWidget {
             l10n.errorFirstSeen(_timeOf(group, group.first)),
             l10n.errorLastSeen(latestTime),
           ];
-    return Semantics(
-      identifier: identifier,
-      child: ISpectBorderedSurface(
-        onTap: onTap,
-        semanticsLabel: [
-          group.title,
-          ?group.location,
-          l10n.errorCount(group.count),
-          ...times,
-        ].join(', '),
-        padding: const EdgeInsets.all(12),
-        child: ExcludeSemantics(
-          child: Column(
+    return ISpectBorderedSurface(
+      semanticsIdentifier: identifier,
+      onTap: onTap,
+      semanticsLabel: [
+        group.title,
+        ?group.location,
+        l10n.errorCount(group.count),
+        ...times,
+      ].join(', '),
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      group.title,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: textColor,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  if (group.count > 1) ...[
-                    const Gap(8),
-                    RepeatCountBadge(count: group.count),
-                  ],
-                ],
-              ),
-              if (group.location case final location?) ...[
-                const Gap(4),
-                Text(
-                  location,
-                  maxLines: 2,
+              Expanded(
+                child: Text(
+                  group.title,
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: subtle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: textColor,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ],
-              const Gap(8),
-              Wrap(
-                spacing: 16,
-                runSpacing: 2,
-                children: [for (final time in times) Text(time, style: subtle)],
               ),
+              if (group.count > 1) ...[
+                const Gap(8),
+                RepeatCountBadge(count: group.count),
+              ],
             ],
           ),
-        ),
+          if (group.location case final location?) ...[
+            const Gap(4),
+            Text(
+              location,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: subtle,
+            ),
+          ],
+          const Gap(8),
+          Wrap(
+            spacing: 16,
+            runSpacing: 2,
+            children: [for (final time in times) Text(time, style: subtle)],
+          ),
+        ],
       ),
     );
   }

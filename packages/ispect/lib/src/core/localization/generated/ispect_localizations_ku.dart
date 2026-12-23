@@ -1557,8 +1557,7 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get errorSummary => 'کورتیا خەلەتیان';
 
   @override
-  String get errorSummaryDesc =>
-      'خەلەتیێن دووبارە ل دویڤ ئەگەری، دگەل هژمارا وان';
+  String get errorSummaryDesc => 'خەلەتی ل دویڤ ئەگەری، دگەل هژمارا وان';
 
   @override
   String errorFirstSeen(String time) {
@@ -1576,4 +1575,43 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   @override
   String get noErrorsHint =>
       'خەلەتیێن توماران ل ڤێرە ل دویڤ ئەگەری دهێنە کۆمکرن';
+
+  @override
+  String get newLogs => 'تومارێن نوی';
+
+  @override
+  String get scrollToTop => 'هەڕە سەری';
+
+  @override
+  String get scrollToBottom => 'هەڕە بنی';
+
+  @override
+  String errorPosition(int position, int total) {
+    return 'خەلەتیا $position ژ $total';
+  }
+
+  @override
+  String slowCall(String duration) {
+    return 'هێدی: $duration';
+  }
+
+  @override
+  String timeGapMinutesSeconds(int minutes, int seconds) {
+    return 'ناڤبەرا $minutes خولەک و $seconds چرکەیان';
+  }
+
+  @override
+  String timeGapHoursMinutes(int hours, int minutes) {
+    return 'ناڤبەرا $hours کاتژمێر و $minutes خولەکان';
+  }
+
+  @override
+  String timeGapDays(int count) {
+    return 'ناڤبەرا $count ڕۆژان';
+  }
+
+  @override
+  String timeGapDaysHours(int days, int hours) {
+    return 'ناڤبەرا $days ڕۆژ و $hours کاتژمێران';
+  }
 }

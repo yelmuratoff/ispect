@@ -5,10 +5,13 @@ const double kCompactTypeColumnWidth = 52;
 const double kDesktopLogCompactBreakpoint = 480;
 
 /// Below this width the HTTP transaction row hides its hover-action cluster.
-const double kHoverActionsMinWidth = 400;
+const double kTransactionActionsMinWidth = 560;
 
 /// Below this width Request/Response chips render as icon-only buttons.
-const double kFullChipLabelsMinWidth = 720;
+const double kFullChipLabelsMinWidth = 780;
+
+/// Width the repeat count and its action take from a folded transaction row.
+const double kRepeatControlsWidth = 100;
 
 ({double typeWidth, double timeWidth}) scaleColumnWidths({
   required double available,

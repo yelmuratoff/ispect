@@ -2,6 +2,7 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_badges.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_card.dart';
@@ -9,6 +10,7 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/net
 import 'package:ispectify/ispectify.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../helpers/http_logs.dart';
 import '../../../../../helpers/pump_ispect.dart';
 
 // find.byTooltip reads the message of a semantics-excluded tooltip only from
@@ -39,6 +41,72 @@ final class _CountingRedactionService extends RedactionService {
 
 void main() {
   tearDown(ISpectRedaction.reset);
+
+  testWidgets('a hovered request fits every desktop width', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1200, 800);
+    addTearDown(tester.view.reset);
+    NetworkTransaction request(String id) {
+      final [request, response] = httpLogs(id, durationMs: 9);
+      return NetworkTransaction(
+        requestId: id,
+        request: request,
+        response: response,
+      );
+    }
+
+    final repeats = RepeatedRequests([
+      for (var i = 0; i < 120; i++) request('$i'),
+    ]);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: const Offset(1190, 790));
+    for (final (folded, scale) in const [
+      (true, 1.0),
+      (true, 2.0),
+      (false, 1.0),
+      (false, 2.0),
+    ]) {
+      for (var width = scale > 1 ? 520.0 : 440.0; width <= 1200; width += 20) {
+        await tester.pumpWidget(
+          appShell(
+            ISpectThemeScope(
+              child: MediaQuery(
+                data: MediaQueryData(
+                  size: const Size(1200, 800),
+                  textScaler: TextScaler.linear(scale),
+                ),
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: width,
+                    child: NetworkTransactionCard(
+                      key: ValueKey((folded, scale, width)),
+                      transaction: repeats.latest,
+                      repeats: folded ? repeats : null,
+                      onShowRepeats: () {},
+                      onOpenRequestDetail: () {},
+                      onOpenResponseDetail: () {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await mouse.moveTo(
+          tester.getCenter(find.byType(NetworkTransactionDesktopRow)),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '$width at $scale, folded: $folded',
+        );
+        await mouse.moveTo(const Offset(1190, 790));
+      }
+    }
+  });
 
   for (final variant in [
     (width: 1200.0, textScale: 1.0),

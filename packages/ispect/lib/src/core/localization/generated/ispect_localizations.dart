@@ -2858,7 +2858,7 @@ abstract class ISpectGeneratedLocalization {
   /// No description provided for @errorSummaryDesc.
   ///
   /// In en, this message translates to:
-  /// **'Repeated errors grouped by cause, with counts'**
+  /// **'Errors grouped by cause, with counts'**
   String get errorSummaryDesc;
 
   /// No description provided for @errorFirstSeen.
@@ -2884,6 +2884,60 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Errors in the logs show up here, grouped by cause'**
   String get noErrorsHint;
+
+  /// No description provided for @newLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'New logs'**
+  String get newLogs;
+
+  /// No description provided for @scrollToTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll to top'**
+  String get scrollToTop;
+
+  /// No description provided for @scrollToBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll to bottom'**
+  String get scrollToBottom;
+
+  /// No description provided for @errorPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Error {position} of {total}'**
+  String errorPosition(int position, int total);
+
+  /// No description provided for @slowCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow: {duration}'**
+  String slowCall(String duration);
+
+  /// No description provided for @timeGapMinutesSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min {seconds} sec gap'**
+  String timeGapMinutesSeconds(int minutes, int seconds);
+
+  /// No description provided for @timeGapHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min gap'**
+  String timeGapHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @timeGapDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} d gap'**
+  String timeGapDays(int count);
+
+  /// No description provided for @timeGapDaysHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} d {hours} h gap'**
+  String timeGapDaysHours(int days, int hours);
 }
 
 class _ISpectGeneratedLocalizationDelegate

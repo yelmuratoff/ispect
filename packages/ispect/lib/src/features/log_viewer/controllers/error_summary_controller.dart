@@ -25,7 +25,8 @@ class ErrorSummaryController extends ChangeNotifier implements ISpectObserver {
 
   late List<ErrorGroup> _groups;
 
-  /// The errors, the most frequent first.
+  /// The errors, the most frequent first. While the summary is live, a cause
+  /// keeps its place and new causes follow.
   List<ErrorGroup> get groups => _groups;
 
   @override
@@ -49,7 +50,13 @@ class ErrorSummaryController extends ChangeNotifier implements ISpectObserver {
     _isRefreshScheduled = false;
     final logger = _logger;
     if (_isDisposed || logger == null) return;
-    _groups = _service.summarize(logger.history);
+    final updated = {
+      for (final group in _service.summarize(logger.history)) group.id: group,
+    };
+    _groups = [
+      for (final group in _groups) ?updated.remove(group.id),
+      ...updated.values,
+    ];
     notifyListeners();
   }
 

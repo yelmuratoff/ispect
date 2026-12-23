@@ -931,7 +931,7 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get pending => 'В ожидании';
 
   @override
-  String get groupRepeatedLogs => 'Группировка одинаковых';
+  String get groupRepeatedLogs => 'Группировка одинаковых логов';
 
   @override
   String identicalLogCount(int count) {
@@ -1579,8 +1579,7 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get errorSummary => 'Сводка ошибок';
 
   @override
-  String get errorSummaryDesc =>
-      'Повторяющиеся ошибки по причинам, со счётчиком';
+  String get errorSummaryDesc => 'Ошибки по причинам, со счётчиком';
 
   @override
   String errorFirstSeen(String time) {
@@ -1598,4 +1597,43 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   @override
   String get noErrorsHint =>
       'Ошибки из логов появятся здесь, сгруппированные по причине';
+
+  @override
+  String get newLogs => 'Новые логи';
+
+  @override
+  String get scrollToTop => 'Прокрутить в начало';
+
+  @override
+  String get scrollToBottom => 'Прокрутить в конец';
+
+  @override
+  String errorPosition(int position, int total) {
+    return 'Ошибка $position из $total';
+  }
+
+  @override
+  String slowCall(String duration) {
+    return 'Медленно: $duration';
+  }
+
+  @override
+  String timeGapMinutesSeconds(int minutes, int seconds) {
+    return 'Интервал $minutes мин $seconds сек';
+  }
+
+  @override
+  String timeGapHoursMinutes(int hours, int minutes) {
+    return 'Интервал $hours ч $minutes мин';
+  }
+
+  @override
+  String timeGapDays(int count) {
+    return 'Интервал $count д';
+  }
+
+  @override
+  String timeGapDaysHours(int days, int hours) {
+    return 'Интервал $days д $hours ч';
+  }
 }

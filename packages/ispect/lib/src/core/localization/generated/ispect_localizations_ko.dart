@@ -1510,7 +1510,7 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get errorSummary => '오류 요약';
 
   @override
-  String get errorSummaryDesc => '반복된 오류를 원인별로 묶어 횟수와 함께 표시';
+  String get errorSummaryDesc => '오류를 원인별로 묶어 횟수와 함께 표시';
 
   @override
   String errorFirstSeen(String time) {
@@ -1527,4 +1527,43 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get noErrorsHint => '로그의 오류가 원인별로 묶여 여기에 표시됩니다';
+
+  @override
+  String get newLogs => '새 로그';
+
+  @override
+  String get scrollToTop => '맨 위로 스크롤';
+
+  @override
+  String get scrollToBottom => '맨 아래로 스크롤';
+
+  @override
+  String errorPosition(int position, int total) {
+    return '오류 $total개 중 $position번째';
+  }
+
+  @override
+  String slowCall(String duration) {
+    return '느림: $duration';
+  }
+
+  @override
+  String timeGapMinutesSeconds(int minutes, int seconds) {
+    return '$minutes분 $seconds초 간격';
+  }
+
+  @override
+  String timeGapHoursMinutes(int hours, int minutes) {
+    return '$hours시간 $minutes분 간격';
+  }
+
+  @override
+  String timeGapDays(int count) {
+    return '$count일 간격';
+  }
+
+  @override
+  String timeGapDaysHours(int days, int hours) {
+    return '$days일 $hours시간 간격';
+  }
 }

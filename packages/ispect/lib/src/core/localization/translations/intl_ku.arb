@@ -483,9 +483,18 @@
     "unknownLaunch": "دەستپێکرنا نەنیاس",
     "openLogViewerWithNewErrors": "{count, plural, one{نیشاندەرێ توماران ڤەکە، {count} خەلەتیا نوو} other{نیشاندەرێ توماران ڤەکە، {count} خەلەتیێن نوو}}",
     "errorSummary": "کورتیا خەلەتیان",
-    "errorSummaryDesc": "خەلەتیێن دووبارە ل دویڤ ئەگەری، دگەل هژمارا وان",
+    "errorSummaryDesc": "خەلەتی ل دویڤ ئەگەری، دگەل هژمارا وان",
     "errorFirstSeen": "ئێکەم: {time}",
     "errorLastSeen": "دوماهی: {time}",
     "noErrors": "چ خەلەتی نینن",
-    "noErrorsHint": "خەلەتیێن توماران ل ڤێرە ل دویڤ ئەگەری دهێنە کۆمکرن"
+    "noErrorsHint": "خەلەتیێن توماران ل ڤێرە ل دویڤ ئەگەری دهێنە کۆمکرن",
+    "newLogs": "تومارێن نوی",
+    "scrollToTop": "هەڕە سەری",
+    "scrollToBottom": "هەڕە بنی",
+    "errorPosition": "خەلەتیا {position} ژ {total}",
+    "slowCall": "هێدی: {duration}",
+    "timeGapMinutesSeconds": "ناڤبەرا {minutes} خولەک و {seconds} چرکەیان",
+    "timeGapHoursMinutes": "ناڤبەرا {hours} کاتژمێر و {minutes} خولەکان",
+    "timeGapDays": "ناڤبەرا {count} ڕۆژان",
+    "timeGapDaysHours": "ناڤبەرا {days} ڕۆژ و {hours} کاتژمێران"
 }

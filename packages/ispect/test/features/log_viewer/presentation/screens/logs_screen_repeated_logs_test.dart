@@ -71,6 +71,24 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('repeats that span days are listed with their dates', (
+    tester,
+  ) async {
+    for (final time in [DateTime(2026, 1, 1, 23), DateTime(2026, 1, 2, 1)]) {
+      logger.logData(
+        ISpectLogData('retrying', time: time, key: ISpectLogType.info.key),
+      );
+    }
+    await pumpScreen(tester);
+    await tester.tap(inCard(Icons.keyboard_arrow_down_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.showAllRepeats(2)));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('01.01.2026 23:00:00'), findsWidgets);
+    expect(find.textContaining('02.01.2026 01:00:00'), findsWidgets);
+  });
+
   testWidgets('identical logs share one row that names their count', (
     tester,
   ) async {

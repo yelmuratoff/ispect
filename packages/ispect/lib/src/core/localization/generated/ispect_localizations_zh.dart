@@ -1509,7 +1509,7 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get errorSummary => '错误汇总';
 
   @override
-  String get errorSummaryDesc => '按原因归类重复的错误，并显示次数';
+  String get errorSummaryDesc => '按原因归类错误，并显示次数';
 
   @override
   String errorFirstSeen(String time) {
@@ -1526,4 +1526,43 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get noErrorsHint => '日志中的错误会按原因归类显示在这里';
+
+  @override
+  String get newLogs => '新日志';
+
+  @override
+  String get scrollToTop => '滚动到顶部';
+
+  @override
+  String get scrollToBottom => '滚动到底部';
+
+  @override
+  String errorPosition(int position, int total) {
+    return '第 $position 个错误，共 $total 个';
+  }
+
+  @override
+  String slowCall(String duration) {
+    return '较慢：$duration';
+  }
+
+  @override
+  String timeGapMinutesSeconds(int minutes, int seconds) {
+    return '间隔 $minutes 分 $seconds 秒';
+  }
+
+  @override
+  String timeGapHoursMinutes(int hours, int minutes) {
+    return '间隔 $hours 小时 $minutes 分钟';
+  }
+
+  @override
+  String timeGapDays(int count) {
+    return '间隔 $count 天';
+  }
+
+  @override
+  String timeGapDaysHours(int days, int hours) {
+    return '间隔 $days 天 $hours 小时';
+  }
 }

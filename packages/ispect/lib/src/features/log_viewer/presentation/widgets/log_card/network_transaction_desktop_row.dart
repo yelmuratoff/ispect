@@ -21,6 +21,7 @@ class NetworkTransactionDesktopRow extends StatefulWidget {
     required this.timeColumnWidth,
     this.onTap,
     this.onLongPress,
+    this.onSecondaryTapUp,
     this.onOpenRequestDetail,
     this.onOpenResponseDetail,
     this.searchMatchState = SearchMatchState.none,
@@ -28,6 +29,7 @@ class NetworkTransactionDesktopRow extends StatefulWidget {
     this.useRelativeTime = false,
     this.repeats,
     this.onShowRepeats,
+    this.isSelected = false,
     this.isExpanded = false,
     this.onExpansionChanged,
     super.key,
@@ -36,6 +38,7 @@ class NetworkTransactionDesktopRow extends StatefulWidget {
   final NetworkTransaction transaction;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
+  final GestureTapUpCallback? onSecondaryTapUp;
   final VoidCallback? onOpenRequestDetail;
   final VoidCallback? onOpenResponseDetail;
   final double typeColumnWidth;
@@ -45,6 +48,7 @@ class NetworkTransactionDesktopRow extends StatefulWidget {
   final bool useRelativeTime;
   final RepeatedRequests? repeats;
   final VoidCallback? onShowRepeats;
+  final bool isSelected;
   final bool isExpanded;
   final ValueChanged<bool>? onExpansionChanged;
 
@@ -87,6 +91,8 @@ class _NetworkTransactionDesktopRowState
       bgColor = primaryColor.withValues(alpha: 0.16);
     } else if (isMatch) {
       bgColor = primaryColor.withValues(alpha: 0.08);
+    } else if (widget.isSelected) {
+      bgColor = color.withValues(alpha: 0.16);
     } else if (_isHovered) {
       bgColor = onSurface.withValues(alpha: 0.06);
     } else {
@@ -101,7 +107,7 @@ class _NetworkTransactionDesktopRowState
     } else {
       leftBorderColor = color;
     }
-    final leftBorderWidth = isFocused ? 3.0 : 2.0;
+    final leftBorderWidth = isFocused || widget.isSelected ? 3.0 : 2.0;
 
     void toggleExpanded() {
       setState(() => _expanded = !_expanded);
@@ -123,7 +129,10 @@ class _NetworkTransactionDesktopRowState
         child: Column(
           children: [
             Semantics(
+              container: true,
+              explicitChildNodes: true,
               button: true,
+              selected: widget.isSelected,
               expanded: _expanded,
               label: [
                 '${tx.method ?? "HTTP"} $displayUrl - ${tx.statusCode ?? context.ispectL10n.pending}',
@@ -138,6 +147,7 @@ class _NetworkTransactionDesktopRowState
                   excludeFromSemantics: true,
                   onTap: toggleExpanded,
                   onLongPress: widget.onLongPress,
+                  onSecondaryTapUp: widget.onSecondaryTapUp,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -146,11 +156,16 @@ class _NetworkTransactionDesktopRowState
                     child: LayoutBuilder(
                       builder: (context, constraints) {
                         final width = constraints.maxWidth;
+                        final textScale =
+                            MediaQuery.textScalerOf(context).scale(12) / 12;
+                        final room =
+                            width / textScale -
+                            (repeats != null ? kRepeatControlsWidth : 0);
                         final canShowHoverActions =
-                            width >= kHoverActionsMinWidth;
-                        final isCompact = width < kDesktopLogCompactBreakpoint;
+                            room >= kTransactionActionsMinWidth;
+                        final isCompact = room < kDesktopLogCompactBreakpoint;
                         final compactDetailChips =
-                            width < kFullChipLabelsMinWidth;
+                            room < kFullChipLabelsMinWidth;
                         final scaled = scaleColumnWidths(
                           available: width,
                           typeWidth: isCompact
@@ -196,7 +211,7 @@ class _NetworkTransactionDesktopRowState
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      color: onSurface.withValues(alpha: 0.45),
+                                      color: onSurface.withValues(alpha: 0.7),
                                       fontSize: 11,
                                       fontFamily: 'monospace',
                                     ),
@@ -242,7 +257,8 @@ class _NetworkTransactionDesktopRowState
                                   label: ISpectLocalization.of(context).pending,
                                 ),
                               ],
-                              if (_isHovered && canShowHoverActions) ...[
+                              if ((_isHovered || widget.isSelected) &&
+                                  canShowHoverActions) ...[
                                 const Gap(8),
                                 Row(
                                   mainAxisSize: MainAxisSize.min,

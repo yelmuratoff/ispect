@@ -455,9 +455,18 @@
     "unknownLaunch": "Белгісіз іске қосу",
     "openLogViewerWithNewErrors": "{count, plural, one{Лог көрушісін ашу, {count} жаңа қате} other{Лог көрушісін ашу, {count} жаңа қате}}",
     "errorSummary": "Қателер жиынтығы",
-    "errorSummaryDesc": "Қайталанатын қателер себебі бойынша, санымен бірге",
+    "errorSummaryDesc": "Қателер себебі бойынша, санымен бірге",
     "errorFirstSeen": "Алғашқысы: {time}",
     "errorLastSeen": "Соңғысы: {time}",
     "noErrors": "Қате жоқ",
-    "noErrorsHint": "Логтардағы қателер осында себебі бойынша топталып шығады"
+    "noErrorsHint": "Логтардағы қателер осында себебі бойынша топталып шығады",
+    "newLogs": "Жаңа логтар",
+    "scrollToTop": "Басына айналдыру",
+    "scrollToBottom": "Соңына айналдыру",
+    "errorPosition": "Қате {position} / {total}",
+    "slowCall": "Баяу: {duration}",
+    "timeGapMinutesSeconds": "{minutes} мин {seconds} сек аралық",
+    "timeGapHoursMinutes": "{hours} сағ {minutes} мин аралық",
+    "timeGapDays": "{count} күн аралық",
+    "timeGapDaysHours": "{days} күн {hours} сағ аралық"
 }

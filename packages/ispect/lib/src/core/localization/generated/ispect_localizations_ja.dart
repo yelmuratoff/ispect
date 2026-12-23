@@ -1510,7 +1510,7 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get errorSummary => 'エラーの概要';
 
   @override
-  String get errorSummaryDesc => '繰り返し発生したエラーを原因別に件数付きで表示';
+  String get errorSummaryDesc => 'エラーを原因別に件数付きで表示';
 
   @override
   String errorFirstSeen(String time) {
@@ -1527,4 +1527,43 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
 
   @override
   String get noErrorsHint => 'ログ内のエラーが原因別にここに表示されます';
+
+  @override
+  String get newLogs => '新しいログ';
+
+  @override
+  String get scrollToTop => '先頭へスクロール';
+
+  @override
+  String get scrollToBottom => '末尾へスクロール';
+
+  @override
+  String errorPosition(int position, int total) {
+    return 'エラー $total件中$position件目';
+  }
+
+  @override
+  String slowCall(String duration) {
+    return '低速: $duration';
+  }
+
+  @override
+  String timeGapMinutesSeconds(int minutes, int seconds) {
+    return '$minutes分$seconds秒の間隔';
+  }
+
+  @override
+  String timeGapHoursMinutes(int hours, int minutes) {
+    return '$hours時間$minutes分の間隔';
+  }
+
+  @override
+  String timeGapDays(int count) {
+    return '$count日の間隔';
+  }
+
+  @override
+  String timeGapDaysHours(int days, int hours) {
+    return '$days日$hours時間の間隔';
+  }
 }

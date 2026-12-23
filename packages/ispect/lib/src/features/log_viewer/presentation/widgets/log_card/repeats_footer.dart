@@ -1,4 +1,5 @@
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispectify/ispectify.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,21 +27,25 @@ class RepeatsFooter extends StatelessWidget {
       spacing: 8,
       children: [
         Text(
-          '${first.formattedTime} – ${latest.formattedTime}',
+          '${first.timeWithin(first, latest)} – '
+          '${latest.timeWithin(first, latest)}',
           style: TextStyle(
             color: context.appTheme.textColor.withValues(alpha: 0.7),
             fontSize: 11,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
-        TextButton.icon(
-          onPressed: onShowRepeats,
-          style: TextButton.styleFrom(
-            foregroundColor: context.ispectPrimaryColor,
-            minimumSize: const Size.square(kMinInteractiveDimension),
+        Semantics(
+          identifier: 'ispect-show-repeats',
+          child: TextButton.icon(
+            onPressed: onShowRepeats,
+            style: TextButton.styleFrom(
+              foregroundColor: context.ispectPrimaryColor,
+              minimumSize: const Size.square(kMinInteractiveDimension),
+            ),
+            icon: const Icon(Icons.repeat_rounded, size: 16),
+            label: Text(context.ispectL10n.showAllRepeats(count)),
           ),
-          icon: const Icon(Icons.repeat_rounded, size: 16),
-          label: Text(context.ispectL10n.showAllRepeats(count)),
         ),
       ],
     ),

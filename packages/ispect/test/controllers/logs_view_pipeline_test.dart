@@ -677,6 +677,16 @@ void main() {
       );
     });
 
+    test('a request that brought a different body stands alone', () {
+      final logs = [
+        ...httpLogs('A', body: {'state': 'pending'}),
+        ...httpLogs('B', body: {'state': 'pending'}),
+        ...httpLogs('C', body: {'state': 'paid'}),
+      ];
+
+      expect(runsOf(pipeline.compute(logs)), unorderedEquals([2, 1]));
+    });
+
     test('a request joins the run once its response arrives', () {
       final first = httpLogs('A');
       final second = httpLogs('B');

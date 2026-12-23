@@ -1564,8 +1564,7 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get errorSummary => 'त्रुटि सारांश';
 
   @override
-  String get errorSummaryDesc =>
-      'बार-बार आने वाली त्रुटियाँ, कारण के अनुसार और गिनती के साथ';
+  String get errorSummaryDesc => 'त्रुटियाँ, कारण के अनुसार और गिनती के साथ';
 
   @override
   String errorFirstSeen(String time) {
@@ -1583,4 +1582,43 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   @override
   String get noErrorsHint =>
       'लॉग की त्रुटियाँ यहाँ कारण के अनुसार समूहों में दिखेंगी';
+
+  @override
+  String get newLogs => 'नए लॉग';
+
+  @override
+  String get scrollToTop => 'सबसे ऊपर जाएं';
+
+  @override
+  String get scrollToBottom => 'सबसे नीचे जाएं';
+
+  @override
+  String errorPosition(int position, int total) {
+    return 'त्रुटि $position, कुल $total';
+  }
+
+  @override
+  String slowCall(String duration) {
+    return 'धीमा: $duration';
+  }
+
+  @override
+  String timeGapMinutesSeconds(int minutes, int seconds) {
+    return '$minutes मिनट $seconds सेकंड का अंतराल';
+  }
+
+  @override
+  String timeGapHoursMinutes(int hours, int minutes) {
+    return '$hours घंटे $minutes मिनट का अंतराल';
+  }
+
+  @override
+  String timeGapDays(int count) {
+    return '$count दिन का अंतराल';
+  }
+
+  @override
+  String timeGapDaysHours(int days, int hours) {
+    return '$days दिन $hours घंटे का अंतराल';
+  }
 }

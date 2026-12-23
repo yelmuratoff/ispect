@@ -1,3 +1,4 @@
+import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/json_color.dart';
@@ -10,9 +11,9 @@ class SlowBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = durationMs < 1000
-        ? 'Slow: ${durationMs}ms'
-        : 'Slow: ${(durationMs / 1000).toStringAsFixed(1)}s';
+    final duration = durationMs < 1000
+        ? '${durationMs}ms'
+        : '${(durationMs / 1000).toStringAsFixed(1)}s';
     return DecoratedBox(
       decoration: ISpectSquircle.decoration(
         color: JsonColors.statusWarning.withValues(alpha: 0.12),
@@ -21,12 +22,15 @@ class SlowBadge extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
         child: Text(
-          text,
-          style: const TextStyle(
-            color: JsonColors.statusWarningDark,
+          context.ispectL10n.slowCall(duration),
+          style: TextStyle(
+            color: JsonColors.statusTextColorFor(
+              JsonColors.statusWarning,
+              context.appTheme.brightness,
+            ),
             fontSize: 10,
             fontWeight: FontWeight.w700,
-            fontFeatures: [FontFeature.tabularFigures()],
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ),

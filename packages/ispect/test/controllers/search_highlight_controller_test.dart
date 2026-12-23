@@ -48,4 +48,24 @@ void main() {
       expect(controller.needsMatchUpdate(matches), isTrue);
     });
   });
+
+  test('the focused match stays the same log when matches appear above it', () {
+    final controller = SearchHighlightController(
+      filterManager: FilterManager(),
+    );
+    addTearDown(controller.dispose);
+    List<ISpectLogData> logs(List<String> ids) => [
+      for (final id in ids) ISpectLogData('m', id: id),
+    ];
+    controller
+      ..updateSearchMatches(logs(['B', 'A']))
+      ..focusNextMatch();
+    expect(controller.focusedMatchId, 'A');
+
+    controller.updateSearchMatches(logs(['C', 'B', 'A']));
+    expect(controller.focusedMatchId, 'A');
+
+    controller.updateSearchMatches(logs(['C', 'B']));
+    expect(controller.focusedMatchId, 'B');
+  });
 }

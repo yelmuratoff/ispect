@@ -455,9 +455,18 @@
    "unknownLaunch": "تشغيل غير معروف",
    "openLogViewerWithNewErrors": "{count, plural, zero{فتح عارض السجلات، {count} خطأ جديد} one{فتح عارض السجلات، خطأ جديد واحد} two{فتح عارض السجلات، خطآن جديدان} few{فتح عارض السجلات، {count} أخطاء جديدة} many{فتح عارض السجلات، {count} خطأً جديدًا} other{فتح عارض السجلات، {count} خطأ جديد}}",
    "errorSummary": "ملخص الأخطاء",
-   "errorSummaryDesc": "الأخطاء المتكررة مجمّعة حسب السبب مع عددها",
+   "errorSummaryDesc": "الأخطاء مجمّعة حسب السبب مع عددها",
    "errorFirstSeen": "الأول: {time}",
    "errorLastSeen": "الأخير: {time}",
    "noErrors": "لا توجد أخطاء",
-   "noErrorsHint": "تظهر أخطاء السجلات هنا مجمّعة حسب السبب"
+   "noErrorsHint": "تظهر أخطاء السجلات هنا مجمّعة حسب السبب",
+   "newLogs": "سجلات جديدة",
+   "scrollToTop": "التمرير إلى الأعلى",
+   "scrollToBottom": "التمرير إلى الأسفل",
+   "errorPosition": "الخطأ {position} من {total}",
+   "slowCall": "بطيء: {duration}",
+   "timeGapMinutesSeconds": "فاصل {minutes} د و{seconds} ث",
+   "timeGapHoursMinutes": "فاصل {hours} س و{minutes} د",
+   "timeGapDays": "فاصل {count} ي",
+   "timeGapDaysHours": "فاصل {days} ي و{hours} س"
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/filter_sheet.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/settings/compact_toggle_grid.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/pump_ispect.dart';
@@ -40,6 +41,24 @@ void main() {
         )
         .properties
         .toggled;
+
+    testWidgets('grouping identical logs is off limits in a sorted list', (
+      tester,
+    ) async {
+      final toggle = find.byWidgetPredicate(
+        (widget) =>
+            widget is CompactToggleRow &&
+            widget.spec.icon == Icons.repeat_rounded,
+      );
+      bool canEdit() => tester.widget<CompactToggleRow>(toggle).spec.canEdit;
+      await tester.pumpWidget(sheet(const ['info']));
+      expect(canEdit(), isTrue);
+
+      controller.toggleSort(LogSortColumn.type);
+      await tester.pumpAndSettle();
+
+      expect(canEdit(), isFalse);
+    });
 
     testWidgets('switching to highlight mode shows every chip unselected', (
       tester,

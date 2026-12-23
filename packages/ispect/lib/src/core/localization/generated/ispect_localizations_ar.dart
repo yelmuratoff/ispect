@@ -1565,7 +1565,7 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get errorSummary => 'ملخص الأخطاء';
 
   @override
-  String get errorSummaryDesc => 'الأخطاء المتكررة مجمّعة حسب السبب مع عددها';
+  String get errorSummaryDesc => 'الأخطاء مجمّعة حسب السبب مع عددها';
 
   @override
   String errorFirstSeen(String time) {
@@ -1582,4 +1582,43 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get noErrorsHint => 'تظهر أخطاء السجلات هنا مجمّعة حسب السبب';
+
+  @override
+  String get newLogs => 'سجلات جديدة';
+
+  @override
+  String get scrollToTop => 'التمرير إلى الأعلى';
+
+  @override
+  String get scrollToBottom => 'التمرير إلى الأسفل';
+
+  @override
+  String errorPosition(int position, int total) {
+    return 'الخطأ $position من $total';
+  }
+
+  @override
+  String slowCall(String duration) {
+    return 'بطيء: $duration';
+  }
+
+  @override
+  String timeGapMinutesSeconds(int minutes, int seconds) {
+    return 'فاصل $minutes د و$seconds ث';
+  }
+
+  @override
+  String timeGapHoursMinutes(int hours, int minutes) {
+    return 'فاصل $hours س و$minutes د';
+  }
+
+  @override
+  String timeGapDays(int count) {
+    return 'فاصل $count ي';
+  }
+
+  @override
+  String timeGapDaysHours(int days, int hours) {
+    return 'فاصل $days ي و$hours س';
+  }
 }

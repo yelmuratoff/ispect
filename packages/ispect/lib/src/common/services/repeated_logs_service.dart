@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:ispect/src/common/extensions/datetime.dart';
 import 'package:ispectify/ispectify.dart';
 
 /// Identical logs that follow each other in the list, shown as one row.
@@ -36,8 +37,21 @@ final class RepeatedRequests {
   }
 }
 
+extension RepeatTimeExtension on ISpectLogData {
+  /// The time of this log, with its date when the run from [first] to [latest]
+  /// spans several days.
+  String timeWithin(ISpectLogData first, ISpectLogData latest) => [
+    if (first.time.toFormattedString() != latest.time.toFormattedString())
+      time.toFormattedString(),
+    formattedTime,
+  ].join(' ');
+}
+
 /// Folds runs of identical logs into [RepeatedLogs] rows and runs of identical
 /// requests into [RepeatedRequests] rows.
+///
+/// Requests are identical when the method, URL, status and captured bodies
+/// match.
 final class RepeatedLogsService {
   /// A request that takes this long always keeps its own row.
   static const slowRequestThreshold = Duration(seconds: 1);
@@ -80,11 +94,8 @@ final class RepeatedLogsService {
         while (end < rows.length && _isRepeat(first, rows[end])) {
           end++;
         }
-      } else if (end < rows.length && rows[end] is NetworkTransaction) {
-        final request = _foldableRequest(first);
-        while (request != null &&
-            end < rows.length &&
-            _foldableRequest(rows[end]) == request) {
+      } else if (first is NetworkTransaction) {
+        while (end < rows.length && _isRepeatedRequest(first, rows[end])) {
           end++;
         }
       }
@@ -102,9 +113,9 @@ final class RepeatedLogsService {
       : RepeatedLogs(List.unmodifiable(run.cast<ISpectLogData>()));
 
   static ({String method, String url, int? statusCode})? _foldableRequest(
-    Object row,
+    NetworkTransaction row,
   ) {
-    if (row is! NetworkTransaction || !row.isSuccess) return null;
+    if (!row.isSuccess) return null;
     final method = row.method?.toUpperCase();
     final url = row.url;
     if (method == null || url == null) return null;
@@ -117,13 +128,60 @@ final class RepeatedLogsService {
     return (method: method, url: url, statusCode: statusCode);
   }
 
-  bool _isRepeat(ISpectLogData first, Object next) {
-    if (next is! ISpectLogData) return false;
+  bool _isRepeat(ISpectLogData first, Object next) =>
+      next is ISpectLogData &&
+      _compareOnce(first, next, () => _hasSameContent(first, next));
+
+  bool _isRepeatedRequest(NetworkTransaction first, Object next) {
+    if (next is! NetworkTransaction) return false;
+    final request = _foldableRequest(first);
+    if (request == null || _foldableRequest(next) != request) return false;
+    final firstResponse = first.response;
+    final nextResponse = next.response;
+    if (firstResponse == null || nextResponse == null) return false;
+    return _compareOnce(
+      firstResponse,
+      nextResponse,
+      () =>
+          _hasSameBody(
+            first.request,
+            next.request,
+            NetworkJsonKeys.requestData,
+          ) &&
+          _hasSameBody(
+            firstResponse,
+            nextResponse,
+            NetworkJsonKeys.responseData,
+          ),
+    );
+  }
+
+  bool _compareOnce(
+    ISpectLogData first,
+    ISpectLogData next,
+    bool Function() compare,
+  ) {
     final known = _comparisons[next];
     if (known != null && identical(known.first, first)) return known.isRepeat;
-    final isRepeat = _hasSameContent(first, next);
+    final isRepeat = compare();
     _comparisons[next] = (first: first, isRepeat: isRepeat);
     return isRepeat;
+  }
+
+  static bool _hasSameBody(
+    ISpectLogData first,
+    ISpectLogData next,
+    String payloadKey,
+  ) => _payloadEquality.equals(
+    _bodyOf(first, payloadKey),
+    _bodyOf(next, payloadKey),
+  );
+
+  static Object? _bodyOf(ISpectLogData log, String payloadKey) {
+    final meta = log.additionalData?[TraceKeys.meta];
+    final payload = (meta is Map ? meta : log.additionalData)?[payloadKey];
+    if (payload is! Map) return null;
+    return payload[NetworkJsonKeys.data] ?? payload[NetworkJsonKeys.body];
   }
 
   static bool _hasSameContent(ISpectLogData first, ISpectLogData next) =>

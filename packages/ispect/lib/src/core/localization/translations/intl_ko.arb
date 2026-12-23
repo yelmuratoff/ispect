@@ -455,9 +455,18 @@
     "unknownLaunch": "알 수 없는 실행",
     "openLogViewerWithNewErrors": "{count, plural, other{로그 뷰어 열기, 새 오류 {count}개}}",
     "errorSummary": "오류 요약",
-    "errorSummaryDesc": "반복된 오류를 원인별로 묶어 횟수와 함께 표시",
+    "errorSummaryDesc": "오류를 원인별로 묶어 횟수와 함께 표시",
     "errorFirstSeen": "처음: {time}",
     "errorLastSeen": "마지막: {time}",
     "noErrors": "오류가 없습니다",
-    "noErrorsHint": "로그의 오류가 원인별로 묶여 여기에 표시됩니다"
+    "noErrorsHint": "로그의 오류가 원인별로 묶여 여기에 표시됩니다",
+    "newLogs": "새 로그",
+    "scrollToTop": "맨 위로 스크롤",
+    "scrollToBottom": "맨 아래로 스크롤",
+    "errorPosition": "오류 {total}개 중 {position}번째",
+    "slowCall": "느림: {duration}",
+    "timeGapMinutesSeconds": "{minutes}분 {seconds}초 간격",
+    "timeGapHoursMinutes": "{hours}시간 {minutes}분 간격",
+    "timeGapDays": "{count}일 간격",
+    "timeGapDaysHours": "{days}일 {hours}시간 간격"
 }

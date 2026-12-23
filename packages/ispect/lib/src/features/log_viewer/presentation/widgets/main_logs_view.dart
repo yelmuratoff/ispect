@@ -107,7 +107,8 @@ class _MainLogsViewState extends State<MainLogsView> {
     final matchesChanged =
         matches != null &&
         widget.logsViewController.needsSearchMatchUpdate(matches);
-    if (!matchesChanged && state.totalCount == _controller.lastLogCount) {
+    if (!matchesChanged &&
+        widget.logsData.lastOrNull?.id == _controller.newestLogId) {
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -117,7 +118,7 @@ class _MainLogsViewState extends State<MainLogsView> {
         widget.logsViewController.updateSearchMatches(latestMatches);
       }
       _controller.checkForNewLogs(
-        latest.totalCount,
+        widget.logsData.lastOrNull?.id,
         isDesktop: context.screenSize.isDesktop,
         onMount: () {
           if (mounted) _controller.scrollToNewest();
@@ -157,6 +158,7 @@ class _MainLogsViewState extends State<MainLogsView> {
     final options = ISpect.read(context).options;
     final isDesktop = context.screenSize.isDesktop;
     final viewController = widget.logsViewController;
+    final bottomInset = isDesktop ? 0.0 : MediaQuery.paddingOf(context).bottom;
 
     // Sort column/direction as ints for the header
     final sortColumnIdx = viewController.sortColumn.index;
@@ -164,149 +166,175 @@ class _MainLogsViewState extends State<MainLogsView> {
         ? (viewController.isNewestFirst ? 1 : 0)
         : viewController.sortDirection.index;
 
-    Widget body = Stack(
+    Widget body = Column(
       children: [
-        RepaintBoundary(
-          child: CustomScrollView(
-            controller: widget.logsScrollController,
-            // ignore: deprecated_member_use
-            cacheExtent: 1000,
-            slivers: [
-              ISpectAppBar(
-                focusNode: widget.searchFocusNode,
-                title: widget.appBarTitle,
-                counts: state.logTypeKeys.counts,
-                uniqTitles: state.logTypeKeys.unique,
-                controller: viewController,
-                onShareTap: widget.onShareTap,
-                shareTooltip: widget.shareTooltip,
-                onMoreTap: widget.onMoreTap,
-                onToggleTitle: (key, selected) => viewController
-                    .handleLogTypeKeyFilterToggle(key, isSelected: selected),
-                backgroundColor: widget.iSpectTheme.theme.background?.resolve(
-                  context,
+        Expanded(
+          child: Stack(
+            children: [
+              RepaintBoundary(
+                child: CustomScrollView(
+                  controller: widget.logsScrollController,
+                  // ignore: deprecated_member_use
+                  cacheExtent: 1000,
+                  slivers: [
+                    ISpectAppBar(
+                      focusNode: widget.searchFocusNode,
+                      title: widget.appBarTitle,
+                      counts: state.logTypeKeys.counts,
+                      uniqTitles: state.logTypeKeys.unique,
+                      controller: viewController,
+                      onShareTap: widget.onShareTap,
+                      shareTooltip: widget.shareTooltip,
+                      onMoreTap: widget.onMoreTap,
+                      onToggleTitle: (key, selected) =>
+                          viewController.handleLogTypeKeyFilterToggle(
+                            key,
+                            isSelected: selected,
+                          ),
+                      backgroundColor: widget.iSpectTheme.theme.background
+                          ?.resolve(context),
+                      totalCount: state.headerCounts.total,
+                      errorCount: state.headerCounts.errors,
+                      warningCount: state.headerCounts.warnings,
+                      onScrollToFocusedMatch: _scrollToFocusedMatch,
+                    ),
+                    if (isDesktop)
+                      SliverPersistentHeader(
+                        pinned: true,
+                        delegate: _StickyHeaderDelegate(
+                          child: DesktopLogTableHeader(
+                            backgroundColor:
+                                widget.iSpectTheme.theme.background?.resolve(
+                                  context,
+                                ) ??
+                                context.appTheme.scaffoldBackgroundColor,
+                            sortColumn: sortColumnIdx,
+                            sortDirection: sortDirIdx,
+                            onSortTap: (colIdx) {
+                              final col = LogSortColumn.values[colIdx];
+                              if (col == LogSortColumn.time) {
+                                viewController.toggleLogOrder();
+                                if (viewController.sortColumn !=
+                                    LogSortColumn.time) {
+                                  viewController.toggleSort(col);
+                                }
+                              } else {
+                                viewController.toggleSort(col);
+                              }
+                            },
+                            typeColumnWidth: _controller.typeColumnWidth,
+                            timeColumnWidth: _controller.timeColumnWidth,
+                            onColumnResize: _controller.handleColumnResize,
+                          ),
+                        ),
+                      ),
+                    if (!isDesktop) const SliverGap(4),
+                    if (state.sorted.isEmpty)
+                      SliverToBoxAdapter(
+                        child:
+                            state.isFiltered &&
+                                viewController.hasClearableFilters
+                            ? EmptyLogsWidget(
+                                reason: EmptyLogsReason.noMatches,
+                                onClearFilters:
+                                    viewController.clearSearchAndFilters,
+                              )
+                            : const EmptyLogsWidget(
+                                reason: EmptyLogsReason.noLogs,
+                              ),
+                      ),
+                    _buildList(state, isDesktop, options),
+                    SliverGap(
+                      8 +
+                          bottomInset +
+                          (state.canJumpBetweenErrors
+                              ? ErrorNavigator.height
+                              : 0),
+                    ),
+                  ],
                 ),
-                totalCount: state.headerCounts.total,
-                errorCount: state.headerCounts.errors,
-                warningCount: state.headerCounts.warnings,
-                onScrollToFocusedMatch: _scrollToFocusedMatch,
               ),
+              // New logs indicator - near the newest-logs edge
               if (isDesktop)
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: _StickyHeaderDelegate(
-                    child: DesktopLogTableHeader(
-                      backgroundColor:
-                          widget.iSpectTheme.theme.background?.resolve(
-                            context,
-                          ) ??
-                          context.appTheme.scaffoldBackgroundColor,
-                      sortColumn: sortColumnIdx,
-                      sortDirection: sortDirIdx,
-                      onSortTap: (colIdx) {
-                        final col = LogSortColumn.values[colIdx];
-                        if (col == LogSortColumn.time) {
-                          viewController.toggleLogOrder();
-                          if (viewController.sortColumn != LogSortColumn.time) {
-                            viewController.toggleSort(col);
-                          }
-                        } else {
-                          viewController.toggleSort(col);
-                        }
-                      },
-                      typeColumnWidth: _controller.typeColumnWidth,
-                      timeColumnWidth: _controller.timeColumnWidth,
-                      onColumnResize: _controller.handleColumnResize,
+                ValueListenableBuilder(
+                  valueListenable: _controller.hasNewLogs,
+                  builder: (context, hasNew, _) {
+                    final newestAtTop = viewController.isNewestFirst;
+                    return AnimatedPositioned(
+                      duration: ISpectMotion.short,
+                      curve: ISpectMotion.standardCurve,
+                      left: 0,
+                      right: 0,
+                      top: newestAtTop ? (hasNew ? 100 : -40) : null,
+                      bottom: newestAtTop
+                          ? null
+                          : !hasNew
+                          ? -40
+                          : state.canJumpBetweenErrors
+                          ? 12 + ErrorNavigator.height
+                          : 12,
+                      child: _OffscreenControl(
+                        isOffscreen: !hasNew,
+                        child: NewLogsIndicator(
+                          onTap: _controller.scrollToNewest,
+                          pointUp: newestAtTop,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ValueListenableBuilder(
+                valueListenable: _controller.scrollDirection,
+                builder: (context, direction, _) => AnimatedPositioned(
+                  duration: ISpectMotion.short,
+                  curve: ISpectMotion.standardCurve,
+                  right: 12,
+                  bottom: direction != null ? 12 + bottomInset : -56,
+                  child: _OffscreenControl(
+                    isOffscreen: direction == null,
+                    child: ScrollToEdgeFab(
+                      isAtBottom: direction ?? false,
+                      onPressed: _controller.onFabPressed,
                     ),
                   ),
                 ),
-              if (!isDesktop) const SliverGap(4),
-              if (state.sorted.isEmpty)
-                SliverToBoxAdapter(
-                  child: state.isFiltered && viewController.hasClearableFilters
-                      ? EmptyLogsWidget(
-                          reason: EmptyLogsReason.noMatches,
-                          onClearFilters: viewController.clearSearchAndFilters,
-                        )
-                      : const EmptyLogsWidget(reason: EmptyLogsReason.noLogs),
-                ),
-              _buildList(state, isDesktop, options),
-              // Extra space for status bar on desktop
-              SliverGap(
-                (isDesktop ? 36 : 8) +
-                    (state.canJumpBetweenErrors ? ErrorNavigator.height : 0),
               ),
+              if (state.canJumpBetweenErrors)
+                ValueListenableBuilder(
+                  valueListenable: _controller.scrollDirection,
+                  builder: (context, direction, child) => AnimatedPositioned(
+                    duration: ISpectMotion.short,
+                    curve: ISpectMotion.standardCurve,
+                    right: direction != null ? 12 + ErrorNavigator.height : 12,
+                    bottom: 12 + bottomInset,
+                    child: child!,
+                  ),
+                  child: ErrorNavigator(
+                    position: _controller.focusedErrorPosition(state),
+                    total: state.errorRows.length,
+                    onPrevious: () =>
+                        _focusError(forward: false, isDesktop: isDesktop),
+                    onNext: () =>
+                        _focusError(forward: true, isDesktop: isDesktop),
+                  ),
+                ),
             ],
           ),
         ),
-        // New logs indicator - near the newest-logs edge
         if (isDesktop)
           ValueListenableBuilder(
-            valueListenable: _controller.hasNewLogs,
-            builder: (context, hasNew, _) {
-              final newestAtTop = viewController.isNewestFirst;
-              return AnimatedPositioned(
-                duration: ISpectMotion.short,
-                curve: ISpectMotion.standardCurve,
-                left: 0,
-                right: 0,
-                top: newestAtTop ? (hasNew ? 100 : -40) : null,
-                bottom: newestAtTop ? null : (hasNew ? 36 : -40),
-                child: NewLogsIndicator(
-                  onTap: _controller.scrollToNewest,
-                  pointUp: newestAtTop,
-                ),
-              );
-            },
-          ),
-        ValueListenableBuilder(
-          valueListenable: _controller.scrollDirection,
-          builder: (context, direction, _) => AnimatedPositioned(
-            duration: ISpectMotion.short,
-            curve: ISpectMotion.standardCurve,
-            right: 16,
-            bottom: direction != null ? (isDesktop ? 44 : 16) : -56,
-            child: ScrollToEdgeFab(
-              isAtBottom: direction ?? false,
-              onPressed: _controller.onFabPressed,
-            ),
-          ),
-        ),
-        if (state.canJumpBetweenErrors)
-          ValueListenableBuilder(
-            valueListenable: _controller.scrollDirection,
-            builder: (context, direction, child) => AnimatedPositioned(
-              duration: ISpectMotion.short,
-              curve: ISpectMotion.standardCurve,
-              right: direction != null ? 64 : 16,
-              bottom: isDesktop ? 40 : 12,
-              child: child!,
-            ),
-            child: ErrorNavigator(
-              onPrevious: () =>
-                  _focusError(forward: false, isDesktop: isDesktop),
-              onNext: () => _focusError(forward: true, isDesktop: isDesktop),
-            ),
-          ),
-        // Desktop status bar
-        if (isDesktop)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: ValueListenableBuilder(
-              valueListenable: _controller.liveTailActive,
-              builder: (context, isLiveTailActive, _) => DesktopStatusBar(
-                filteredCount: state.filtered.length,
-                totalCount: state.totalCount,
-                isFiltered: state.isFiltered,
-                selectedLog: viewController.activeData,
-                isLiveTailActive: isLiveTailActive,
-                isLiveTailPaused: _controller.isLiveTailPaused,
-                onToggleLiveTail: _controller.toggleLiveTailPause,
-                useRelativeTime: viewController.useRelativeTime,
-                onToggleTimestamp: viewController.toggleTimestampFormat,
-              ),
+            valueListenable: _controller.liveTailActive,
+            builder: (context, isLiveTailActive, _) => DesktopStatusBar(
+              filteredCount: state.filtered.length,
+              totalCount: state.totalCount,
+              isFiltered: state.isFiltered,
+              selectedLog: viewController.activeData,
+              isLiveTailActive: isLiveTailActive,
+              isLiveTailPaused: _controller.isLiveTailPaused,
+              onToggleLiveTail: _controller.toggleLiveTailPause,
+              useRelativeTime: viewController.useRelativeTime,
+              onToggleTimestamp: viewController.toggleTimestampFormat,
+              canJumpBetweenErrors: state.canJumpBetweenErrors,
             ),
           ),
       ],
@@ -337,7 +365,7 @@ class _MainLogsViewState extends State<MainLogsView> {
     final activeData = widget.logsViewController.activeData;
     final isSelected = repeats == null
         ? activeData == logEntry
-        : activeData != null && _pipeline.visualIndexOf(activeData.id) == index;
+        : _isRowSelected(index);
     final observer = options.observer is ISpectNavigatorObserver
         ? options.observer as ISpectNavigatorObserver?
         : null;
@@ -404,6 +432,12 @@ class _MainLogsViewState extends State<MainLogsView> {
       activeData: entry,
       onShowRelated: widget.logsViewController.searchByCorrelationId,
     ).push(context);
+  }
+
+  bool _isRowSelected(int index) {
+    final activeData = widget.logsViewController.activeData;
+    return activeData != null &&
+        _pipeline.visualIndexOf(activeData.id) == index;
   }
 
   SearchMatchState _matchStateFor(Object row, int index) =>
@@ -482,8 +516,9 @@ class _MainLogsViewState extends State<MainLogsView> {
     final responseOrError = entry.response ?? entry.error;
     final useRelativeTime = widget.logsViewController.useRelativeTime;
     final transactions = repeats?.transactions ?? [entry];
-    final card = NetworkTransactionCard(
+    NetworkTransactionCard buildCard() => NetworkTransactionCard(
       transaction: entry,
+      isSelected: _isRowSelected(index),
       isExpanded: _controller.isRequestExpanded(transactions),
       onExpansionChanged: (isExpanded) =>
           _controller.setRequestExpanded(transactions, isExpanded: isExpanded),
@@ -511,10 +546,10 @@ class _MainLogsViewState extends State<MainLogsView> {
           ? null
           : () => _showRepeatedRequests(repeats, isDesktop: isDesktop),
     );
-    if (!useRelativeTime) return card;
+    if (!useRelativeTime) return buildCard();
     return ListenableBuilder(
       listenable: _controller.relativeTimeTick,
-      builder: (context, _) => card,
+      builder: (context, _) => buildCard(),
     );
   }
 
@@ -583,4 +618,17 @@ class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(covariant _StickyHeaderDelegate oldDelegate) =>
       child != oldDelegate.child;
+}
+
+class _OffscreenControl extends StatelessWidget {
+  const _OffscreenControl({required this.isOffscreen, required this.child});
+
+  final bool isOffscreen;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ExcludeFocus(
+    excluding: isOffscreen,
+    child: ExcludeSemantics(excluding: isOffscreen, child: child),
+  );
 }

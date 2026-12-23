@@ -114,6 +114,9 @@ class _DisplaySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.ispectL10n;
+    final canGroupRepeats =
+        controller.sortColumn == LogSortColumn.time &&
+        ISpect.read(context).options.logBuilder == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -137,6 +140,7 @@ class _DisplaySection extends StatelessWidget {
               title: l10n.groupRepeatedLogs,
               icon: Icons.repeat_rounded,
               enabled: controller.groupRepeatedLogs,
+              canEdit: canGroupRepeats,
               onChanged: (_) => controller.toggleGroupRepeatedLogs(),
             ),
             ToggleSpec(

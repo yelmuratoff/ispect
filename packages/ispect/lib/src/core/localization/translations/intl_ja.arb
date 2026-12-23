@@ -455,9 +455,18 @@
    "unknownLaunch": "不明な起動",
    "openLogViewerWithNewErrors": "{count, plural, other{ログビューアを開く（新しいエラー{count}件）}}",
    "errorSummary": "エラーの概要",
-   "errorSummaryDesc": "繰り返し発生したエラーを原因別に件数付きで表示",
+   "errorSummaryDesc": "エラーを原因別に件数付きで表示",
    "errorFirstSeen": "初回: {time}",
    "errorLastSeen": "最終: {time}",
    "noErrors": "エラーはありません",
-   "noErrorsHint": "ログ内のエラーが原因別にここに表示されます"
+   "noErrorsHint": "ログ内のエラーが原因別にここに表示されます",
+   "newLogs": "新しいログ",
+   "scrollToTop": "先頭へスクロール",
+   "scrollToBottom": "末尾へスクロール",
+   "errorPosition": "エラー {total}件中{position}件目",
+   "slowCall": "低速: {duration}",
+   "timeGapMinutesSeconds": "{minutes}分{seconds}秒の間隔",
+   "timeGapHoursMinutes": "{hours}時間{minutes}分の間隔",
+   "timeGapDays": "{count}日の間隔",
+   "timeGapDaysHours": "{days}日{hours}時間の間隔"
 }

@@ -56,7 +56,10 @@ class StatusBadge extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          color: color,
+          color: JsonColors.statusTextColorFor(
+            color,
+            context.appTheme.brightness,
+          ),
           fontSize: 11,
           fontWeight: FontWeight.w700,
           fontFeatures: const [FontFeature.tabularFigures()],
@@ -73,14 +76,14 @@ class DesktopStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bgColor, textColor) = JsonColors.statusCodeColors(statusCode);
+    final (color, _) = JsonColors.statusCodeColors(statusCode);
     return Semantics(
       container: true,
       label: context.ispectL10n.httpStatus(statusCode),
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: ISpectSquircle.decoration(
-          color: bgColor.withValues(alpha: 0.12),
+          color: color.withValues(alpha: 0.12),
           radius: ISpectConstants.smallBorderRadius,
         ),
         child: Padding(
@@ -88,7 +91,10 @@ class DesktopStatusBadge extends StatelessWidget {
           child: Text(
             '$statusCode',
             style: TextStyle(
-              color: textColor,
+              color: JsonColors.statusTextColorFor(
+                color,
+                context.appTheme.brightness,
+              ),
               fontSize: 11,
               fontWeight: FontWeight.w700,
               fontFeatures: const [FontFeature.tabularFigures()],
@@ -116,7 +122,7 @@ class DurationBadge extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          color: context.appTheme.textColor.withValues(alpha: 0.5),
+          color: context.appTheme.textColor.withValues(alpha: 0.7),
           fontSize: 11,
           fontWeight: FontWeight.w600,
           fontFeatures: const [FontFeature.tabularFigures()],
@@ -141,8 +147,11 @@ class PendingBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
       child: Text(
         label,
-        style: const TextStyle(
-          color: JsonColors.statusWarningDark,
+        style: TextStyle(
+          color: JsonColors.statusTextColorFor(
+            JsonColors.statusWarning,
+            context.appTheme.brightness,
+          ),
           fontSize: 11,
           fontWeight: FontWeight.w600,
         ),
@@ -289,7 +298,7 @@ class SmallActionIcon extends StatelessWidget {
           ),
           onTap: onPressed,
           child: Padding(
-            padding: const EdgeInsets.all(4),
+            padding: const EdgeInsets.all(4.5),
             child: Icon(icon, size: 15, color: color.withValues(alpha: 0.6)),
           ),
         ),
