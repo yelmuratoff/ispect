@@ -9,7 +9,7 @@
 - **Jumping between errors:** Arrows at the bottom of the log viewer go to the next or previous error, show its position such as 2/7 and leave the logs around it in place. On desktop, press `E` or `Shift+E`.
 - **Time gaps in the log viewer:** A divider shows how much time passed when two rows are at least 10 seconds apart.
 - **Error summary:** A new item in the log viewer menu lists unique errors with a count and the first and last time each one happened. Exceptions are grouped by type and place in the code, failed requests by method, path and status. Ids and numbers don't split a group. It also works for saved and imported sessions.
-- **JSON export and import:** The app stays responsive while `LogsJsonService` exports or imports a long log history, on web too. The exported file is the same.
+- **Log export and import:** The app stays responsive while the log viewer exports a long history in any format, on web too. The exported files are the same. In code, use `LogExporter.toTextAsync`, `toMarkdownAsync` and `toCsvAsync`; `LogsJsonService` export and import work this way already.
 
 ### Bug Fixes
 

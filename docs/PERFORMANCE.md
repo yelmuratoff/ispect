@@ -159,15 +159,15 @@ frame samples, GC counts, and layer/picture cache metrics. The accompanying
 `high-volume-metadata` records the event counts, refresh rate, physical size,
 and device-pixel ratio.
 
-Large pasted JSON and text, Markdown, or CSV exports run on a background
-isolate on native platforms. Flutter web yields before processing but remains
-single-isolate, so validate near-limit imports and exports separately in the
-target browser.
+Large pasted JSON runs on a background isolate on native platforms. Flutter web
+yields before processing but remains single-isolate, so validate near-limit
+imports separately in the target browser.
 
-JSON log exports, and imports through `LogsJsonService`, stay on the calling
-isolate and let other events run about every 4 ms on every platform. A single
-large record can hold the isolate longer, and an import decodes the whole
-document before it starts yielding.
+Log exports in every format, and imports through `LogsJsonService`, stay on the
+calling isolate and let other events run about every 4 ms on every platform. A
+single large record can hold the isolate longer, and an import decodes the whole
+document before it starts yielding. The synchronous `LogExporter` methods do not
+yield; call `toTextAsync`, `toMarkdownAsync`, or `toCsvAsync` from UI code.
 
 Record the device model, OS, commit, and generated report alongside any
 published comparison. The 16 ms counters are a common comparison budget, not
