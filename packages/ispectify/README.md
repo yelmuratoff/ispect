@@ -59,7 +59,7 @@
 
 ```yaml
 dependencies:
-  ispectify: ^8.0.0-dev.7
+  ispectify: ^8.0.0-dev.8
 ```
 
 ## Logger-only quick start

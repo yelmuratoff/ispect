@@ -59,9 +59,9 @@
 
 ```yaml
 dependencies:
-  ispect: ^8.0.0-dev.7
-  ispectify: ^8.0.0-dev.7
-  ispectify_db: ^8.0.0-dev.7
+  ispect: ^8.0.0-dev.8
+  ispectify: ^8.0.0-dev.8
+  ispectify_db: ^8.0.0-dev.8
 ```
 
 ## Quick start
