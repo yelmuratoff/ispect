@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:ispectify/src/redaction/redaction_service.dart';
-import 'package:meta/meta.dart';
 
 /// Global default policy and kill-switch for all ISpect redaction.
 ///
@@ -59,8 +58,10 @@ abstract final class ISpectRedaction {
     return _service ??= RedactionService();
   }
 
-  /// Runs internal asynchronous work against an immutable policy snapshot.
-  @internal
+  /// Runs [body] with [enabled] and [service] as the redaction policy.
+  ///
+  /// Asynchronous work started by [body] keeps this policy, so later calls to
+  /// [configure] do not affect it.
   static T runWithPolicy<T>({
     required bool enabled,
     required RedactionService service,

@@ -86,6 +86,29 @@ class LogsJsonService {
     RedactionService? redactionService,
     bool enableRedaction = true,
     ISpectMetadata? metadata,
+  }) => _withCurrentRedaction(
+    () => _exportToJson(
+      logs,
+      includeMetadata: includeMetadata,
+      redactionService: redactionService,
+      enableRedaction: enableRedaction,
+      metadata: metadata,
+    ),
+  );
+
+  static Future<T> _withCurrentRedaction<T>(Future<T> Function() body) =>
+      ISpectRedaction.runWithPolicy(
+        enabled: ISpectRedaction.enabled,
+        service: ISpectRedaction.service,
+        body: body,
+      );
+
+  Future<String> _exportToJson(
+    List<ISpectLogData> logs, {
+    required bool includeMetadata,
+    required RedactionService? redactionService,
+    required bool enableRedaction,
+    required ISpectMetadata? metadata,
   }) async {
     final limits = _resourceLimits;
     final scheduling = _processingPolicy;
@@ -175,6 +198,18 @@ class LogsJsonService {
     String jsonString, {
     RedactionService? redactionService,
     bool enableRedaction = true,
+  }) => _withCurrentRedaction(
+    () => _importFromJsonWithReport(
+      jsonString,
+      redactionService: redactionService,
+      enableRedaction: enableRedaction,
+    ),
+  );
+
+  Future<LogsImportResult> _importFromJsonWithReport(
+    String jsonString, {
+    required RedactionService? redactionService,
+    required bool enableRedaction,
   }) async {
     final limits = _resourceLimits;
     final scheduling = _processingPolicy;

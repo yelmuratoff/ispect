@@ -1158,6 +1158,119 @@ void main() {
       });
     });
 
+    group('cooperative scheduling', () {
+      test('export lets other events run between slow records', () async {
+        final logs = List.generate(20, (index) => ISpectLogData('slow $index'));
+
+        final (:content, :turns) = await _countEventLoopTurns(
+          () => service.exportToJson(
+            logs,
+            redactionService: RedactionService(strategy: _SlowStrategy()),
+          ),
+        );
+
+        expect(turns, greaterThanOrEqualTo(5));
+        final decoded = jsonDecode(content) as Map<String, dynamic>;
+        expect(
+          (decoded['logs'] as List).map((log) => log['message']),
+          logs.map((log) => log.message),
+        );
+      });
+
+      test('import lets other events run between slow records', () async {
+        final source = jsonEncode([
+          for (var index = 0; index < 20; index++)
+            {'time': '2026-01-01T00:00:00.000Z', 'message': 'slow $index'},
+        ]);
+
+        final (:content, :turns) = await _countEventLoopTurns(
+          () => service.importFromJson(
+            source,
+            redactionService: RedactionService(strategy: _SlowStrategy()),
+          ),
+        );
+
+        expect(turns, greaterThanOrEqualTo(5));
+        expect(content.map((log) => log.message), [
+          for (var index = 0; index < 20; index++) 'slow $index',
+        ]);
+      });
+
+      test('export completes when the source list grows meanwhile', () async {
+        final logs = List.generate(20, (index) => ISpectLogData('slow $index'));
+
+        final (:content, turns: _) = await _countEventLoopTurns(
+          () => service.exportToJson(
+            logs,
+            redactionService: RedactionService(strategy: _SlowStrategy()),
+          ),
+          onTurn: () => logs.add(ISpectLogData('late')),
+        );
+
+        expect(logs.length, greaterThan(20));
+        final decoded = jsonDecode(content) as Map<String, dynamic>;
+        expect(decoded['logs'], hasLength(20));
+      });
+
+      test('export keeps the redaction policy it started with', () async {
+        addTearDown(() => ISpectRedaction.configure(enabled: true));
+        final logs = List.generate(
+          20,
+          (index) => ISpectLogData(
+            'slow $index',
+            additionalData: {'password': 'raw-secret-$index'},
+          ),
+        );
+
+        for (final service in [
+          null,
+          RedactionService(strategy: _SlowStrategy()),
+        ]) {
+          ISpectRedaction.configure(enabled: true);
+          final (:content, :turns) = await _countEventLoopTurns(
+            () => const LogsJsonService(
+              processingPolicy: DiagnosticProcessingPolicy(
+                exportChunkSize: 1,
+                yieldEveryExportChunks: 1,
+              ),
+            ).exportToJson(logs, redactionService: service),
+            onTurn: () => ISpectRedaction.configure(enabled: false),
+          );
+
+          expect(turns, greaterThan(0));
+          expect(jsonDecode(content)['logs'], hasLength(20));
+          expect(content, isNot(contains('raw-secret')));
+        }
+      });
+
+      test('import keeps the redaction policy it started with', () async {
+        addTearDown(() => ISpectRedaction.configure(enabled: true));
+        final source = jsonEncode([
+          for (var index = 0; index < 20; index++)
+            {
+              'time': '2026-01-01T00:00:00.000Z',
+              'message': 'slow $index',
+              'additional-data': {'password': 'raw-secret-$index'},
+            },
+        ]);
+
+        final (:content, :turns) = await _countEventLoopTurns(
+          () => service.importFromJson(
+            source,
+            redactionService: RedactionService(strategy: _SlowStrategy()),
+          ),
+          onTurn: () => ISpectRedaction.configure(enabled: false),
+        );
+
+        expect(turns, greaterThan(0));
+        expect(content, hasLength(20));
+        expect(
+          content.map((log) => '${log.additionalData}').join(),
+          allOf(contains('password'), isNot(contains('raw-secret'))),
+        );
+      });
+    });
+
     group('filtered JSON redaction (H6)', () {
       ISpectLogData sensitiveLog() => ISpectLogData(
         'Sensitive filtered payload',
@@ -1447,59 +1560,6 @@ void main() {
         );
       });
 
-      test('export lets other events run between slow records', () async {
-        final logs = List.generate(20, (index) => ISpectLogData('slow $index'));
-
-        final (:content, :turns) = await _countEventLoopTurns(
-          () => service.exportToJson(
-            logs,
-            redactionService: RedactionService(strategy: _SlowStrategy()),
-          ),
-        );
-
-        expect(turns, greaterThanOrEqualTo(5));
-        final decoded = jsonDecode(content) as Map<String, dynamic>;
-        expect(
-          (decoded['logs'] as List).map((log) => log['message']),
-          logs.map((log) => log.message),
-        );
-      });
-
-      test('import lets other events run between slow records', () async {
-        final source = jsonEncode([
-          for (var index = 0; index < 20; index++)
-            {'time': '2026-01-01T00:00:00.000Z', 'message': 'slow $index'},
-        ]);
-
-        final (:content, :turns) = await _countEventLoopTurns(
-          () => service.importFromJson(
-            source,
-            redactionService: RedactionService(strategy: _SlowStrategy()),
-          ),
-        );
-
-        expect(turns, greaterThanOrEqualTo(5));
-        expect(content.map((log) => log.message), [
-          for (var index = 0; index < 20; index++) 'slow $index',
-        ]);
-      });
-
-      test('export completes when the source list grows meanwhile', () async {
-        final logs = List.generate(20, (index) => ISpectLogData('slow $index'));
-
-        final (:content, turns: _) = await _countEventLoopTurns(
-          () => service.exportToJson(
-            logs,
-            redactionService: RedactionService(strategy: _SlowStrategy()),
-          ),
-          onTurn: () => logs.add(ISpectLogData('late')),
-        );
-
-        expect(logs.length, greaterThan(20));
-        final decoded = jsonDecode(content) as Map<String, dynamic>;
-        expect(decoded['logs'], hasLength(20));
-      });
-
       test('local processing policy is validated before work starts', () async {
         const invalidService = LogsJsonService(
           processingPolicy: DiagnosticProcessingPolicy(importChunkSize: 0),
@@ -1542,6 +1602,7 @@ final class _SlowStrategy implements RedactionStrategy {
     required RedactionContext context,
     String? keyName,
   }) {
+    if (keyName == 'password') return '[MASKED]';
     if (keyName != 'message') return null;
     final watch = Stopwatch()..start();
     while (watch.elapsedMilliseconds < 5) {}
