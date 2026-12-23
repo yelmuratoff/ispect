@@ -211,10 +211,7 @@ void main() {
       final logs = _ReadTrackingLogs(
         List<ISpectLogData>.generate(
           64,
-          (index) => ISpectLogData(
-            'background export $index',
-            id: 'BACKGROUND-$index',
-          ),
+          (index) => ISpectLogData('large export $index', id: 'LARGE-$index'),
         ),
       );
 
@@ -222,33 +219,30 @@ void main() {
 
       expect(logs.recordReads, 0);
       final content = await operation;
-      expect(content, contains('background export 0'));
+      expect(content, contains('large export 0'));
     });
   }
 
-  test(
-    'large export preserves an isolate-incompatible custom redactor',
-    () async {
-      final port = ReceivePort();
-      addTearDown(port.close);
-      final logs = List<ISpectLogData>.generate(
-        64,
-        (index) => ISpectLogData(
-          'custom policy $index',
-          additionalData: {'project_private': 'visible raw value $index'},
-        ),
-      );
+  test('large export applies a custom redactor holding a live port', () async {
+    final port = ReceivePort();
+    addTearDown(port.close);
+    final logs = List<ISpectLogData>.generate(
+      64,
+      (index) => ISpectLogData(
+        'custom policy $index',
+        additionalData: {'project_private': 'visible raw value $index'},
+      ),
+    );
 
-      final content = await buildLogsExportContent(
-        ExportFormat.text,
-        logs: logs,
-        redactionService: RedactionService(
-          strategy: _UnsendableRedactionStrategy(port),
-        ),
-      );
+    final content = await buildLogsExportContent(
+      ExportFormat.text,
+      logs: logs,
+      redactionService: RedactionService(
+        strategy: _UnsendableRedactionStrategy(port),
+      ),
+    );
 
-      expect(content, contains('[CUSTOM MASK]'));
-      expect(content, isNot(contains('visible raw value')));
-    },
-  );
+    expect(content, contains('[CUSTOM MASK]'));
+    expect(content, isNot(contains('visible raw value')));
+  });
 }
