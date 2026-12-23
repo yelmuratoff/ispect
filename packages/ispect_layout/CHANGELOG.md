@@ -5,10 +5,20 @@
 ### Improvements
 
 - **Repeated logs in the log viewer:** Identical logs that follow each other now show as one row with a count and the time of the latest one. Open the row or its menu to list every log behind it. Log counts and exports still include them all. Turn it off with "Group identical logs" in the filter sheet or `ISpectSettingsState.groupRepeatedLogs`.
-- **Repeated requests in the log viewer:** Identical successful `GET` and `HEAD` requests that follow each other, such as polling, show as one row with a count and the range of their durations. Failed requests, requests that took a second or longer and requests that change data keep their own rows. The same setting turns it off.
-- **Jumping between errors:** Arrows at the bottom of the log viewer go to the next or previous error and leave the logs around it in place. On desktop, press `E` or `Shift+E`.
+- **Repeated requests in the log viewer:** Identical successful `GET` and `HEAD` requests that follow each other, such as polling, show as one row with a count and the range of their durations. A request that brought a different response, failed requests, requests that took a second or longer and requests that change data keep their own rows. The same setting turns it off.
+- **Jumping between errors:** Arrows at the bottom of the log viewer go to the next or previous error, show its position such as 2/7 and leave the logs around it in place. On desktop, press `E` or `Shift+E`.
 - **Time gaps in the log viewer:** A divider shows how much time passed when two rows are at least 10 seconds apart.
 - **Error summary:** A new item in the log viewer menu lists unique errors with a count and the first and last time each one happened. Exceptions are grouped by type and place in the code, failed requests by method, path and status. Ids and numbers don't split a group. It also works for saved and imported sessions.
+
+### Bug Fixes
+
+- **Stack traces on failed traces:** Errors logged through `ISpectLogger.trace` and by the BLoC, Riverpod and database packages keep their redacted stack trace. Before, it was dropped.
+- **New logs in the log viewer:** The "New logs" button and following the newest log keep working after the history reaches its size limit. The button no longer appears while the newest log is already in view.
+- **Search in the log viewer:** The selected match stays selected when new matches arrive.
+- **Request rows on desktop:** A right click opens the menu, the open request is highlighted and relative times keep updating. Buttons shown on hover no longer overflow in a narrow pane.
+- **Keyboard in the log viewer:** Enter on a focused button presses that button. Before, it opened the selected log.
+- **Accessibility of the log viewer:** Floating buttons have names, larger touch targets and stay above the system navigation bar. Status and duration labels are easier to read, scrolling follows the reduced motion setting, and screen readers no longer read some rows twice.
+- **Translations:** "New logs", "Slow" and "pending" follow the app's language.
 
 ## 8.0.0-dev.7
 
