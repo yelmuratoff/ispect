@@ -2723,6 +2723,12 @@ abstract class ISpectGeneratedLocalization {
   /// **'Export'**
   String get export;
 
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed'**
+  String get exportFailed;
+
   /// No description provided for @exportFormatJsonHint.
   ///
   /// In en, this message translates to:

@@ -433,6 +433,7 @@
    "clearHistoryConfirmTitle": "Effacer l'historique des journaux ?",
    "clearHistoryConfirmMessage": "Tous les journaux seront supprimés. Partagez-les d'abord si vous en avez encore besoin.",
    "export": "Exporter",
+   "exportFailed": "Échec de l’exportation",
    "exportFormatJsonHint": "Se rouvre avec « Importer des journaux »",
    "exportFormatTextHint": "Texte brut pour la lecture et les discussions",
    "exportFormatMarkdownHint": "Mis en forme pour les tickets et les pull requests",

@@ -433,6 +433,7 @@
     "clearHistoryConfirmTitle": "Limpar o histórico de logs?",
     "clearHistoryConfirmMessage": "Todos os logs serão removidos. Compartilhe-os antes se ainda precisar deles.",
     "export": "Exportar",
+    "exportFailed": "Falha ao exportar",
     "exportFormatJsonHint": "Pode ser reaberto em “Importar logs”",
     "exportFormatTextHint": "Texto simples para leitura e chats",
     "exportFormatMarkdownHint": "Formatado para issues e pull requests",

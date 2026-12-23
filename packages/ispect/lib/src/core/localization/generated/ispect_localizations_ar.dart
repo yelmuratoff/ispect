@@ -1483,6 +1483,9 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get export => 'تصدير';
 
   @override
+  String get exportFailed => 'تعذر التصدير';
+
+  @override
   String get exportFormatJsonHint => 'يمكن فتحه مجددًا عبر «استيراد السجلات»';
 
   @override

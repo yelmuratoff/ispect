@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
@@ -129,6 +131,7 @@ void main() {
       WidgetTester tester, {
       ISpectShareCallback? onShare,
       String? subtitle,
+      ExportContentBuilder? contentBuilder,
     }) async {
       final controller = ExportController(
         availableFormats: ExportFormat.values,
@@ -144,8 +147,9 @@ void main() {
                 context,
                 controller: controller,
                 subtitle: subtitle,
-                contentBuilder: (_, {required action, redactKeys}) async =>
-                    'body',
+                contentBuilder:
+                    contentBuilder ??
+                    (_, {required action, redactKeys}) async => 'body',
               ),
               child: const Text('open'),
             ),
@@ -191,5 +195,49 @@ void main() {
       expect(find.text(en.exportFormatCsvHint), findsOneWidget);
       expect(find.text(en.exportFormatJsonHint), findsNothing);
     });
+
+    testWidgets('locks the format and announces progress while sharing', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final content = Completer<String>();
+      await openSheet(
+        tester,
+        onShare: (_) async {},
+        contentBuilder: (_, {required action, redactKeys}) => content.future,
+      );
+
+      await tester.tap(find.text(en.share).last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1));
+      await tester.tap(find.text('CSV'), warnIfMissed: false);
+      await tester.pump();
+
+      expect(find.text(en.exportFormatJsonHint), findsOneWidget);
+      expect(find.bySemanticsLabel(en.loading), findsOneWidget);
+
+      content.complete('');
+      await tester.pumpAndSettle();
+      semantics.dispose();
+    });
+
+    for (final (action, label, onShare) in [
+      ('download', en.downloadLogsFile, null),
+      ('share', en.share, (ISpectShareRequest _) async {}),
+    ]) {
+      testWidgets('shows an error when $action fails', (tester) async {
+        await openSheet(
+          tester,
+          onShare: onShare,
+          contentBuilder: (_, {required action, redactKeys}) async =>
+              throw StateError('builder failed'),
+        );
+
+        await tester.tap(find.text(label).last);
+        await tester.pumpAndSettle();
+
+        expect(find.text(en.exportFailed), findsOneWidget);
+      });
+    }
   });
 }

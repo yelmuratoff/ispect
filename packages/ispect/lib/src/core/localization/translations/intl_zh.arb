@@ -433,6 +433,7 @@
     "clearHistoryConfirmTitle": "清除日志历史记录？",
     "clearHistoryConfirmMessage": "所有日志都将被移除。如仍需要，请先分享。",
     "export": "导出",
+    "exportFailed": "导出失败",
     "exportFormatJsonHint": "可通过“导入日志”再次打开",
     "exportFormatTextHint": "纯文本，便于阅读和聊天",
     "exportFormatMarkdownHint": "带格式，适合 Issue 和 Pull Request",

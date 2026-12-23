@@ -1476,6 +1476,9 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get export => 'هەناردەکرن';
 
   @override
+  String get exportFailed => 'هەناردەکرن سەرنەکەفت';
+
+  @override
   String get exportFormatJsonHint =>
       'دشێت دیسا ب «هاوردەکرنا توماران» بێتە ڤەکرن';
 

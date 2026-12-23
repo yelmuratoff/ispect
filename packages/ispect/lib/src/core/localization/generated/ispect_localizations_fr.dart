@@ -1507,6 +1507,9 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
   String get export => 'Exporter';
 
   @override
+  String get exportFailed => 'Échec de l’exportation';
+
+  @override
   String get exportFormatJsonHint => 'Se rouvre avec « Importer des journaux »';
 
   @override

@@ -433,6 +433,7 @@
    "clearHistoryConfirmTitle": "लॉग इतिहास साफ करें?",
    "clearHistoryConfirmMessage": "सभी लॉग हटा दिए जाएँगे। अगर अभी भी ज़रूरत है, तो पहले उन्हें साझा करें।",
    "export": "एक्सपोर्ट",
+   "exportFailed": "एक्सपोर्ट नहीं हो सका",
    "exportFormatJsonHint": "“लॉग इम्पोर्ट करें” से फिर खोला जा सकता है",
    "exportFormatTextHint": "पढ़ने और चैट के लिए सादा टेक्स्ट",
    "exportFormatMarkdownHint": "इश्यू और पुल रिक्वेस्ट के लिए फ़ॉर्मैट किया गया",

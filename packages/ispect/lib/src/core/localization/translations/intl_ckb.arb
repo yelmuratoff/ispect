@@ -461,6 +461,7 @@
    "clearHistoryConfirmTitle": "سڕینەوەی مێژووی تۆمارەکان؟",
    "clearHistoryConfirmMessage": "هەموو تۆمارەکان دەسڕدرێنەوە. ئەگەر هێشتا پێویستت پێیانە، سەرەتا هاوبەشیان بکە.",
    "export": "هەناردەکردن",
+   "exportFailed": "هەناردەکردن سەرکەوتوو نەبوو",
    "exportFormatJsonHint": "دەتوانرێت دووبارە بە «هاوردەکردنی تۆمارەکان» بکرێتەوە",
    "exportFormatTextHint": "دەقی سادە بۆ خوێندنەوە و چات",
    "exportFormatMarkdownHint": "ڕێکخراو بۆ کێشەکان و pull request",

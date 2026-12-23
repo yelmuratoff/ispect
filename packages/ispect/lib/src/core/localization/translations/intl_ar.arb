@@ -433,6 +433,7 @@
    "clearHistoryConfirmTitle": "مسح جميع السجلات؟",
    "clearHistoryConfirmMessage": "ستتم إزالة جميع السجلات. شاركها أولًا إذا كنت لا تزال بحاجة إليها.",
    "export": "تصدير",
+   "exportFailed": "تعذر التصدير",
    "exportFormatJsonHint": "يمكن فتحه مجددًا عبر «استيراد السجلات»",
    "exportFormatTextHint": "نص عادي للقراءة والمحادثات",
    "exportFormatMarkdownHint": "منسّق للبلاغات وطلبات الدمج",

@@ -1434,6 +1434,9 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get export => 'エクスポート';
 
   @override
+  String get exportFailed => 'エクスポートできませんでした';
+
+  @override
   String get exportFormatJsonHint => '「ログをインポート」で再度開けます';
 
   @override

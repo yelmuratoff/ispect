@@ -433,6 +433,7 @@
    "clearHistoryConfirmTitle": "Protokollverlauf löschen?",
    "clearHistoryConfirmMessage": "Alle Protokolle werden entfernt. Teilen Sie sie vorher, wenn Sie sie noch brauchen.",
    "export": "Exportieren",
+   "exportFailed": "Export fehlgeschlagen",
    "exportFormatJsonHint": "Lässt sich über „Protokolle importieren“ wieder öffnen",
    "exportFormatTextHint": "Reiner Text zum Lesen und für Chats",
    "exportFormatMarkdownHint": "Formatiert für Issues und Pull Requests",

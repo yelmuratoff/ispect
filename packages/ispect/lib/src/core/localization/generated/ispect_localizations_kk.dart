@@ -1482,6 +1482,9 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get export => 'Экспорттау';
 
   @override
+  String get exportFailed => 'Экспорттау мүмкін болмады';
+
+  @override
   String get exportFormatJsonHint =>
       '«Логтарды импорттау» арқылы қайта ашылады';
 

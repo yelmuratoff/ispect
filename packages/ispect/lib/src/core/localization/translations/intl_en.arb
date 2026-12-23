@@ -590,6 +590,7 @@
    "clearHistoryConfirmTitle": "Clear log history?",
    "clearHistoryConfirmMessage": "All logs will be removed. Share them first if you still need them.",
    "export": "Export",
+   "exportFailed": "Export failed",
    "exportFormatJsonHint": "Opens again in Import logs",
    "exportFormatTextHint": "Plain text for reading and chats",
    "exportFormatMarkdownHint": "Formatted for issues and pull requests",

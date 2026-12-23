@@ -433,6 +433,7 @@
     "clearHistoryConfirmTitle": "Очистить историю логов?",
     "clearHistoryConfirmMessage": "Все логи будут удалены. Если они ещё нужны, сначала поделитесь ими.",
     "export": "Экспорт",
+    "exportFailed": "Не удалось выполнить экспорт",
     "exportFormatJsonHint": "Открывается снова через «Импорт логов»",
     "exportFormatTextHint": "Обычный текст для чтения и чатов",
     "exportFormatMarkdownHint": "С разметкой для задач и pull request",

@@ -10,6 +10,7 @@ import 'package:ispect/src/common/widgets/adaptive_sheet.dart';
 import 'package:ispect/src/common/widgets/bottom_sheet_header.dart';
 import 'package:ispect/src/common/widgets/dialogs/toaster.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/core/localization/generated/ispect_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A unified bottom sheet for exporting / sharing / copying log data.
@@ -105,6 +106,7 @@ class _FormatChips extends StatelessWidget {
       alpha: 0.12,
     );
 
+    final isExporting = controller.state == ExportState.exporting;
     final l10n = context.ispectL10n;
     final formatHint = switch (controller.selectedFormat) {
       ExportFormat.json => l10n.exportFormatJsonHint,
@@ -150,7 +152,9 @@ class _FormatChips extends StatelessWidget {
                         width: isSelected ? 1.4 : 1,
                       ),
                       showCheckmark: false,
-                      onSelected: (_) => controller.selectFormat(format),
+                      onSelected: isExporting
+                          ? null
+                          : (_) => controller.selectFormat(format),
                       visualDensity: VisualDensity.compact,
                     );
                   },
@@ -188,6 +192,17 @@ class _ActionButtons extends StatelessWidget {
     }
   }
 
+  void _showExportError(
+    ScaffoldMessengerState? messenger,
+    ISpectGeneratedLocalization l10n,
+  ) => unawaited(
+    ISpectToaster.showErrorToast(
+      null,
+      title: l10n.exportFailed,
+      messenger: messenger,
+    ),
+  );
+
   Future<void> _download(BuildContext context) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final capturedL10n = context.ispectL10n;
@@ -203,7 +218,11 @@ class _ActionButtons extends StatelessWidget {
       ),
     );
 
-    await controller.download(contentBuilder);
+    final outcome = await controller.download(contentBuilder);
+    if (outcome == ExportState.error) {
+      _showExportError(messenger, capturedL10n);
+      return;
+    }
     final path = controller.resultPath;
     if (path.isEmpty) return;
 
@@ -254,9 +273,13 @@ class _ActionButtons extends StatelessWidget {
   }
 
   Future<void> _share(BuildContext context) async {
-    await controller.share(contentBuilder);
-    if (!context.mounted) return;
-    _closeSheet(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final capturedL10n = context.ispectL10n;
+    final outcome = await controller.share(contentBuilder);
+    if (context.mounted) _closeSheet(context);
+    if (outcome == ExportState.error) {
+      _showExportError(messenger, capturedL10n);
+    }
   }
 
   Future<void> _copy(BuildContext context) async {
@@ -303,9 +326,9 @@ class _ActionButtons extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (isExporting)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 12),
-            child: LinearProgressIndicator(),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: LinearProgressIndicator(semanticsLabel: l10n.loading),
           ),
         SizedBox(
           width: double.infinity,

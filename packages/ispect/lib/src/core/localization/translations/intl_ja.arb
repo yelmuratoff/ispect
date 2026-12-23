@@ -433,6 +433,7 @@
    "clearHistoryConfirmTitle": "ログ履歴をクリアしますか？",
    "clearHistoryConfirmMessage": "すべてのログが削除されます。まだ必要な場合は、先に共有してください。",
    "export": "エクスポート",
+   "exportFailed": "エクスポートできませんでした",
    "exportFormatJsonHint": "「ログをインポート」で再度開けます",
    "exportFormatTextHint": "読みやすいプレーンテキスト（チャット向け）",
    "exportFormatMarkdownHint": "Issue やプルリクエスト向けの書式付き",

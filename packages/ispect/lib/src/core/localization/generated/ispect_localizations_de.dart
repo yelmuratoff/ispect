@@ -1508,6 +1508,9 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
   String get export => 'Exportieren';
 
   @override
+  String get exportFailed => 'Export fehlgeschlagen';
+
+  @override
   String get exportFormatJsonHint =>
       'Lässt sich über „Protokolle importieren“ wieder öffnen';
 

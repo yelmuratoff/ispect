@@ -134,6 +134,55 @@ void main() {
     );
   });
 
+  test('keeps the format an export started with', () async {
+    final shared = <ISpectShareRequest>[];
+    final testRoot = await Directory.systemTemp.createTemp(
+      'ispect_export_format_',
+    );
+    const pathProvider = MethodChannel('plugins.flutter.io/path_provider');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(pathProvider, (_) async => testRoot.path);
+    addTearDown(() async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(pathProvider, null);
+      if (await testRoot.exists()) {
+        await testRoot.delete(recursive: true);
+      }
+    });
+    const limits = DiagnosticResourceLimits(
+      maxCapturedValueBytes: 128,
+      maxLogRecordBytes: 256,
+      maxExportDocumentBytes: 512,
+    );
+    final controller = ExportController(
+      availableFormats: ExportFormat.values,
+      onShare: (request) async => shared.add(request),
+      resourceLimits: limits,
+      feedbackDuration: Duration.zero,
+    )..selectFormat(ExportFormat.json);
+    addTearDown(controller.dispose);
+
+    Future<String> switchFormat(
+      ExportFormat format, {
+      required ExportAction action,
+      Set<String>? redactKeys,
+    }) async {
+      controller.selectFormat(ExportFormat.csv);
+      return 'a' * (limits.maxExportDocumentBytes + 1);
+    }
+
+    expect(await controller.download(switchFormat), ExportState.done);
+    expect(controller.resultPath, endsWith('.json'));
+    expect(
+      jsonDecode(await File(controller.resultPath).readAsString()),
+      containsPair('message', LogExportOutput.truncatedMarker),
+    );
+
+    controller.selectFormat(ExportFormat.json);
+    expect(await controller.share(switchFormat), ExportState.done);
+    expect(shared.single.filePaths.single, endsWith('.json'));
+  });
+
   test(
     'an export finishing after dispose completes without notifying',
     () async {

@@ -1482,6 +1482,9 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get export => 'एक्सपोर्ट';
 
   @override
+  String get exportFailed => 'एक्सपोर्ट नहीं हो सका';
+
+  @override
   String get exportFormatJsonHint =>
       '“लॉग इम्पोर्ट करें” से फिर खोला जा सकता है';
 

@@ -1434,6 +1434,9 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get export => '내보내기';
 
   @override
+  String get exportFailed => '내보내지 못했습니다';
+
+  @override
   String get exportFormatJsonHint => '\'로그 가져오기\'로 다시 열 수 있습니다';
 
   @override

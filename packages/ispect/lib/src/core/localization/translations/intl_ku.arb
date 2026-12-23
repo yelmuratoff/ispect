@@ -461,6 +461,7 @@
     "clearHistoryConfirmTitle": "مێژوویا توماران پاقژ بکەی؟",
     "clearHistoryConfirmMessage": "همی تومار دێ هێنە ژێبرن. ئەگەر هێشتا پێدڤی ب وان هەیە، پێشی وان بارڤە بکە.",
     "export": "هەناردەکرن",
+    "exportFailed": "هەناردەکرن سەرنەکەفت",
     "exportFormatJsonHint": "دشێت دیسا ب «هاوردەکرنا توماران» بێتە ڤەکرن",
     "exportFormatTextHint": "نڤیسینا سادە بۆ خواندنێ و چاتێ",
     "exportFormatMarkdownHint": "ڕێکخستی بۆ ئاریشەیان و pull request",

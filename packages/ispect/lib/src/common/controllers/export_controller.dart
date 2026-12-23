@@ -64,15 +64,16 @@ class ExportController extends ChangeNotifier {
 
   /// Shares the content via the platform share dialog.
   ///
-  /// Requires [onShare] to be configured.
-  Future<void> share(ExportContentBuilder contentBuilder) async {
+  /// Requires [onShare] to be configured. Returns [ExportState.error] when
+  /// building or sharing failed, so the caller can surface it.
+  Future<ExportState> share(ExportContentBuilder contentBuilder) async {
     final shareCallback = onShare;
-    if (shareCallback == null) return;
-    await _run(ExportAction.share, contentBuilder, (content) async {
+    if (shareCallback == null) return _state;
+    return _run(ExportAction.share, contentBuilder, (content, format) async {
       await LogsFileFactory.shareFile(
         content,
         fileName: _fileName,
-        fileType: _selectedFormat.extension,
+        fileType: format.extension,
         onShare: shareCallback,
       );
     });
@@ -81,16 +82,17 @@ class ExportController extends ChangeNotifier {
   /// Downloads the content to device storage.
   ///
   /// On web triggers a browser download; on native saves to the logs
-  /// directory and stores the path in [resultPath].
-  Future<void> download(ExportContentBuilder contentBuilder) async {
-    await _run(ExportAction.download, contentBuilder, (content) async {
-      _resultPath = await LogsFileFactory.saveToDevice(
-        content,
-        fileName: _fileName,
-        fileType: _selectedFormat.extension,
-      );
-    });
-  }
+  /// directory and stores the path in [resultPath]. Returns
+  /// [ExportState.error] when building or saving failed, so the caller can
+  /// surface it.
+  Future<ExportState> download(ExportContentBuilder contentBuilder) =>
+      _run(ExportAction.download, contentBuilder, (content, format) async {
+        _resultPath = await LogsFileFactory.saveToDevice(
+          content,
+          fileName: _fileName,
+          fileType: format.extension,
+        );
+      });
 
   /// Copies the content to the system clipboard.
   ///
@@ -101,7 +103,7 @@ class ExportController extends ChangeNotifier {
     ExportContentBuilder contentBuilder, {
     ScaffoldMessengerState? messenger,
     ISpectGeneratedLocalization? l10n,
-  }) => _run(ExportAction.copy, contentBuilder, (content) async {
+  }) => _run(ExportAction.copy, contentBuilder, (content, _) async {
     copyClipboard(
       null,
       value: content,
@@ -130,25 +132,23 @@ class ExportController extends ChangeNotifier {
   Future<ExportState> _run(
     ExportAction action,
     ExportContentBuilder contentBuilder,
-    Future<void> Function(String content) execute,
+    Future<void> Function(String content, ExportFormat format) execute,
   ) async {
     if (_state == ExportState.exporting) return _state;
+    final format = _selectedFormat;
     _state = ExportState.exporting;
     _notify();
     // Yield to let the UI rebuild and show loading indicator.
     await Future<void>.delayed(Duration.zero);
     try {
-      final builtContent = await contentBuilder(
-        _selectedFormat,
-        action: action,
-      );
-      final content = _boundContent(builtContent);
+      final builtContent = await contentBuilder(format, action: action);
+      final content = _boundContent(builtContent, format);
       if (content.isEmpty) {
         _state = ExportState.idle;
         _notify();
         return _state;
       }
-      await execute(content);
+      await execute(content, format);
       _state = ExportState.done;
     } catch (e, st) {
       final safeError = _safeFailureText(e);
@@ -193,7 +193,7 @@ class ExportController extends ChangeNotifier {
     }
   }
 
-  String _boundContent(String value) {
+  String _boundContent(String value, ExportFormat format) {
     if (LogExportOutput.utf8Length(
           value,
           limit: _resourceLimits.maxExportDocumentBytes,
@@ -201,7 +201,7 @@ class ExportController extends ChangeNotifier {
         _resourceLimits.maxExportDocumentBytes) {
       return value;
     }
-    return switch (_selectedFormat) {
+    return switch (format) {
       ExportFormat.json =>
         '{"message":"${LogExportOutput.truncatedMarker}",'
             '"export-error":"${LogExportOutput.truncatedMarker}"}',

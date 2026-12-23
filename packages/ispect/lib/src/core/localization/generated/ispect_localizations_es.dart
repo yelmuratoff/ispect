@@ -1495,6 +1495,9 @@ class ISpectGeneratedLocalizationEs extends ISpectGeneratedLocalization {
   String get export => 'Exportar';
 
   @override
+  String get exportFailed => 'No se pudo exportar';
+
+  @override
   String get exportFormatJsonHint =>
       'Se puede volver a abrir con «Importar registros»';
 

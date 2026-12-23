@@ -1498,6 +1498,9 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get export => 'Экспорт';
 
   @override
+  String get exportFailed => 'Не удалось выполнить экспорт';
+
+  @override
   String get exportFormatJsonHint => 'Открывается снова через «Импорт логов»';
 
   @override

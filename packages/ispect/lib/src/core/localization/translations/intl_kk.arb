@@ -433,6 +433,7 @@
     "clearHistoryConfirmTitle": "Лог тарихын тазарту керек пе?",
     "clearHistoryConfirmMessage": "Барлық логтар жойылады. Әлі қажет болса, алдымен оларды бөлісіңіз.",
     "export": "Экспорттау",
+    "exportFailed": "Экспорттау мүмкін болмады",
     "exportFormatJsonHint": "«Логтарды импорттау» арқылы қайта ашылады",
     "exportFormatTextHint": "Оқуға және чаттарға арналған қарапайым мәтін",
     "exportFormatMarkdownHint": "Тапсырмалар мен pull request үшін пішімделген",

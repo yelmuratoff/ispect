@@ -1480,6 +1480,9 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String get export => 'هەناردەکردن';
 
   @override
+  String get exportFailed => 'هەناردەکردن سەرکەوتوو نەبوو';
+
+  @override
   String get exportFormatJsonHint =>
       'دەتوانرێت دووبارە بە «هاوردەکردنی تۆمارەکان» بکرێتەوە';
 

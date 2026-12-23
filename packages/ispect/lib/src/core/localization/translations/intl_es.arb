@@ -433,6 +433,7 @@
    "clearHistoryConfirmTitle": "¿Borrar el historial de registros?",
    "clearHistoryConfirmMessage": "Se eliminarán todos los registros. Compártelos antes si aún los necesitas.",
    "export": "Exportar",
+   "exportFailed": "No se pudo exportar",
    "exportFormatJsonHint": "Se puede volver a abrir con «Importar registros»",
    "exportFormatTextHint": "Texto plano para leer y para chats",
    "exportFormatMarkdownHint": "Con formato para issues y pull requests",

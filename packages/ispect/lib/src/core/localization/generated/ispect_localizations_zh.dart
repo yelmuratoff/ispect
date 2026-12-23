@@ -1434,6 +1434,9 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get export => '导出';
 
   @override
+  String get exportFailed => '导出失败';
+
+  @override
   String get exportFormatJsonHint => '可通过“导入日志”再次打开';
 
   @override
