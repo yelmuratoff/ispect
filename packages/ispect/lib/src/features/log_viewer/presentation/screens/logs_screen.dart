@@ -7,6 +7,7 @@ import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/domain/models/file_processing_result.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/daily_sessions.dart';
+import 'package:ispect/src/features/log_viewer/presentation/screens/error_summary_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/navigation_flow.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_viewer_dialogs.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/logs_builder.dart';
@@ -148,6 +149,7 @@ class _LogsScreenState extends State<LogsScreen> {
   }
 
   List<ISpectActionItem> _buildSettingsActions(BuildContext context) => [
+    _buildErrorSummaryAction(context),
     _buildShareLogsAction(context),
     if (widget.options.observer case final ISpectNavigatorObserver observer)
       _buildNavigationFlowAction(observer),
@@ -224,6 +226,14 @@ class _LogsScreenState extends State<LogsScreen> {
     onTap: (context) =>
         ISpectNavigationFlowScreen(observer: observer).push(context),
   );
+
+  ISpectActionItem _buildErrorSummaryAction(BuildContext context) =>
+      ISpectActionItem(
+        title: context.ispectL10n.errorSummary,
+        icon: Icons.error_outline_rounded,
+        description: context.ispectL10n.errorSummaryDesc,
+        onTap: (context) => ErrorSummaryScreen(logs: widget.logs).push(context),
+      );
 
   ISpectActionItem _buildDailySessionsAction() => ISpectActionItem(
     title: context.ispectL10n.dailySessions,

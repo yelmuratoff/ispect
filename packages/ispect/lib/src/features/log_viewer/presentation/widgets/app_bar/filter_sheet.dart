@@ -134,6 +134,12 @@ class _DisplaySection extends StatelessWidget {
               onChanged: (_) => controller.toggleGroupHttpLogs(),
             ),
             ToggleSpec(
+              title: l10n.groupRepeatedLogs,
+              icon: Icons.repeat_rounded,
+              enabled: controller.groupRepeatedLogs,
+              onChanged: (_) => controller.toggleGroupRepeatedLogs(),
+            ),
+            ToggleSpec(
               title: l10n.expandLogs,
               icon: Icons.unfold_more_rounded,
               enabled: controller.expandedLogs,

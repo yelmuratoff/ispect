@@ -281,6 +281,15 @@
     "httpRequest": "Сұраныс",
     "httpResponse": "Жауап",
     "pending": "Күтуде",
+    "groupRepeatedLogs": "Бірдей логтарды топтау",
+    "identicalLogCount": "{count, plural, one{{count} бірдей лог} other{{count} бірдей лог}}",
+    "nextError": "Келесі қате",
+    "previousError": "Алдыңғы қате",
+    "timeGapSeconds": "{count} сек аралық",
+    "timeGapMinutes": "{count} мин аралық",
+    "timeGapHours": "{count} сағ аралық",
+    "identicalRequestCount": "{count, plural, one{{count} бірдей сұраныс} other{{count} бірдей сұраныс}}",
+    "showAllRepeats": "Барлығын көрсету ({count})",
     "groupHttpLogs": "HTTP топтау",
     "groupHttpLogsDesc": "Байланысты HTTP сұраныстар мен жауаптарды топтау",
     "duration": "Ұзақтығы",
@@ -444,5 +453,11 @@
     "composerHeadersWithheld": "Жасырылған тақырыптар көшірілмеді: {names}",
     "allLaunches": "Барлық іске қосулар",
     "unknownLaunch": "Белгісіз іске қосу",
-    "openLogViewerWithNewErrors": "{count, plural, one{Лог көрушісін ашу, {count} жаңа қате} other{Лог көрушісін ашу, {count} жаңа қате}}"
+    "openLogViewerWithNewErrors": "{count, plural, one{Лог көрушісін ашу, {count} жаңа қате} other{Лог көрушісін ашу, {count} жаңа қате}}",
+    "errorSummary": "Қателер жиынтығы",
+    "errorSummaryDesc": "Қайталанатын қателер себебі бойынша, санымен бірге",
+    "errorFirstSeen": "Алғашқысы: {time}",
+    "errorLastSeen": "Соңғысы: {time}",
+    "noErrors": "Қате жоқ",
+    "noErrorsHint": "Логтардағы қателер осында себебі бойынша топталып шығады"
 }

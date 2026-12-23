@@ -910,6 +910,55 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get pending => '等待中';
 
   @override
+  String get groupRepeatedLogs => '分组相同日志';
+
+  @override
+  String identicalLogCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条相同日志',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextError => '下一个错误';
+
+  @override
+  String get previousError => '上一个错误';
+
+  @override
+  String timeGapSeconds(int count) {
+    return '间隔 $count 秒';
+  }
+
+  @override
+  String timeGapMinutes(int count) {
+    return '间隔 $count 分钟';
+  }
+
+  @override
+  String timeGapHours(int count) {
+    return '间隔 $count 小时';
+  }
+
+  @override
+  String identicalRequestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条相同请求',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showAllRepeats(int count) {
+    return '显示全部 $count 条';
+  }
+
+  @override
   String get groupHttpLogs => '分组HTTP日志';
 
   @override
@@ -1455,4 +1504,26 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errorSummary => '错误汇总';
+
+  @override
+  String get errorSummaryDesc => '按原因归类重复的错误，并显示次数';
+
+  @override
+  String errorFirstSeen(String time) {
+    return '首次：$time';
+  }
+
+  @override
+  String errorLastSeen(String time) {
+    return '最近：$time';
+  }
+
+  @override
+  String get noErrors => '没有错误';
+
+  @override
+  String get noErrorsHint => '日志中的错误会按原因归类显示在这里';
 }

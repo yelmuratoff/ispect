@@ -281,6 +281,15 @@
    "httpRequest": "リクエスト",
    "httpResponse": "レスポンス",
    "pending": "保留中",
+   "groupRepeatedLogs": "同一ログのグループ化",
+   "identicalLogCount": "{count, plural, other{{count}件の同一ログ}}",
+   "nextError": "次のエラー",
+   "previousError": "前のエラー",
+   "timeGapSeconds": "{count}秒の間隔",
+   "timeGapMinutes": "{count}分の間隔",
+   "timeGapHours": "{count}時間の間隔",
+   "identicalRequestCount": "{count, plural, other{{count}件の同一リクエスト}}",
+   "showAllRepeats": "{count}件すべて表示",
    "groupHttpLogs": "HTTPグループ化",
    "groupHttpLogsDesc": "関連するHTTPリクエストとレスポンスをグループ化",
    "duration": "所要時間",
@@ -444,5 +453,11 @@
    "composerHeadersWithheld": "マスクされたヘッダーはコピーされていません: {names}",
    "allLaunches": "すべての起動",
    "unknownLaunch": "不明な起動",
-   "openLogViewerWithNewErrors": "{count, plural, other{ログビューアを開く（新しいエラー{count}件）}}"
+   "openLogViewerWithNewErrors": "{count, plural, other{ログビューアを開く（新しいエラー{count}件）}}",
+   "errorSummary": "エラーの概要",
+   "errorSummaryDesc": "繰り返し発生したエラーを原因別に件数付きで表示",
+   "errorFirstSeen": "初回: {time}",
+   "errorLastSeen": "最終: {time}",
+   "noErrors": "エラーはありません",
+   "noErrorsHint": "ログ内のエラーが原因別にここに表示されます"
 }

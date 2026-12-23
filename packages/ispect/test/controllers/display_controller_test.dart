@@ -9,6 +9,7 @@ void main() {
       expect(c.expandedLogs, isFalse);
       expect(c.isLogOrderReversed, isTrue);
       expect(c.groupHttpLogs, isTrue);
+      expect(c.groupRepeatedLogs, isTrue);
       expect(c.useRelativeTime, isFalse);
       expect(c.compactNetworkUrls, isTrue);
     });
@@ -22,6 +23,7 @@ void main() {
           expandedLogs: true,
           isLogOrderReversed: false,
           groupHttpLogs: false,
+          groupRepeatedLogs: false,
           useRelativeTime: true,
           compactNetworkUrls: false,
         ),
@@ -31,6 +33,7 @@ void main() {
       expect(c.groupHttpLogs, isFalse);
       expect(c.useRelativeTime, isTrue);
       expect(c.compactNetworkUrls, isFalse);
+      expect(c.groupRepeatedLogs, isFalse);
     });
   });
 
@@ -61,6 +64,12 @@ void main() {
       final before = c.groupHttpLogs;
       c.toggleGroupHttpLogs();
       expect(c.groupHttpLogs, !before);
+      expect(n, 1);
+    });
+
+    test('toggleGroupRepeatedLogs flips and notifies', () {
+      c.toggleGroupRepeatedLogs();
+      expect(c.groupRepeatedLogs, isFalse);
       expect(n, 1);
     });
 

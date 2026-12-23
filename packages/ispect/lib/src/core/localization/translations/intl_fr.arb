@@ -281,6 +281,15 @@
    "httpRequest": "Requête",
    "httpResponse": "Réponse",
    "pending": "En attente",
+   "groupRepeatedLogs": "Grouper les identiques",
+   "identicalLogCount": "{count, plural, one{{count} journal identique} other{{count} journaux identiques}}",
+   "nextError": "Erreur suivante",
+   "previousError": "Erreur précédente",
+   "timeGapSeconds": "Intervalle de {count} s",
+   "timeGapMinutes": "Intervalle de {count} min",
+   "timeGapHours": "Intervalle de {count} h",
+   "identicalRequestCount": "{count, plural, one{{count} requête identique} other{{count} requêtes identiques}}",
+   "showAllRepeats": "Afficher les {count}",
    "groupHttpLogs": "Grouper HTTP",
    "groupHttpLogsDesc": "Grouper les requêtes et réponses HTTP associées",
    "duration": "Durée",
@@ -444,5 +453,11 @@
    "composerHeadersWithheld": "Les en-têtes masqués n'ont pas été copiés : {names}",
    "allLaunches": "Tous les lancements",
    "unknownLaunch": "Lancement inconnu",
-   "openLogViewerWithNewErrors": "{count, plural, one{Ouvrir le visualiseur de journaux, {count} nouvelle erreur} other{Ouvrir le visualiseur de journaux, {count} nouvelles erreurs}}"
+   "openLogViewerWithNewErrors": "{count, plural, one{Ouvrir le visualiseur de journaux, {count} nouvelle erreur} other{Ouvrir le visualiseur de journaux, {count} nouvelles erreurs}}",
+   "errorSummary": "Résumé des erreurs",
+   "errorSummaryDesc": "Erreurs répétées regroupées par cause, avec leur nombre",
+   "errorFirstSeen": "Première : {time}",
+   "errorLastSeen": "Dernière : {time}",
+   "noErrors": "Aucune erreur",
+   "noErrorsHint": "Les erreurs des journaux s'affichent ici, regroupées par cause"
 }

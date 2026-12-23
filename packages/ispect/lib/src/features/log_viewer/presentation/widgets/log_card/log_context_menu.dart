@@ -18,6 +18,7 @@ enum LogContextAction {
   copyCurl,
   editAndResend,
   openDetail,
+  showRepeats,
   navigationFlow,
   showOnlyType,
   hideType,
@@ -31,6 +32,8 @@ Future<void> showLogContextMenu({
   VoidCallback? onOpenDetail,
   VoidCallback? onNavigationFlowTap,
   LogTypeFilterCallback? onTypeFilterTap,
+  int? repeatCount,
+  VoidCallback? onShowRepeats,
 }) async {
   final l10n = context.ispectL10n;
   final theme = context.iSpect.theme;
@@ -50,6 +53,7 @@ Future<void> showLogContextMenu({
       3 +
       (data.curlCommand != null ? 1 : 0) +
       (canEditResend ? 1 : 0) +
+      (repeatCount != null ? 1 : 0) +
       (hasNavigationFlow ? 1 : 0) +
       (hasFilterActions ? 2 : 0);
   final estimatedSize = (0.18 + 0.06 * tileCount).clamp(0.32, 0.7);
@@ -65,6 +69,7 @@ Future<void> showLogContextMenu({
         hasEditResend: canEditResend,
         hasNavigationFlow: hasNavigationFlow,
         hasFilterActions: hasFilterActions,
+        repeatCount: repeatCount,
         l10n: l10n,
         headerTitle: logTitle,
         headerSubtitle: logDescription,
@@ -89,6 +94,8 @@ Future<void> showLogContextMenu({
       await HttpComposerScreen.openFromLog(context, data);
     case LogContextAction.openDetail:
       onOpenDetail?.call();
+    case LogContextAction.showRepeats:
+      onShowRepeats?.call();
     case LogContextAction.navigationFlow:
       onNavigationFlowTap?.call();
     case LogContextAction.showOnlyType:
@@ -109,6 +116,7 @@ class _LogContextMenuSheet extends StatelessWidget {
     required this.l10n,
     required this.headerTitle,
     required this.headerIcon,
+    this.repeatCount,
     this.headerSubtitle,
     this.headerIconColor,
     this.scrollController,
@@ -118,6 +126,7 @@ class _LogContextMenuSheet extends StatelessWidget {
   final bool hasEditResend;
   final bool hasNavigationFlow;
   final bool hasFilterActions;
+  final int? repeatCount;
   final ISpectGeneratedLocalization l10n;
   final String headerTitle;
   final String? headerSubtitle;
@@ -173,6 +182,13 @@ class _LogContextMenuSheet extends StatelessWidget {
               label: l10n.expandLogs,
               onTap: () => Navigator.pop(context, LogContextAction.openDetail),
             ),
+            if (repeatCount case final count?)
+              _ActionTile(
+                icon: Icons.repeat_rounded,
+                label: l10n.showAllRepeats(count),
+                onTap: () =>
+                    Navigator.pop(context, LogContextAction.showRepeats),
+              ),
             if (hasNavigationFlow)
               _ActionTile(
                 icon: Icons.compare_arrows_rounded,

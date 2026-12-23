@@ -1,12 +1,15 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/column_widths.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_badges.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_details.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/repeats_footer.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Desktop variant of [NetworkTransactionCard] - table-row layout with
@@ -23,6 +26,10 @@ class NetworkTransactionDesktopRow extends StatefulWidget {
     this.searchMatchState = SearchMatchState.none,
     this.compactUrl = true,
     this.useRelativeTime = false,
+    this.repeats,
+    this.onShowRepeats,
+    this.isExpanded = false,
+    this.onExpansionChanged,
     super.key,
   });
 
@@ -36,6 +43,10 @@ class NetworkTransactionDesktopRow extends StatefulWidget {
   final SearchMatchState searchMatchState;
   final bool compactUrl;
   final bool useRelativeTime;
+  final RepeatedRequests? repeats;
+  final VoidCallback? onShowRepeats;
+  final bool isExpanded;
+  final ValueChanged<bool>? onExpansionChanged;
 
   @override
   State<NetworkTransactionDesktopRow> createState() =>
@@ -45,9 +56,17 @@ class NetworkTransactionDesktopRow extends StatefulWidget {
 class _NetworkTransactionDesktopRowState
     extends State<NetworkTransactionDesktopRow> {
   bool _isHovered = false;
-  bool _expanded = false;
+  late bool _expanded = widget.isExpanded;
 
   NetworkTransaction get tx => widget.transaction;
+
+  @override
+  void didUpdateWidget(NetworkTransactionDesktopRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isExpanded != widget.isExpanded) {
+      _expanded = widget.isExpanded;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +79,8 @@ class _NetworkTransactionDesktopRowState
     final isFocused = widget.searchMatchState == SearchMatchState.focused;
     final isMatch = widget.searchMatchState == SearchMatchState.match;
     final displayUrl = transactionDisplayUrl(tx);
+    final repeats = widget.repeats;
+    final hasInlineDetails = transactionHasInlineDetails(tx);
 
     final Color bgColor;
     if (isFocused) {
@@ -84,6 +105,7 @@ class _NetworkTransactionDesktopRowState
 
     void toggleExpanded() {
       setState(() => _expanded = !_expanded);
+      widget.onExpansionChanged?.call(_expanded);
       widget.onTap?.call();
     }
 
@@ -103,8 +125,11 @@ class _NetworkTransactionDesktopRowState
             Semantics(
               button: true,
               expanded: _expanded,
-              label:
-                  '${tx.method ?? "HTTP"} $displayUrl - ${tx.statusCode ?? context.ispectL10n.pending}',
+              label: [
+                '${tx.method ?? "HTTP"} $displayUrl - ${tx.statusCode ?? context.ispectL10n.pending}',
+                if (repeats != null)
+                  context.ispectL10n.identicalRequestCount(repeats.count),
+              ].join(', '),
               onTap: toggleExpanded,
               onLongPress: widget.onLongPress,
               child: Material(
@@ -198,13 +223,18 @@ class _NetworkTransactionDesktopRowState
                                   ),
                                 ),
                               ),
+                              if (repeats != null) ...[
+                                const Gap(8),
+                                RepeatCountBadge(count: repeats.count),
+                              ],
                               if (tx.statusCode case final code?) ...[
                                 const Gap(8),
                                 DesktopStatusBadge(statusCode: code),
                               ],
-                              if (tx.duration case final d?) ...[
+                              if (transactionDurationText(tx, repeats)
+                                  case final duration?) ...[
                                 const Gap(8),
-                                DurationBadge(duration: d),
+                                DurationBadge(text: duration),
                               ],
                               if (tx.isPending) ...[
                                 const Gap(8),
@@ -216,17 +246,29 @@ class _NetworkTransactionDesktopRowState
                                 const Gap(8),
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
-                                  children: buildActionWidgets(
-                                    context: context,
-                                    tx: tx,
-                                    color: color,
-                                    useDesktopStyle: true,
-                                    compactDetailChips: compactDetailChips,
-                                    onOpenRequestDetail:
-                                        widget.onOpenRequestDetail,
-                                    onOpenResponseDetail:
-                                        widget.onOpenResponseDetail,
-                                  ),
+                                  children: [
+                                    if (repeats != null) ...[
+                                      SmallActionIcon(
+                                        icon: Icons.repeat_rounded,
+                                        color: color,
+                                        tooltip: context.ispectL10n
+                                            .showAllRepeats(repeats.count),
+                                        onPressed: widget.onShowRepeats,
+                                      ),
+                                      const Gap(4),
+                                    ],
+                                    ...buildActionWidgets(
+                                      context: context,
+                                      tx: tx,
+                                      color: color,
+                                      useDesktopStyle: true,
+                                      compactDetailChips: compactDetailChips,
+                                      onOpenRequestDetail:
+                                          widget.onOpenRequestDetail,
+                                      onOpenResponseDetail:
+                                          widget.onOpenResponseDetail,
+                                    ),
+                                  ],
                                 ),
                               ],
                               const Gap(4),
@@ -250,7 +292,7 @@ class _NetworkTransactionDesktopRowState
               duration: ISpectMotion.short,
               curve: ISpectMotion.standardCurve,
               alignment: Alignment.topCenter,
-              child: _expanded && transactionHasInlineDetails(tx)
+              child: _expanded && (hasInlineDetails || repeats != null)
                   ? DecoratedBox(
                       decoration: BoxDecoration(
                         color: cardColor.withValues(alpha: 0.5),
@@ -258,7 +300,19 @@ class _NetworkTransactionDesktopRowState
                       ),
                       child: Padding(
                         padding: const EdgeInsets.all(12),
-                        child: TransactionDetails(tx: tx, color: color),
+                        child: Column(
+                          children: [
+                            if (hasInlineDetails)
+                              TransactionDetails(tx: tx, color: color),
+                            if (repeats != null)
+                              RepeatsFooter(
+                                first: repeats.first.request,
+                                latest: repeats.latest.request,
+                                count: repeats.count,
+                                onShowRepeats: widget.onShowRepeats,
+                              ),
+                          ],
+                        ),
                       ),
                     )
                   : const SizedBox.shrink(),

@@ -281,6 +281,15 @@
    "httpRequest": "Solicitud",
    "httpResponse": "Respuesta",
    "pending": "Pendiente",
+   "groupRepeatedLogs": "Agrupar idénticos",
+   "identicalLogCount": "{count, plural, one{{count} registro idéntico} other{{count} registros idénticos}}",
+   "nextError": "Error siguiente",
+   "previousError": "Error anterior",
+   "timeGapSeconds": "Intervalo de {count} s",
+   "timeGapMinutes": "Intervalo de {count} min",
+   "timeGapHours": "Intervalo de {count} h",
+   "identicalRequestCount": "{count, plural, one{{count} solicitud idéntica} other{{count} solicitudes idénticas}}",
+   "showAllRepeats": "Mostrar los {count}",
    "groupHttpLogs": "Agrupar HTTP",
    "groupHttpLogsDesc": "Agrupar solicitudes y respuestas HTTP relacionadas",
    "duration": "Duración",
@@ -444,5 +453,11 @@
    "composerHeadersWithheld": "Los encabezados enmascarados no se copiaron: {names}",
    "allLaunches": "Todos los inicios",
    "unknownLaunch": "Inicio desconocido",
-   "openLogViewerWithNewErrors": "{count, plural, one{Abrir visor de registros, {count} error nuevo} other{Abrir visor de registros, {count} errores nuevos}}"
+   "openLogViewerWithNewErrors": "{count, plural, one{Abrir visor de registros, {count} error nuevo} other{Abrir visor de registros, {count} errores nuevos}}",
+   "errorSummary": "Resumen de errores",
+   "errorSummaryDesc": "Errores repetidos agrupados por causa, con su recuento",
+   "errorFirstSeen": "Primero: {time}",
+   "errorLastSeen": "Último: {time}",
+   "noErrors": "Sin errores",
+   "noErrorsHint": "Los errores de los registros aparecen aquí, agrupados por causa"
 }

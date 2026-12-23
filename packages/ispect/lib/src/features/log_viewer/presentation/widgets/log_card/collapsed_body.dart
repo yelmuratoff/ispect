@@ -15,6 +15,7 @@ class CollapsedBody extends StatelessWidget {
     this.subtitle,
     this.statusCode,
     this.slowDurationMs,
+    this.repeatCount,
     super.key,
   });
 
@@ -37,6 +38,7 @@ class CollapsedBody extends StatelessWidget {
 
   final int? statusCode;
   final int? slowDurationMs;
+  final int? repeatCount;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -48,28 +50,27 @@ class CollapsedBody extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
+            Wrap(
+              spacing: 6,
+              runSpacing: 2,
+              crossAxisAlignment: WrapCrossAlignment.end,
               children: [
-                Flexible(
-                  child: Text(
-                    title ?? '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: color,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      height: 1.1,
-                      letterSpacing: -0.1,
-                    ),
+                Text(
+                  title ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    height: 1.1,
+                    letterSpacing: -0.1,
                   ),
                 ),
-                const Gap(6),
                 Text(
                   dateTime,
                   maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: context.appTheme.textColor.withValues(alpha: 0.45),
                     fontSize: 10.5,
@@ -107,6 +108,10 @@ class CollapsedBody extends StatelessWidget {
           ],
         ),
       ),
+      if (repeatCount != null) ...[
+        const Gap(4),
+        RepeatCountBadge(count: repeatCount!),
+      ],
       if (statusCode != null) ...[
         const Gap(4),
         _StatusCodeBadge(statusCode: statusCode!),

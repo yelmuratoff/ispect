@@ -281,6 +281,15 @@
    "httpRequest": "अनुरोध",
    "httpResponse": "प्रतिक्रिया",
    "pending": "लंबित",
+   "groupRepeatedLogs": "समान लॉग समूहीकरण",
+   "identicalLogCount": "{count, plural, one{{count} समान लॉग} other{{count} समान लॉग}}",
+   "nextError": "अगली त्रुटि",
+   "previousError": "पिछली त्रुटि",
+   "timeGapSeconds": "{count} सेकंड का अंतराल",
+   "timeGapMinutes": "{count} मिनट का अंतराल",
+   "timeGapHours": "{count} घंटे का अंतराल",
+   "identicalRequestCount": "{count, plural, one{{count} समान अनुरोध} other{{count} समान अनुरोध}}",
+   "showAllRepeats": "सभी {count} दिखाएं",
    "groupHttpLogs": "HTTP समूहीकरण",
    "groupHttpLogsDesc": "संबंधित HTTP अनुरोधों और प्रतिक्रियाओं को एक साथ समूहित करें",
    "duration": "अवधि",
@@ -444,5 +453,11 @@
    "composerHeadersWithheld": "छिपाए गए हेडर कॉपी नहीं हुए: {names}",
    "allLaunches": "सभी लॉन्च",
    "unknownLaunch": "अज्ञात लॉन्च",
-   "openLogViewerWithNewErrors": "{count, plural, one{लॉग व्यूअर खोलें, {count} नई त्रुटि} other{लॉग व्यूअर खोलें, {count} नई त्रुटियाँ}}"
+   "openLogViewerWithNewErrors": "{count, plural, one{लॉग व्यूअर खोलें, {count} नई त्रुटि} other{लॉग व्यूअर खोलें, {count} नई त्रुटियाँ}}",
+   "errorSummary": "त्रुटि सारांश",
+   "errorSummaryDesc": "बार-बार आने वाली त्रुटियाँ, कारण के अनुसार और गिनती के साथ",
+   "errorFirstSeen": "पहली: {time}",
+   "errorLastSeen": "आखिरी: {time}",
+   "noErrors": "कोई त्रुटि नहीं",
+   "noErrorsHint": "लॉग की त्रुटियाँ यहाँ कारण के अनुसार समूहों में दिखेंगी"
 }

@@ -1811,6 +1811,60 @@ abstract class ISpectGeneratedLocalization {
   /// **'Pending'**
   String get pending;
 
+  /// No description provided for @groupRepeatedLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Group identical logs'**
+  String get groupRepeatedLogs;
+
+  /// No description provided for @identicalLogCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} identical log} other{{count} identical logs}}'**
+  String identicalLogCount(int count);
+
+  /// No description provided for @nextError.
+  ///
+  /// In en, this message translates to:
+  /// **'Next error'**
+  String get nextError;
+
+  /// No description provided for @previousError.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous error'**
+  String get previousError;
+
+  /// No description provided for @timeGapSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sec gap'**
+  String timeGapSeconds(int count);
+
+  /// No description provided for @timeGapMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min gap'**
+  String timeGapMinutes(int count);
+
+  /// No description provided for @timeGapHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h gap'**
+  String timeGapHours(int count);
+
+  /// No description provided for @identicalRequestCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} identical request} other{{count} identical requests}}'**
+  String identicalRequestCount(int count);
+
+  /// No description provided for @showAllRepeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String showAllRepeats(int count);
+
   /// No description provided for @groupHttpLogs.
   ///
   /// In en, this message translates to:
@@ -2794,6 +2848,42 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'{count, plural, one{Open the log viewer, {count} new error} other{Open the log viewer, {count} new errors}}'**
   String openLogViewerWithNewErrors(int count);
+
+  /// No description provided for @errorSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Error summary'**
+  String get errorSummary;
+
+  /// No description provided for @errorSummaryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeated errors grouped by cause, with counts'**
+  String get errorSummaryDesc;
+
+  /// No description provided for @errorFirstSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'First: {time}'**
+  String errorFirstSeen(String time);
+
+  /// No description provided for @errorLastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Last: {time}'**
+  String errorLastSeen(String time);
+
+  /// No description provided for @noErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'No errors'**
+  String get noErrors;
+
+  /// No description provided for @noErrorsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Errors in the logs show up here, grouped by cause'**
+  String get noErrorsHint;
 }
 
 class _ISpectGeneratedLocalizationDelegate

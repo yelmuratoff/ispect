@@ -2,7 +2,7 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum EmptyLogsReason { noLogs, noMatches, noSessions }
+enum EmptyLogsReason { noLogs, noMatches, noSessions, noErrors }
 
 class EmptyLogsWidget extends StatelessWidget {
   const EmptyLogsWidget({required this.reason, this.onClearFilters, super.key});
@@ -35,6 +35,12 @@ class EmptyLogsWidget extends StatelessWidget {
         null,
         l10n.noSavedSessions,
         l10n.noSavedSessionsHint,
+      ),
+      EmptyLogsReason.noErrors => (
+        Icons.check_circle_outline_rounded,
+        null,
+        l10n.noErrors,
+        l10n.noErrorsHint,
       ),
     };
 

@@ -930,6 +930,57 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get pending => 'लंबित';
 
   @override
+  String get groupRepeatedLogs => 'समान लॉग समूहीकरण';
+
+  @override
+  String identicalLogCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count समान लॉग',
+      one: '$count समान लॉग',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextError => 'अगली त्रुटि';
+
+  @override
+  String get previousError => 'पिछली त्रुटि';
+
+  @override
+  String timeGapSeconds(int count) {
+    return '$count सेकंड का अंतराल';
+  }
+
+  @override
+  String timeGapMinutes(int count) {
+    return '$count मिनट का अंतराल';
+  }
+
+  @override
+  String timeGapHours(int count) {
+    return '$count घंटे का अंतराल';
+  }
+
+  @override
+  String identicalRequestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count समान अनुरोध',
+      one: '$count समान अनुरोध',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showAllRepeats(int count) {
+    return 'सभी $count दिखाएं';
+  }
+
+  @override
   String get groupHttpLogs => 'HTTP समूहीकरण';
 
   @override
@@ -1508,4 +1559,28 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errorSummary => 'त्रुटि सारांश';
+
+  @override
+  String get errorSummaryDesc =>
+      'बार-बार आने वाली त्रुटियाँ, कारण के अनुसार और गिनती के साथ';
+
+  @override
+  String errorFirstSeen(String time) {
+    return 'पहली: $time';
+  }
+
+  @override
+  String errorLastSeen(String time) {
+    return 'आखिरी: $time';
+  }
+
+  @override
+  String get noErrors => 'कोई त्रुटि नहीं';
+
+  @override
+  String get noErrorsHint =>
+      'लॉग की त्रुटियाँ यहाँ कारण के अनुसार समूहों में दिखेंगी';
 }

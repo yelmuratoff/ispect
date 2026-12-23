@@ -3,7 +3,9 @@ import 'dart:collection';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/managers/filter_manager.dart';
 import 'package:ispect/src/common/services/network_transaction_service.dart';
+import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
+import 'package:ispect/src/features/log_viewer/controllers/log_rows.dart';
 import 'package:ispect/src/features/log_viewer/controllers/log_tallies.dart';
 import 'package:ispect/src/features/log_viewer/controllers/logs_screen_controller.dart';
 
@@ -21,6 +23,8 @@ final class LogsViewState {
     required this.headerCounts,
     required this.logTypeKeys,
     required this.idToVisualIndex,
+    required this.timeGaps,
+    required this.canJumpBetweenErrors,
   });
 
   /// Size of the raw snapshot the state was derived from.
@@ -34,8 +38,11 @@ final class LogsViewState {
   final List<ISpectLogData> sorted;
 
   /// [sorted] with HTTP request/response/error triples folded into
-  /// [NetworkTransaction] rows, or null when grouping is off. A transaction
-  /// stays whole when only some of its entries pass the active filter.
+  /// [NetworkTransaction] rows, runs of identical logs into [RepeatedLogs]
+  /// rows and runs of identical requests into [RepeatedRequests] rows, or null
+  /// when every row is a single log of [sorted].
+  /// A transaction stays whole when only some of its entries pass the active
+  /// filter.
   final List<Object>? grouped;
 
   /// Whether the list renders newest-first through index inversion.
@@ -54,6 +61,13 @@ final class LogsViewState {
   /// grouped layouts.
   final Map<String, int> idToVisualIndex;
 
+  /// Time between a row and the row above it, keyed by the index of the lower
+  /// row. Empty unless the list is ordered by time.
+  final Map<int, Duration> timeGaps;
+
+  /// Whether the list shows an error among logs of other severities.
+  final bool canJumpBetweenErrors;
+
   bool get isFiltered => filtered.length != totalCount;
 
   int get rowCount => grouped?.length ?? sorted.length;
@@ -61,6 +75,18 @@ final class LogsViewState {
   Object rowAt(int visualIndex) {
     final rows = grouped ?? sorted;
     return rows[isReversed ? rows.length - 1 - visualIndex : visualIndex];
+  }
+
+  /// The closest error row after [start], or before it when not [forward].
+  ///
+  /// The search continues from the other end of the list and reaches [start]
+  /// last, so null means that no row is an error.
+  int? errorRowFrom(int start, {required bool forward}) {
+    for (var step = 1; step <= rowCount; step++) {
+      final index = (forward ? start + step : start - step) % rowCount;
+      if (isErrorRow(rowAt(index))) return index;
+    }
+    return null;
   }
 }
 
@@ -76,15 +102,20 @@ final class LogsViewPipeline {
   }) : _screen = screen,
        _transactionService = transactionService ?? NetworkTransactionService();
 
+  /// The shortest time between two rows that [LogsViewState.timeGaps] reports.
+  static const minTimeGap = Duration(seconds: 10);
+
   final LogsScreenController _screen;
   final NetworkTransactionService _transactionService;
+  final _repeatedLogsService = RepeatedLogsService();
   final _logTypeKeyTally = LogTypeKeyTally();
   final _headerTally = LogHeaderTally();
 
   Map<String, int> _idToVisualIndex = const {};
+  Map<int, Duration> _timeGaps = const {};
   List<ISpectLogData>? _lastVisualIndexInput;
   int _lastVisualIndexGeneration = -1;
-  bool _lastVisualIndexGrouped = false;
+  List<Object>? _lastVisualIndexGrouped;
   bool _lastVisualIndexReversed = false;
 
   List<ISpectLogData>? _lastRawMatches;
@@ -96,20 +127,34 @@ final class LogsViewPipeline {
   /// Row index currently displaying [id], or null when it is not on screen.
   int? visualIndexOf(String id) => _idToVisualIndex[id];
 
-  LogsViewState compute(List<ISpectLogData> logs) {
+  /// Derives the state for [logs].
+  ///
+  /// With [hasCustomRows] repeated logs stay separate and time gaps are left
+  /// out, because a host `logBuilder` receives a single log and owns the look
+  /// of the list.
+  LogsViewState compute(
+    List<ISpectLogData> logs, {
+    bool hasCustomRows = false,
+  }) {
     final isHighlightMode = _view.searchMode == SearchMode.highlight;
     final filtered = isHighlightMode
         ? _view.applyFiltersWithoutSearch(logs)
         : _view.applyCurrentFilters(logs);
     final sorted = _screen.applySortingIfNeeded(filtered);
     final isReversed = _view.isNewestFirst;
-    final grouped = _view.groupHttpLogs
+    final transactions = _view.groupHttpLogs
         ? _transactionService
               .getGroupedEntries(sorted, _view.outputGeneration, source: logs)
               .entries
         : null;
+    final isTimeline = !hasCustomRows && _view.sortColumn == LogSortColumn.time;
+    final groupRepeats = _view.groupRepeatedLogs && isTimeline;
+    final grouped = groupRepeats
+        ? _groupRepeats(sorted, transactions)
+        : transactions;
 
     _updateVisualIndexes(sorted, grouped: grouped, isReversed: isReversed);
+    final headerCounts = _headerTally.update(logs, filter: _view.filter);
 
     return LogsViewState(
       totalCount: logs.length,
@@ -125,13 +170,29 @@ final class LogsViewPipeline {
               isGrouped: grouped != null,
             )
           : null,
-      headerCounts: _headerTally.update(logs, filter: _view.filter),
+      headerCounts: headerCounts,
       logTypeKeys: _logTypeKeyTally.update(
         logs,
         excludedKeys: _view.settings.disabledLogTypes,
       ),
       idToVisualIndex: _idToVisualIndex,
+      timeGaps: isTimeline ? _timeGaps : const {},
+      canJumpBetweenErrors:
+          headerCounts.errors > 0 &&
+          _view.severityFilter == null &&
+          (isHighlightMode || filtered.any(isErrorRow)),
     );
+  }
+
+  List<Object>? _groupRepeats(
+    List<ISpectLogData> sorted,
+    List<Object>? transactions,
+  ) {
+    final rows = _repeatedLogsService.group(
+      transactions ?? sorted,
+      _view.outputGeneration,
+    );
+    return identical(rows, sorted) ? null : rows;
   }
 
   List<ISpectLogData> _searchMatches(
@@ -167,10 +228,9 @@ final class LogsViewPipeline {
     required bool isReversed,
   }) {
     final generation = _view.outputGeneration;
-    final isGrouped = grouped != null;
     if (identical(sorted, _lastVisualIndexInput) &&
         generation == _lastVisualIndexGeneration &&
-        isGrouped == _lastVisualIndexGrouped &&
+        identical(grouped, _lastVisualIndexGrouped) &&
         isReversed == _lastVisualIndexReversed) {
       return;
     }
@@ -181,17 +241,8 @@ final class LogsViewPipeline {
         final dataIndex = isReversed
             ? entries.length - 1 - visualIndex
             : visualIndex;
-        final entry = entries[dataIndex];
-        if (entry is ISpectLogData) {
-          visualIndexes[entry.id] = visualIndex;
-        } else if (entry is NetworkTransaction) {
-          visualIndexes[entry.request.id] = visualIndex;
-          if (entry.response case final response?) {
-            visualIndexes[response.id] = visualIndex;
-          }
-          if (entry.error case final error?) {
-            visualIndexes[error.id] = visualIndex;
-          }
+        for (final log in logsInRow(entries[dataIndex])) {
+          visualIndexes[log.id] = visualIndex;
         }
       }
     } else {
@@ -202,9 +253,33 @@ final class LogsViewPipeline {
     }
 
     _idToVisualIndex = visualIndexes;
+    _timeGaps = _findTimeGaps(grouped ?? sorted, isReversed: isReversed);
     _lastVisualIndexInput = sorted;
     _lastVisualIndexGeneration = generation;
-    _lastVisualIndexGrouped = isGrouped;
+    _lastVisualIndexGrouped = grouped;
     _lastVisualIndexReversed = isReversed;
+  }
+
+  static Map<int, Duration> _findTimeGaps(
+    List<Object> rows, {
+    required bool isReversed,
+  }) {
+    final gaps = <int, Duration>{};
+    DateTime? lastLogTime;
+    for (final (index, row) in rows.indexed) {
+      final logs = logsInRow(row);
+      final gap = lastLogTime == null
+          ? Duration.zero
+          : logs.first.time.difference(lastLogTime);
+      if (gap >= minTimeGap) {
+        gaps[isReversed ? rows.length - index : index] = gap;
+      }
+      for (final log in logs) {
+        if (lastLogTime == null || log.time.isAfter(lastLogTime)) {
+          lastLogTime = log.time;
+        }
+      }
+    }
+    return gaps;
   }
 }

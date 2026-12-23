@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ispect/src/common/managers/filter_manager.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
+import 'package:ispect/src/features/log_viewer/controllers/log_rows.dart';
 import 'package:ispectify/ispectify.dart';
 
 /// Manages search highlighting state and navigation (desktop).
@@ -85,26 +86,13 @@ class SearchHighlightController extends ChangeNotifier {
   bool needsMatchUpdate(List<ISpectLogData> matches) =>
       !identical(matches, _lastUpdateMatchesInput);
 
-  /// Returns the [SearchMatchState] for a given log entry.
-  SearchMatchState matchStateFor(ISpectLogData logEntry) {
-    if (_searchMode != SearchMode.highlight) return SearchMatchState.none;
-    final logId = logEntry.id;
-    if (logId == focusedMatchId) return SearchMatchState.focused;
-    if (_searchMatchIdSet.contains(logId)) return SearchMatchState.match;
-    return SearchMatchState.none;
-  }
-
-  /// Returns the [SearchMatchState] for a network transaction.
-  ///
-  /// A transaction matches if any of its constituent logs (request, response,
-  /// error) is in the current search match set.
-  SearchMatchState matchStateForTransaction(NetworkTransaction tx) {
-    if (_searchMode != SearchMode.highlight) return SearchMatchState.none;
-    final ids = [
-      tx.request.id,
-      if (tx.response != null) tx.response!.id,
-      if (tx.error != null) tx.error!.id,
-    ];
+  /// Returns the [SearchMatchState] for a list [row], which matches when any
+  /// log it stands for does.
+  SearchMatchState matchStateForRow(Object row) {
+    if (_searchMode != SearchMode.highlight || !hasSearchMatches) {
+      return SearchMatchState.none;
+    }
+    final ids = logsInRow(row).map((log) => log.id);
     if (ids.contains(focusedMatchId)) return SearchMatchState.focused;
     if (ids.any(_searchMatchIdSet.contains)) return SearchMatchState.match;
     return SearchMatchState.none;

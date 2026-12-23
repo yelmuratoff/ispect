@@ -1,10 +1,12 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/common/utils/decoration_utils.dart';
 import 'package:ispect/src/common/utils/severity_bar.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_search_highlight_surface.dart';
+import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
 import 'package:ispect/src/common/widgets/slow_badge.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/json_color.dart';
@@ -12,6 +14,7 @@ import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controlle
 import 'package:ispect/src/features/log_viewer/presentation/screens/navigation_flow.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/log_context_menu.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_payload_preview.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/repeats_footer.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,6 +33,8 @@ class LogCard extends StatelessWidget {
     this.onShowRelated,
     this.searchMatchState = SearchMatchState.none,
     this.useRelativeTime = false,
+    this.repeats,
+    this.onShowRepeats,
     super.key,
   });
 
@@ -44,6 +49,8 @@ class LogCard extends StatelessWidget {
   final void Function(String id)? onShowRelated;
   final SearchMatchState searchMatchState;
   final bool useRelativeTime;
+  final RepeatedLogs? repeats;
+  final VoidCallback? onShowRepeats;
 
   @override
   Widget build(BuildContext context) {
@@ -77,13 +84,20 @@ class LogCard extends StatelessWidget {
                 observer: observer,
                 onShowRelated: onShowRelated,
                 useRelativeTime: useRelativeTime,
+                repeatCount: repeats?.count,
+                onShowRepeats: onShowRepeats,
               ),
               AnimatedSize(
                 duration: ISpectMotion.short,
                 curve: ISpectMotion.standardCurve,
                 alignment: Alignment.topCenter,
                 child: isExpanded
-                    ? _ExpandedContent(data: data, color: color)
+                    ? _ExpandedContent(
+                        data: data,
+                        color: color,
+                        repeats: repeats,
+                        onShowRepeats: onShowRepeats,
+                      )
                     : const SizedBox.shrink(),
               ),
             ],
@@ -105,6 +119,8 @@ class _LogCardHeader extends StatelessWidget {
     required this.useRelativeTime,
     this.onShareTap,
     this.onShowRelated,
+    this.repeatCount,
+    this.onShowRepeats,
   });
 
   final IconData icon;
@@ -116,6 +132,8 @@ class _LogCardHeader extends StatelessWidget {
   final ISpectNavigatorObserver? observer;
   final void Function(String id)? onShowRelated;
   final bool useRelativeTime;
+  final int? repeatCount;
+  final VoidCallback? onShowRepeats;
 
   @override
   Widget build(BuildContext context) {
@@ -123,9 +141,12 @@ class _LogCardHeader extends StatelessWidget {
     final message = data.isHttpLog ? httpLogText : data.textMessage;
     final key = data.key;
     final title = key == null || key.isEmpty ? null : key;
-    final semanticsLabel = title == null
-        ? message ?? ''
-        : '$title: ${message ?? ''}';
+    final repeatCount = this.repeatCount;
+    final semanticsLabel = [
+      if (title == null) message ?? '' else '$title: ${message ?? ''}',
+      if (repeatCount != null)
+        context.ispectL10n.identicalLogCount(repeatCount),
+    ].join(', ');
 
     void openDetail() {
       LogDetailView(
@@ -141,6 +162,8 @@ class _LogCardHeader extends StatelessWidget {
         data: data,
         onShareTap: onShareTap,
         onOpenDetail: openDetail,
+        repeatCount: repeatCount,
+        onShowRepeats: onShowRepeats,
         onNavigationFlowTap: data.isRouteLog && observer != null
             ? () => ISpectNavigationFlowScreen(
                 observer: observer!,
@@ -195,6 +218,7 @@ class _LogCardHeader extends StatelessWidget {
                   slowDurationMs: (data.traceSlow ?? false)
                       ? data.traceDurationMs
                       : null,
+                  repeatCount: repeatCount,
                   onExpandTap: openDetail,
                   onToggleExpanded: onTap,
                   onMenuTap: () => openMenu(Offset.zero),
@@ -265,10 +289,17 @@ String _formatTraceDuration(int ms) {
 String _shortId(String id) => id.length <= 6 ? id : id.substring(id.length - 6);
 
 class _ExpandedContent extends StatelessWidget {
-  const _ExpandedContent({required this.data, required this.color});
+  const _ExpandedContent({
+    required this.data,
+    required this.color,
+    this.repeats,
+    this.onShowRepeats,
+  });
 
   final ISpectLogData data;
   final Color color;
+  final RepeatedLogs? repeats;
+  final VoidCallback? onShowRepeats;
 
   @override
   Widget build(BuildContext context) {
@@ -292,6 +323,13 @@ class _ExpandedContent extends StatelessWidget {
                 _LazyStackTraceBody(
                   color: color,
                   stackTrace: data.stackTraceLogText!,
+                ),
+              if (repeats case final repeats?)
+                RepeatsFooter(
+                  first: repeats.first,
+                  latest: repeats.latest,
+                  count: repeats.count,
+                  onShowRepeats: onShowRepeats,
                 ),
             ],
           ),

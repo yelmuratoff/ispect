@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/common/utils/copy_clipboard.dart';
 import 'package:ispect/src/common/utils/default_curl_redactor.dart';
 import 'package:ispect/src/common/utils/severity_bar.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
 import 'package:ispect/src/common/widgets/slow_badge.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
@@ -43,6 +45,8 @@ class DesktopLogRow extends StatefulWidget {
     this.typeColumnWidth = 100,
     this.timeColumnWidth = 140,
     this.searchMatchState = SearchMatchState.none,
+    this.repeats,
+    this.onShowRepeats,
     super.key,
   });
 
@@ -60,6 +64,8 @@ class DesktopLogRow extends StatefulWidget {
   final double typeColumnWidth;
   final double timeColumnWidth;
   final SearchMatchState searchMatchState;
+  final RepeatedLogs? repeats;
+  final VoidCallback? onShowRepeats;
 
   @override
   State<DesktopLogRow> createState() => _DesktopLogRowState();
@@ -206,9 +212,15 @@ class _DesktopLogRowState extends State<DesktopLogRow> {
     }
 
     final typeKey = widget.data.key;
-    final semanticLabel = typeKey == null || typeKey.isEmpty
-        ? _message
-        : '$typeKey: $_message';
+    final repeatCount = widget.repeats?.count;
+    final semanticLabel = [
+      if (typeKey == null || typeKey.isEmpty)
+        _message
+      else
+        '$typeKey: $_message',
+      if (repeatCount != null)
+        context.ispectL10n.identicalLogCount(repeatCount),
+    ].join(', ');
     final semanticTap = widget.onOpenDetail != null ? _handleTap : widget.onTap;
 
     return MouseRegion(
@@ -307,6 +319,10 @@ class _DesktopLogRowState extends State<DesktopLogRow> {
                         ),
                         const Gap(12),
                       ],
+                      if (repeatCount != null) ...[
+                        RepeatCountBadge(count: repeatCount),
+                        const Gap(8),
+                      ],
                       if (widget.data.httpStatusCode
                           case final int statusCode) ...[
                         DesktopStatusBadge(statusCode: statusCode),
@@ -343,6 +359,8 @@ class _DesktopLogRowState extends State<DesktopLogRow> {
                           observer: widget.observer,
                           onShareTap: widget.onShareTap,
                           onOpenDetail: widget.onOpenDetail ?? widget.onTap,
+                          repeatCount: repeatCount,
+                          onShowRepeats: widget.onShowRepeats,
                         ),
                       ],
                     ],
@@ -364,6 +382,8 @@ class _DesktopLogRowState extends State<DesktopLogRow> {
         onShareTap: widget.onShareTap,
         onOpenDetail: widget.onOpenDetail ?? widget.onTap,
         onTypeFilterTap: widget.onTypeFilterTap,
+        repeatCount: widget.repeats?.count,
+        onShowRepeats: widget.onShowRepeats,
       );
 }
 
@@ -374,6 +394,8 @@ class _DesktopRowActions extends StatelessWidget {
     required this.observer,
     required this.onShareTap,
     required this.onOpenDetail,
+    required this.repeatCount,
+    required this.onShowRepeats,
   });
 
   final Color color;
@@ -381,11 +403,20 @@ class _DesktopRowActions extends StatelessWidget {
   final ISpectNavigatorObserver? observer;
   final VoidCallback? onShareTap;
   final VoidCallback onOpenDetail;
+  final int? repeatCount;
+  final VoidCallback? onShowRepeats;
 
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
+      if (repeatCount case final count?)
+        _DesktopActionIcon(
+          icon: Icons.repeat_rounded,
+          color: color,
+          tooltip: context.ispectL10n.showAllRepeats(count),
+          onPressed: onShowRepeats,
+        ),
       if (data.isRouteLog && observer != null)
         _DesktopActionIcon(
           icon: Icons.compare_arrows_rounded,

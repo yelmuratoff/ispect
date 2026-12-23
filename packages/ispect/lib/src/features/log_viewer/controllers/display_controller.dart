@@ -9,12 +9,14 @@ class DisplayController extends ChangeNotifier {
     : _expandedLogs = initialSettings?.expandedLogs ?? false,
       _isLogOrderReversed = initialSettings?.isLogOrderReversed ?? true,
       _groupHttpLogs = initialSettings?.groupHttpLogs ?? true,
+      _groupRepeatedLogs = initialSettings?.groupRepeatedLogs ?? true,
       _useRelativeTime = initialSettings?.useRelativeTime ?? false,
       _compactNetworkUrls = initialSettings?.compactNetworkUrls ?? true;
 
   bool _expandedLogs;
   bool _isLogOrderReversed;
   bool _groupHttpLogs;
+  bool _groupRepeatedLogs;
   bool _useRelativeTime;
   bool _compactNetworkUrls;
 
@@ -63,6 +65,13 @@ class DisplayController extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool get groupRepeatedLogs => _groupRepeatedLogs;
+
+  void toggleGroupRepeatedLogs() {
+    _groupRepeatedLogs = !_groupRepeatedLogs;
+    notifyListeners();
+  }
+
   bool get useRelativeTime => _useRelativeTime;
 
   set useRelativeTime(bool value) {
@@ -94,12 +103,14 @@ class DisplayController extends ChangeNotifier {
         _expandedLogs != settings.expandedLogs ||
         _isLogOrderReversed != settings.isLogOrderReversed ||
         _groupHttpLogs != settings.groupHttpLogs ||
+        _groupRepeatedLogs != settings.groupRepeatedLogs ||
         _useRelativeTime != settings.useRelativeTime ||
         _compactNetworkUrls != settings.compactNetworkUrls;
     if (!changed) return;
     _expandedLogs = settings.expandedLogs;
     _isLogOrderReversed = settings.isLogOrderReversed;
     _groupHttpLogs = settings.groupHttpLogs;
+    _groupRepeatedLogs = settings.groupRepeatedLogs;
     _useRelativeTime = settings.useRelativeTime;
     _compactNetworkUrls = settings.compactNetworkUrls;
     notifyListeners();

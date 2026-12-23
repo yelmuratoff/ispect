@@ -1,0 +1,48 @@
+import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispectify/ispectify.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Shows when a run of repeats started and ended, with a way to list them all.
+class RepeatsFooter extends StatelessWidget {
+  const RepeatsFooter({
+    required this.first,
+    required this.latest,
+    required this.count,
+    required this.onShowRepeats,
+    super.key,
+  });
+
+  final ISpectLogData first;
+  final ISpectLogData latest;
+  final int count;
+  final VoidCallback? onShowRepeats;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 8,
+      children: [
+        Text(
+          '${first.formattedTime} – ${latest.formattedTime}',
+          style: TextStyle(
+            color: context.appTheme.textColor.withValues(alpha: 0.7),
+            fontSize: 11,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        TextButton.icon(
+          onPressed: onShowRepeats,
+          style: TextButton.styleFrom(
+            foregroundColor: context.ispectPrimaryColor,
+            minimumSize: const Size.square(kMinInteractiveDimension),
+          ),
+          icon: const Icon(Icons.repeat_rounded, size: 16),
+          label: Text(context.ispectL10n.showAllRepeats(count)),
+        ),
+      ],
+    ),
+  );
+}

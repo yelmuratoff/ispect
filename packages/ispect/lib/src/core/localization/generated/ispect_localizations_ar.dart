@@ -917,6 +917,65 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get pending => 'قيد الانتظار';
 
   @override
+  String get groupRepeatedLogs => 'تجميع السجلات المتطابقة';
+
+  @override
+  String identicalLogCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سجل متطابق',
+      many: '$count سجلًا متطابقًا',
+      few: '$count سجلات متطابقة',
+      two: 'سجلان متطابقان',
+      one: 'سجل متطابق واحد',
+      zero: '$count سجل متطابق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextError => 'الخطأ التالي';
+
+  @override
+  String get previousError => 'الخطأ السابق';
+
+  @override
+  String timeGapSeconds(int count) {
+    return 'فاصل $count ث';
+  }
+
+  @override
+  String timeGapMinutes(int count) {
+    return 'فاصل $count د';
+  }
+
+  @override
+  String timeGapHours(int count) {
+    return 'فاصل $count س';
+  }
+
+  @override
+  String identicalRequestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب متطابق',
+      many: '$count طلبًا متطابقًا',
+      few: '$count طلبات متطابقة',
+      two: 'طلبان متطابقان',
+      one: 'طلب متطابق واحد',
+      zero: '$count طلب متطابق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showAllRepeats(int count) {
+    return 'عرض الكل ($count)';
+  }
+
+  @override
   String get groupHttpLogs => 'تجميع HTTP';
 
   @override
@@ -1501,4 +1560,26 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errorSummary => 'ملخص الأخطاء';
+
+  @override
+  String get errorSummaryDesc => 'الأخطاء المتكررة مجمّعة حسب السبب مع عددها';
+
+  @override
+  String errorFirstSeen(String time) {
+    return 'الأول: $time';
+  }
+
+  @override
+  String errorLastSeen(String time) {
+    return 'الأخير: $time';
+  }
+
+  @override
+  String get noErrors => 'لا توجد أخطاء';
+
+  @override
+  String get noErrorsHint => 'تظهر أخطاء السجلات هنا مجمّعة حسب السبب';
 }

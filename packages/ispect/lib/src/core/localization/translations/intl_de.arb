@@ -281,6 +281,15 @@
    "httpRequest": "Anfrage",
    "httpResponse": "Antwort",
    "pending": "Ausstehend",
+   "groupRepeatedLogs": "Identische gruppieren",
+   "identicalLogCount": "{count, plural, one{{count} identisches Protokoll} other{{count} identische Protokolle}}",
+   "nextError": "Nächster Fehler",
+   "previousError": "Vorheriger Fehler",
+   "timeGapSeconds": "{count} Sek. Abstand",
+   "timeGapMinutes": "{count} Min. Abstand",
+   "timeGapHours": "{count} Std. Abstand",
+   "identicalRequestCount": "{count, plural, one{{count} identische Anfrage} other{{count} identische Anfragen}}",
+   "showAllRepeats": "Alle {count} anzeigen",
    "groupHttpLogs": "HTTP gruppieren",
    "groupHttpLogsDesc": "Zusammengehörige HTTP-Anfragen und -Antworten gruppieren",
    "duration": "Dauer",
@@ -444,5 +453,11 @@
    "composerHeadersWithheld": "Maskierte Header wurden nicht übernommen: {names}",
    "allLaunches": "Alle Starts",
    "unknownLaunch": "Unbekannter Start",
-   "openLogViewerWithNewErrors": "{count, plural, one{Protokoll-Viewer öffnen, {count} neuer Fehler} other{Protokoll-Viewer öffnen, {count} neue Fehler}}"
+   "openLogViewerWithNewErrors": "{count, plural, one{Protokoll-Viewer öffnen, {count} neuer Fehler} other{Protokoll-Viewer öffnen, {count} neue Fehler}}",
+   "errorSummary": "Fehlerübersicht",
+   "errorSummaryDesc": "Wiederkehrende Fehler nach Ursache gruppiert, mit Anzahl",
+   "errorFirstSeen": "Zuerst: {time}",
+   "errorLastSeen": "Zuletzt: {time}",
+   "noErrors": "Keine Fehler",
+   "noErrorsHint": "Fehler aus den Protokollen erscheinen hier, gruppiert nach Ursache"
 }

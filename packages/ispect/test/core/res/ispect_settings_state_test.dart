@@ -50,6 +50,16 @@ void main() {
     expect(restored, defaults);
   });
 
+  test('a disabled repeated logs grouping survives restoration', () {
+    final settings = defaults.copyWith(groupRepeatedLogs: false);
+
+    final restored = ISpectSettingsState.fromJson(settings.toJson());
+
+    expect(restored.groupRepeatedLogs, isFalse);
+    expect(restored, settings);
+    expect(restored, isNot(defaults));
+  });
+
   test('missing logger toggles fall back to the logger defaults', () {
     final restored = ISpectSettingsState.fromMap(const {'expanded_logs': true});
     final loggerDefaults = ISpectLoggerOptions();

@@ -910,6 +910,55 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get pending => '대기 중';
 
   @override
+  String get groupRepeatedLogs => '동일 로그 그룹화';
+
+  @override
+  String identicalLogCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '동일한 로그 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextError => '다음 오류';
+
+  @override
+  String get previousError => '이전 오류';
+
+  @override
+  String timeGapSeconds(int count) {
+    return '$count초 간격';
+  }
+
+  @override
+  String timeGapMinutes(int count) {
+    return '$count분 간격';
+  }
+
+  @override
+  String timeGapHours(int count) {
+    return '$count시간 간격';
+  }
+
+  @override
+  String identicalRequestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '동일한 요청 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showAllRepeats(int count) {
+    return '$count개 모두 보기';
+  }
+
+  @override
   String get groupHttpLogs => 'HTTP 그룹화';
 
   @override
@@ -1456,4 +1505,26 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errorSummary => '오류 요약';
+
+  @override
+  String get errorSummaryDesc => '반복된 오류를 원인별로 묶어 횟수와 함께 표시';
+
+  @override
+  String errorFirstSeen(String time) {
+    return '처음: $time';
+  }
+
+  @override
+  String errorLastSeen(String time) {
+    return '마지막: $time';
+  }
+
+  @override
+  String get noErrors => '오류가 없습니다';
+
+  @override
+  String get noErrorsHint => '로그의 오류가 원인별로 묶여 여기에 표시됩니다';
 }

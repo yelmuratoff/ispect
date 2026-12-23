@@ -281,6 +281,15 @@
     "httpRequest": "Solicitação",
     "httpResponse": "Resposta",
     "pending": "Pendente",
+    "groupRepeatedLogs": "Agrupar idênticos",
+    "identicalLogCount": "{count, plural, one{{count} registro idêntico} other{{count} registros idênticos}}",
+    "nextError": "Próximo erro",
+    "previousError": "Erro anterior",
+    "timeGapSeconds": "Intervalo de {count} s",
+    "timeGapMinutes": "Intervalo de {count} min",
+    "timeGapHours": "Intervalo de {count} h",
+    "identicalRequestCount": "{count, plural, one{{count} solicitação idêntica} other{{count} solicitações idênticas}}",
+    "showAllRepeats": "Mostrar todos os {count}",
     "groupHttpLogs": "Agrupar HTTP",
     "groupHttpLogsDesc": "Agrupar solicitações e respostas HTTP relacionadas",
     "duration": "Duração",
@@ -444,5 +453,11 @@
     "composerHeadersWithheld": "Cabeçalhos mascarados não foram copiados: {names}",
     "allLaunches": "Todas as execuções",
     "unknownLaunch": "Execução desconhecida",
-    "openLogViewerWithNewErrors": "{count, plural, one{Abrir visualizador de logs, {count} erro novo} other{Abrir visualizador de logs, {count} erros novos}}"
+    "openLogViewerWithNewErrors": "{count, plural, one{Abrir visualizador de logs, {count} erro novo} other{Abrir visualizador de logs, {count} erros novos}}",
+    "errorSummary": "Resumo de erros",
+    "errorSummaryDesc": "Erros repetidos agrupados por causa, com contagem",
+    "errorFirstSeen": "Primeiro: {time}",
+    "errorLastSeen": "Último: {time}",
+    "noErrors": "Nenhum erro",
+    "noErrorsHint": "Os erros dos logs aparecem aqui, agrupados por causa"
 }

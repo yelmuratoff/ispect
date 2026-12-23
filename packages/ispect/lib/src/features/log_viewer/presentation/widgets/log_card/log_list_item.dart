@@ -1,4 +1,5 @@
 import 'package:ispect/ispect.dart';
+import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/common/utils/screen_size.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/controllers/logs_screen_controller.dart';
@@ -26,6 +27,8 @@ class LogListItem extends StatelessWidget {
     this.searchMatchState = SearchMatchState.none,
     this.logBuilder,
     this.timeTicker,
+    this.repeats,
+    this.onShowRepeats,
     super.key,
   });
 
@@ -50,6 +53,9 @@ class LogListItem extends StatelessWidget {
 
   /// Ticks while relative timestamps are shown so only rows re-render.
   final Listenable? timeTicker;
+
+  final RepeatedLogs? repeats;
+  final VoidCallback? onShowRepeats;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +91,8 @@ class LogListItem extends StatelessWidget {
         useRelativeTime: useRelativeTime,
         typeColumnWidth: typeColumnWidth,
         timeColumnWidth: timeColumnWidth,
+        repeats: repeats,
+        onShowRepeats: onShowRepeats,
       );
     }
 
@@ -102,6 +110,8 @@ class LogListItem extends StatelessWidget {
         observer: observer,
         onShowRelated: onShowRelated,
         useRelativeTime: useRelativeTime,
+        repeats: repeats,
+        onShowRepeats: onShowRepeats,
       ),
     );
   }

@@ -931,6 +931,61 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get pending => 'В ожидании';
 
   @override
+  String get groupRepeatedLogs => 'Группировка одинаковых';
+
+  @override
+  String identicalLogCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count одинаковых лога',
+      many: '$count одинаковых логов',
+      few: '$count одинаковых лога',
+      one: '$count одинаковый лог',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextError => 'Следующая ошибка';
+
+  @override
+  String get previousError => 'Предыдущая ошибка';
+
+  @override
+  String timeGapSeconds(int count) {
+    return 'Интервал $count сек';
+  }
+
+  @override
+  String timeGapMinutes(int count) {
+    return 'Интервал $count мин';
+  }
+
+  @override
+  String timeGapHours(int count) {
+    return 'Интервал $count ч';
+  }
+
+  @override
+  String identicalRequestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count одинаковых запроса',
+      many: '$count одинаковых запросов',
+      few: '$count одинаковых запроса',
+      one: '$count одинаковый запрос',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showAllRepeats(int count) {
+    return 'Показать все $count';
+  }
+
+  @override
   String get groupHttpLogs => 'Группировка HTTP';
 
   @override
@@ -1519,4 +1574,28 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errorSummary => 'Сводка ошибок';
+
+  @override
+  String get errorSummaryDesc =>
+      'Повторяющиеся ошибки по причинам, со счётчиком';
+
+  @override
+  String errorFirstSeen(String time) {
+    return 'Первая: $time';
+  }
+
+  @override
+  String errorLastSeen(String time) {
+    return 'Последняя: $time';
+  }
+
+  @override
+  String get noErrors => 'Ошибок нет';
+
+  @override
+  String get noErrorsHint =>
+      'Ошибки из логов появятся здесь, сгруппированные по причине';
 }

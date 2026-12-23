@@ -302,6 +302,57 @@
    "httpRequest": "Request",
    "httpResponse": "Response",
    "pending": "Pending",
+   "groupRepeatedLogs": "Group identical logs",
+   "identicalLogCount": "{count, plural, one{{count} identical log} other{{count} identical logs}}",
+   "@identicalLogCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "nextError": "Next error",
+   "previousError": "Previous error",
+   "timeGapSeconds": "{count} sec gap",
+   "@timeGapSeconds": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "timeGapMinutes": "{count} min gap",
+   "@timeGapMinutes": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "timeGapHours": "{count} h gap",
+   "@timeGapHours": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "identicalRequestCount": "{count, plural, one{{count} identical request} other{{count} identical requests}}",
+   "@identicalRequestCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "showAllRepeats": "Show all {count}",
+   "@showAllRepeats": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
    "groupHttpLogs": "Group HTTP Logs",
    "groupHttpLogsDesc": "Group related HTTP requests and responses together",
    "duration": "Duration",
@@ -573,5 +624,25 @@
             "type": "int"
          }
       }
-   }
+   },
+   "errorSummary": "Error summary",
+   "errorSummaryDesc": "Repeated errors grouped by cause, with counts",
+   "errorFirstSeen": "First: {time}",
+   "@errorFirstSeen": {
+      "placeholders": {
+         "time": {
+            "type": "String"
+         }
+      }
+   },
+   "errorLastSeen": "Last: {time}",
+   "@errorLastSeen": {
+      "placeholders": {
+         "time": {
+            "type": "String"
+         }
+      }
+   },
+   "noErrors": "No errors",
+   "noErrorsHint": "Errors in the logs show up here, grouped by cause"
 }

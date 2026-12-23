@@ -1,8 +1,10 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/common/utils/screen_size.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_search_highlight_surface.dart';
+import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/log_card.dart';
@@ -11,6 +13,7 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/net
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_desktop_row.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_details.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/repeats_footer.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Displays a grouped HTTP transaction (request + response/error).
@@ -28,6 +31,10 @@ class NetworkTransactionCard extends StatelessWidget {
     this.searchMatchState = SearchMatchState.none,
     this.compactUrl = true,
     this.useRelativeTime = false,
+    this.repeats,
+    this.onShowRepeats,
+    this.isExpanded = false,
+    this.onExpansionChanged,
     super.key,
   });
 
@@ -39,6 +46,16 @@ class NetworkTransactionCard extends StatelessWidget {
   final double timeColumnWidth;
   final SearchMatchState searchMatchState;
   final bool useRelativeTime;
+
+  /// The run of identical requests this row stands for, or null for a single
+  /// one. [transaction] is then the latest of them.
+  final RepeatedRequests? repeats;
+  final VoidCallback? onShowRepeats;
+
+  /// Whether the details are shown. A tap also toggles them, and a later
+  /// change of this value overrides the toggle.
+  final bool isExpanded;
+  final ValueChanged<bool>? onExpansionChanged;
 
   /// Strips the scheme and host from the collapsed-row URL, leaving the path
   /// and query. The expanded details keep the full URL.
@@ -52,6 +69,8 @@ class NetworkTransactionCard extends StatelessWidget {
       data: transaction.request,
       onShareTap: () => shareTransaction(context, transaction),
       onOpenDetail: onOpenResponseDetail ?? onOpenRequestDetail,
+      repeatCount: repeats?.count,
+      onShowRepeats: onShowRepeats,
     );
 
     if (context.screenSize.isDesktop) {
@@ -66,6 +85,10 @@ class NetworkTransactionCard extends StatelessWidget {
         searchMatchState: searchMatchState,
         compactUrl: compactUrl,
         useRelativeTime: useRelativeTime,
+        repeats: repeats,
+        onShowRepeats: onShowRepeats,
+        isExpanded: isExpanded,
+        onExpansionChanged: onExpansionChanged,
       );
     }
     return Padding(
@@ -79,6 +102,10 @@ class NetworkTransactionCard extends StatelessWidget {
         searchMatchState: searchMatchState,
         compactUrl: compactUrl,
         useRelativeTime: useRelativeTime,
+        repeats: repeats,
+        onShowRepeats: onShowRepeats,
+        isExpanded: isExpanded,
+        onExpansionChanged: onExpansionChanged,
       ),
     );
   }
@@ -94,6 +121,10 @@ class _MobileTransactionCard extends StatefulWidget {
     this.searchMatchState = SearchMatchState.none,
     this.compactUrl = true,
     this.useRelativeTime = false,
+    this.repeats,
+    this.onShowRepeats,
+    this.isExpanded = false,
+    this.onExpansionChanged,
   });
 
   final NetworkTransaction transaction;
@@ -104,24 +135,38 @@ class _MobileTransactionCard extends StatefulWidget {
   final SearchMatchState searchMatchState;
   final bool compactUrl;
   final bool useRelativeTime;
+  final RepeatedRequests? repeats;
+  final VoidCallback? onShowRepeats;
+  final bool isExpanded;
+  final ValueChanged<bool>? onExpansionChanged;
 
   @override
   State<_MobileTransactionCard> createState() => _MobileTransactionCardState();
 }
 
 class _MobileTransactionCardState extends State<_MobileTransactionCard> {
-  bool _expanded = false;
+  late bool _expanded = widget.isExpanded;
 
   NetworkTransaction get tx => widget.transaction;
+
+  @override
+  void didUpdateWidget(_MobileTransactionCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isExpanded != widget.isExpanded) {
+      _expanded = widget.isExpanded;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final color = transactionColor(tx);
     final accentColor = color.withValues(alpha: _expanded ? 0.9 : 0.7);
     final displayUrl = transactionDisplayUrl(tx);
+    final repeats = widget.repeats;
 
     void toggleExpanded() {
       setState(() => _expanded = !_expanded);
+      widget.onExpansionChanged?.call(_expanded);
     }
 
     final openDetail =
@@ -151,8 +196,11 @@ class _MobileTransactionCardState extends State<_MobileTransactionCard> {
               explicitChildNodes: true,
               button: true,
               expanded: openDetail == null ? _expanded : null,
-              label:
-                  '${tx.method ?? "HTTP"} $displayUrl - ${tx.statusCode ?? "pending"}',
+              label: [
+                '${tx.method ?? "HTTP"} $displayUrl - ${tx.statusCode ?? "pending"}',
+                if (repeats != null)
+                  context.ispectL10n.identicalRequestCount(repeats.count),
+              ].join(', '),
               onTap: handleTap,
               onLongPress: widget.onLongPress,
               child: Material(
@@ -170,6 +218,7 @@ class _MobileTransactionCardState extends State<_MobileTransactionCard> {
                       compactUrl: widget.compactUrl,
                       displayUrl: displayUrl,
                       useRelativeTime: widget.useRelativeTime,
+                      repeats: repeats,
                       onToggleExpanded: toggleExpanded,
                       onMenuTap: widget.onLongPress,
                     ),
@@ -201,6 +250,13 @@ class _MobileTransactionCardState extends State<_MobileTransactionCard> {
                               onOpenResponseDetail: widget.onOpenResponseDetail,
                             ),
                           ),
+                          if (repeats != null)
+                            RepeatsFooter(
+                              first: repeats.first.request,
+                              latest: repeats.latest.request,
+                              count: repeats.count,
+                              onShowRepeats: widget.onShowRepeats,
+                            ),
                         ],
                       ),
                     )
@@ -221,6 +277,7 @@ class _MobileHeader extends StatelessWidget {
     required this.compactUrl,
     required this.displayUrl,
     required this.useRelativeTime,
+    required this.repeats,
     required this.onToggleExpanded,
     required this.onMenuTap,
   });
@@ -231,18 +288,21 @@ class _MobileHeader extends StatelessWidget {
   final bool compactUrl;
   final String displayUrl;
   final bool useRelativeTime;
+  final RepeatedRequests? repeats;
   final VoidCallback onToggleExpanded;
   final VoidCallback onMenuTap;
 
   @override
   Widget build(BuildContext context) {
-    final stackMetadata = MediaQuery.textScalerOf(context).scale(12) > 18;
+    final stackMetadata =
+        repeats != null || MediaQuery.textScalerOf(context).scale(12) > 18;
     final badges = <Widget>[
+      if (repeats case final repeats?) RepeatCountBadge(count: repeats.count),
       if (tx.statusCode case final code?)
         StatusBadge(text: '$code', color: color),
-      if (tx.duration case final duration?)
+      if (transactionDurationText(tx, repeats) case final duration?)
         StatusBadge(
-          text: formatTransactionDuration(duration),
+          text: duration,
           color: context.appTheme.textColor.withValues(alpha: 0.5),
         ),
       if (tx.isPending)

@@ -939,6 +939,57 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   String get pending => 'Pendente';
 
   @override
+  String get groupRepeatedLogs => 'Agrupar idênticos';
+
+  @override
+  String identicalLogCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros idênticos',
+      one: '$count registro idêntico',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextError => 'Próximo erro';
+
+  @override
+  String get previousError => 'Erro anterior';
+
+  @override
+  String timeGapSeconds(int count) {
+    return 'Intervalo de $count s';
+  }
+
+  @override
+  String timeGapMinutes(int count) {
+    return 'Intervalo de $count min';
+  }
+
+  @override
+  String timeGapHours(int count) {
+    return 'Intervalo de $count h';
+  }
+
+  @override
+  String identicalRequestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count solicitações idênticas',
+      one: '$count solicitação idêntica',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showAllRepeats(int count) {
+    return 'Mostrar todos os $count';
+  }
+
+  @override
   String get groupHttpLogs => 'Agrupar HTTP';
 
   @override
@@ -1522,4 +1573,28 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errorSummary => 'Resumo de erros';
+
+  @override
+  String get errorSummaryDesc =>
+      'Erros repetidos agrupados por causa, com contagem';
+
+  @override
+  String errorFirstSeen(String time) {
+    return 'Primeiro: $time';
+  }
+
+  @override
+  String errorLastSeen(String time) {
+    return 'Último: $time';
+  }
+
+  @override
+  String get noErrors => 'Nenhum erro';
+
+  @override
+  String get noErrorsHint =>
+      'Os erros dos logs aparecem aqui, agrupados por causa';
 }

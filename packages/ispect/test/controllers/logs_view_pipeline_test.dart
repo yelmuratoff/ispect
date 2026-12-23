@@ -1,10 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
+import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/common/utils/severity_bar.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/controllers/logs_screen_controller.dart';
 import 'package:ispect/src/features/log_viewer/controllers/logs_view_pipeline.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../helpers/http_logs.dart';
 
 void main() {
   late ISpectViewController view;
@@ -408,6 +411,387 @@ void main() {
       ]);
 
       expect(ids(state.filtered), ['E', 'T', 'E2']);
+    });
+  });
+
+  group('repeated logs', () {
+    List<Object> rowsOf(LogsViewState state) => [
+      for (final row in state.grouped ?? state.sorted)
+        switch (row) {
+          final RepeatedLogs repeats => ids(repeats.entries).toList(),
+          final ISpectLogData log => log.id,
+          final NetworkTransaction tx => tx.request.id,
+          _ => row,
+        },
+    ];
+
+    test('only neighbours fold into one row', () {
+      final state = pipeline.compute([
+        plain('A', message: 'x'),
+        plain('B', message: 'x'),
+        plain('C', message: 'y'),
+        plain('D', message: 'x'),
+      ]);
+
+      expect(rowsOf(state), [
+        ['A', 'B'],
+        'C',
+        'D',
+      ]);
+      expect(state.idToVisualIndex, {'D': 0, 'C': 1, 'A': 2, 'B': 2});
+      expect(state.totalCount, 4);
+      expect(state.filtered, hasLength(4));
+      expect(state.headerCounts.total, 4);
+    });
+
+    test('a different type, level, exception, trace or slow flag breaks the '
+        'run', () {
+      ISpectLogData log({
+        String? id,
+        Object? exception,
+        StackTrace? stackTrace,
+        Map<String, dynamic>? additionalData,
+      }) => ISpectLogData(
+        'x',
+        id: id,
+        key: ISpectLogType.info.key,
+        logLevel: LogLevel.info,
+        exception: exception,
+        stackTrace: stackTrace,
+        additionalData: additionalData,
+      );
+
+      final variants = {
+        'level': plain('level', message: 'x', level: LogLevel.warning),
+        'type': plain('type', message: 'x', key: ISpectLogType.debug.key),
+        'exception': log(exception: const FormatException('bad')),
+        'trace': log(stackTrace: StackTrace.fromString('#0 main')),
+        'slow': log(additionalData: {TraceKeys.slow: true}),
+      };
+
+      expect(pipeline.compute([log(id: 'A'), log(id: 'B')]).rowCount, 1);
+      for (final MapEntry(key: name, value: variant) in variants.entries) {
+        final state = pipeline.compute([log(), variant]);
+        expect(state.rowCount, 2, reason: name);
+      }
+    });
+
+    int rowsAfter(List<void Function(ISpectLogger logger)> emit) {
+      final logger = ISpectLogger(
+        options: ISpectLoggerOptions(useConsoleLogs: false),
+      );
+      for (final log in emit) {
+        log(logger);
+      }
+      expect(logger.history, hasLength(emit.length));
+      return pipeline.compute(logger.history).rowCount;
+    }
+
+    void Function(ISpectLogger) insert({
+      Object? error,
+      Duration? duration,
+      String? correlationId,
+    }) =>
+        (logger) => logger.trace(
+          category: dbCategory,
+          source: 'sqlite',
+          operation: 'insert',
+          target: 'users',
+          duration: duration,
+          correlationId: correlationId,
+          error: error,
+        );
+
+    void Function(ISpectLogger) frame(String text, {int received = 1}) =>
+        (logger) => logger.wsReceive(
+          source: 'ws',
+          operation: 'receive',
+          target: 'wss://example.com/chat',
+          meta: {
+            NetworkJsonKeys.data: text,
+            NetworkJsonKeys.metrics: {'received': received},
+          },
+        );
+
+    test('logs that captured different data keep their own rows', () {
+      void Function(ISpectLogger) opened(int item) =>
+          (logger) => logger.track(
+            'shop',
+            event: 'open_product',
+            parameters: {'item': item},
+          );
+
+      expect(rowsAfter([opened(1), opened(2)]), 2);
+      expect(rowsAfter([opened(1), opened(1)]), 1);
+      expect(rowsAfter([frame('join'), frame('hi')]), 2);
+      expect(
+        rowsAfter([
+          insert(error: const FormatException('disk is full')),
+          insert(error: const FormatException('no such table')),
+        ]),
+        2,
+      );
+    });
+
+    test('timings, correlation ids and socket counters do not break a run', () {
+      expect(
+        rowsAfter([
+          insert(
+            duration: const Duration(milliseconds: 3),
+            correlationId: 'first',
+          ),
+          insert(
+            duration: const Duration(milliseconds: 9),
+            correlationId: 'second',
+          ),
+        ]),
+        1,
+      );
+      expect(rowsAfter([frame('ping'), frame('ping', received: 2)]), 1);
+    });
+
+    test('identical HTTP logs keep their own rows', () {
+      view.toggleGroupHttpLogs();
+      ISpectLogData request(String id) =>
+          plain(id, message: 'GET /me', key: ISpectLogType.httpRequest.key);
+
+      final state = pipeline.compute([request('A'), request('B')]);
+
+      expect(state.rowCount, 2);
+    });
+
+    test('folding also works while HTTP grouping is off', () {
+      view.toggleGroupHttpLogs();
+
+      final state = pipeline.compute([
+        plain('A', message: 'x'),
+        plain('B', message: 'x'),
+      ]);
+
+      expect(rowsOf(state), [
+        ['A', 'B'],
+      ]);
+    });
+
+    test('the toggle, custom rows and a column sort keep logs apart', () {
+      final logs = [plain('A', message: 'x'), plain('B', message: 'x')];
+
+      expect(pipeline.compute(logs).rowCount, 1);
+      expect(pipeline.compute(logs, hasCustomRows: true).rowCount, 2);
+
+      view.toggleSort(LogSortColumn.message);
+      expect(pipeline.compute(logs).rowCount, 2);
+
+      view.toggleSort(LogSortColumn.time);
+      expect(pipeline.compute(logs).rowCount, 1);
+      view.toggleGroupRepeatedLogs();
+      expect(pipeline.compute(logs).rowCount, 2);
+    });
+
+    test('a new repeat joins the row already on screen', () {
+      final logs = [plain('A', message: 'x'), plain('B', message: 'x')];
+      pipeline.compute(logs);
+
+      final state = pipeline.compute([...logs, plain('C', message: 'x')]);
+
+      expect(rowsOf(state), [
+        ['A', 'B', 'C'],
+      ]);
+      expect(state.idToVisualIndex, {'A': 0, 'B': 0, 'C': 0});
+    });
+
+    test('search counts a folded row once', () {
+      view.searchByCorrelationId('timeout');
+
+      final state = pipeline.compute([
+        plain('A', message: 'timeout'),
+        plain('B', message: 'timeout'),
+        plain('C', message: 'other'),
+        plain('D', message: 'timeout'),
+      ]);
+
+      expect(state.searchMatches, hasLength(2));
+    });
+  });
+
+  group('repeated requests', () {
+    List<int> runsOf(LogsViewState state) => [
+      for (final row in state.grouped!)
+        if (row is RepeatedRequests) row.count else 1,
+    ];
+
+    test(
+      'successful reads in a row share one row with their duration span',
+      () {
+        final state = pipeline.compute([
+          ...httpLogs('A', durationMs: 48),
+          ...httpLogs('B', durationMs: 310),
+          ...httpLogs('C', durationMs: 90),
+        ]);
+
+        final repeats = state.grouped!.single as RepeatedRequests;
+        expect(repeats.count, 3);
+        expect(repeats.latest.request.id, 'REQUEST-C');
+        expect(repeats.durationRange, (
+          shortest: const Duration(milliseconds: 48),
+          longest: const Duration(milliseconds: 310),
+        ));
+        expect(state.idToVisualIndex.values.toSet(), {0});
+        expect(state.idToVisualIndex, hasLength(6));
+      },
+    );
+
+    test('a write, a failure, a slow or a different request stands alone', () {
+      final variants = {
+        'write': (String id) => httpLogs(id, method: 'POST'),
+        'client error': (String id) => httpLogs(id, statusCode: 404),
+        'at the slow threshold': (String id) => httpLogs(id, durationMs: 1000),
+        'marked slow': (String id) => httpLogs(id, slow: true),
+        'pending': (String id) => [httpLogs(id).first],
+      };
+      for (final MapEntry(key: name, value: build) in variants.entries) {
+        final state = pipeline.compute([...build('A'), ...build('B')]);
+        expect(runsOf(state), [1, 1], reason: name);
+      }
+
+      expect(runsOf(pipeline.compute([...httpLogs('A'), ...httpLogs('B')])), [
+        2,
+      ]);
+      expect(
+        runsOf(
+          pipeline.compute([
+            ...httpLogs('A'),
+            ...httpLogs('B', url: 'https://api.example.com/v1/profile'),
+          ]),
+        ),
+        [1, 1],
+      );
+      expect(
+        runsOf(
+          pipeline.compute([
+            ...httpLogs('A'),
+            ...httpLogs('B', statusCode: 304),
+          ]),
+        ),
+        [1, 1],
+      );
+    });
+
+    test('a request joins the run once its response arrives', () {
+      final first = httpLogs('A');
+      final second = httpLogs('B');
+
+      expect(runsOf(pipeline.compute([...first, second.first])), [1, 1]);
+      expect(runsOf(pipeline.compute([...first, ...second])), [2]);
+    });
+
+    test('search counts a folded row once', () {
+      view.searchByCorrelationId('orders');
+
+      final state = pipeline.compute([
+        ...httpLogs('A'),
+        ...httpLogs('B'),
+        plain('C'),
+      ]);
+
+      expect(state.searchMatches, hasLength(1));
+    });
+  });
+
+  group('time gaps', () {
+    final start = DateTime(2026, 1, 1, 12);
+    ISpectLogData at(String id, Duration offset, {String? message}) =>
+        ISpectLogData(
+          message ?? id,
+          id: id,
+          key: ISpectLogType.info.key,
+          time: start.add(offset),
+        );
+
+    test('sit on the lower row in both orders', () {
+      final logs = [
+        at('A', Duration.zero),
+        at('B', const Duration(seconds: 9)),
+        at('C', const Duration(seconds: 19)),
+        at('D', const Duration(minutes: 5)),
+      ];
+
+      expect(pipeline.compute(logs).timeGaps, {
+        2: const Duration(seconds: 10),
+        1: const Duration(minutes: 4, seconds: 41),
+      });
+
+      view.toggleLogOrder();
+      expect(pipeline.compute(logs).timeGaps, {
+        2: const Duration(seconds: 10),
+        3: const Duration(minutes: 4, seconds: 41),
+      });
+    });
+
+    test('count from the end of a folded run and a whole transaction', () {
+      final state = pipeline.compute([
+        ...httpLogs('A', time: start, durationMs: 20000),
+        at('B', const Duration(seconds: 25), message: 'x'),
+        at('C', const Duration(seconds: 60), message: 'x'),
+        at('D', const Duration(seconds: 65)),
+      ]);
+
+      expect(state.rowCount, 3);
+      expect(state.timeGaps, isEmpty);
+    });
+
+    test('ignore a log recorded out of order', () {
+      final state = pipeline.compute([
+        at('A', const Duration(seconds: 30)),
+        at('B', Duration.zero),
+        at('C', const Duration(seconds: 32)),
+      ]);
+
+      expect(state.timeGaps, isEmpty);
+    });
+
+    test('disappear with a column sort or custom rows', () {
+      final logs = [
+        at('A', Duration.zero),
+        at('B', const Duration(minutes: 1)),
+      ];
+
+      expect(pipeline.compute(logs).timeGaps, isNotEmpty);
+      expect(pipeline.compute(logs, hasCustomRows: true).timeGaps, isEmpty);
+      view.toggleSort(LogSortColumn.message);
+      expect(pipeline.compute(logs).timeGaps, isEmpty);
+    });
+  });
+
+  group('error navigation', () {
+    ISpectLogData error(String id) =>
+        plain(id, key: ISpectLogType.error.key, level: LogLevel.error);
+
+    test('finds the next and previous error and wraps around', () {
+      final state = pipeline.compute([
+        plain('A'),
+        error('B'),
+        plain('C'),
+        ...httpLogs('D', statusCode: 500),
+        plain('E'),
+      ]);
+
+      expect(state.errorRowFrom(-1, forward: true), 1);
+      expect(state.errorRowFrom(1, forward: true), 3);
+      expect(state.errorRowFrom(3, forward: true), 1);
+      expect(state.errorRowFrom(3, forward: false), 1);
+      expect(state.errorRowFrom(0, forward: false), 3);
+      expect(state.canJumpBetweenErrors, isTrue);
+    });
+
+    test('is off without errors and while one severity is shown', () {
+      expect(pipeline.compute([plain('A')]).canJumpBetweenErrors, isFalse);
+      expect(pipeline.compute(const []).errorRowFrom(-1, forward: true), null);
+
+      final logs = [plain('A'), error('B')];
+      expect(pipeline.compute(logs).canJumpBetweenErrors, isTrue);
+      view.toggleSeverityFilter(LogSeverity.error);
+      expect(pipeline.compute(logs).canJumpBetweenErrors, isFalse);
     });
   });
 }

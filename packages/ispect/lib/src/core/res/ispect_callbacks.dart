@@ -91,6 +91,7 @@ final class ISpectSettingsState {
     this.expandedLogs = false,
     this.isLogOrderReversed = true,
     this.groupHttpLogs = true,
+    this.groupRepeatedLogs = true,
     this.useRelativeTime = false,
     this.compactNetworkUrls = true,
     this.isLogPageEnabled = true,
@@ -133,6 +134,8 @@ final class ISpectSettingsState {
       isLogOrderReversed:
           cast<bool?>('is_log_order_reversed') ?? d.isLogOrderReversed,
       groupHttpLogs: cast<bool?>('group_http_logs') ?? d.groupHttpLogs,
+      groupRepeatedLogs:
+          cast<bool?>('group_repeated_logs') ?? d.groupRepeatedLogs,
       useRelativeTime: cast<bool?>('use_relative_time') ?? d.useRelativeTime,
       compactNetworkUrls:
           cast<bool?>('compact_network_urls') ?? d.compactNetworkUrls,
@@ -177,6 +180,10 @@ final class ISpectSettingsState {
   final bool expandedLogs;
   final bool isLogOrderReversed;
   final bool groupHttpLogs;
+
+  /// Shows identical logs, or identical successful `GET` and `HEAD` requests,
+  /// that follow each other as one row with a count.
+  final bool groupRepeatedLogs;
   final bool useRelativeTime;
 
   /// Renders network transaction rows with only the path and query, dropping
@@ -213,6 +220,7 @@ final class ISpectSettingsState {
     bool? expandedLogs,
     bool? isLogOrderReversed,
     bool? groupHttpLogs,
+    bool? groupRepeatedLogs,
     bool? useRelativeTime,
     bool? compactNetworkUrls,
     bool? isLogPageEnabled,
@@ -233,6 +241,7 @@ final class ISpectSettingsState {
     expandedLogs: expandedLogs ?? this.expandedLogs,
     isLogOrderReversed: isLogOrderReversed ?? this.isLogOrderReversed,
     groupHttpLogs: groupHttpLogs ?? this.groupHttpLogs,
+    groupRepeatedLogs: groupRepeatedLogs ?? this.groupRepeatedLogs,
     useRelativeTime: useRelativeTime ?? this.useRelativeTime,
     compactNetworkUrls: compactNetworkUrls ?? this.compactNetworkUrls,
     isLogPageEnabled: isLogPageEnabled ?? this.isLogPageEnabled,
@@ -255,6 +264,7 @@ final class ISpectSettingsState {
     'expanded_logs': expandedLogs,
     'is_log_order_reversed': isLogOrderReversed,
     'group_http_logs': groupHttpLogs,
+    'group_repeated_logs': groupRepeatedLogs,
     'use_relative_time': useRelativeTime,
     'compact_network_urls': compactNetworkUrls,
     'is_log_page_enabled': isLogPageEnabled,
@@ -281,6 +291,7 @@ final class ISpectSettingsState {
       expandedLogs: $expandedLogs,
       isLogOrderReversed: $isLogOrderReversed,
       groupHttpLogs: $groupHttpLogs,
+      groupRepeatedLogs: $groupRepeatedLogs,
       useRelativeTime: $useRelativeTime,
       compactNetworkUrls: $compactNetworkUrls,
       isLogPageEnabled: $isLogPageEnabled,
@@ -308,6 +319,7 @@ final class ISpectSettingsState {
         other.expandedLogs == expandedLogs &&
         other.isLogOrderReversed == isLogOrderReversed &&
         other.groupHttpLogs == groupHttpLogs &&
+        other.groupRepeatedLogs == groupRepeatedLogs &&
         other.useRelativeTime == useRelativeTime &&
         other.compactNetworkUrls == compactNetworkUrls &&
         other.isLogPageEnabled == isLogPageEnabled &&
@@ -331,6 +343,7 @@ final class ISpectSettingsState {
     expandedLogs,
     isLogOrderReversed,
     groupHttpLogs,
+    groupRepeatedLogs,
     useRelativeTime,
     compactNetworkUrls,
     isLogPageEnabled,

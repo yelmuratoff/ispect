@@ -910,6 +910,55 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get pending => '保留中';
 
   @override
+  String get groupRepeatedLogs => '同一ログのグループ化';
+
+  @override
+  String identicalLogCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の同一ログ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextError => '次のエラー';
+
+  @override
+  String get previousError => '前のエラー';
+
+  @override
+  String timeGapSeconds(int count) {
+    return '$count秒の間隔';
+  }
+
+  @override
+  String timeGapMinutes(int count) {
+    return '$count分の間隔';
+  }
+
+  @override
+  String timeGapHours(int count) {
+    return '$count時間の間隔';
+  }
+
+  @override
+  String identicalRequestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の同一リクエスト',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showAllRepeats(int count) {
+    return '$count件すべて表示';
+  }
+
+  @override
   String get groupHttpLogs => 'HTTPグループ化';
 
   @override
@@ -1456,4 +1505,26 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errorSummary => 'エラーの概要';
+
+  @override
+  String get errorSummaryDesc => '繰り返し発生したエラーを原因別に件数付きで表示';
+
+  @override
+  String errorFirstSeen(String time) {
+    return '初回: $time';
+  }
+
+  @override
+  String errorLastSeen(String time) {
+    return '最終: $time';
+  }
+
+  @override
+  String get noErrors => 'エラーはありません';
+
+  @override
+  String get noErrorsHint => 'ログ内のエラーが原因別にここに表示されます';
 }

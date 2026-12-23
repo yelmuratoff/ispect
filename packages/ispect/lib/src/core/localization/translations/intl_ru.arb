@@ -281,6 +281,15 @@
     "httpRequest": "Запрос",
     "httpResponse": "Ответ",
     "pending": "В ожидании",
+    "groupRepeatedLogs": "Группировка одинаковых",
+    "identicalLogCount": "{count, plural, one{{count} одинаковый лог} few{{count} одинаковых лога} many{{count} одинаковых логов} other{{count} одинаковых лога}}",
+    "nextError": "Следующая ошибка",
+    "previousError": "Предыдущая ошибка",
+    "timeGapSeconds": "Интервал {count} сек",
+    "timeGapMinutes": "Интервал {count} мин",
+    "timeGapHours": "Интервал {count} ч",
+    "identicalRequestCount": "{count, plural, one{{count} одинаковый запрос} few{{count} одинаковых запроса} many{{count} одинаковых запросов} other{{count} одинаковых запроса}}",
+    "showAllRepeats": "Показать все {count}",
     "groupHttpLogs": "Группировка HTTP",
     "groupHttpLogsDesc": "Группировать связанные HTTP запросы и ответы",
     "duration": "Длительность",
@@ -444,5 +453,11 @@
     "composerHeadersWithheld": "Замаскированные заголовки не скопированы: {names}",
     "allLaunches": "Все запуски",
     "unknownLaunch": "Неизвестный запуск",
-    "openLogViewerWithNewErrors": "{count, plural, one{Открыть просмотр логов, {count} новая ошибка} few{Открыть просмотр логов, {count} новые ошибки} many{Открыть просмотр логов, {count} новых ошибок} other{Открыть просмотр логов, {count} новой ошибки}}"
+    "openLogViewerWithNewErrors": "{count, plural, one{Открыть просмотр логов, {count} новая ошибка} few{Открыть просмотр логов, {count} новые ошибки} many{Открыть просмотр логов, {count} новых ошибок} other{Открыть просмотр логов, {count} новой ошибки}}",
+    "errorSummary": "Сводка ошибок",
+    "errorSummaryDesc": "Повторяющиеся ошибки по причинам, со счётчиком",
+    "errorFirstSeen": "Первая: {time}",
+    "errorLastSeen": "Последняя: {time}",
+    "noErrors": "Ошибок нет",
+    "noErrorsHint": "Ошибки из логов появятся здесь, сгруппированные по причине"
 }

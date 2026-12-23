@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/utils/copy_clipboard.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
+import 'package:ispect/src/features/log_viewer/controllers/log_rows.dart';
 import 'package:ispect/src/features/log_viewer/controllers/logs_view_pipeline.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
@@ -53,6 +54,7 @@ class LogsScreenController {
   int lastLogCount = 0;
 
   Timer? _relativeTimeTimer;
+  Timer? _errorJumpTimer;
 
   void dispose() {
     logsScrollController.removeListener(_onScroll);
@@ -65,6 +67,7 @@ class LogsScreenController {
     liveTailActive.dispose();
     _relativeTimeTimer?.cancel();
     _relativeTimeTimer = null;
+    _errorJumpTimer?.cancel();
     relativeTimeTick.dispose();
   }
 
@@ -242,6 +245,19 @@ class LogsScreenController {
       return KeyEventResult.ignored;
     }
 
+    // E / Shift+E: next or previous error
+    if (event.logicalKey == LogicalKeyboardKey.keyE &&
+        !isMetaOrCtrl &&
+        !HardwareKeyboard.instance.isAltPressed) {
+      if (!state.canJumpBetweenErrors) return KeyEventResult.ignored;
+      focusError(
+        state,
+        forward: !HardwareKeyboard.instance.isShiftPressed,
+        select: true,
+      );
+      return KeyEventResult.handled;
+    }
+
     if (event.logicalKey == LogicalKeyboardKey.arrowDown ||
         event.logicalKey == LogicalKeyboardKey.arrowUp) {
       final isDown = event.logicalKey == LogicalKeyboardKey.arrowDown;
@@ -261,18 +277,10 @@ class LogsScreenController {
         }
       }
 
-      final nextEntry = switch (state.rowAt(targetVisualIndex)) {
-        final NetworkTransaction tx => tx.response ?? tx.error ?? tx.request,
-        final ISpectLogData log => log,
-        _ => null,
-      };
+      final nextEntry = primaryLogOf(state.rowAt(targetVisualIndex));
       if (nextEntry == null) return KeyEventResult.ignored;
 
-      if (logsViewController.detailData != null) {
-        logsViewController.selectAndFollowDetail(nextEntry);
-      } else {
-        logsViewController.activeData = nextEntry;
-      }
+      _select(nextEntry);
 
       listController.animateToItem(
         index: targetVisualIndex,
@@ -286,6 +294,113 @@ class LogsScreenController {
     }
 
     return KeyEventResult.ignored;
+  }
+
+  void _select(ISpectLogData entry) {
+    if (logsViewController.detailData != null) {
+      logsViewController.selectAndFollowDetail(entry);
+    } else {
+      logsViewController.activeData = entry;
+    }
+  }
+
+  // --- Error navigation ---
+
+  static const _rowScrollDuration = Duration(milliseconds: 250);
+
+  String? _focusedErrorId;
+  String? _lastActiveId;
+  String? _lastSearchQuery;
+
+  /// Lets search mark the current row again.
+  void clearFocusedError() => _focusedErrorId = null;
+
+  /// Scrolls to the next error below, or above when not [forward], and marks
+  /// its row. With [select] the row also becomes the selected log.
+  ///
+  /// The search starts from the marked or selected row while it is on screen
+  /// or still being scrolled to, and from the top of the viewport otherwise.
+  void focusError(
+    LogsViewState state, {
+    required bool forward,
+    required bool select,
+  }) {
+    final row = state.errorRowFrom(
+      _errorSearchStart(state, forward: forward),
+      forward: forward,
+    );
+    final entry = row == null ? null : primaryLogOf(state.rowAt(row));
+    if (row == null || entry == null) return;
+    _focusedErrorId = entry.id;
+    if (select) _select(entry);
+    _onStateChanged();
+    scrollToRow(row);
+    _errorJumpTimer?.cancel();
+    _errorJumpTimer = Timer(_rowScrollDuration, () => _errorJumpTimer = null);
+  }
+
+  int _errorSearchStart(LogsViewState state, {required bool forward}) {
+    final visible = listController.isAttached
+        ? listController.unobstructedVisibleRange
+        : null;
+    final (top, bottom) = visible ?? (0, state.rowCount - 1);
+    final currentId = _focusedErrorId ?? logsViewController.activeData?.id;
+    final current = state.idToVisualIndex[currentId];
+    if (current != null &&
+        (_errorJumpTimer != null || (current >= top && current <= bottom))) {
+      return current;
+    }
+    return forward ? top - 1 : top;
+  }
+
+  /// Marks [row] as the current one when it holds the focused error, and keeps
+  /// search from marking a second one.
+  SearchMatchState rowMatchState(
+    SearchMatchState searchState, {
+    required int row,
+    required LogsViewState state,
+  }) {
+    final errorRow = state.idToVisualIndex[_focusedErrorId];
+    if (errorRow == null) return searchState;
+    if (errorRow == row) return SearchMatchState.focused;
+    return searchState == SearchMatchState.focused
+        ? SearchMatchState.match
+        : searchState;
+  }
+
+  void scrollToRow(int row) {
+    try {
+      listController.animateToItem(
+        index: row,
+        scrollController: logsScrollController,
+        alignment: 0.3,
+        duration: (_) => _rowScrollDuration,
+        curve: (_) => Curves.easeOutCubic,
+      );
+    } on Object catch (error, stackTrace) {
+      ISpect.logger.handle(exception: error, stackTrace: stackTrace);
+    }
+  }
+
+  // --- Expanded requests ---
+
+  final _expandedRequestIds = <String>{};
+
+  /// Whether the row standing for [transactions] shows its details, which it
+  /// does when any of them was expanded.
+  bool isRequestExpanded(List<NetworkTransaction> transactions) =>
+      transactions.any((tx) => _expandedRequestIds.contains(tx.request.id));
+
+  /// Remembers whether the row standing for [transactions] shows its details.
+  void setRequestExpanded(
+    List<NetworkTransaction> transactions, {
+    required bool isExpanded,
+  }) {
+    if (isExpanded) {
+      _expandedRequestIds.add(transactions.last.request.id);
+    } else {
+      _expandedRequestIds.removeAll(transactions.map((tx) => tx.request.id));
+    }
   }
 
   // --- Helper methods ---
@@ -338,6 +453,16 @@ class LogsScreenController {
   final ValueNotifier<int> relativeTimeTick = ValueNotifier<int>(0);
 
   void _onControllerChanged() {
+    final activeId = logsViewController.activeData?.id;
+    if (activeId != _lastActiveId) {
+      _lastActiveId = activeId;
+      if (activeId != _focusedErrorId) _focusedErrorId = null;
+    }
+    final searchQuery = logsViewController.filter.searchQuery;
+    if (searchQuery != _lastSearchQuery) {
+      _lastSearchQuery = searchQuery;
+      _focusedErrorId = null;
+    }
     if (logsViewController.useRelativeTime) {
       _relativeTimeTimer ??= Timer.periodic(
         const Duration(seconds: 5),

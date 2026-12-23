@@ -3,7 +3,6 @@ import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/json_color.dart';
-import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MethodBadge extends StatelessWidget {
@@ -102,9 +101,9 @@ class DesktopStatusBadge extends StatelessWidget {
 }
 
 class DurationBadge extends StatelessWidget {
-  const DurationBadge({required this.duration, super.key});
+  const DurationBadge({required this.text, super.key});
 
-  final Duration duration;
+  final String text;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -115,7 +114,7 @@ class DurationBadge extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
       child: Text(
-        formatTransactionDuration(duration),
+        text,
         style: TextStyle(
           color: context.appTheme.textColor.withValues(alpha: 0.5),
           fontSize: 11,

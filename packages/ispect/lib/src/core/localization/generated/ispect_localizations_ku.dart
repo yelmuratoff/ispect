@@ -925,6 +925,57 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get pending => 'ل هیڤیێ';
 
   @override
+  String get groupRepeatedLogs => 'تومارێن وەکهەڤ کۆم بکە';
+
+  @override
+  String identicalLogCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تومارێن وەکهەڤ',
+      one: '$count تومارا وەکهەڤ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextError => 'خەلەتیا پاشتر';
+
+  @override
+  String get previousError => 'خەلەتیا بەری نوکە';
+
+  @override
+  String timeGapSeconds(int count) {
+    return 'ناڤبەرا $count چرکەیان';
+  }
+
+  @override
+  String timeGapMinutes(int count) {
+    return 'ناڤبەرا $count خولەکان';
+  }
+
+  @override
+  String timeGapHours(int count) {
+    return 'ناڤبەرا $count کاتژمێران';
+  }
+
+  @override
+  String identicalRequestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count داخوازیێن وەکهەڤ',
+      one: '$count داخوازیا وەکهەڤ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showAllRepeats(int count) {
+    return 'هەمیان نیشان بدە ($count)';
+  }
+
+  @override
   String get groupHttpLogs => 'تومارێن HTTP کۆم بکە';
 
   @override
@@ -1501,4 +1552,28 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errorSummary => 'کورتیا خەلەتیان';
+
+  @override
+  String get errorSummaryDesc =>
+      'خەلەتیێن دووبارە ل دویڤ ئەگەری، دگەل هژمارا وان';
+
+  @override
+  String errorFirstSeen(String time) {
+    return 'ئێکەم: $time';
+  }
+
+  @override
+  String errorLastSeen(String time) {
+    return 'دوماهی: $time';
+  }
+
+  @override
+  String get noErrors => 'چ خەلەتی نینن';
+
+  @override
+  String get noErrorsHint =>
+      'خەلەتیێن توماران ل ڤێرە ل دویڤ ئەگەری دهێنە کۆمکرن';
 }

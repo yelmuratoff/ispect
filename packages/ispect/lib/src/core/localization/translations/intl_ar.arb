@@ -281,6 +281,15 @@
    "httpRequest": "طلب",
    "httpResponse": "استجابة",
    "pending": "قيد الانتظار",
+   "groupRepeatedLogs": "تجميع السجلات المتطابقة",
+   "identicalLogCount": "{count, plural, zero{{count} سجل متطابق} one{سجل متطابق واحد} two{سجلان متطابقان} few{{count} سجلات متطابقة} many{{count} سجلًا متطابقًا} other{{count} سجل متطابق}}",
+   "nextError": "الخطأ التالي",
+   "previousError": "الخطأ السابق",
+   "timeGapSeconds": "فاصل {count} ث",
+   "timeGapMinutes": "فاصل {count} د",
+   "timeGapHours": "فاصل {count} س",
+   "identicalRequestCount": "{count, plural, zero{{count} طلب متطابق} one{طلب متطابق واحد} two{طلبان متطابقان} few{{count} طلبات متطابقة} many{{count} طلبًا متطابقًا} other{{count} طلب متطابق}}",
+   "showAllRepeats": "عرض الكل ({count})",
    "groupHttpLogs": "تجميع HTTP",
    "groupHttpLogsDesc": "تجميع طلبات واستجابات HTTP المرتبطة معًا",
    "duration": "المدة",
@@ -444,5 +453,11 @@
    "composerHeadersWithheld": "لم تُنسخ الرؤوس المخفية: {names}",
    "allLaunches": "كل مرات التشغيل",
    "unknownLaunch": "تشغيل غير معروف",
-   "openLogViewerWithNewErrors": "{count, plural, zero{فتح عارض السجلات، {count} خطأ جديد} one{فتح عارض السجلات، خطأ جديد واحد} two{فتح عارض السجلات، خطآن جديدان} few{فتح عارض السجلات، {count} أخطاء جديدة} many{فتح عارض السجلات، {count} خطأً جديدًا} other{فتح عارض السجلات، {count} خطأ جديد}}"
+   "openLogViewerWithNewErrors": "{count, plural, zero{فتح عارض السجلات، {count} خطأ جديد} one{فتح عارض السجلات، خطأ جديد واحد} two{فتح عارض السجلات، خطآن جديدان} few{فتح عارض السجلات، {count} أخطاء جديدة} many{فتح عارض السجلات، {count} خطأً جديدًا} other{فتح عارض السجلات، {count} خطأ جديد}}",
+   "errorSummary": "ملخص الأخطاء",
+   "errorSummaryDesc": "الأخطاء المتكررة مجمّعة حسب السبب مع عددها",
+   "errorFirstSeen": "الأول: {time}",
+   "errorLastSeen": "الأخير: {time}",
+   "noErrors": "لا توجد أخطاء",
+   "noErrorsHint": "تظهر أخطاء السجلات هنا مجمّعة حسب السبب"
 }

@@ -926,6 +926,57 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String get pending => 'چاوەڕوان';
 
   @override
+  String get groupRepeatedLogs => 'کۆکردنەوەی تۆمارە وەک یەکەکان';
+
+  @override
+  String identicalLogCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تۆماری وەک یەک',
+      one: '$count تۆماری وەک یەک',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextError => 'هەڵەی دواتر';
+
+  @override
+  String get previousError => 'هەڵەی پێشوو';
+
+  @override
+  String timeGapSeconds(int count) {
+    return 'ماوەی $count چرکە';
+  }
+
+  @override
+  String timeGapMinutes(int count) {
+    return 'ماوەی $count خولەک';
+  }
+
+  @override
+  String timeGapHours(int count) {
+    return 'ماوەی $count کاتژمێر';
+  }
+
+  @override
+  String identicalRequestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count داواکاری وەک یەک',
+      one: '$count داواکاری وەک یەک',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showAllRepeats(int count) {
+    return 'هەمووی پیشان بدە ($count)';
+  }
+
+  @override
   String get groupHttpLogs => 'کۆکردنەوەی تۆمارەکانی HTTP';
 
   @override
@@ -1505,4 +1556,28 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errorSummary => 'پوختەی هەڵەکان';
+
+  @override
+  String get errorSummaryDesc =>
+      'هەڵە دووبارەبووەکان بەپێی هۆکار، لەگەڵ ژمارەیان';
+
+  @override
+  String errorFirstSeen(String time) {
+    return 'یەکەم: $time';
+  }
+
+  @override
+  String errorLastSeen(String time) {
+    return 'کۆتایی: $time';
+  }
+
+  @override
+  String get noErrors => 'هیچ هەڵەیەک نییە';
+
+  @override
+  String get noErrorsHint =>
+      'هەڵەکانی ناو تۆمارەکان لێرە بەپێی هۆکار کۆدەکرێنەوە';
 }

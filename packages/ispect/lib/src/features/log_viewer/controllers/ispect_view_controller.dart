@@ -115,6 +115,7 @@ class ISpectViewController implements Listenable {
       expandedLogs: _display.expandedLogs,
       isLogOrderReversed: _display.isLogOrderReversed,
       groupHttpLogs: _display.groupHttpLogs,
+      groupRepeatedLogs: _display.groupRepeatedLogs,
       useRelativeTime: _display.useRelativeTime,
       compactNetworkUrls: _display.compactNetworkUrls,
     );
@@ -207,11 +208,8 @@ class ISpectViewController implements Listenable {
   bool needsSearchMatchUpdate(List<ISpectLogData> matches) =>
       _search.needsMatchUpdate(matches);
 
-  SearchMatchState matchStateFor(ISpectLogData logEntry) =>
-      _search.matchStateFor(logEntry);
-
-  SearchMatchState matchStateForTransaction(NetworkTransaction tx) =>
-      _search.matchStateForTransaction(tx);
+  SearchMatchState matchStateForRow(Object row) =>
+      _search.matchStateForRow(row);
 
   void focusNextMatch() => _search.focusNextMatch();
   void focusPreviousMatch() => _search.focusPreviousMatch();
@@ -248,6 +246,9 @@ class ISpectViewController implements Listenable {
 
   bool get groupHttpLogs => _display.groupHttpLogs;
   void toggleGroupHttpLogs() => _display.toggleGroupHttpLogs();
+
+  bool get groupRepeatedLogs => _display.groupRepeatedLogs;
+  void toggleGroupRepeatedLogs() => _display.toggleGroupRepeatedLogs();
 
   bool get useRelativeTime => _display.useRelativeTime;
   void toggleTimestampFormat() => _display.toggleTimestampFormat();

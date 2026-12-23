@@ -928,6 +928,57 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get pending => 'Күтуде';
 
   @override
+  String get groupRepeatedLogs => 'Бірдей логтарды топтау';
+
+  @override
+  String identicalLogCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count бірдей лог',
+      one: '$count бірдей лог',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextError => 'Келесі қате';
+
+  @override
+  String get previousError => 'Алдыңғы қате';
+
+  @override
+  String timeGapSeconds(int count) {
+    return '$count сек аралық';
+  }
+
+  @override
+  String timeGapMinutes(int count) {
+    return '$count мин аралық';
+  }
+
+  @override
+  String timeGapHours(int count) {
+    return '$count сағ аралық';
+  }
+
+  @override
+  String identicalRequestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count бірдей сұраныс',
+      one: '$count бірдей сұраныс',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showAllRepeats(int count) {
+    return 'Барлығын көрсету ($count)';
+  }
+
+  @override
   String get groupHttpLogs => 'HTTP топтау';
 
   @override
@@ -1510,4 +1561,28 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errorSummary => 'Қателер жиынтығы';
+
+  @override
+  String get errorSummaryDesc =>
+      'Қайталанатын қателер себебі бойынша, санымен бірге';
+
+  @override
+  String errorFirstSeen(String time) {
+    return 'Алғашқысы: $time';
+  }
+
+  @override
+  String errorLastSeen(String time) {
+    return 'Соңғысы: $time';
+  }
+
+  @override
+  String get noErrors => 'Қате жоқ';
+
+  @override
+  String get noErrorsHint =>
+      'Логтардағы қателер осында себебі бойынша топталып шығады';
 }

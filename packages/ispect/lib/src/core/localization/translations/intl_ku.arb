@@ -302,6 +302,15 @@
     "httpRequest": "داخوازی",
     "httpResponse": "بەرسڤ",
     "pending": "ل هیڤیێ",
+    "groupRepeatedLogs": "تومارێن وەکهەڤ کۆم بکە",
+    "identicalLogCount": "{count, plural, one{{count} تومارا وەکهەڤ} other{{count} تومارێن وەکهەڤ}}",
+    "nextError": "خەلەتیا پاشتر",
+    "previousError": "خەلەتیا بەری نوکە",
+    "timeGapSeconds": "ناڤبەرا {count} چرکەیان",
+    "timeGapMinutes": "ناڤبەرا {count} خولەکان",
+    "timeGapHours": "ناڤبەرا {count} کاتژمێران",
+    "identicalRequestCount": "{count, plural, one{{count} داخوازیا وەکهەڤ} other{{count} داخوازیێن وەکهەڤ}}",
+    "showAllRepeats": "هەمیان نیشان بدە ({count})",
     "groupHttpLogs": "تومارێن HTTP کۆم بکە",
     "groupHttpLogsDesc": "داخوازی و بەرسڤێن HTTP یێن تەقین کۆم بکە",
     "duration": "دەم",
@@ -472,5 +481,11 @@
     "composerHeadersWithheld": "سەرپەڕێن شاردی نەهاتنە کۆپیکرن: {names}",
     "allLaunches": "هەمی دەستپێکرن",
     "unknownLaunch": "دەستپێکرنا نەنیاس",
-    "openLogViewerWithNewErrors": "{count, plural, one{نیشاندەرێ توماران ڤەکە، {count} خەلەتیا نوو} other{نیشاندەرێ توماران ڤەکە، {count} خەلەتیێن نوو}}"
+    "openLogViewerWithNewErrors": "{count, plural, one{نیشاندەرێ توماران ڤەکە، {count} خەلەتیا نوو} other{نیشاندەرێ توماران ڤەکە، {count} خەلەتیێن نوو}}",
+    "errorSummary": "کورتیا خەلەتیان",
+    "errorSummaryDesc": "خەلەتیێن دووبارە ل دویڤ ئەگەری، دگەل هژمارا وان",
+    "errorFirstSeen": "ئێکەم: {time}",
+    "errorLastSeen": "دوماهی: {time}",
+    "noErrors": "چ خەلەتی نینن",
+    "noErrorsHint": "خەلەتیێن توماران ل ڤێرە ل دویڤ ئەگەری دهێنە کۆمکرن"
 }

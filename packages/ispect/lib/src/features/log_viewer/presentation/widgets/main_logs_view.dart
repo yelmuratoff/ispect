@@ -1,20 +1,25 @@
 import 'package:flutter/services.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/common/utils/screen_size.dart';
 import 'package:ispect/src/common/widgets/gap/sliver_gap.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
+import 'package:ispect/src/features/log_viewer/controllers/log_rows.dart';
 import 'package:ispect/src/features/log_viewer/controllers/logs_screen_controller.dart';
 import 'package:ispect/src/features/log_viewer/controllers/logs_view_pipeline.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/desktop_status_bar.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/empty_logs_widget.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/error_navigator.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/desktop_log_table_header.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/log_list_item.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_card.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_scroll_indicators.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/repeated_logs_sheet.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/share_log_bottom_sheet.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/time_gap_divider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
@@ -51,6 +56,7 @@ class _MainLogsViewState extends State<MainLogsView> {
   late final LogsScreenController _controller;
   late final LogsViewPipeline _pipeline;
   late LogsViewState _state;
+  late bool _hasCustomRows;
 
   void _focusSearchField() {
     if (!mounted) return;
@@ -77,7 +83,10 @@ class _MainLogsViewState extends State<MainLogsView> {
   @override
   void didUpdateWidget(MainLogsView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.logsData, widget.logsData)) _refreshState();
+    if (!identical(oldWidget.logsData, widget.logsData) ||
+        _hasCustomRows != (widget.iSpectTheme.options.logBuilder != null)) {
+      _refreshState();
+    }
   }
 
   @override
@@ -88,7 +97,11 @@ class _MainLogsViewState extends State<MainLogsView> {
   }
 
   void _refreshState() {
-    final state = _pipeline.compute(widget.logsData);
+    _hasCustomRows = widget.iSpectTheme.options.logBuilder != null;
+    final state = _pipeline.compute(
+      widget.logsData,
+      hasCustomRows: _hasCustomRows,
+    );
     _state = state;
     final matches = state.searchMatches;
     final matchesChanged =
@@ -133,17 +146,9 @@ class _MainLogsViewState extends State<MainLogsView> {
     final visualIndex = _pipeline.visualIndexOf(focusedId);
     if (visualIndex == null) return;
 
-    try {
-      _controller.listController.animateToItem(
-        index: visualIndex,
-        scrollController: widget.logsScrollController,
-        alignment: 0.3,
-        duration: (_) => const Duration(milliseconds: 250),
-        curve: (_) => Curves.easeOutCubic,
-      );
-    } on Object catch (error, stackTrace) {
-      ISpect.logger.handle(exception: error, stackTrace: stackTrace);
-    }
+    _controller
+      ..clearFocusedError()
+      ..scrollToRow(visualIndex);
   }
 
   @override
@@ -225,12 +230,12 @@ class _MainLogsViewState extends State<MainLogsView> {
                         )
                       : const EmptyLogsWidget(reason: EmptyLogsReason.noLogs),
                 ),
-              if (state.grouped case final grouped?)
-                _buildGroupedList(grouped, state.isReversed, isDesktop, options)
-              else
-                _buildFlatList(state.sorted, isDesktop, options),
+              _buildList(state, isDesktop, options),
               // Extra space for status bar on desktop
-              SliverGap(isDesktop ? 36 : 8),
+              SliverGap(
+                (isDesktop ? 36 : 8) +
+                    (state.canJumpBetweenErrors ? ErrorNavigator.height : 0),
+              ),
             ],
           ),
         ),
@@ -267,6 +272,22 @@ class _MainLogsViewState extends State<MainLogsView> {
             ),
           ),
         ),
+        if (state.canJumpBetweenErrors)
+          ValueListenableBuilder(
+            valueListenable: _controller.scrollDirection,
+            builder: (context, direction, child) => AnimatedPositioned(
+              duration: ISpectMotion.short,
+              curve: ISpectMotion.standardCurve,
+              right: direction != null ? 64 : 16,
+              bottom: isDesktop ? 40 : 12,
+              child: child!,
+            ),
+            child: ErrorNavigator(
+              onPrevious: () =>
+                  _focusError(forward: false, isDesktop: isDesktop),
+              onNext: () => _focusError(forward: true, isDesktop: isDesktop),
+            ),
+          ),
         // Desktop status bar
         if (isDesktop)
           Positioned(
@@ -311,15 +332,17 @@ class _MainLogsViewState extends State<MainLogsView> {
     required int index,
     required bool isDesktop,
     required ISpectOptions options,
-    required Key key,
+    RepeatedLogs? repeats,
   }) {
-    final isSelected = widget.logsViewController.activeData == logEntry;
+    final activeData = widget.logsViewController.activeData;
+    final isSelected = repeats == null
+        ? activeData == logEntry
+        : activeData != null && _pipeline.visualIndexOf(activeData.id) == index;
     final observer = options.observer is ISpectNavigatorObserver
         ? options.observer as ISpectNavigatorObserver?
         : null;
 
     return LogListItem(
-      key: key,
       logData: logEntry,
       itemIndex: index,
       statusIcon: widget.iSpectTheme.theme.getTypeIcon(
@@ -330,7 +353,7 @@ class _MainLogsViewState extends State<MainLogsView> {
           widget.iSpectTheme.theme.getTypeColor(context, key: logEntry.key) ??
           Colors.grey,
       isExpanded: isSelected || widget.logsViewController.expandedLogs,
-      searchMatchState: widget.logsViewController.matchStateFor(logEntry),
+      searchMatchState: _matchStateFor(repeats ?? logEntry, index),
       observer: observer,
       onSharePressed: () => ISpectShareLogBottomSheet(
         data: logEntry.toExportJson(redactionActive: true),
@@ -341,7 +364,9 @@ class _MainLogsViewState extends State<MainLogsView> {
       ).show(context),
       onItemTapped: isDesktop
           ? () => widget.logsViewController.selectLog(logEntry)
-          : () => widget.logsViewController.handleLogItemTap(logEntry),
+          : () => widget.logsViewController.handleLogItemTap(
+              isSelected ? activeData! : logEntry,
+            ),
       onOpenDetail: isDesktop
           ? () => widget.logsViewController.openLogDetail(logEntry)
           : null,
@@ -354,74 +379,115 @@ class _MainLogsViewState extends State<MainLogsView> {
       timeColumnWidth: _controller.timeColumnWidth,
       logBuilder: options.logBuilder,
       timeTicker: _controller.relativeTimeTick,
+      repeats: repeats,
+      onShowRepeats: repeats == null
+          ? null
+          : () => _showRepeats(repeats, isDesktop: isDesktop),
     );
   }
 
-  int? _visualIndexForKey(Key key) =>
-      key is ValueKey<String> ? _pipeline.visualIndexOf(key.value) : null;
+  Future<void> _showRepeats(
+    RepeatedLogs repeats, {
+    required bool isDesktop,
+  }) async {
+    final entry = await showRepeatedLogsSheet(
+      context,
+      repeats: repeats,
+      isNewestFirst: widget.logsViewController.isNewestFirst,
+    );
+    if (entry == null || !mounted) return;
+    if (isDesktop) {
+      widget.logsViewController.selectAndFollowDetail(entry);
+      return;
+    }
+    LogDetailView(
+      activeData: entry,
+      onShowRelated: widget.logsViewController.searchByCorrelationId,
+    ).push(context);
+  }
 
-  Widget _buildFlatList(
-    List<ISpectLogData> sortedEntries,
-    bool isDesktop,
-    ISpectOptions options,
-  ) => SuperSliverList.builder(
-    listController: _controller.listController,
-    itemCount: sortedEntries.length,
-    findChildIndexCallback: _visualIndexForKey,
-    itemBuilder: (context, index) {
-      final logEntry = _controller.getEntryAtVisualIndex(sortedEntries, index);
-      return _buildLogListItem(
-        context: context,
-        logEntry: logEntry,
-        index: index,
-        isDesktop: isDesktop,
-        options: options,
-        key: ValueKey(logEntry.id),
+  SearchMatchState _matchStateFor(Object row, int index) =>
+      _controller.rowMatchState(
+        widget.logsViewController.matchStateForRow(row),
+        row: index,
+        state: _state,
       );
-    },
-  );
 
-  Widget _buildGroupedList(
-    List<Object> entries,
-    bool isReversed,
+  Key _rowKey(Object row) => ValueKey(logsInRow(row).first.id);
+
+  int? _visualIndexForKey(Key key) {
+    if (key is! ValueKey<String>) return null;
+    final index = _pipeline.visualIndexOf(key.value);
+    return index != null && _rowKey(_state.rowAt(index)) == key ? index : null;
+  }
+
+  Widget _buildList(
+    LogsViewState state,
     bool isDesktop,
     ISpectOptions options,
   ) => SuperSliverList.builder(
     listController: _controller.listController,
-    itemCount: entries.length,
+    itemCount: state.rowCount,
     findChildIndexCallback: _visualIndexForKey,
     itemBuilder: (context, index) {
-      final visualIndex = isReversed ? entries.length - 1 - index : index;
-      final entry = entries[visualIndex];
-
-      if (entry is NetworkTransaction) {
-        return _buildTransactionCard(entry, isDesktop: isDesktop);
-      }
-
-      final logEntry = entry as ISpectLogData;
-      return _buildLogListItem(
-        context: context,
-        logEntry: logEntry,
-        index: index,
-        isDesktop: isDesktop,
-        options: options,
-        key: ValueKey(logEntry.id),
+      final row = state.rowAt(index);
+      return Column(
+        key: _rowKey(row),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (state.timeGaps[index] case final gap?) TimeGapDivider(gap: gap),
+          KeyedSubtree(
+            key: const ValueKey('log-row'),
+            child: switch (row) {
+              final NetworkTransaction transaction => _buildTransactionCard(
+                transaction,
+                index: index,
+                isDesktop: isDesktop,
+              ),
+              final RepeatedRequests repeats => _buildTransactionCard(
+                repeats.latest,
+                index: index,
+                isDesktop: isDesktop,
+                repeats: repeats,
+              ),
+              final RepeatedLogs repeats => _buildLogListItem(
+                context: context,
+                logEntry: repeats.latest,
+                index: index,
+                isDesktop: isDesktop,
+                options: options,
+                repeats: repeats,
+              ),
+              _ => _buildLogListItem(
+                context: context,
+                logEntry: row as ISpectLogData,
+                index: index,
+                isDesktop: isDesktop,
+                options: options,
+              ),
+            },
+          ),
+        ],
       );
     },
   );
 
   Widget _buildTransactionCard(
     NetworkTransaction entry, {
+    required int index,
     required bool isDesktop,
+    RepeatedRequests? repeats,
   }) {
     final responseOrError = entry.response ?? entry.error;
     final useRelativeTime = widget.logsViewController.useRelativeTime;
+    final transactions = repeats?.transactions ?? [entry];
     final card = NetworkTransactionCard(
-      key: ValueKey(entry.requestId),
       transaction: entry,
-      searchMatchState: widget.logsViewController.matchStateForTransaction(
-        entry,
-      ),
+      isExpanded: _controller.isRequestExpanded(transactions),
+      onExpansionChanged: (isExpanded) =>
+          _controller.setRequestExpanded(transactions, isExpanded: isExpanded),
+      searchMatchState: _matchStateFor(repeats ?? entry, index),
       typeColumnWidth: _controller.typeColumnWidth,
       timeColumnWidth: _controller.timeColumnWidth,
       compactUrl: widget.logsViewController.compactNetworkUrls,
@@ -431,33 +497,66 @@ class _MainLogsViewState extends State<MainLogsView> {
               responseOrError ?? entry.request,
             )
           : null,
-      onOpenRequestDetail: isDesktop
-          ? () => widget.logsViewController.selectAndFollowDetail(entry.request)
-          : () => LogDetailView(
-              activeData: entry.request,
-              correlatedLog: responseOrError,
-              correlationDuration: entry.duration,
-              onShowRelated: widget.logsViewController.searchByCorrelationId,
-            ).push(context),
+      onOpenRequestDetail: () =>
+          _openTransactionLog(entry, entry.request, isDesktop: isDesktop),
       onOpenResponseDetail: responseOrError == null
           ? null
-          : isDesktop
-          ? () =>
-                widget.logsViewController.selectAndFollowDetail(responseOrError)
-          : () => LogDetailView(
-              activeData: responseOrError,
-              correlatedLog: entry.request,
-              correlationDuration: entry.duration,
-              onShowRelated: widget.logsViewController.searchByCorrelationId,
-            ).push(context),
+          : () => _openTransactionLog(
+              entry,
+              responseOrError,
+              isDesktop: isDesktop,
+            ),
+      repeats: repeats,
+      onShowRepeats: repeats == null
+          ? null
+          : () => _showRepeatedRequests(repeats, isDesktop: isDesktop),
     );
     if (!useRelativeTime) return card;
     return ListenableBuilder(
-      key: ValueKey(entry.requestId),
       listenable: _controller.relativeTimeTick,
       builder: (context, _) => card,
     );
   }
+
+  void _openTransactionLog(
+    NetworkTransaction transaction,
+    ISpectLogData log, {
+    required bool isDesktop,
+  }) {
+    if (isDesktop) {
+      widget.logsViewController.selectAndFollowDetail(log);
+      return;
+    }
+    final request = transaction.request;
+    LogDetailView(
+      activeData: log,
+      correlatedLog: identical(log, request)
+          ? transaction.response ?? transaction.error
+          : request,
+      correlationDuration: transaction.duration,
+      onShowRelated: widget.logsViewController.searchByCorrelationId,
+    ).push(context);
+  }
+
+  Future<void> _showRepeatedRequests(
+    RepeatedRequests repeats, {
+    required bool isDesktop,
+  }) async {
+    final transaction = await showRepeatedRequestsSheet(
+      context,
+      repeats: repeats,
+      isNewestFirst: widget.logsViewController.isNewestFirst,
+    );
+    if (transaction == null || !mounted) return;
+    _openTransactionLog(
+      transaction,
+      primaryLogOf(transaction) ?? transaction.request,
+      isDesktop: isDesktop,
+    );
+  }
+
+  void _focusError({required bool forward, required bool isDesktop}) =>
+      _controller.focusError(_state, forward: forward, select: isDesktop);
 }
 
 /// Delegate that pins the [DesktopLogTableHeader] below the [SliverAppBar].
