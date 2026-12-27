@@ -533,5 +533,9 @@
     "timelineEmptyHint": "HTTP-запросы отображаются здесь полосами на общей оси времени.",
     "timelineLaneEvents": "{lane}, событий: {count}",
     "timelineRowSemantics": "{method} {path}, {status}, начало на {offset}, длительность {duration}",
-    "timelineIdleGaps": "Свёрнутое время простоя: {gaps}"
+    "timelineIdleGaps": "Свёрнутое время простоя: {gaps}",
+    "frequentCalls": "Частые вызовы",
+    "frequentCallsCount": "Вызовов: {count} за {duration}",
+    "frequentCallsScreen": "Экран: {screen}",
+    "frequentCallsShowAll": "Показать все запросы"
 }

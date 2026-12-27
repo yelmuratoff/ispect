@@ -1855,4 +1855,20 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String timelineIdleGaps(String gaps) {
     return 'Жиырылған бос уақыт: $gaps';
   }
+
+  @override
+  String get frequentCalls => 'Жиі шақырулар';
+
+  @override
+  String frequentCallsCount(int count, String duration) {
+    return 'Шақырулар: $duration ішінде $count';
+  }
+
+  @override
+  String frequentCallsScreen(String screen) {
+    return 'Экран: $screen';
+  }
+
+  @override
+  String get frequentCallsShowAll => 'Барлық сұрауларды көрсету';
 }

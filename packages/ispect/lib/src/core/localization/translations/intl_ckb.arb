@@ -561,5 +561,9 @@
    "timelineEmptyHint": "داواکارییەکانی HTTP لێرە وەک شریت لەسەر یەک تەوەری کات دەردەکەون.",
    "timelineLaneEvents": "{lane}، ڕووداوەکان: {count}",
    "timelineRowSemantics": "{method} {path}، {status}، دەستپێدەکات لە {offset}، ماوە {duration}",
-   "timelineIdleGaps": "کاتی بێکاری کورتکراوە: {gaps}"
+   "timelineIdleGaps": "کاتی بێکاری کورتکراوە: {gaps}",
+   "frequentCalls": "بانگکردنە زۆرەکان",
+   "frequentCallsCount": "بانگکردنەکان: {count} لە ماوەی {duration}",
+   "frequentCallsScreen": "شاشە: {screen}",
+   "frequentCallsShowAll": "پیشاندانی هەموو داواکارییەکان"
 }

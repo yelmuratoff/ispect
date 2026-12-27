@@ -533,5 +533,9 @@
     "timelineEmptyHint": "HTTP 请求将以条形显示在此处的同一时间轴上。",
     "timelineLaneEvents": "{lane}，事件：{count}",
     "timelineRowSemantics": "{method} {path}，{status}，开始于 {offset}，耗时 {duration}",
-    "timelineIdleGaps": "已折叠的空闲时间：{gaps}"
+    "timelineIdleGaps": "已折叠的空闲时间：{gaps}",
+    "frequentCalls": "频繁调用",
+    "frequentCallsCount": "调用：{duration}内 {count} 次",
+    "frequentCallsScreen": "页面：{screen}",
+    "frequentCallsShowAll": "显示所有请求"
 }

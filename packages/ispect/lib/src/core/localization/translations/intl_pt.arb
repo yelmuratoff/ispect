@@ -533,5 +533,9 @@
     "timelineEmptyHint": "As requisições HTTP aparecem aqui como barras em um eixo de tempo comum.",
     "timelineLaneEvents": "{lane}, eventos: {count}",
     "timelineRowSemantics": "{method} {path}, {status}, começa em {offset}, duração {duration}",
-    "timelineIdleGaps": "Tempo ocioso recolhido: {gaps}"
+    "timelineIdleGaps": "Tempo ocioso recolhido: {gaps}",
+    "frequentCalls": "Chamadas frequentes",
+    "frequentCallsCount": "Chamadas: {count} em {duration}",
+    "frequentCallsScreen": "Tela: {screen}",
+    "frequentCallsShowAll": "Mostrar todas as requisições"
 }

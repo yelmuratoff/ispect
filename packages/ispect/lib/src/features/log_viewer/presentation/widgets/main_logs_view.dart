@@ -3,6 +3,7 @@ import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/network_timeline_service.dart';
 import 'package:ispect/src/common/services/repeated_logs_service.dart';
+import 'package:ispect/src/common/services/repeated_requests_service.dart';
 import 'package:ispect/src/common/utils/screen_size.dart';
 import 'package:ispect/src/common/widgets/gap/sliver_gap.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
@@ -22,6 +23,7 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/repeated_log
 import 'package:ispect/src/features/log_viewer/presentation/widgets/share_log_bottom_sheet.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/time_gap_divider.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/network_timeline_view.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/repeated_requests_section.dart';
 import 'package:ispect/src/features/network_rules/presentation/widgets/active_changes_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
@@ -63,6 +65,9 @@ class _MainLogsViewState extends State<MainLogsView> {
   final _timelineService = NetworkTimelineService();
   final _timelineListController = ListController();
   NetworkTimeline? _timeline;
+  final _repeatedRequestsService = RepeatedRequestsService();
+  List<RepeatedRequestFinding> _findings = const [];
+  RepeatedRequestFinding? _narrowedTo;
   List<ISpectLogData>? _searchMatches;
   bool _showWebSocketLane = true;
   bool _showDatabaseLane = true;
@@ -115,14 +120,32 @@ class _MainLogsViewState extends State<MainLogsView> {
     _state = state;
     final viewMode = widget.logsViewController.viewMode;
     NetworkTimeline? timeline;
+    var findings = const <RepeatedRequestFinding>[];
+    RepeatedRequestFinding? narrowedTo;
     if (viewMode == LogsViewMode.timeline) {
-      timeline = _timelineService.build(
+      final generation = widget.logsViewController.outputGeneration;
+      findings = _repeatedRequestsService.find(
         state.filtered,
         source: widget.logsData,
-        generation: widget.logsViewController.outputGeneration,
+        generation: generation,
+      );
+      if (_narrowedTo case final previous?) {
+        narrowedTo = _repeatedRequestsService.continuationOf(
+          previous,
+          findings,
+        );
+      }
+      timeline = _timelineService.build(
+        narrowedTo == null
+            ? state.filtered
+            : _repeatedRequestsService.logsOf(narrowedTo, state.filtered),
+        source: widget.logsData,
+        generation: generation,
       );
     }
     _timeline = timeline;
+    _findings = findings;
+    _narrowedTo = narrowedTo;
     var matches = state.searchMatches;
     if (timeline != null && matches != null) {
       matches = timeline.matchesInRowOrder(
@@ -212,6 +235,13 @@ class _MainLogsViewState extends State<MainLogsView> {
       return KeyEventResult.ignored;
     }
     return _controller.handleKeyEvent(node, event, _state, context);
+  }
+
+  void _narrowTo(RepeatedRequestFinding? finding) {
+    setState(() {
+      _narrowedTo = finding;
+      _refreshState();
+    });
   }
 
   void _toggleWebSocketLane() {
@@ -447,6 +477,16 @@ class _MainLogsViewState extends State<MainLogsView> {
           backgroundColor: background,
         ),
       ),
+      if (_findings.isNotEmpty)
+        SliverToBoxAdapter(
+          key: const ValueKey('timeline-frequent-calls'),
+          child: RepeatedRequestsSection(
+            findings: _findings,
+            selected: _narrowedTo,
+            onSelect: _narrowTo,
+            onShowAll: () => _narrowTo(null),
+          ),
+        ),
       if (timeline.requests.isEmpty)
         SliverToBoxAdapter(
           child: state.isFiltered && viewController.hasClearableFilters

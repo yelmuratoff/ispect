@@ -533,5 +533,9 @@
     "timelineEmptyHint": "HTTP 요청이 공통 시간 축의 막대로 여기에 표시됩니다.",
     "timelineLaneEvents": "{lane}, 이벤트: {count}",
     "timelineRowSemantics": "{method} {path}, {status}, 시작 {offset}, 소요 시간 {duration}",
-    "timelineIdleGaps": "축약된 유휴 시간: {gaps}"
+    "timelineIdleGaps": "축약된 유휴 시간: {gaps}",
+    "frequentCalls": "잦은 호출",
+    "frequentCallsCount": "호출: {duration} 이내 {count}회",
+    "frequentCallsScreen": "화면: {screen}",
+    "frequentCallsShowAll": "모든 요청 보기"
 }

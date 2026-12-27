@@ -1786,4 +1786,20 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String timelineIdleGaps(String gaps) {
     return '已折叠的空闲时间：$gaps';
   }
+
+  @override
+  String get frequentCalls => '频繁调用';
+
+  @override
+  String frequentCallsCount(int count, String duration) {
+    return '调用：$duration内 $count 次';
+  }
+
+  @override
+  String frequentCallsScreen(String screen) {
+    return '页面：$screen';
+  }
+
+  @override
+  String get frequentCallsShowAll => '显示所有请求';
 }

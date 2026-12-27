@@ -1848,4 +1848,20 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String timelineIdleGaps(String gaps) {
     return 'کاتی بێکاری کورتکراوە: $gaps';
   }
+
+  @override
+  String get frequentCalls => 'بانگکردنە زۆرەکان';
+
+  @override
+  String frequentCallsCount(int count, String duration) {
+    return 'بانگکردنەکان: $count لە ماوەی $duration';
+  }
+
+  @override
+  String frequentCallsScreen(String screen) {
+    return 'شاشە: $screen';
+  }
+
+  @override
+  String get frequentCallsShowAll => 'پیشاندانی هەموو داواکارییەکان';
 }

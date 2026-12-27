@@ -533,5 +533,9 @@
    "timelineEmptyHint": "HTTP-Anfragen erscheinen hier als Balken auf einer gemeinsamen Zeitachse.",
    "timelineLaneEvents": "{lane}, Ereignisse: {count}",
    "timelineRowSemantics": "{method} {path}, {status}, Beginn bei {offset}, Dauer {duration}",
-   "timelineIdleGaps": "Verkürzte Leerlaufzeiten: {gaps}"
+   "timelineIdleGaps": "Verkürzte Leerlaufzeiten: {gaps}",
+   "frequentCalls": "Häufige Aufrufe",
+   "frequentCallsCount": "Aufrufe: {count} innerhalb von {duration}",
+   "frequentCallsScreen": "Bildschirm: {screen}",
+   "frequentCallsShowAll": "Alle Anfragen anzeigen"
 }

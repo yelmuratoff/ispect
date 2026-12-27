@@ -533,5 +533,9 @@
    "timelineEmptyHint": "HTTP अनुरोध यहाँ एक साझा समय अक्ष पर पट्टियों के रूप में दिखते हैं।",
    "timelineLaneEvents": "{lane}, इवेंट: {count}",
    "timelineRowSemantics": "{method} {path}, {status}, {offset} पर शुरू, अवधि {duration}",
-   "timelineIdleGaps": "संक्षिप्त किया गया निष्क्रिय समय: {gaps}"
+   "timelineIdleGaps": "संक्षिप्त किया गया निष्क्रिय समय: {gaps}",
+   "frequentCalls": "बार-बार की कॉल",
+   "frequentCallsCount": "कॉल: {duration} के भीतर {count}",
+   "frequentCallsScreen": "स्क्रीन: {screen}",
+   "frequentCallsShowAll": "सभी अनुरोध दिखाएँ"
 }

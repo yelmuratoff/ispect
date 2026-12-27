@@ -3334,6 +3334,30 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Idle time collapsed: {gaps}'**
   String timelineIdleGaps(String gaps);
+
+  /// No description provided for @frequentCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequent calls'**
+  String get frequentCalls;
+
+  /// No description provided for @frequentCallsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls: {count} within {duration}'**
+  String frequentCallsCount(int count, String duration);
+
+  /// No description provided for @frequentCallsScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen: {screen}'**
+  String frequentCallsScreen(String screen);
+
+  /// No description provided for @frequentCallsShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all requests'**
+  String get frequentCallsShowAll;
 }
 
 class _ISpectGeneratedLocalizationDelegate

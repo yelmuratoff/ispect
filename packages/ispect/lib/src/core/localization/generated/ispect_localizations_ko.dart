@@ -1788,4 +1788,20 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String timelineIdleGaps(String gaps) {
     return '축약된 유휴 시간: $gaps';
   }
+
+  @override
+  String get frequentCalls => '잦은 호출';
+
+  @override
+  String frequentCallsCount(int count, String duration) {
+    return '호출: $duration 이내 $count회';
+  }
+
+  @override
+  String frequentCallsScreen(String screen) {
+    return '화면: $screen';
+  }
+
+  @override
+  String get frequentCallsShowAll => '모든 요청 보기';
 }

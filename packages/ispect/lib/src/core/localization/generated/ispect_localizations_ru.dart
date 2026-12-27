@@ -1866,4 +1866,20 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String timelineIdleGaps(String gaps) {
     return 'Свёрнутое время простоя: $gaps';
   }
+
+  @override
+  String get frequentCalls => 'Частые вызовы';
+
+  @override
+  String frequentCallsCount(int count, String duration) {
+    return 'Вызовов: $count за $duration';
+  }
+
+  @override
+  String frequentCallsScreen(String screen) {
+    return 'Экран: $screen';
+  }
+
+  @override
+  String get frequentCallsShowAll => 'Показать все запросы';
 }

@@ -1844,4 +1844,20 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String timelineIdleGaps(String gaps) {
     return 'دەمێ بێکاریێ یێ کورتکری: $gaps';
   }
+
+  @override
+  String get frequentCalls => 'بانگکرنێن زێدە';
+
+  @override
+  String frequentCallsCount(int count, String duration) {
+    return 'بانگکرن: $count د ناڤا $duration';
+  }
+
+  @override
+  String frequentCallsScreen(String screen) {
+    return 'شاشە: $screen';
+  }
+
+  @override
+  String get frequentCallsShowAll => 'هەمی داخوازییان نیشان بدە';
 }

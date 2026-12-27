@@ -5,6 +5,7 @@ import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controlle
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/network_timeline_view.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/repeated_requests_section.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/timeline_painters.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -234,6 +235,55 @@ void main() {
         matching: find.byIcon(Icons.error_outline_rounded),
       ),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('a frequent call narrows the timeline until going back', (
+    tester,
+  ) async {
+    for (var i = 0; i < 5; i++) {
+      logCall('${i + 1}', startMs: i * 500, path: 'users/${i + 1}');
+    }
+    logCall('orders', startMs: 2500);
+    await pumpScreen(tester, size: _desktop);
+    await showTimeline(tester);
+    final rows = find.byType(NetworkTimelineRow);
+    final details = find.textContaining(l10n.frequentCallsCount(5, '2.0s'));
+    expect(rows, findsNWidgets(6));
+
+    await tester.tap(find.textContaining('GET /users/{id}'));
+    await tester.pumpAndSettle();
+
+    expect(rows, findsNWidgets(5));
+    expect(details, findsOneWidget);
+
+    await tester.tap(find.text(l10n.frequentCallsShowAll));
+    await tester.pumpAndSettle();
+
+    expect(rows, findsNWidgets(6));
+    expect(find.text(l10n.frequentCallsShowAll), findsNothing);
+  });
+
+  testWidgets('more than three frequent calls start collapsed', (tester) async {
+    for (final (group, path) in ['a', 'b', 'c', 'd'].indexed) {
+      for (var i = 0; i < 5; i++) {
+        logCall('$path$i', startMs: group * 100 + i * 100, path: path);
+      }
+    }
+    await pumpScreen(tester, size: _desktop);
+    await showTimeline(tester);
+    final title = find.text('${l10n.frequentCalls} · 4');
+    expect(find.textContaining('GET /a'), findsNothing);
+
+    await tester.tap(title);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(RepeatedRequestsSection),
+        matching: find.byIcon(Icons.repeat_rounded),
+      ),
+      findsNWidgets(4),
     );
   });
 

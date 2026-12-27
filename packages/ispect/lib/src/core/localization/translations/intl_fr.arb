@@ -533,5 +533,9 @@
    "timelineEmptyHint": "Les requêtes HTTP apparaissent ici sous forme de barres sur un axe de temps commun.",
    "timelineLaneEvents": "{lane}, événements : {count}",
    "timelineRowSemantics": "{method} {path}, {status}, débute à {offset}, durée {duration}",
-   "timelineIdleGaps": "Temps d'inactivité réduit : {gaps}"
+   "timelineIdleGaps": "Temps d'inactivité réduit : {gaps}",
+   "frequentCalls": "Appels fréquents",
+   "frequentCallsCount": "Appels : {count} en {duration}",
+   "frequentCallsScreen": "Écran : {screen}",
+   "frequentCallsShowAll": "Afficher toutes les requêtes"
 }

@@ -561,5 +561,9 @@
     "timelineEmptyHint": "داخوازییێن HTTP ل ڤێرێ وەک شریت ل سەر تەوەرەکێ دەمی یێ هەڤپشک دیار دبن.",
     "timelineLaneEvents": "{lane}، ڕویدان: {count}",
     "timelineRowSemantics": "{method} {path}، {status}، ل {offset} دەستپێدکەت، ماوە {duration}",
-    "timelineIdleGaps": "دەمێ بێکاریێ یێ کورتکری: {gaps}"
+    "timelineIdleGaps": "دەمێ بێکاریێ یێ کورتکری: {gaps}",
+    "frequentCalls": "بانگکرنێن زێدە",
+    "frequentCallsCount": "بانگکرن: {count} د ناڤا {duration}",
+    "frequentCallsScreen": "شاشە: {screen}",
+    "frequentCallsShowAll": "هەمی داخوازییان نیشان بدە"
 }

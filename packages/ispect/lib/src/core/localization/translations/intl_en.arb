@@ -860,5 +860,26 @@
             "type": "String"
          }
       }
-   }
+   },
+   "frequentCalls": "Frequent calls",
+   "frequentCallsCount": "Calls: {count} within {duration}",
+   "@frequentCallsCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         },
+         "duration": {
+            "type": "String"
+         }
+      }
+   },
+   "frequentCallsScreen": "Screen: {screen}",
+   "@frequentCallsScreen": {
+      "placeholders": {
+         "screen": {
+            "type": "String"
+         }
+      }
+   },
+   "frequentCallsShowAll": "Show all requests"
 }

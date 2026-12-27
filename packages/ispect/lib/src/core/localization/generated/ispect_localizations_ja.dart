@@ -1788,4 +1788,20 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String timelineIdleGaps(String gaps) {
     return '省略した待機時間: $gaps';
   }
+
+  @override
+  String get frequentCalls => '頻繁な呼び出し';
+
+  @override
+  String frequentCallsCount(int count, String duration) {
+    return '呼び出し: $duration以内に$count回';
+  }
+
+  @override
+  String frequentCallsScreen(String screen) {
+    return '画面: $screen';
+  }
+
+  @override
+  String get frequentCallsShowAll => 'すべてのリクエストを表示';
 }

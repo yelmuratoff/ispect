@@ -533,5 +533,9 @@
     "timelineEmptyHint": "HTTP сұраулары мұнда ортақ уақыт осіндегі жолақтар түрінде көрсетіледі.",
     "timelineLaneEvents": "{lane}, оқиғалар: {count}",
     "timelineRowSemantics": "{method} {path}, {status}, басталуы {offset}, ұзақтығы {duration}",
-    "timelineIdleGaps": "Жиырылған бос уақыт: {gaps}"
+    "timelineIdleGaps": "Жиырылған бос уақыт: {gaps}",
+    "frequentCalls": "Жиі шақырулар",
+    "frequentCallsCount": "Шақырулар: {duration} ішінде {count}",
+    "frequentCallsScreen": "Экран: {screen}",
+    "frequentCallsShowAll": "Барлық сұрауларды көрсету"
 }

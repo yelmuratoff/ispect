@@ -1841,4 +1841,20 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   String timelineIdleGaps(String gaps) {
     return 'Idle time collapsed: $gaps';
   }
+
+  @override
+  String get frequentCalls => 'Frequent calls';
+
+  @override
+  String frequentCallsCount(int count, String duration) {
+    return 'Calls: $count within $duration';
+  }
+
+  @override
+  String frequentCallsScreen(String screen) {
+    return 'Screen: $screen';
+  }
+
+  @override
+  String get frequentCallsShowAll => 'Show all requests';
 }

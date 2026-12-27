@@ -351,19 +351,25 @@ class NetworkTimelineService {
     );
   }
 
-  static _Draft _draftOf(NetworkTransaction transaction, DateTime newest) {
+  /// When [transaction] was sent, also when only its result was logged.
+  static DateTime startOf(NetworkTransaction transaction) {
     final request = transaction.request;
-    final isPending = transaction.isPending;
-    final reported = isPending ? null : transaction.duration;
-    final duration = reported == null || !reported.isNegative
-        ? reported
-        : Duration.zero;
     final onlyResult =
         identical(request, transaction.response) ||
         identical(request, transaction.error);
-    final start = onlyResult
-        ? request.time.subtract(duration ?? Duration.zero)
-        : request.time;
+    if (!onlyResult) return request.time;
+    return request.time.subtract(_durationOf(transaction) ?? Duration.zero);
+  }
+
+  static Duration? _durationOf(NetworkTransaction transaction) {
+    final reported = transaction.isPending ? null : transaction.duration;
+    return reported == null || !reported.isNegative ? reported : Duration.zero;
+  }
+
+  static _Draft _draftOf(NetworkTransaction transaction, DateTime newest) {
+    final isPending = transaction.isPending;
+    final duration = _durationOf(transaction);
+    final start = startOf(transaction);
     var elapsed = isPending
         ? newest.difference(start)
         : duration ?? Duration.zero;

@@ -533,5 +533,9 @@
    "timelineEmptyHint": "تظهر طلبات HTTP هنا كأشرطة على محور زمني مشترك.",
    "timelineLaneEvents": "{lane}، الأحداث: {count}",
    "timelineRowSemantics": "{method} {path}، {status}، يبدأ عند {offset}، المدة {duration}",
-   "timelineIdleGaps": "أوقات الخمول المطوية: {gaps}"
+   "timelineIdleGaps": "أوقات الخمول المطوية: {gaps}",
+   "frequentCalls": "استدعاءات متكررة",
+   "frequentCallsCount": "الاستدعاءات: {count} خلال {duration}",
+   "frequentCallsScreen": "الشاشة: {screen}",
+   "frequentCallsShowAll": "عرض كل الطلبات"
 }

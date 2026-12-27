@@ -533,5 +533,9 @@
    "timelineEmptyHint": "HTTPリクエストは、共通の時間軸上のバーとしてここに表示されます。",
    "timelineLaneEvents": "{lane}、イベント: {count}",
    "timelineRowSemantics": "{method} {path}、{status}、開始 {offset}、所要時間 {duration}",
-   "timelineIdleGaps": "省略した待機時間: {gaps}"
+   "timelineIdleGaps": "省略した待機時間: {gaps}",
+   "frequentCalls": "頻繁な呼び出し",
+   "frequentCallsCount": "呼び出し: {duration}以内に{count}回",
+   "frequentCallsScreen": "画面: {screen}",
+   "frequentCallsShowAll": "すべてのリクエストを表示"
 }
