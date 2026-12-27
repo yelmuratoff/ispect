@@ -171,7 +171,7 @@ final class ErrorSummaryService {
           key,
           operation,
           title,
-        ].join('|').replaceAll(_idPattern, '#'),
+        ].join('|').replaceAll(NetworkPathPattern.idToken, '#'),
         title: title,
         location: failure == null || operation.isEmpty ? null : operation,
       );
@@ -206,24 +206,6 @@ final class ErrorSummaryService {
         _ => null,
       };
 
-  static final _idPattern = RegExp(
-    r'(?<![\w-])(?:'
-    '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
-    '|0x[0-9a-f]+'
-    r'|(?=[a-f]*\d)[0-9a-f]{8,}'
-    r'|(?=(?:[a-z_-]*\d){3})[a-z0-9_-]{16,}'
-    r')(?![\w-])'
-    r'|\d+',
-    caseSensitive: false,
-  );
-
-  static final _prefixedIdPattern = RegExp(r'^[A-Za-z]+[-_]\d[\d-]*$');
-
-  bool _isIdSegment(String segment) {
-    final match = _idPattern.matchAsPrefix(segment);
-    return match?.end == segment.length || _prefixedIdPattern.hasMatch(segment);
-  }
-
   ({String host, String path}) _splitUrl(String url) {
     final bare = url.split(RegExp('[?#]')).first;
     final schemeEnd = bare.indexOf('://');
@@ -231,13 +213,7 @@ final class ErrorSummaryService {
     final pathStart = schemeEnd < 0 ? 0 : rest.indexOf('/');
     final host = pathStart < 0 ? rest : rest.substring(0, pathStart);
     final path = pathStart < 0 ? '/' : rest.substring(pathStart);
-    return (
-      host: host,
-      path: [
-        for (final segment in path.split('/'))
-          if (_isIdSegment(segment)) '{id}' else segment,
-      ].join('/'),
-    );
+    return (host: host, path: NetworkPathPattern.normalize(path));
   }
 
   static final _typeEnd = RegExp(r'[:(\n]| \[');
@@ -247,7 +223,7 @@ final class ErrorSummaryService {
       .split(_typeEnd)
       .first
       .trim()
-      .replaceAll(_idPattern, '#');
+      .replaceAll(NetworkPathPattern.idToken, '#');
 
   static final _frameNumber = RegExp(r'^#\d+\s+');
   static final _webFrame = RegExp(r'\s\d+:\d+(?:\s|$)|:\d+:\d+\)?$');
