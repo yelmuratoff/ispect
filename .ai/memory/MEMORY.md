@@ -1,4 +1,5 @@
 <!-- exuno sync builds this file from each note's frontmatter. Edit the notes, not this file. -->
+- [project-8-0-scope](project_8_0_scope.md) — Decided 2026-12-27 to ship the whole development plan (M1-M6) as stable 8.0.0 and stop supporting 7.x after it
 - [project_agentsync_source_of_truth](project_agentsync_source_of_truth.md) — Edit .ai/src/ not CLAUDE.md/.claude/* — generated agent files are gitignored and regress on agentsync sync
 - [project_audit_fences](project_audit_fences.md) — Deliberate designs in ISpect that look like defects (do not re-propose them) plus how to benchmark reliably on this laptop
 - [project-changelog-propagation](project_changelog_propagation.md) — Before adding a changelog entry, check whether VERSION is already released; package changelogs are byte copies of root, propagate with --full-copy

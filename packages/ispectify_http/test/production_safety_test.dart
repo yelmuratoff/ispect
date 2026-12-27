@@ -13,7 +13,34 @@ final class _CountingRedactor extends RedactionService {
   }
 }
 
+final class _PassThroughClient extends http.BaseClient {
+  final response = http.StreamedResponse(const Stream.empty(), 200);
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async =>
+      response;
+}
+
 void main() {
+  test(
+    'omitted flag leaves the rules client transparent',
+    () async {
+      final rules = ISpectNetworkRules();
+      final inner = _PassThroughClient();
+      final client = ISpectHttpRulesClient(inner, rules: rules);
+      rules.put(const NetworkRule.offline());
+      final request = http.Request('GET', Uri.parse('https://example.com'));
+
+      expect(await client.send(request), same(inner.response));
+      expect(request.finalized, isFalse);
+      expect(rules.rules, isEmpty);
+      expect(rules.clients, isEmpty);
+    },
+    skip: kISpectEnabled
+        ? 'This regression test must run without ISPECT_ENABLED.'
+        : false,
+  );
+
   test(
     'omitted flag bypasses capture, filters, and redaction',
     () async {
