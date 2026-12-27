@@ -523,5 +523,15 @@
    "pausedRequestMethodError": "空白のないメソッドを入力してください",
    "mockedByIspect": "ISpectがモック",
    "failedByIspect": "ISpectが失敗させました",
-   "delayedByIspect": "ISpectが遅延させました"
+   "delayedByIspect": "ISpectが遅延させました",
+   "timelineShow": "タイムラインを表示",
+   "timelineShowList": "一覧を表示",
+   "timelineWebSocket": "WebSocket",
+   "timelineDatabase": "データベース",
+   "timelineSuccess": "成功",
+   "timelineEmpty": "表示するリクエストはありません",
+   "timelineEmptyHint": "HTTPリクエストは、共通の時間軸上のバーとしてここに表示されます。",
+   "timelineLaneEvents": "{lane}、イベント: {count}",
+   "timelineRowSemantics": "{method} {path}、{status}、開始 {offset}、所要時間 {duration}",
+   "timelineIdleGaps": "省略した待機時間: {gaps}"
 }

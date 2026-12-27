@@ -1746,4 +1746,46 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get delayedByIspect => 'ISpect가 지연시킴';
+
+  @override
+  String get timelineShow => '타임라인 보기';
+
+  @override
+  String get timelineShowList => '목록 보기';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => '데이터베이스';
+
+  @override
+  String get timelineSuccess => '성공';
+
+  @override
+  String get timelineEmpty => '표시할 요청이 없습니다';
+
+  @override
+  String get timelineEmptyHint => 'HTTP 요청이 공통 시간 축의 막대로 여기에 표시됩니다.';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane, 이벤트: $count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path, $status, 시작 $offset, 소요 시간 $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return '축약된 유휴 시간: $gaps';
+  }
 }

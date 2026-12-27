@@ -814,5 +814,51 @@
    "pausedRequestMethodError": "Enter a method without spaces",
    "mockedByIspect": "Mocked by ISpect",
    "failedByIspect": "Failed by ISpect",
-   "delayedByIspect": "Delayed by ISpect"
+   "delayedByIspect": "Delayed by ISpect",
+   "timelineShow": "Show timeline",
+   "timelineShowList": "Show list",
+   "timelineWebSocket": "WebSocket",
+   "timelineDatabase": "Database",
+   "timelineSuccess": "Success",
+   "timelineEmpty": "No requests to show",
+   "timelineEmptyHint": "HTTP requests appear here as bars on a shared time axis.",
+   "timelineLaneEvents": "{lane}, events: {count}",
+   "@timelineLaneEvents": {
+      "placeholders": {
+         "lane": {
+            "type": "String"
+         },
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "timelineRowSemantics": "{method} {path}, {status}, starts at {offset}, duration {duration}",
+   "@timelineRowSemantics": {
+      "placeholders": {
+         "method": {
+            "type": "String"
+         },
+         "path": {
+            "type": "String"
+         },
+         "status": {
+            "type": "String"
+         },
+         "offset": {
+            "type": "String"
+         },
+         "duration": {
+            "type": "String"
+         }
+      }
+   },
+   "timelineIdleGaps": "Idle time collapsed: {gaps}",
+   "@timelineIdleGaps": {
+      "placeholders": {
+         "gaps": {
+            "type": "String"
+         }
+      }
+   }
 }

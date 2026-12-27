@@ -1820,4 +1820,47 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
 
   @override
   String get delayedByIspect => 'Atrasado pelo ISpect';
+
+  @override
+  String get timelineShow => 'Mostrar linha do tempo';
+
+  @override
+  String get timelineShowList => 'Mostrar lista';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => 'Banco de dados';
+
+  @override
+  String get timelineSuccess => 'Sucesso';
+
+  @override
+  String get timelineEmpty => 'Nenhuma requisição para mostrar';
+
+  @override
+  String get timelineEmptyHint =>
+      'As requisições HTTP aparecem aqui como barras em um eixo de tempo comum.';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane, eventos: $count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path, $status, começa em $offset, duração $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return 'Tempo ocioso recolhido: $gaps';
+  }
 }

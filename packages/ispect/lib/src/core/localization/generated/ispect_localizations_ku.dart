@@ -1801,4 +1801,47 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
 
   @override
   String get delayedByIspect => 'ISpect دواخست';
+
+  @override
+  String get timelineShow => 'هێڵا دەمی نیشان بدە';
+
+  @override
+  String get timelineShowList => 'لیستێ نیشان بدە';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => 'بنکەدراو';
+
+  @override
+  String get timelineSuccess => 'سەرکەفتی';
+
+  @override
+  String get timelineEmpty => 'چ داخوازی نینن بۆ نیشاندانێ';
+
+  @override
+  String get timelineEmptyHint =>
+      'داخوازییێن HTTP ل ڤێرێ وەک شریت ل سەر تەوەرەکێ دەمی یێ هەڤپشک دیار دبن.';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane، ڕویدان: $count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path، $status، ل $offset دەستپێدکەت، ماوە $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return 'دەمێ بێکاریێ یێ کورتکری: $gaps';
+  }
 }

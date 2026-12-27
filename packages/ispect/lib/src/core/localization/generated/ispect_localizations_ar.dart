@@ -1805,4 +1805,47 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get delayedByIspect => 'أخّره ISpect';
+
+  @override
+  String get timelineShow => 'عرض المخطط الزمني';
+
+  @override
+  String get timelineShowList => 'عرض القائمة';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => 'قاعدة البيانات';
+
+  @override
+  String get timelineSuccess => 'نجاح';
+
+  @override
+  String get timelineEmpty => 'لا توجد طلبات لعرضها';
+
+  @override
+  String get timelineEmptyHint =>
+      'تظهر طلبات HTTP هنا كأشرطة على محور زمني مشترك.';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane، الأحداث: $count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path، $status، يبدأ عند $offset، المدة $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return 'أوقات الخمول المطوية: $gaps';
+  }
 }

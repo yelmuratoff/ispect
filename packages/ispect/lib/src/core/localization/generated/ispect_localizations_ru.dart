@@ -1823,4 +1823,47 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
 
   @override
   String get delayedByIspect => 'Задержано ISpect';
+
+  @override
+  String get timelineShow => 'Показать временную шкалу';
+
+  @override
+  String get timelineShowList => 'Показать список';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => 'База данных';
+
+  @override
+  String get timelineSuccess => 'Успешно';
+
+  @override
+  String get timelineEmpty => 'Нет запросов для показа';
+
+  @override
+  String get timelineEmptyHint =>
+      'HTTP-запросы отображаются здесь полосами на общей оси времени.';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane, событий: $count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path, $status, начало на $offset, длительность $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return 'Свёрнутое время простоя: $gaps';
+  }
 }

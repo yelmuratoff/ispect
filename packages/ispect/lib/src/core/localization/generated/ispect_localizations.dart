@@ -3268,6 +3268,72 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Delayed by ISpect'**
   String get delayedByIspect;
+
+  /// No description provided for @timelineShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show timeline'**
+  String get timelineShow;
+
+  /// No description provided for @timelineShowList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show list'**
+  String get timelineShowList;
+
+  /// No description provided for @timelineWebSocket.
+  ///
+  /// In en, this message translates to:
+  /// **'WebSocket'**
+  String get timelineWebSocket;
+
+  /// No description provided for @timelineDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Database'**
+  String get timelineDatabase;
+
+  /// No description provided for @timelineSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Success'**
+  String get timelineSuccess;
+
+  /// No description provided for @timelineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests to show'**
+  String get timelineEmpty;
+
+  /// No description provided for @timelineEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP requests appear here as bars on a shared time axis.'**
+  String get timelineEmptyHint;
+
+  /// No description provided for @timelineLaneEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'{lane}, events: {count}'**
+  String timelineLaneEvents(String lane, int count);
+
+  /// No description provided for @timelineRowSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{method} {path}, {status}, starts at {offset}, duration {duration}'**
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  );
+
+  /// No description provided for @timelineIdleGaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle time collapsed: {gaps}'**
+  String timelineIdleGaps(String gaps);
 }
 
 class _ISpectGeneratedLocalizationDelegate

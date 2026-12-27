@@ -1805,4 +1805,47 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
 
   @override
   String get delayedByIspect => 'ISpect دوایخست';
+
+  @override
+  String get timelineShow => 'پیشاندانی هێڵی کات';
+
+  @override
+  String get timelineShowList => 'پیشاندانی لیست';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => 'بنکەدراوە';
+
+  @override
+  String get timelineSuccess => 'سەرکەوتوو';
+
+  @override
+  String get timelineEmpty => 'هیچ داواکارییەک نییە بۆ پیشاندان';
+
+  @override
+  String get timelineEmptyHint =>
+      'داواکارییەکانی HTTP لێرە وەک شریت لەسەر یەک تەوەری کات دەردەکەون.';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane، ڕووداوەکان: $count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path، $status، دەستپێدەکات لە $offset، ماوە $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return 'کاتی بێکاری کورتکراوە: $gaps';
+  }
 }

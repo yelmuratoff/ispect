@@ -1744,4 +1744,46 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get delayedByIspect => '由 ISpect 延迟';
+
+  @override
+  String get timelineShow => '显示时间线';
+
+  @override
+  String get timelineShowList => '显示列表';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => '数据库';
+
+  @override
+  String get timelineSuccess => '成功';
+
+  @override
+  String get timelineEmpty => '没有可显示的请求';
+
+  @override
+  String get timelineEmptyHint => 'HTTP 请求将以条形显示在此处的同一时间轴上。';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane，事件：$count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path，$status，开始于 $offset，耗时 $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return '已折叠的空闲时间：$gaps';
+  }
 }

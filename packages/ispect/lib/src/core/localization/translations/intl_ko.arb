@@ -523,5 +523,15 @@
     "pausedRequestMethodError": "공백 없는 메서드를 입력하세요",
     "mockedByIspect": "ISpect가 모의 응답함",
     "failedByIspect": "ISpect가 실패시킴",
-    "delayedByIspect": "ISpect가 지연시킴"
+    "delayedByIspect": "ISpect가 지연시킴",
+    "timelineShow": "타임라인 보기",
+    "timelineShowList": "목록 보기",
+    "timelineWebSocket": "WebSocket",
+    "timelineDatabase": "데이터베이스",
+    "timelineSuccess": "성공",
+    "timelineEmpty": "표시할 요청이 없습니다",
+    "timelineEmptyHint": "HTTP 요청이 공통 시간 축의 막대로 여기에 표시됩니다.",
+    "timelineLaneEvents": "{lane}, 이벤트: {count}",
+    "timelineRowSemantics": "{method} {path}, {status}, 시작 {offset}, 소요 시간 {duration}",
+    "timelineIdleGaps": "축약된 유휴 시간: {gaps}"
 }

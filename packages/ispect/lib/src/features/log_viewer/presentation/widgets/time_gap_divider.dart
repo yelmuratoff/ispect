@@ -13,7 +13,8 @@ class TimeGapDivider extends StatelessWidget {
 
   final Duration gap;
 
-  static String _labelOf(Duration gap, ISpectGeneratedLocalization l10n) {
+  /// The words for [gap], in its two largest units.
+  static String labelOf(Duration gap, ISpectGeneratedLocalization l10n) {
     final hours = gap.inHours % Duration.hoursPerDay;
     final minutes = gap.inMinutes % Duration.minutesPerHour;
     final seconds = gap.inSeconds % Duration.secondsPerMinute;
@@ -54,7 +55,7 @@ class TimeGapDivider extends StatelessWidget {
                 ),
               ),
               child: Text(
-                _labelOf(gap, context.ispectL10n),
+                labelOf(gap, context.ispectL10n),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: context.appTheme.textColor.withValues(alpha: 0.7),

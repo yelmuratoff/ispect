@@ -551,5 +551,15 @@
    "pausedRequestMethodError": "میتۆد بەبێ بۆشایی بنووسە",
    "mockedByIspect": "وەڵامی ساختە لەلایەن ISpect",
    "failedByIspect": "ISpect شکستی پێهێنا",
-   "delayedByIspect": "ISpect دوایخست"
+   "delayedByIspect": "ISpect دوایخست",
+   "timelineShow": "پیشاندانی هێڵی کات",
+   "timelineShowList": "پیشاندانی لیست",
+   "timelineWebSocket": "WebSocket",
+   "timelineDatabase": "بنکەدراوە",
+   "timelineSuccess": "سەرکەوتوو",
+   "timelineEmpty": "هیچ داواکارییەک نییە بۆ پیشاندان",
+   "timelineEmptyHint": "داواکارییەکانی HTTP لێرە وەک شریت لەسەر یەک تەوەری کات دەردەکەون.",
+   "timelineLaneEvents": "{lane}، ڕووداوەکان: {count}",
+   "timelineRowSemantics": "{method} {path}، {status}، دەستپێدەکات لە {offset}، ماوە {duration}",
+   "timelineIdleGaps": "کاتی بێکاری کورتکراوە: {gaps}"
 }

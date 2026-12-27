@@ -142,6 +142,18 @@ class _ISpectAppBarState extends State<ISpectAppBar> {
             context.ispectThemeBackground ??
             context.appTheme.scaffoldBackgroundColor,
         actions: [
+          if (widget.controller.viewMode == LogsViewMode.list)
+            ISpectAppBarIconButton(
+              icon: Icons.view_timeline_rounded,
+              tooltip: context.ispectL10n.timelineShow,
+              onPressed: widget.controller.toggleViewMode,
+            )
+          else
+            ISpectAppBarIconButton(
+              icon: Icons.view_list_rounded,
+              tooltip: context.ispectL10n.timelineShowList,
+              onPressed: widget.controller.toggleViewMode,
+            ),
           if (widget.onShareTap != null)
             ISpectAppBarIconButton(
               icon: Icons.share_rounded,

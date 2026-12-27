@@ -523,5 +523,15 @@
    "pausedRequestMethodError": "Gib eine Methode ohne Leerzeichen ein",
    "mockedByIspect": "Von ISpect simuliert",
    "failedByIspect": "Von ISpect abgebrochen",
-   "delayedByIspect": "Von ISpect verzögert"
+   "delayedByIspect": "Von ISpect verzögert",
+   "timelineShow": "Zeitachse anzeigen",
+   "timelineShowList": "Liste anzeigen",
+   "timelineWebSocket": "WebSocket",
+   "timelineDatabase": "Datenbank",
+   "timelineSuccess": "Erfolgreich",
+   "timelineEmpty": "Keine Anfragen vorhanden",
+   "timelineEmptyHint": "HTTP-Anfragen erscheinen hier als Balken auf einer gemeinsamen Zeitachse.",
+   "timelineLaneEvents": "{lane}, Ereignisse: {count}",
+   "timelineRowSemantics": "{method} {path}, {status}, Beginn bei {offset}, Dauer {duration}",
+   "timelineIdleGaps": "Verkürzte Leerlaufzeiten: {gaps}"
 }

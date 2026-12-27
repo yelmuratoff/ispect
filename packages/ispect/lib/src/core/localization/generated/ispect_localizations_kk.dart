@@ -1812,4 +1812,47 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
 
   @override
   String get delayedByIspect => 'ISpect кідіртті';
+
+  @override
+  String get timelineShow => 'Уақыт шкаласын көрсету';
+
+  @override
+  String get timelineShowList => 'Тізімді көрсету';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => 'Дерекқор';
+
+  @override
+  String get timelineSuccess => 'Сәтті';
+
+  @override
+  String get timelineEmpty => 'Көрсететін сұраулар жоқ';
+
+  @override
+  String get timelineEmptyHint =>
+      'HTTP сұраулары мұнда ортақ уақыт осіндегі жолақтар түрінде көрсетіледі.';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane, оқиғалар: $count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path, $status, басталуы $offset, ұзақтығы $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return 'Жиырылған бос уақыт: $gaps';
+  }
 }

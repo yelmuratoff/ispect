@@ -1836,4 +1836,47 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
 
   @override
   String get delayedByIspect => 'Von ISpect verzögert';
+
+  @override
+  String get timelineShow => 'Zeitachse anzeigen';
+
+  @override
+  String get timelineShowList => 'Liste anzeigen';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => 'Datenbank';
+
+  @override
+  String get timelineSuccess => 'Erfolgreich';
+
+  @override
+  String get timelineEmpty => 'Keine Anfragen vorhanden';
+
+  @override
+  String get timelineEmptyHint =>
+      'HTTP-Anfragen erscheinen hier als Balken auf einer gemeinsamen Zeitachse.';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane, Ereignisse: $count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path, $status, Beginn bei $offset, Dauer $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return 'Verkürzte Leerlaufzeiten: $gaps';
+  }
 }

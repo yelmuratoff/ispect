@@ -551,5 +551,15 @@
     "pausedRequestMethodError": "میتۆدەکێ بێ ڤالاهی بنڤیسە",
     "mockedByIspect": "بەرسڤا ساختە ژ ISpect",
     "failedByIspect": "ISpect سەرنەئێخست",
-    "delayedByIspect": "ISpect دواخست"
+    "delayedByIspect": "ISpect دواخست",
+    "timelineShow": "هێڵا دەمی نیشان بدە",
+    "timelineShowList": "لیستێ نیشان بدە",
+    "timelineWebSocket": "WebSocket",
+    "timelineDatabase": "بنکەدراو",
+    "timelineSuccess": "سەرکەفتی",
+    "timelineEmpty": "چ داخوازی نینن بۆ نیشاندانێ",
+    "timelineEmptyHint": "داخوازییێن HTTP ل ڤێرێ وەک شریت ل سەر تەوەرەکێ دەمی یێ هەڤپشک دیار دبن.",
+    "timelineLaneEvents": "{lane}، ڕویدان: {count}",
+    "timelineRowSemantics": "{method} {path}، {status}، ل {offset} دەستپێدکەت، ماوە {duration}",
+    "timelineIdleGaps": "دەمێ بێکاریێ یێ کورتکری: {gaps}"
 }

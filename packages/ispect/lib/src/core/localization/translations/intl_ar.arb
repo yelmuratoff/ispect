@@ -523,5 +523,15 @@
    "pausedRequestMethodError": "أدخل طريقة دون مسافات",
    "mockedByIspect": "استجابة وهمية من ISpect",
    "failedByIspect": "أفشله ISpect",
-   "delayedByIspect": "أخّره ISpect"
+   "delayedByIspect": "أخّره ISpect",
+   "timelineShow": "عرض المخطط الزمني",
+   "timelineShowList": "عرض القائمة",
+   "timelineWebSocket": "WebSocket",
+   "timelineDatabase": "قاعدة البيانات",
+   "timelineSuccess": "نجاح",
+   "timelineEmpty": "لا توجد طلبات لعرضها",
+   "timelineEmptyHint": "تظهر طلبات HTTP هنا كأشرطة على محور زمني مشترك.",
+   "timelineLaneEvents": "{lane}، الأحداث: {count}",
+   "timelineRowSemantics": "{method} {path}، {status}، يبدأ عند {offset}، المدة {duration}",
+   "timelineIdleGaps": "أوقات الخمول المطوية: {gaps}"
 }

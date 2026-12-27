@@ -523,5 +523,15 @@
    "pausedRequestMethodError": "बिना रिक्त स्थान वाली विधि दर्ज करें",
    "mockedByIspect": "ISpect ने नकली जवाब दिया",
    "failedByIspect": "ISpect ने विफल किया",
-   "delayedByIspect": "ISpect ने देरी की"
+   "delayedByIspect": "ISpect ने देरी की",
+   "timelineShow": "टाइमलाइन दिखाएँ",
+   "timelineShowList": "सूची दिखाएँ",
+   "timelineWebSocket": "WebSocket",
+   "timelineDatabase": "डेटाबेस",
+   "timelineSuccess": "सफल",
+   "timelineEmpty": "दिखाने के लिए कोई अनुरोध नहीं",
+   "timelineEmptyHint": "HTTP अनुरोध यहाँ एक साझा समय अक्ष पर पट्टियों के रूप में दिखते हैं।",
+   "timelineLaneEvents": "{lane}, इवेंट: {count}",
+   "timelineRowSemantics": "{method} {path}, {status}, {offset} पर शुरू, अवधि {duration}",
+   "timelineIdleGaps": "संक्षिप्त किया गया निष्क्रिय समय: {gaps}"
 }

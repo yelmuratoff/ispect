@@ -523,5 +523,15 @@
    "pausedRequestMethodError": "Introduce un método sin espacios",
    "mockedByIspect": "Simulado por ISpect",
    "failedByIspect": "Fallo provocado por ISpect",
-   "delayedByIspect": "Retrasado por ISpect"
+   "delayedByIspect": "Retrasado por ISpect",
+   "timelineShow": "Ver cronología",
+   "timelineShowList": "Ver lista",
+   "timelineWebSocket": "WebSocket",
+   "timelineDatabase": "Base de datos",
+   "timelineSuccess": "Correcto",
+   "timelineEmpty": "No hay solicitudes que mostrar",
+   "timelineEmptyHint": "Las solicitudes HTTP aparecen aquí como barras sobre un eje de tiempo común.",
+   "timelineLaneEvents": "{lane}, eventos: {count}",
+   "timelineRowSemantics": "{method} {path}, {status}, comienza en {offset}, duración {duration}",
+   "timelineIdleGaps": "Tiempo inactivo contraído: {gaps}"
 }

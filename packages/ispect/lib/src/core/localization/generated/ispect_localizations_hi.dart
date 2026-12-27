@@ -1805,4 +1805,47 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
 
   @override
   String get delayedByIspect => 'ISpect ने देरी की';
+
+  @override
+  String get timelineShow => 'टाइमलाइन दिखाएँ';
+
+  @override
+  String get timelineShowList => 'सूची दिखाएँ';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => 'डेटाबेस';
+
+  @override
+  String get timelineSuccess => 'सफल';
+
+  @override
+  String get timelineEmpty => 'दिखाने के लिए कोई अनुरोध नहीं';
+
+  @override
+  String get timelineEmptyHint =>
+      'HTTP अनुरोध यहाँ एक साझा समय अक्ष पर पट्टियों के रूप में दिखते हैं।';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane, इवेंट: $count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path, $status, $offset पर शुरू, अवधि $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return 'संक्षिप्त किया गया निष्क्रिय समय: $gaps';
+  }
 }

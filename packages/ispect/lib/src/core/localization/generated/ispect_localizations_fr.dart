@@ -1834,4 +1834,47 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
 
   @override
   String get delayedByIspect => 'Retardé par ISpect';
+
+  @override
+  String get timelineShow => 'Afficher la chronologie';
+
+  @override
+  String get timelineShowList => 'Afficher la liste';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => 'Base de données';
+
+  @override
+  String get timelineSuccess => 'Réussite';
+
+  @override
+  String get timelineEmpty => 'Aucune requête à afficher';
+
+  @override
+  String get timelineEmptyHint =>
+      'Les requêtes HTTP apparaissent ici sous forme de barres sur un axe de temps commun.';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane, événements : $count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path, $status, débute à $offset, durée $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return 'Temps d\'inactivité réduit : $gaps';
+  }
 }

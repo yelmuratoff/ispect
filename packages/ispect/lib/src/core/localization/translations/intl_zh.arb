@@ -523,5 +523,15 @@
     "pausedRequestMethodError": "请输入不含空格的方法",
     "mockedByIspect": "由 ISpect 模拟",
     "failedByIspect": "由 ISpect 使其失败",
-    "delayedByIspect": "由 ISpect 延迟"
+    "delayedByIspect": "由 ISpect 延迟",
+    "timelineShow": "显示时间线",
+    "timelineShowList": "显示列表",
+    "timelineWebSocket": "WebSocket",
+    "timelineDatabase": "数据库",
+    "timelineSuccess": "成功",
+    "timelineEmpty": "没有可显示的请求",
+    "timelineEmptyHint": "HTTP 请求将以条形显示在此处的同一时间轴上。",
+    "timelineLaneEvents": "{lane}，事件：{count}",
+    "timelineRowSemantics": "{method} {path}，{status}，开始于 {offset}，耗时 {duration}",
+    "timelineIdleGaps": "已折叠的空闲时间：{gaps}"
 }

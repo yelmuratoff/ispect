@@ -1746,4 +1746,46 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
 
   @override
   String get delayedByIspect => 'ISpectが遅延させました';
+
+  @override
+  String get timelineShow => 'タイムラインを表示';
+
+  @override
+  String get timelineShowList => '一覧を表示';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => 'データベース';
+
+  @override
+  String get timelineSuccess => '成功';
+
+  @override
+  String get timelineEmpty => '表示するリクエストはありません';
+
+  @override
+  String get timelineEmptyHint => 'HTTPリクエストは、共通の時間軸上のバーとしてここに表示されます。';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane、イベント: $count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path、$status、開始 $offset、所要時間 $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return '省略した待機時間: $gaps';
+  }
 }
