@@ -438,6 +438,7 @@
    "exportFormatTextHint": "Texto plano para leer y para chats",
    "exportFormatMarkdownHint": "Con formato para issues y pull requests",
    "exportFormatCsvHint": "Tabla para hojas de cálculo",
+   "exportFormatHarHint": "Solo solicitudes HTTP, para las DevTools del navegador y Postman",
    "noLogsYet": "Aún no hay registros",
    "noLogsYetHint": "Los registros aparecen aquí mientras la app se ejecuta",
    "noMatchingLogs": "No hay registros que coincidan",

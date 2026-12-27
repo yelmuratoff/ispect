@@ -1512,6 +1512,10 @@ class ISpectGeneratedLocalizationEs extends ISpectGeneratedLocalization {
   String get exportFormatCsvHint => 'Tabla para hojas de cálculo';
 
   @override
+  String get exportFormatHarHint =>
+      'Solo solicitudes HTTP, para las DevTools del navegador y Postman';
+
+  @override
   String get noLogsYet => 'Aún no hay registros';
 
   @override

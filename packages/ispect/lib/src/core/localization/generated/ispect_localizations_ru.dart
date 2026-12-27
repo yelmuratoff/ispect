@@ -1513,6 +1513,10 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get exportFormatCsvHint => 'Таблица для табличных редакторов';
 
   @override
+  String get exportFormatHarHint =>
+      'Только HTTP-запросы, для DevTools браузера и Postman';
+
+  @override
   String get noLogsYet => 'Логов пока нет';
 
   @override

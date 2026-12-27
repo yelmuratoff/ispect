@@ -438,6 +438,7 @@
     "exportFormatTextHint": "纯文本，便于阅读和聊天",
     "exportFormatMarkdownHint": "带格式，适合 Issue 和 Pull Request",
     "exportFormatCsvHint": "适用于电子表格的表格",
+    "exportFormatHarHint": "仅包含 HTTP 请求，适用于浏览器 DevTools 和 Postman",
     "noLogsYet": "暂无日志",
     "noLogsYetHint": "应用运行时日志会显示在这里",
     "noMatchingLogs": "没有匹配的日志",

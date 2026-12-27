@@ -365,6 +365,7 @@ class LogsJsonService {
           resourceLimits: _resourceLimits,
         );
       case ExportFormat.json:
+      case ExportFormat.har:
       case null:
         final limits = _resourceLimits;
         final encoder = _JsonExportEncoder(

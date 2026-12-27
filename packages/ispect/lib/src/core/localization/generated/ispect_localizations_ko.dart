@@ -1449,6 +1449,9 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get exportFormatCsvHint => '스프레드시트용 표';
 
   @override
+  String get exportFormatHarHint => 'HTTP 요청만 포함, 브라우저 DevTools 및 Postman용';
+
+  @override
   String get noLogsYet => '아직 로그가 없습니다';
 
   @override

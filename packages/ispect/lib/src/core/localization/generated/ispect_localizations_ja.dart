@@ -1449,6 +1449,9 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get exportFormatCsvHint => '表計算ソフト向けの表';
 
   @override
+  String get exportFormatHarHint => 'HTTP リクエストのみ（ブラウザの DevTools や Postman 向け）';
+
+  @override
   String get noLogsYet => 'まだログがありません';
 
   @override

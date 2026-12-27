@@ -1499,6 +1499,10 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get exportFormatCsvHint => 'स्प्रेडशीट के लिए तालिका';
 
   @override
+  String get exportFormatHarHint =>
+      'केवल HTTP अनुरोध, ब्राउज़र DevTools और Postman के लिए';
+
+  @override
   String get noLogsYet => 'अभी कोई लॉग नहीं';
 
   @override

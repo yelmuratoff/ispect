@@ -438,6 +438,7 @@
    "exportFormatTextHint": "Texte brut pour la lecture et les discussions",
    "exportFormatMarkdownHint": "Mis en forme pour les tickets et les pull requests",
    "exportFormatCsvHint": "Tableau pour les tableurs",
+   "exportFormatHarHint": "Requêtes HTTP uniquement, pour les DevTools du navigateur et Postman",
    "noLogsYet": "Aucun journal pour l'instant",
    "noLogsYetHint": "Les journaux s'affichent ici pendant que l'app tourne",
    "noMatchingLogs": "Aucun journal correspondant",

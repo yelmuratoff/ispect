@@ -438,6 +438,7 @@
     "exportFormatTextHint": "Оқуға және чаттарға арналған қарапайым мәтін",
     "exportFormatMarkdownHint": "Тапсырмалар мен pull request үшін пішімделген",
     "exportFormatCsvHint": "Кестелік редакторларға арналған кесте",
+    "exportFormatHarHint": "Тек HTTP сұраулары, браузердің DevTools құралы мен Postman үшін",
     "noLogsYet": "Әзірге логтар жоқ",
     "noLogsYetHint": "Қолданба жұмыс істегенде логтар осында пайда болады",
     "noMatchingLogs": "Сәйкес логтар жоқ",

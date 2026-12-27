@@ -438,6 +438,7 @@
    "exportFormatTextHint": "نص عادي للقراءة والمحادثات",
    "exportFormatMarkdownHint": "منسّق للبلاغات وطلبات الدمج",
    "exportFormatCsvHint": "جدول لبرامج جداول البيانات",
+   "exportFormatHarHint": "طلبات HTTP فقط، لأدوات DevTools في المتصفح وPostman",
    "noLogsYet": "لا توجد سجلات بعد",
    "noLogsYetHint": "تظهر السجلات هنا أثناء تشغيل التطبيق",
    "noMatchingLogs": "لا توجد سجلات مطابقة",

@@ -466,6 +466,7 @@
     "exportFormatTextHint": "نڤیسینا سادە بۆ خواندنێ و چاتێ",
     "exportFormatMarkdownHint": "ڕێکخستی بۆ ئاریشەیان و pull request",
     "exportFormatCsvHint": "خشتە بۆ بەرنامەیێن خشتەیان",
+    "exportFormatHarHint": "بتنێ داخوازیێن HTTP، بۆ DevToolsێن وێبگەڕێ و Postman",
     "noLogsYet": "هێشتا چ تومار نینن",
     "noLogsYetHint": "دەمێ ئەپ کار دکەت تومار ل ڤێرە دیار دبن",
     "noMatchingLogs": "چ تومارێن گونجای نینن",

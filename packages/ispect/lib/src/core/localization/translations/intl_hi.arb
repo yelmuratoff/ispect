@@ -438,6 +438,7 @@
    "exportFormatTextHint": "पढ़ने और चैट के लिए सादा टेक्स्ट",
    "exportFormatMarkdownHint": "इश्यू और पुल रिक्वेस्ट के लिए फ़ॉर्मैट किया गया",
    "exportFormatCsvHint": "स्प्रेडशीट के लिए तालिका",
+   "exportFormatHarHint": "केवल HTTP अनुरोध, ब्राउज़र DevTools और Postman के लिए",
    "noLogsYet": "अभी कोई लॉग नहीं",
    "noLogsYetHint": "ऐप चलने के दौरान लॉग यहाँ दिखेंगे",
    "noMatchingLogs": "कोई मेल खाता लॉग नहीं",

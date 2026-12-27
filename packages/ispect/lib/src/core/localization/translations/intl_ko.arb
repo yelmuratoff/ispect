@@ -438,6 +438,7 @@
     "exportFormatTextHint": "읽기와 채팅용 일반 텍스트",
     "exportFormatMarkdownHint": "이슈와 풀 리퀘스트용 서식",
     "exportFormatCsvHint": "스프레드시트용 표",
+    "exportFormatHarHint": "HTTP 요청만 포함, 브라우저 DevTools 및 Postman용",
     "noLogsYet": "아직 로그가 없습니다",
     "noLogsYetHint": "앱이 실행되는 동안 여기에 로그가 표시됩니다",
     "noMatchingLogs": "일치하는 로그가 없습니다",

@@ -379,7 +379,7 @@ void main() {
         value: List<String>.filled(256, '\u0000').join(),
       );
       final contents = {
-        for (final format in ExportFormat.values)
+        for (final format in ExportFormat.logFormats)
           format: ISpectShareLogBottomSheet.buildContent(
             data: data,
             truncatedData: data,
@@ -406,7 +406,7 @@ void main() {
         extra.visitedEntries,
         lessThanOrEqualTo(
           JsonValueNormalizer.defaultMaxCollectionItems *
-              ExportFormat.values.length,
+              ExportFormat.logFormats.length,
         ),
       );
     });

@@ -1492,6 +1492,10 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get exportFormatCsvHint => 'خشتە بۆ بەرنامەیێن خشتەیان';
 
   @override
+  String get exportFormatHarHint =>
+      'بتنێ داخوازیێن HTTP، بۆ DevToolsێن وێبگەڕێ و Postman';
+
+  @override
   String get noLogsYet => 'هێشتا چ تومار نینن';
 
   @override

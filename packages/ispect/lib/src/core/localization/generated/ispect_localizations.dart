@@ -2753,6 +2753,12 @@ abstract class ISpectGeneratedLocalization {
   /// **'A table for spreadsheets'**
   String get exportFormatCsvHint;
 
+  /// No description provided for @exportFormatHarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP requests only, for browser DevTools and Postman'**
+  String get exportFormatHarHint;
+
   /// No description provided for @noLogsYet.
   ///
   /// In en, this message translates to:

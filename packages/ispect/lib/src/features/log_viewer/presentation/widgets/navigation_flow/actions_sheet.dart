@@ -24,7 +24,7 @@ class ISpectNavigationFlowActionsSheet {
   Future<void> show(BuildContext context) {
     final shareCallback = context.iSpect.options.onShare;
     final controller = ExportController(
-      availableFormats: ExportFormat.values,
+      availableFormats: ExportFormat.logFormats,
       onShare: shareCallback,
     );
 
@@ -78,6 +78,8 @@ class ISpectNavigationFlowActionsSheet {
         return text;
       case ExportFormat.markdown:
         return _formatMarkdown(text);
+      case ExportFormat.har:
+        throw UnsupportedError('A navigation flow has no HAR form');
     }
   }
 

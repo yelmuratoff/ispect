@@ -1449,6 +1449,9 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get exportFormatCsvHint => '适用于电子表格的表格';
 
   @override
+  String get exportFormatHarHint => '仅包含 HTTP 请求，适用于浏览器 DevTools 和 Postman';
+
+  @override
   String get noLogsYet => '暂无日志';
 
   @override

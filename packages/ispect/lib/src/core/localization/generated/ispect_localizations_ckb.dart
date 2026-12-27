@@ -1496,6 +1496,10 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String get exportFormatCsvHint => 'خشتە بۆ بەرنامەکانی خشتەی داتا';
 
   @override
+  String get exportFormatHarHint =>
+      'تەنها داواکارییەکانی HTTP، بۆ DevToolsی وێبگەڕ و Postman';
+
+  @override
   String get noLogsYet => 'هێشتا هیچ تۆمارێک نییە';
 
   @override

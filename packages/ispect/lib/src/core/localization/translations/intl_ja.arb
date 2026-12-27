@@ -438,6 +438,7 @@
    "exportFormatTextHint": "読みやすいプレーンテキスト（チャット向け）",
    "exportFormatMarkdownHint": "Issue やプルリクエスト向けの書式付き",
    "exportFormatCsvHint": "表計算ソフト向けの表",
+   "exportFormatHarHint": "HTTP リクエストのみ（ブラウザの DevTools や Postman 向け）",
    "noLogsYet": "まだログがありません",
    "noLogsYetHint": "アプリの実行中にここにログが表示されます",
    "noMatchingLogs": "一致するログがありません",

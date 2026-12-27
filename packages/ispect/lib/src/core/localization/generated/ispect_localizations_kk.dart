@@ -1500,6 +1500,10 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get exportFormatCsvHint => 'Кестелік редакторларға арналған кесте';
 
   @override
+  String get exportFormatHarHint =>
+      'Тек HTTP сұраулары, браузердің DevTools құралы мен Postman үшін';
+
+  @override
   String get noLogsYet => 'Әзірге логтар жоқ';
 
   @override

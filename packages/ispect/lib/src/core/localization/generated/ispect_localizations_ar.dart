@@ -1498,6 +1498,10 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get exportFormatCsvHint => 'جدول لبرامج جداول البيانات';
 
   @override
+  String get exportFormatHarHint =>
+      'طلبات HTTP فقط، لأدوات DevTools في المتصفح وPostman';
+
+  @override
   String get noLogsYet => 'لا توجد سجلات بعد';
 
   @override

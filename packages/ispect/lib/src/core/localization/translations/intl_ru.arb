@@ -438,6 +438,7 @@
     "exportFormatTextHint": "Обычный текст для чтения и чатов",
     "exportFormatMarkdownHint": "С разметкой для задач и pull request",
     "exportFormatCsvHint": "Таблица для табличных редакторов",
+    "exportFormatHarHint": "Только HTTP-запросы, для DevTools браузера и Postman",
     "noLogsYet": "Логов пока нет",
     "noLogsYetHint": "Логи появятся здесь, пока приложение работает",
     "noMatchingLogs": "Нет подходящих логов",

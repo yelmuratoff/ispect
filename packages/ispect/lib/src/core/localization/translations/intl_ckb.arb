@@ -466,6 +466,7 @@
    "exportFormatTextHint": "دەقی سادە بۆ خوێندنەوە و چات",
    "exportFormatMarkdownHint": "ڕێکخراو بۆ کێشەکان و pull request",
    "exportFormatCsvHint": "خشتە بۆ بەرنامەکانی خشتەی داتا",
+   "exportFormatHarHint": "تەنها داواکارییەکانی HTTP، بۆ DevToolsی وێبگەڕ و Postman",
    "noLogsYet": "هێشتا هیچ تۆمارێک نییە",
    "noLogsYetHint": "کاتێک ئەپەکە کاردەکات تۆمارەکان لێرە دەردەکەون",
    "noMatchingLogs": "هیچ تۆمارێکی گونجاو نییە",

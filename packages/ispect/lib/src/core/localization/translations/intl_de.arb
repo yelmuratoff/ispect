@@ -438,6 +438,7 @@
    "exportFormatTextHint": "Reiner Text zum Lesen und für Chats",
    "exportFormatMarkdownHint": "Formatiert für Issues und Pull Requests",
    "exportFormatCsvHint": "Tabelle für Tabellenkalkulationen",
+   "exportFormatHarHint": "Nur HTTP-Anfragen, für Browser-DevTools und Postman",
    "noLogsYet": "Noch keine Protokolle",
    "noLogsYetHint": "Protokolle erscheinen hier, während die App läuft",
    "noMatchingLogs": "Keine passenden Protokolle",

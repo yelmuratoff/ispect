@@ -113,6 +113,7 @@ class _FormatChips extends StatelessWidget {
       ExportFormat.text => l10n.exportFormatTextHint,
       ExportFormat.markdown => l10n.exportFormatMarkdownHint,
       ExportFormat.csv => l10n.exportFormatCsvHint,
+      ExportFormat.har => l10n.exportFormatHarHint,
     };
 
     return Padding(

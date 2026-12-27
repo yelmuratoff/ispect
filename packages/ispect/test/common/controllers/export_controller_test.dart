@@ -134,6 +134,42 @@ void main() {
     );
   });
 
+  test('replaces an oversized HAR with a valid empty document', () async {
+    String? copied;
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
+            copied = (call.arguments as Map?)?['text'] as String?;
+            return null;
+          });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    const limits = DiagnosticResourceLimits(
+      maxCapturedValueBytes: 128,
+      maxLogRecordBytes: 256,
+      maxExportDocumentBytes: 512,
+    );
+    final controller = ExportController(
+      availableFormats: const [ExportFormat.har],
+      resourceLimits: limits,
+      feedbackDuration: Duration.zero,
+    );
+    addTearDown(controller.dispose);
+
+    await controller.copy(
+      (_, {required action, redactKeys}) async =>
+          'a' * (limits.maxExportDocumentBytes + 1),
+    );
+
+    final document = jsonDecode(copied!) as Map<String, dynamic>;
+    expect(document['log'], containsPair('entries', isEmpty));
+    expect(
+      document['log'],
+      containsPair('comment', LogExportOutput.truncatedMarker),
+    );
+  });
+
   test('keeps the format an export started with', () async {
     final shared = <ISpectShareRequest>[];
     final testRoot = await Directory.systemTemp.createTemp(
