@@ -1625,4 +1625,66 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String timeGapDaysHours(int days, int hours) {
     return 'ماوەی $days ڕۆژ و $hours کاتژمێر';
   }
+
+  @override
+  String get networkRules => 'ڕێساکانی تۆڕ';
+
+  @override
+  String get networkRuleOffline => 'دەرهێڵ';
+
+  @override
+  String get networkRuleSlow => 'تۆڕی خاو';
+
+  @override
+  String networkRuleDelaySummary(String duration) {
+    return 'دواخستن بە $duration';
+  }
+
+  @override
+  String get networkRuleNoConnectionSummary => 'شکست: پەیوەندی نییە';
+
+  @override
+  String get networkRuleTimeoutSummary => 'شکست: کات بەسەرچوو';
+
+  @override
+  String networkRuleRespondSummary(int status) {
+    return 'وەڵام دەداتەوە بە $status';
+  }
+
+  @override
+  String networkRuleCalls(int count) {
+    return 'داواکارییە گۆڕاوەکان: $count';
+  }
+
+  @override
+  String get networkRuleRemove => 'لابردنی ڕێسا';
+
+  @override
+  String get networkRulesEmpty => 'هیچ ڕێسایەکی تر نییە';
+
+  @override
+  String get networkRulesSetup =>
+      'هێشتا هیچ کڕیارێک ڕێساکانی تۆڕ جێبەجێ ناکات. یەکێک لەم دێڕانە زیاد بکە بۆ ڕێکخستنی کڕیارەکەت:';
+
+  @override
+  String activeNetworkRules(String names) {
+    return 'ڕێسا چالاکەکان: $names';
+  }
+
+  @override
+  String activeNetworkRulesMore(String names, int count) {
+    return 'ڕێسا چالاکەکان: $names و $countی تر';
+  }
+
+  @override
+  String get resetAll => 'ڕێکخستنەوەی هەموو';
+
+  @override
+  String get mockedByIspect => 'وەڵامی ساختە لەلایەن ISpect';
+
+  @override
+  String get failedByIspect => 'ISpect شکستی پێهێنا';
+
+  @override
+  String get delayedByIspect => 'ISpect دوایخست';
 }

@@ -1643,4 +1643,66 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String timeGapDaysHours(int days, int hours) {
     return 'Интервал $days д $hours ч';
   }
+
+  @override
+  String get networkRules => 'Сетевые правила';
+
+  @override
+  String get networkRuleOffline => 'Офлайн';
+
+  @override
+  String get networkRuleSlow => 'Медленная сеть';
+
+  @override
+  String networkRuleDelaySummary(String duration) {
+    return 'Задерживает на $duration';
+  }
+
+  @override
+  String get networkRuleNoConnectionSummary => 'Ошибка: нет соединения';
+
+  @override
+  String get networkRuleTimeoutSummary => 'Ошибка: тайм-аут';
+
+  @override
+  String networkRuleRespondSummary(int status) {
+    return 'Отвечает кодом $status';
+  }
+
+  @override
+  String networkRuleCalls(int count) {
+    return 'Изменено запросов: $count';
+  }
+
+  @override
+  String get networkRuleRemove => 'Удалить правило';
+
+  @override
+  String get networkRulesEmpty => 'Других правил нет';
+
+  @override
+  String get networkRulesSetup =>
+      'Пока ни один клиент не применяет сетевые правила. Добавьте одну из этих строк в настройку клиента:';
+
+  @override
+  String activeNetworkRules(String names) {
+    return 'Активные правила: $names';
+  }
+
+  @override
+  String activeNetworkRulesMore(String names, int count) {
+    return 'Активные правила: $names и ещё $count';
+  }
+
+  @override
+  String get resetAll => 'Сбросить всё';
+
+  @override
+  String get mockedByIspect => 'Подменено ISpect';
+
+  @override
+  String get failedByIspect => 'Ошибка вызвана ISpect';
+
+  @override
+  String get delayedByIspect => 'Задержано ISpect';
 }

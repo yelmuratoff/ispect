@@ -470,5 +470,22 @@
    "timeGapMinutesSeconds": "{minutes}分{seconds}秒の間隔",
    "timeGapHoursMinutes": "{hours}時間{minutes}分の間隔",
    "timeGapDays": "{count}日の間隔",
-   "timeGapDaysHours": "{days}日{hours}時間の間隔"
+   "timeGapDaysHours": "{days}日{hours}時間の間隔",
+   "networkRules": "ネットワークルール",
+   "networkRuleOffline": "オフライン",
+   "networkRuleSlow": "低速ネットワーク",
+   "networkRuleDelaySummary": "{duration}遅延させます",
+   "networkRuleNoConnectionSummary": "失敗: 接続なし",
+   "networkRuleTimeoutSummary": "失敗: タイムアウト",
+   "networkRuleRespondSummary": "{status}を返します",
+   "networkRuleCalls": "変更した呼び出し: {count}",
+   "networkRuleRemove": "ルールを削除",
+   "networkRulesEmpty": "他のルールはありません",
+   "networkRulesSetup": "ネットワークルールを適用するクライアントがまだありません。次のいずれかの行をクライアント設定に追加してください:",
+   "activeNetworkRules": "有効なルール: {names}",
+   "activeNetworkRulesMore": "有効なルール: {names} ほか{count}件",
+   "resetAll": "すべてリセット",
+   "mockedByIspect": "ISpectがモック",
+   "failedByIspect": "ISpectが失敗させました",
+   "delayedByIspect": "ISpectが遅延させました"
 }

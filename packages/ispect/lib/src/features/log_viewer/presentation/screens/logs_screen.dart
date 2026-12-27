@@ -16,6 +16,7 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/onboarding_d
 import 'package:ispect/src/features/log_viewer/presentation/widgets/settings/settings_bottom_sheet.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/share_all_logs_sheet.dart';
 import 'package:ispect/src/features/log_viewer/services/file_processing_service.dart';
+import 'package:ispect/src/features/network_rules/presentation/screens/network_rules_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Screen for browsing, searching, and filtering application logs.
@@ -150,6 +151,7 @@ class _LogsScreenState extends State<LogsScreen> {
 
   List<ISpectActionItem> _buildSettingsActions(BuildContext context) => [
     _buildErrorSummaryAction(context),
+    _buildNetworkRulesAction(),
     _buildShareLogsAction(context),
     if (widget.options.observer case final ISpectNavigatorObserver observer)
       _buildNavigationFlowAction(observer),
@@ -234,6 +236,14 @@ class _LogsScreenState extends State<LogsScreen> {
         description: context.ispectL10n.errorSummaryDesc,
         onTap: (context) => ErrorSummaryScreen(logs: widget.logs).push(context),
       );
+
+  ISpectActionItem _buildNetworkRulesAction() => ISpectActionItem(
+    title: context.ispectL10n.networkRules,
+    icon: Icons.rule_rounded,
+    onTap: (context) => Navigator.of(
+      context,
+    ).push(NetworkRulesScreen.route(model: ISpect.read(this.context))),
+  );
 
   ISpectActionItem _buildDailySessionsAction() => ISpectActionItem(
     title: context.ispectL10n.dailySessions,

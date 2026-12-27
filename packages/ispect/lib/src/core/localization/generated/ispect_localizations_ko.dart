@@ -1572,4 +1572,66 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String timeGapDaysHours(int days, int hours) {
     return '$days일 $hours시간 간격';
   }
+
+  @override
+  String get networkRules => '네트워크 규칙';
+
+  @override
+  String get networkRuleOffline => '오프라인';
+
+  @override
+  String get networkRuleSlow => '느린 네트워크';
+
+  @override
+  String networkRuleDelaySummary(String duration) {
+    return '$duration 지연';
+  }
+
+  @override
+  String get networkRuleNoConnectionSummary => '실패: 연결 없음';
+
+  @override
+  String get networkRuleTimeoutSummary => '실패: 시간 초과';
+
+  @override
+  String networkRuleRespondSummary(int status) {
+    return '$status(으)로 응답';
+  }
+
+  @override
+  String networkRuleCalls(int count) {
+    return '변경된 호출: $count';
+  }
+
+  @override
+  String get networkRuleRemove => '규칙 삭제';
+
+  @override
+  String get networkRulesEmpty => '다른 규칙 없음';
+
+  @override
+  String get networkRulesSetup =>
+      '아직 네트워크 규칙을 적용하는 클라이언트가 없습니다. 클라이언트 설정에 다음 줄 중 하나를 추가하세요:';
+
+  @override
+  String activeNetworkRules(String names) {
+    return '활성 규칙: $names';
+  }
+
+  @override
+  String activeNetworkRulesMore(String names, int count) {
+    return '활성 규칙: $names 외 $count개';
+  }
+
+  @override
+  String get resetAll => '모두 초기화';
+
+  @override
+  String get mockedByIspect => 'ISpect가 모의 응답함';
+
+  @override
+  String get failedByIspect => 'ISpect가 실패시킴';
+
+  @override
+  String get delayedByIspect => 'ISpect가 지연시킴';
 }

@@ -498,5 +498,22 @@
     "timeGapMinutesSeconds": "ناڤبەرا {minutes} خولەک و {seconds} چرکەیان",
     "timeGapHoursMinutes": "ناڤبەرا {hours} کاتژمێر و {minutes} خولەکان",
     "timeGapDays": "ناڤبەرا {count} ڕۆژان",
-    "timeGapDaysHours": "ناڤبەرا {days} ڕۆژ و {hours} کاتژمێران"
+    "timeGapDaysHours": "ناڤبەرا {days} ڕۆژ و {hours} کاتژمێران",
+    "networkRules": "یاساکانی تۆڕ",
+    "networkRuleOffline": "دەرهێڵ",
+    "networkRuleSlow": "تۆڕا هێدی",
+    "networkRuleDelaySummary": "{duration} دواکەتن",
+    "networkRuleNoConnectionSummary": "سەرنەکەتن: پەیوەندی نینە",
+    "networkRuleTimeoutSummary": "سەرنەکەتن: دەم خلاس بوو",
+    "networkRuleRespondSummary": "ب {status} بەرسڤ ددەت",
+    "networkRuleCalls": "داخوازیێن گۆهارتی: {count}",
+    "networkRuleRemove": "یاسایێ ژێببە",
+    "networkRulesEmpty": "چ یاسایێن دی نینن",
+    "networkRulesSetup": "هێشتا چ کلاینت یاساکانی تۆڕ بکار ناهینیت. ئێک ژ ڤان ڕێزان ل ڕێکخستنا کلاینتێ خۆ زێدە بکە:",
+    "activeNetworkRules": "یاسایێن چالاک: {names}",
+    "activeNetworkRulesMore": "یاسایێن چالاک: {names} و {count} یێن دی",
+    "resetAll": "هەمییان ژنوو ڕێک بخە",
+    "mockedByIspect": "بەرسڤا ساختە ژ ISpect",
+    "failedByIspect": "ISpect سەرنەئێخست",
+    "delayedByIspect": "ISpect دواخست"
 }

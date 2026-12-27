@@ -20,6 +20,7 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/log_scroll_i
 import 'package:ispect/src/features/log_viewer/presentation/widgets/repeated_logs_sheet.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/share_log_bottom_sheet.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/time_gap_divider.dart';
+import 'package:ispect/src/features/network_rules/presentation/widgets/active_changes_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
@@ -198,6 +199,7 @@ class _MainLogsViewState extends State<MainLogsView> {
                       warningCount: state.headerCounts.warnings,
                       onScrollToFocusedMatch: _scrollToFocusedMatch,
                     ),
+                    const PinnedHeaderSliver(child: ActiveChangesBar()),
                     if (isDesktop)
                       SliverPersistentHeader(
                         pinned: true,

@@ -470,5 +470,22 @@
    "timeGapMinutesSeconds": "{minutes} Min. {seconds} Sek. Abstand",
    "timeGapHoursMinutes": "{hours} Std. {minutes} Min. Abstand",
    "timeGapDays": "{count} Tg. Abstand",
-   "timeGapDaysHours": "{days} Tg. {hours} Std. Abstand"
+   "timeGapDaysHours": "{days} Tg. {hours} Std. Abstand",
+   "networkRules": "Netzwerkregeln",
+   "networkRuleOffline": "Offline",
+   "networkRuleSlow": "Langsames Netzwerk",
+   "networkRuleDelaySummary": "Verzögert um {duration}",
+   "networkRuleNoConnectionSummary": "Schlägt fehl: keine Verbindung",
+   "networkRuleTimeoutSummary": "Schlägt fehl: Zeitüberschreitung",
+   "networkRuleRespondSummary": "Antwortet mit {status}",
+   "networkRuleCalls": "Geänderte Aufrufe: {count}",
+   "networkRuleRemove": "Regel entfernen",
+   "networkRulesEmpty": "Keine weiteren Regeln",
+   "networkRulesSetup": "Noch kein Client wendet Netzwerkregeln an. Fügen Sie eine dieser Zeilen in die Einrichtung Ihres Clients ein:",
+   "activeNetworkRules": "Aktive Regeln: {names}",
+   "activeNetworkRulesMore": "Aktive Regeln: {names} und {count} weitere",
+   "resetAll": "Alle zurücksetzen",
+   "mockedByIspect": "Von ISpect simuliert",
+   "failedByIspect": "Von ISpect abgebrochen",
+   "delayedByIspect": "Von ISpect verzögert"
 }

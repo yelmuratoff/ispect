@@ -1571,4 +1571,65 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String timeGapDaysHours(int days, int hours) {
     return '间隔 $days 天 $hours 小时';
   }
+
+  @override
+  String get networkRules => '网络规则';
+
+  @override
+  String get networkRuleOffline => '离线';
+
+  @override
+  String get networkRuleSlow => '慢速网络';
+
+  @override
+  String networkRuleDelaySummary(String duration) {
+    return '延迟 $duration';
+  }
+
+  @override
+  String get networkRuleNoConnectionSummary => '失败：无网络连接';
+
+  @override
+  String get networkRuleTimeoutSummary => '失败：超时';
+
+  @override
+  String networkRuleRespondSummary(int status) {
+    return '返回 $status';
+  }
+
+  @override
+  String networkRuleCalls(int count) {
+    return '已更改的请求：$count';
+  }
+
+  @override
+  String get networkRuleRemove => '删除规则';
+
+  @override
+  String get networkRulesEmpty => '没有其他规则';
+
+  @override
+  String get networkRulesSetup => '尚无客户端应用网络规则。请将以下其中一行添加到客户端设置中：';
+
+  @override
+  String activeNetworkRules(String names) {
+    return '已启用的规则：$names';
+  }
+
+  @override
+  String activeNetworkRulesMore(String names, int count) {
+    return '已启用的规则：$names 及另外 $count 条';
+  }
+
+  @override
+  String get resetAll => '全部重置';
+
+  @override
+  String get mockedByIspect => '由 ISpect 模拟';
+
+  @override
+  String get failedByIspect => '由 ISpect 使其失败';
+
+  @override
+  String get delayedByIspect => '由 ISpect 延迟';
 }

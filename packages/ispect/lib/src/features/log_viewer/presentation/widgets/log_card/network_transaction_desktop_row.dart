@@ -225,16 +225,22 @@ class _NetworkTransactionDesktopRowState
                               ),
                               const Gap(6),
                               Expanded(
-                                child: Text(
-                                  transactionListUrl(
-                                    displayUrl,
-                                    compact: widget.compactUrl,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: onSurface.withValues(alpha: 0.75),
-                                    fontSize: 12,
+                                child: NetworkRuleRowSlot(
+                                  action: switch (tx.networkRule?['action']) {
+                                    final String action => action,
+                                    _ => null,
+                                  },
+                                  child: Text(
+                                    transactionListUrl(
+                                      displayUrl,
+                                      compact: widget.compactUrl,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: onSurface.withValues(alpha: 0.75),
+                                      fontSize: 12,
+                                    ),
                                   ),
                                 ),
                               ),

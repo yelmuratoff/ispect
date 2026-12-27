@@ -470,5 +470,22 @@
    "timeGapMinutesSeconds": "فاصل {minutes} د و{seconds} ث",
    "timeGapHoursMinutes": "فاصل {hours} س و{minutes} د",
    "timeGapDays": "فاصل {count} ي",
-   "timeGapDaysHours": "فاصل {days} ي و{hours} س"
+   "timeGapDaysHours": "فاصل {days} ي و{hours} س",
+   "networkRules": "قواعد الشبكة",
+   "networkRuleOffline": "غير متصل",
+   "networkRuleSlow": "شبكة بطيئة",
+   "networkRuleDelaySummary": "تأخير بمقدار {duration}",
+   "networkRuleNoConnectionSummary": "فشل: لا يوجد اتصال",
+   "networkRuleTimeoutSummary": "فشل: انتهت المهلة",
+   "networkRuleRespondSummary": "يرد بالحالة {status}",
+   "networkRuleCalls": "الطلبات المعدَّلة: {count}",
+   "networkRuleRemove": "إزالة القاعدة",
+   "networkRulesEmpty": "لا توجد قواعد أخرى",
+   "networkRulesSetup": "لا يوجد عميل يطبق قواعد الشبكة بعد. أضف أحد هذين السطرين إلى إعداد العميل:",
+   "activeNetworkRules": "القواعد النشطة: {names}",
+   "activeNetworkRulesMore": "القواعد النشطة: {names} و{count} أخرى",
+   "resetAll": "إعادة ضبط الكل",
+   "mockedByIspect": "استجابة وهمية من ISpect",
+   "failedByIspect": "أفشله ISpect",
+   "delayedByIspect": "أخّره ISpect"
 }

@@ -470,5 +470,22 @@
     "timeGapMinutesSeconds": "Интервал {minutes} мин {seconds} сек",
     "timeGapHoursMinutes": "Интервал {hours} ч {minutes} мин",
     "timeGapDays": "Интервал {count} д",
-    "timeGapDaysHours": "Интервал {days} д {hours} ч"
+    "timeGapDaysHours": "Интервал {days} д {hours} ч",
+    "networkRules": "Сетевые правила",
+    "networkRuleOffline": "Офлайн",
+    "networkRuleSlow": "Медленная сеть",
+    "networkRuleDelaySummary": "Задерживает на {duration}",
+    "networkRuleNoConnectionSummary": "Ошибка: нет соединения",
+    "networkRuleTimeoutSummary": "Ошибка: тайм-аут",
+    "networkRuleRespondSummary": "Отвечает кодом {status}",
+    "networkRuleCalls": "Изменено запросов: {count}",
+    "networkRuleRemove": "Удалить правило",
+    "networkRulesEmpty": "Других правил нет",
+    "networkRulesSetup": "Пока ни один клиент не применяет сетевые правила. Добавьте одну из этих строк в настройку клиента:",
+    "activeNetworkRules": "Активные правила: {names}",
+    "activeNetworkRulesMore": "Активные правила: {names} и ещё {count}",
+    "resetAll": "Сбросить всё",
+    "mockedByIspect": "Подменено ISpect",
+    "failedByIspect": "Ошибка вызвана ISpect",
+    "delayedByIspect": "Задержано ISpect"
 }

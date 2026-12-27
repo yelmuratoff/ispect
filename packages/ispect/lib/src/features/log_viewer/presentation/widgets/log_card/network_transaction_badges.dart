@@ -1,9 +1,115 @@
+import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// The action of the ISpect network rule that changed the call behind [log].
+String? networkRuleActionOf(ISpectLogData log) {
+  final meta = captureISpectLogDataForEgress(
+    log,
+  ).additionalData?[TraceKeys.meta];
+  final rule = meta is Map ? meta[NetworkJsonKeys.networkRule] : null;
+  final action = rule is Map ? rule['action'] : null;
+  return action is String ? action : null;
+}
+
+/// Keeps [child] and the badge of [action] on one line, with the badge as an
+/// icon when the line is too narrow for its words.
+class NetworkRuleRowSlot extends StatelessWidget {
+  const NetworkRuleRowSlot({
+    required this.action,
+    required this.child,
+    super.key,
+  });
+
+  final String? action;
+  final Widget child;
+
+  static const _fullBadgeMinLineWidth = 240.0;
+  static const _maxBadgeWidth = 160.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final action = this.action;
+    if (action == null) return child;
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          Expanded(child: child),
+          const Gap(6),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _maxBadgeWidth),
+            child: NetworkRuleBadge(
+              action: action,
+              compact: constraints.maxWidth < _fullBadgeMinLineWidth,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Says in words that ISpect mocked, failed or delayed a call.
+class NetworkRuleBadge extends StatelessWidget {
+  const NetworkRuleBadge({
+    required this.action,
+    this.compact = false,
+    super.key,
+  });
+
+  final String action;
+
+  /// Shows an icon instead of the words, which stay in the tooltip and the
+  /// semantics label.
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = switch (action) {
+      'respond' => context.ispectL10n.mockedByIspect,
+      'fail' => context.ispectL10n.failedByIspect,
+      _ => context.ispectL10n.delayedByIspect,
+    };
+    final color = JsonColors.statusTextColorFor(
+      JsonColors.statusWarning,
+      context.appTheme.brightness,
+    );
+    return Semantics(
+      container: true,
+      label: label,
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: ISpectSquircle.decoration(
+          color: JsonColors.statusWarning.withValues(alpha: 0.16),
+          radius: ISpectConstants.smallBorderRadius,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+          child: compact
+              ? Tooltip(
+                  message: label,
+                  excludeFromSemantics: true,
+                  child: Icon(Icons.bolt_rounded, size: 14, color: color),
+                )
+              : Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
 
 class MethodBadge extends StatelessWidget {
   const MethodBadge({required this.method, required this.color, super.key});

@@ -25,6 +25,8 @@ final class ISpect {
   static final Map<ISpectLogger, Future<(Object, StackTrace)?>> _retirements =
       Map<ISpectLogger, Future<(Object, StackTrace)?>>.identity();
   static final NetworkSenderRegistry _senders = NetworkSenderRegistry();
+  static StreamSubscription<void>? _rulesSubscription;
+  static Map<String, String> _enabledRules = const {};
 
   /// Returns the global logger instance.
   ///
@@ -83,6 +85,7 @@ final class ISpect {
     _logger = logger;
     _isInitialized = true;
     ISpectServiceExtensions.register(() => loggerIfInitialized);
+    _watchNetworkRules();
     if (retirePrevious &&
         previousLogger != null &&
         !identical(previousLogger, logger)) {
@@ -90,6 +93,38 @@ final class ISpect {
     }
     logger.info('🚀 ISpect: Successfully initialized.');
     return true;
+  }
+
+  static void _watchNetworkRules() {
+    if (_rulesSubscription != null) return;
+    _enabledRules = _readEnabledRules();
+    _rulesSubscription = ISpectNetworkRules.shared.changes.listen(
+      (_) => _logRuleChanges(),
+    );
+  }
+
+  static Map<String, String> _readEnabledRules() => {
+    for (final rule in ISpectNetworkRules.shared.rules)
+      if (rule.enabled) rule.id: rule.name,
+  };
+
+  static void _logRuleChanges() {
+    final previous = _enabledRules;
+    final current = _enabledRules = _readEnabledRules();
+    final turnedOn = [
+      for (final MapEntry(:key, :value) in current.entries)
+        if (!previous.containsKey(key)) value,
+    ];
+    final turnedOff = [
+      for (final MapEntry(:key, :value) in previous.entries)
+        if (!current.containsKey(key)) value,
+    ];
+    if (turnedOn.isNotEmpty) {
+      _logger?.info('ISpect network rule on: ${turnedOn.join(', ')}');
+    }
+    if (turnedOff.isNotEmpty) {
+      _logger?.info('ISpect network rule off: ${turnedOff.join(', ')}');
+    }
   }
 
   static void _retireLogger(ISpectLogger logger) {
@@ -209,6 +244,9 @@ final class ISpect {
     final retirements = _retirements.values.toList(growable: false);
     _retirements.clear();
     _errorHandler = null;
+    unawaited(_rulesSubscription?.cancel());
+    _rulesSubscription = null;
+    ISpectNetworkRules.shared.reset();
 
     (Object, StackTrace)? firstFailure;
     try {

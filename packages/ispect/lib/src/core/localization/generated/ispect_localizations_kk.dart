@@ -1630,4 +1630,66 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String timeGapDaysHours(int days, int hours) {
     return '$days күн $hours сағ аралық';
   }
+
+  @override
+  String get networkRules => 'Желі ережелері';
+
+  @override
+  String get networkRuleOffline => 'Офлайн';
+
+  @override
+  String get networkRuleSlow => 'Баяу желі';
+
+  @override
+  String networkRuleDelaySummary(String duration) {
+    return '$duration кідіртеді';
+  }
+
+  @override
+  String get networkRuleNoConnectionSummary => 'Қате: байланыс жоқ';
+
+  @override
+  String get networkRuleTimeoutSummary => 'Қате: күту уақыты бітті';
+
+  @override
+  String networkRuleRespondSummary(int status) {
+    return '$status жауабын қайтарады';
+  }
+
+  @override
+  String networkRuleCalls(int count) {
+    return 'Өзгертілген сұраулар: $count';
+  }
+
+  @override
+  String get networkRuleRemove => 'Ережені жою';
+
+  @override
+  String get networkRulesEmpty => 'Басқа ереже жоқ';
+
+  @override
+  String get networkRulesSetup =>
+      'Желі ережелерін қолданатын клиент әлі жоқ. Клиент баптауына мына жолдардың бірін қосыңыз:';
+
+  @override
+  String activeNetworkRules(String names) {
+    return 'Белсенді ережелер: $names';
+  }
+
+  @override
+  String activeNetworkRulesMore(String names, int count) {
+    return 'Белсенді ережелер: $names және тағы $count';
+  }
+
+  @override
+  String get resetAll => 'Барлығын ысыру';
+
+  @override
+  String get mockedByIspect => 'ISpect жалған жауап берді';
+
+  @override
+  String get failedByIspect => 'ISpect қатемен аяқтады';
+
+  @override
+  String get delayedByIspect => 'ISpect кідіртті';
 }

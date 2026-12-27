@@ -470,5 +470,22 @@
     "timeGapMinutesSeconds": "{minutes}분 {seconds}초 간격",
     "timeGapHoursMinutes": "{hours}시간 {minutes}분 간격",
     "timeGapDays": "{count}일 간격",
-    "timeGapDaysHours": "{days}일 {hours}시간 간격"
+    "timeGapDaysHours": "{days}일 {hours}시간 간격",
+    "networkRules": "네트워크 규칙",
+    "networkRuleOffline": "오프라인",
+    "networkRuleSlow": "느린 네트워크",
+    "networkRuleDelaySummary": "{duration} 지연",
+    "networkRuleNoConnectionSummary": "실패: 연결 없음",
+    "networkRuleTimeoutSummary": "실패: 시간 초과",
+    "networkRuleRespondSummary": "{status}(으)로 응답",
+    "networkRuleCalls": "변경된 호출: {count}",
+    "networkRuleRemove": "규칙 삭제",
+    "networkRulesEmpty": "다른 규칙 없음",
+    "networkRulesSetup": "아직 네트워크 규칙을 적용하는 클라이언트가 없습니다. 클라이언트 설정에 다음 줄 중 하나를 추가하세요:",
+    "activeNetworkRules": "활성 규칙: {names}",
+    "activeNetworkRulesMore": "활성 규칙: {names} 외 {count}개",
+    "resetAll": "모두 초기화",
+    "mockedByIspect": "ISpect가 모의 응답함",
+    "failedByIspect": "ISpect가 실패시킴",
+    "delayedByIspect": "ISpect가 지연시킴"
 }

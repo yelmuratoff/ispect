@@ -366,6 +366,10 @@ class _MobileHeader extends StatelessWidget {
                   const Gap(4),
                   Wrap(spacing: 4, runSpacing: 4, children: badges),
                 ],
+                if (tx.networkRule?['action'] case final String action) ...[
+                  const Gap(4),
+                  NetworkRuleBadge(action: action),
+                ],
               ],
             ),
           ),

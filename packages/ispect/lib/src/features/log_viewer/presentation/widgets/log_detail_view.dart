@@ -8,6 +8,7 @@ import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/features/http_composer/presentation/screens/http_composer_screen.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_badges.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -229,6 +230,20 @@ class _LogDetailViewState extends State<LogDetailView> {
             onShowRelated: widget.onShowRelated,
           ),
         Expanded(child: RepaintBoundary(child: _jsonScreen)),
+        if (networkRuleActionOf(widget.activeData) case final action?)
+          Material(
+            type: MaterialType.transparency,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: NetworkRuleBadge(action: action),
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }

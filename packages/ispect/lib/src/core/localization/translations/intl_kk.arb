@@ -470,5 +470,22 @@
     "timeGapMinutesSeconds": "{minutes} мин {seconds} сек аралық",
     "timeGapHoursMinutes": "{hours} сағ {minutes} мин аралық",
     "timeGapDays": "{count} күн аралық",
-    "timeGapDaysHours": "{days} күн {hours} сағ аралық"
+    "timeGapDaysHours": "{days} күн {hours} сағ аралық",
+    "networkRules": "Желі ережелері",
+    "networkRuleOffline": "Офлайн",
+    "networkRuleSlow": "Баяу желі",
+    "networkRuleDelaySummary": "{duration} кідіртеді",
+    "networkRuleNoConnectionSummary": "Қате: байланыс жоқ",
+    "networkRuleTimeoutSummary": "Қате: күту уақыты бітті",
+    "networkRuleRespondSummary": "{status} жауабын қайтарады",
+    "networkRuleCalls": "Өзгертілген сұраулар: {count}",
+    "networkRuleRemove": "Ережені жою",
+    "networkRulesEmpty": "Басқа ереже жоқ",
+    "networkRulesSetup": "Желі ережелерін қолданатын клиент әлі жоқ. Клиент баптауына мына жолдардың бірін қосыңыз:",
+    "activeNetworkRules": "Белсенді ережелер: {names}",
+    "activeNetworkRulesMore": "Белсенді ережелер: {names} және тағы {count}",
+    "resetAll": "Барлығын ысыру",
+    "mockedByIspect": "ISpect жалған жауап берді",
+    "failedByIspect": "ISpect қатемен аяқтады",
+    "delayedByIspect": "ISpect кідіртті"
 }

@@ -1621,4 +1621,66 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   String timeGapDaysHours(int days, int hours) {
     return '$days d $hours h gap';
   }
+
+  @override
+  String get networkRules => 'Network rules';
+
+  @override
+  String get networkRuleOffline => 'Offline';
+
+  @override
+  String get networkRuleSlow => 'Slow network';
+
+  @override
+  String networkRuleDelaySummary(String duration) {
+    return 'Delays by $duration';
+  }
+
+  @override
+  String get networkRuleNoConnectionSummary => 'Fails: no connection';
+
+  @override
+  String get networkRuleTimeoutSummary => 'Fails: timeout';
+
+  @override
+  String networkRuleRespondSummary(int status) {
+    return 'Responds with $status';
+  }
+
+  @override
+  String networkRuleCalls(int count) {
+    return 'Changed calls: $count';
+  }
+
+  @override
+  String get networkRuleRemove => 'Remove rule';
+
+  @override
+  String get networkRulesEmpty => 'No other rules';
+
+  @override
+  String get networkRulesSetup =>
+      'No client applies network rules yet. Add one of these lines to your client setup:';
+
+  @override
+  String activeNetworkRules(String names) {
+    return 'Active rules: $names';
+  }
+
+  @override
+  String activeNetworkRulesMore(String names, int count) {
+    return 'Active rules: $names and $count more';
+  }
+
+  @override
+  String get resetAll => 'Reset all';
+
+  @override
+  String get mockedByIspect => 'Mocked by ISpect';
+
+  @override
+  String get failedByIspect => 'Failed by ISpect';
+
+  @override
+  String get delayedByIspect => 'Delayed by ISpect';
 }

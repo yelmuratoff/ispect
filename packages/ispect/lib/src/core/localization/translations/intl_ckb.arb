@@ -498,5 +498,22 @@
    "timeGapMinutesSeconds": "ماوەی {minutes} خولەک و {seconds} چرکە",
    "timeGapHoursMinutes": "ماوەی {hours} کاتژمێر و {minutes} خولەک",
    "timeGapDays": "ماوەی {count} ڕۆژ",
-   "timeGapDaysHours": "ماوەی {days} ڕۆژ و {hours} کاتژمێر"
+   "timeGapDaysHours": "ماوەی {days} ڕۆژ و {hours} کاتژمێر",
+   "networkRules": "ڕێساکانی تۆڕ",
+   "networkRuleOffline": "دەرهێڵ",
+   "networkRuleSlow": "تۆڕی خاو",
+   "networkRuleDelaySummary": "دواخستن بە {duration}",
+   "networkRuleNoConnectionSummary": "شکست: پەیوەندی نییە",
+   "networkRuleTimeoutSummary": "شکست: کات بەسەرچوو",
+   "networkRuleRespondSummary": "وەڵام دەداتەوە بە {status}",
+   "networkRuleCalls": "داواکارییە گۆڕاوەکان: {count}",
+   "networkRuleRemove": "لابردنی ڕێسا",
+   "networkRulesEmpty": "هیچ ڕێسایەکی تر نییە",
+   "networkRulesSetup": "هێشتا هیچ کڕیارێک ڕێساکانی تۆڕ جێبەجێ ناکات. یەکێک لەم دێڕانە زیاد بکە بۆ ڕێکخستنی کڕیارەکەت:",
+   "activeNetworkRules": "ڕێسا چالاکەکان: {names}",
+   "activeNetworkRulesMore": "ڕێسا چالاکەکان: {names} و {count}ی تر",
+   "resetAll": "ڕێکخستنەوەی هەموو",
+   "mockedByIspect": "وەڵامی ساختە لەلایەن ISpect",
+   "failedByIspect": "ISpect شکستی پێهێنا",
+   "delayedByIspect": "ISpect دوایخست"
 }

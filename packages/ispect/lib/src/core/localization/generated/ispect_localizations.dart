@@ -2950,6 +2950,108 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'{days} d {hours} h gap'**
   String timeGapDaysHours(int days, int hours);
+
+  /// No description provided for @networkRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Network rules'**
+  String get networkRules;
+
+  /// No description provided for @networkRuleOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get networkRuleOffline;
+
+  /// No description provided for @networkRuleSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow network'**
+  String get networkRuleSlow;
+
+  /// No description provided for @networkRuleDelaySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Delays by {duration}'**
+  String networkRuleDelaySummary(String duration);
+
+  /// No description provided for @networkRuleNoConnectionSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Fails: no connection'**
+  String get networkRuleNoConnectionSummary;
+
+  /// No description provided for @networkRuleTimeoutSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Fails: timeout'**
+  String get networkRuleTimeoutSummary;
+
+  /// No description provided for @networkRuleRespondSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Responds with {status}'**
+  String networkRuleRespondSummary(int status);
+
+  /// No description provided for @networkRuleCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed calls: {count}'**
+  String networkRuleCalls(int count);
+
+  /// No description provided for @networkRuleRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove rule'**
+  String get networkRuleRemove;
+
+  /// No description provided for @networkRulesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No other rules'**
+  String get networkRulesEmpty;
+
+  /// No description provided for @networkRulesSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'No client applies network rules yet. Add one of these lines to your client setup:'**
+  String get networkRulesSetup;
+
+  /// No description provided for @activeNetworkRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Active rules: {names}'**
+  String activeNetworkRules(String names);
+
+  /// No description provided for @activeNetworkRulesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Active rules: {names} and {count} more'**
+  String activeNetworkRulesMore(String names, int count);
+
+  /// No description provided for @resetAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all'**
+  String get resetAll;
+
+  /// No description provided for @mockedByIspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Mocked by ISpect'**
+  String get mockedByIspect;
+
+  /// No description provided for @failedByIspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed by ISpect'**
+  String get failedByIspect;
+
+  /// No description provided for @delayedByIspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Delayed by ISpect'**
+  String get delayedByIspect;
 }
 
 class _ISpectGeneratedLocalizationDelegate

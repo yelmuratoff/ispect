@@ -50,8 +50,8 @@ extension RepeatTimeExtension on ISpectLogData {
 /// Folds runs of identical logs into [RepeatedLogs] rows and runs of identical
 /// requests into [RepeatedRequests] rows.
 ///
-/// Requests are identical when the method, URL, status and captured bodies
-/// match.
+/// Requests are identical when the method, URL, status, captured bodies and the
+/// ISpect network rule that changed them match.
 final class RepeatedLogsService {
   /// A request that takes this long always keeps its own row.
   static const slowRequestThreshold = Duration(seconds: 1);
@@ -112,9 +112,14 @@ final class RepeatedLogsService {
       ? RepeatedRequests(List.unmodifiable(run.cast<NetworkTransaction>()))
       : RepeatedLogs(List.unmodifiable(run.cast<ISpectLogData>()));
 
-  static ({String method, String url, int? statusCode})? _foldableRequest(
-    NetworkTransaction row,
-  ) {
+  static ({
+    String method,
+    String url,
+    int? statusCode,
+    Object? ruleId,
+    Object? ruleAction,
+  })?
+  _foldableRequest(NetworkTransaction row) {
     if (!row.isSuccess) return null;
     final method = row.method?.toUpperCase();
     final url = row.url;
@@ -125,7 +130,14 @@ final class RepeatedLogsService {
     if (row.response?.traceSlow ?? false) return null;
     final duration = row.duration;
     if (duration != null && duration >= slowRequestThreshold) return null;
-    return (method: method, url: url, statusCode: statusCode);
+    final rule = row.networkRule;
+    return (
+      method: method,
+      url: url,
+      statusCode: statusCode,
+      ruleId: rule?['id'],
+      ruleAction: rule?['action'],
+    );
   }
 
   bool _isRepeat(ISpectLogData first, Object next) =>

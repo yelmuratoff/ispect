@@ -1628,4 +1628,66 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String timeGapDaysHours(int days, int hours) {
     return '$days दिन $hours घंटे का अंतराल';
   }
+
+  @override
+  String get networkRules => 'नेटवर्क नियम';
+
+  @override
+  String get networkRuleOffline => 'ऑफ़लाइन';
+
+  @override
+  String get networkRuleSlow => 'धीमा नेटवर्क';
+
+  @override
+  String networkRuleDelaySummary(String duration) {
+    return '$duration की देरी करता है';
+  }
+
+  @override
+  String get networkRuleNoConnectionSummary => 'विफल: कोई कनेक्शन नहीं';
+
+  @override
+  String get networkRuleTimeoutSummary => 'विफल: समय समाप्त';
+
+  @override
+  String networkRuleRespondSummary(int status) {
+    return '$status से जवाब देता है';
+  }
+
+  @override
+  String networkRuleCalls(int count) {
+    return 'बदली गई कॉल: $count';
+  }
+
+  @override
+  String get networkRuleRemove => 'नियम हटाएँ';
+
+  @override
+  String get networkRulesEmpty => 'कोई अन्य नियम नहीं';
+
+  @override
+  String get networkRulesSetup =>
+      'अभी कोई क्लाइंट नेटवर्क नियम लागू नहीं करता। अपने क्लाइंट सेटअप में इनमें से एक पंक्ति जोड़ें:';
+
+  @override
+  String activeNetworkRules(String names) {
+    return 'सक्रिय नियम: $names';
+  }
+
+  @override
+  String activeNetworkRulesMore(String names, int count) {
+    return 'सक्रिय नियम: $names और $count अन्य';
+  }
+
+  @override
+  String get resetAll => 'सभी रीसेट करें';
+
+  @override
+  String get mockedByIspect => 'ISpect ने नकली जवाब दिया';
+
+  @override
+  String get failedByIspect => 'ISpect ने विफल किया';
+
+  @override
+  String get delayedByIspect => 'ISpect ने देरी की';
 }

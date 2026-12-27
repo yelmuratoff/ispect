@@ -470,5 +470,22 @@
    "timeGapMinutesSeconds": "{minutes} मिनट {seconds} सेकंड का अंतराल",
    "timeGapHoursMinutes": "{hours} घंटे {minutes} मिनट का अंतराल",
    "timeGapDays": "{count} दिन का अंतराल",
-   "timeGapDaysHours": "{days} दिन {hours} घंटे का अंतराल"
+   "timeGapDaysHours": "{days} दिन {hours} घंटे का अंतराल",
+   "networkRules": "नेटवर्क नियम",
+   "networkRuleOffline": "ऑफ़लाइन",
+   "networkRuleSlow": "धीमा नेटवर्क",
+   "networkRuleDelaySummary": "{duration} की देरी करता है",
+   "networkRuleNoConnectionSummary": "विफल: कोई कनेक्शन नहीं",
+   "networkRuleTimeoutSummary": "विफल: समय समाप्त",
+   "networkRuleRespondSummary": "{status} से जवाब देता है",
+   "networkRuleCalls": "बदली गई कॉल: {count}",
+   "networkRuleRemove": "नियम हटाएँ",
+   "networkRulesEmpty": "कोई अन्य नियम नहीं",
+   "networkRulesSetup": "अभी कोई क्लाइंट नेटवर्क नियम लागू नहीं करता। अपने क्लाइंट सेटअप में इनमें से एक पंक्ति जोड़ें:",
+   "activeNetworkRules": "सक्रिय नियम: {names}",
+   "activeNetworkRulesMore": "सक्रिय नियम: {names} और {count} अन्य",
+   "resetAll": "सभी रीसेट करें",
+   "mockedByIspect": "ISpect ने नकली जवाब दिया",
+   "failedByIspect": "ISpect ने विफल किया",
+   "delayedByIspect": "ISpect ने देरी की"
 }

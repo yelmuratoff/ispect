@@ -1628,4 +1628,66 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String timeGapDaysHours(int days, int hours) {
     return 'فاصل $days ي و$hours س';
   }
+
+  @override
+  String get networkRules => 'قواعد الشبكة';
+
+  @override
+  String get networkRuleOffline => 'غير متصل';
+
+  @override
+  String get networkRuleSlow => 'شبكة بطيئة';
+
+  @override
+  String networkRuleDelaySummary(String duration) {
+    return 'تأخير بمقدار $duration';
+  }
+
+  @override
+  String get networkRuleNoConnectionSummary => 'فشل: لا يوجد اتصال';
+
+  @override
+  String get networkRuleTimeoutSummary => 'فشل: انتهت المهلة';
+
+  @override
+  String networkRuleRespondSummary(int status) {
+    return 'يرد بالحالة $status';
+  }
+
+  @override
+  String networkRuleCalls(int count) {
+    return 'الطلبات المعدَّلة: $count';
+  }
+
+  @override
+  String get networkRuleRemove => 'إزالة القاعدة';
+
+  @override
+  String get networkRulesEmpty => 'لا توجد قواعد أخرى';
+
+  @override
+  String get networkRulesSetup =>
+      'لا يوجد عميل يطبق قواعد الشبكة بعد. أضف أحد هذين السطرين إلى إعداد العميل:';
+
+  @override
+  String activeNetworkRules(String names) {
+    return 'القواعد النشطة: $names';
+  }
+
+  @override
+  String activeNetworkRulesMore(String names, int count) {
+    return 'القواعد النشطة: $names و$count أخرى';
+  }
+
+  @override
+  String get resetAll => 'إعادة ضبط الكل';
+
+  @override
+  String get mockedByIspect => 'استجابة وهمية من ISpect';
+
+  @override
+  String get failedByIspect => 'أفشله ISpect';
+
+  @override
+  String get delayedByIspect => 'أخّره ISpect';
 }

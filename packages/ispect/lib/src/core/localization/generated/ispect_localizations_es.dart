@@ -1642,4 +1642,66 @@ class ISpectGeneratedLocalizationEs extends ISpectGeneratedLocalization {
   String timeGapDaysHours(int days, int hours) {
     return 'Intervalo de $days d $hours h';
   }
+
+  @override
+  String get networkRules => 'Reglas de red';
+
+  @override
+  String get networkRuleOffline => 'Sin conexión';
+
+  @override
+  String get networkRuleSlow => 'Red lenta';
+
+  @override
+  String networkRuleDelaySummary(String duration) {
+    return 'Retrasa $duration';
+  }
+
+  @override
+  String get networkRuleNoConnectionSummary => 'Falla: sin conexión';
+
+  @override
+  String get networkRuleTimeoutSummary => 'Falla: tiempo agotado';
+
+  @override
+  String networkRuleRespondSummary(int status) {
+    return 'Responde con $status';
+  }
+
+  @override
+  String networkRuleCalls(int count) {
+    return 'Llamadas modificadas: $count';
+  }
+
+  @override
+  String get networkRuleRemove => 'Eliminar regla';
+
+  @override
+  String get networkRulesEmpty => 'No hay otras reglas';
+
+  @override
+  String get networkRulesSetup =>
+      'Ningún cliente aplica reglas de red todavía. Añade una de estas líneas a la configuración de tu cliente:';
+
+  @override
+  String activeNetworkRules(String names) {
+    return 'Reglas activas: $names';
+  }
+
+  @override
+  String activeNetworkRulesMore(String names, int count) {
+    return 'Reglas activas: $names y $count más';
+  }
+
+  @override
+  String get resetAll => 'Restablecer todo';
+
+  @override
+  String get mockedByIspect => 'Simulado por ISpect';
+
+  @override
+  String get failedByIspect => 'Fallo provocado por ISpect';
+
+  @override
+  String get delayedByIspect => 'Retrasado por ISpect';
 }

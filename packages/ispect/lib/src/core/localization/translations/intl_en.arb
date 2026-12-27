@@ -709,5 +709,60 @@
             "type": "int"
          }
       }
-   }
+   },
+   "networkRules": "Network rules",
+   "networkRuleOffline": "Offline",
+   "networkRuleSlow": "Slow network",
+   "networkRuleDelaySummary": "Delays by {duration}",
+   "@networkRuleDelaySummary": {
+      "placeholders": {
+         "duration": {
+            "type": "String"
+         }
+      }
+   },
+   "networkRuleNoConnectionSummary": "Fails: no connection",
+   "networkRuleTimeoutSummary": "Fails: timeout",
+   "networkRuleRespondSummary": "Responds with {status}",
+   "@networkRuleRespondSummary": {
+      "placeholders": {
+         "status": {
+            "type": "int"
+         }
+      }
+   },
+   "networkRuleCalls": "Changed calls: {count}",
+   "@networkRuleCalls": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "networkRuleRemove": "Remove rule",
+   "networkRulesEmpty": "No other rules",
+   "networkRulesSetup": "No client applies network rules yet. Add one of these lines to your client setup:",
+   "activeNetworkRules": "Active rules: {names}",
+   "@activeNetworkRules": {
+      "placeholders": {
+         "names": {
+            "type": "String"
+         }
+      }
+   },
+   "activeNetworkRulesMore": "Active rules: {names} and {count} more",
+   "@activeNetworkRulesMore": {
+      "placeholders": {
+         "names": {
+            "type": "String"
+         },
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "resetAll": "Reset all",
+   "mockedByIspect": "Mocked by ISpect",
+   "failedByIspect": "Failed by ISpect",
+   "delayedByIspect": "Delayed by ISpect"
 }

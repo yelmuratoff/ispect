@@ -13,6 +13,8 @@ import 'package:ispect/src/core/res/ispect_default_palette.dart';
 import 'package:ispect/src/features/http_composer/presentation/screens/http_composer_screen.dart';
 import 'package:ispect/src/features/log_viewer/controllers/log_page_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
+import 'package:ispect/src/features/network_rules/controllers/network_rules_controller.dart';
+import 'package:ispect/src/features/network_rules/presentation/screens/network_rules_screen.dart';
 import 'package:ispect/src/features/performance/src/builder.dart';
 import 'package:ispect_layout/ispect_layout.dart' as pkg_inspector;
 import 'package:material_ui/material_ui.dart';
@@ -109,6 +111,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
   late ISpectScopeModel model;
   late final ISpectLogPageController _logPageController;
   late final DraggablePanelController _panelController;
+  late final NetworkRulesController _rulesController;
 
   /// Navigator that hosts ISpect's own screens, decoupled from the host router.
   late final GlobalKey<NavigatorState> _navigatorKey;
@@ -131,6 +134,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
 
     model = ISpectScopeModel();
     _logPageController = ISpectLogPageController();
+    _rulesController = NetworkRulesController();
     _syncLogSubscription();
     _panelController =
         widget.controller ??
@@ -248,6 +252,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
 
     unawaited(_logSubscription?.cancel());
     _logPageController.dispose();
+    _rulesController.dispose();
     if (widget.controller == null) {
       _panelController.dispose();
     }
@@ -320,6 +325,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
         controller.modeNotifier,
         _logPageController,
         _isPanelVisible,
+        _rulesController,
       ]),
       child: child,
       builder: (context, child) {
@@ -415,6 +421,19 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
                 onPressed: _launchComposer,
                 label: context.ispectL10n.composer,
                 tooltip: context.ispectL10n.composerTitle,
+              ),
+            if (_rulesController.hasClients)
+              PanelAction(
+                icon: Icons.rule_rounded,
+                badge: _rulesController.activeCount > 0
+                    ? PanelBadge(
+                        label: '${_rulesController.activeCount}',
+                        color: errorColor,
+                      )
+                    : null,
+                onPressed: _launchNetworkRules,
+                label: context.ispectL10n.networkRules,
+                tooltip: context.ispectL10n.networkRules,
               ),
             ...options.panelItems,
             // Plugin-generated panel items
@@ -572,6 +591,14 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
 
     _panelController.collapse();
     await navigator.push(HttpComposerScreen.route(model: model));
+  }
+
+  Future<void> _launchNetworkRules() async {
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+
+    _panelController.collapse();
+    await navigator.push(NetworkRulesScreen.route(model: model));
   }
 
   Future<void> _launchPluginScreen(

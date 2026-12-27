@@ -470,5 +470,22 @@
     "timeGapMinutesSeconds": "间隔 {minutes} 分 {seconds} 秒",
     "timeGapHoursMinutes": "间隔 {hours} 小时 {minutes} 分钟",
     "timeGapDays": "间隔 {count} 天",
-    "timeGapDaysHours": "间隔 {days} 天 {hours} 小时"
+    "timeGapDaysHours": "间隔 {days} 天 {hours} 小时",
+    "networkRules": "网络规则",
+    "networkRuleOffline": "离线",
+    "networkRuleSlow": "慢速网络",
+    "networkRuleDelaySummary": "延迟 {duration}",
+    "networkRuleNoConnectionSummary": "失败：无网络连接",
+    "networkRuleTimeoutSummary": "失败：超时",
+    "networkRuleRespondSummary": "返回 {status}",
+    "networkRuleCalls": "已更改的请求：{count}",
+    "networkRuleRemove": "删除规则",
+    "networkRulesEmpty": "没有其他规则",
+    "networkRulesSetup": "尚无客户端应用网络规则。请将以下其中一行添加到客户端设置中：",
+    "activeNetworkRules": "已启用的规则：{names}",
+    "activeNetworkRulesMore": "已启用的规则：{names} 及另外 {count} 条",
+    "resetAll": "全部重置",
+    "mockedByIspect": "由 ISpect 模拟",
+    "failedByIspect": "由 ISpect 使其失败",
+    "delayedByIspect": "由 ISpect 延迟"
 }

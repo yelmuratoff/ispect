@@ -1572,4 +1572,66 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String timeGapDaysHours(int days, int hours) {
     return '$days日$hours時間の間隔';
   }
+
+  @override
+  String get networkRules => 'ネットワークルール';
+
+  @override
+  String get networkRuleOffline => 'オフライン';
+
+  @override
+  String get networkRuleSlow => '低速ネットワーク';
+
+  @override
+  String networkRuleDelaySummary(String duration) {
+    return '$duration遅延させます';
+  }
+
+  @override
+  String get networkRuleNoConnectionSummary => '失敗: 接続なし';
+
+  @override
+  String get networkRuleTimeoutSummary => '失敗: タイムアウト';
+
+  @override
+  String networkRuleRespondSummary(int status) {
+    return '$statusを返します';
+  }
+
+  @override
+  String networkRuleCalls(int count) {
+    return '変更した呼び出し: $count';
+  }
+
+  @override
+  String get networkRuleRemove => 'ルールを削除';
+
+  @override
+  String get networkRulesEmpty => '他のルールはありません';
+
+  @override
+  String get networkRulesSetup =>
+      'ネットワークルールを適用するクライアントがまだありません。次のいずれかの行をクライアント設定に追加してください:';
+
+  @override
+  String activeNetworkRules(String names) {
+    return '有効なルール: $names';
+  }
+
+  @override
+  String activeNetworkRulesMore(String names, int count) {
+    return '有効なルール: $names ほか$count件';
+  }
+
+  @override
+  String get resetAll => 'すべてリセット';
+
+  @override
+  String get mockedByIspect => 'ISpectがモック';
+
+  @override
+  String get failedByIspect => 'ISpectが失敗させました';
+
+  @override
+  String get delayedByIspect => 'ISpectが遅延させました';
 }
