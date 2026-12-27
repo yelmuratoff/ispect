@@ -1,6 +1,7 @@
 export 'package:ansicolor/ansicolor.dart';
 
 export 'src/console_settings.dart';
+export 'src/export/har_exporter.dart';
 export 'src/export/log_exporter.dart';
 export 'src/filter/category_filter.dart';
 export 'src/filter/filter.dart';
