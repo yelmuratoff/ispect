@@ -187,6 +187,8 @@ jobs:
                     "ISpect WebSocket frame capture failed safely."
                     "bloc_event_ids"
                     "provider-name"
+                    "slow-network"
+                    "timeline-websocket-toggle"
                   )
                   for sentinel in "${sentinels[@]}"; do
                     if grep -Fq "$sentinel" "$scratch/disabled-strings.txt"; then

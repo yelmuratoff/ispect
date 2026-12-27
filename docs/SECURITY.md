@@ -99,6 +99,23 @@ Local `enableRedaction` flags can disable masking for one integration. Neither
 form disables output bounds, storage checks, the selected capture mode, or the
 compile-time `ISPECT_ENABLED` gate.
 
+## Network rules and trace headers
+
+Network rules live in memory and end with the launch. A mock made from a
+captured request holds its method, host, path pattern, GraphQL operation,
+status, response headers and body; masked headers are left out, and masked body
+values are listed for you to fill in. A paused request holds the real URL,
+headers and body, and the edit screen shows them unmasked. Those values are not
+written to the log except through the normal, redacted request entry. Every
+result ISpect caused is marked: with `network-rule` in the log entry metadata
+and the exported session, and with `_ispectNetworkRule` and a `comment` in a HAR
+export. Without `ISPECT_ENABLED` rules change nothing.
+
+`traceparent` is sent only to hosts you list in `TraceContextPolicy`, and the
+list is empty by default. It goes over `https`, or `http` to a loopback host,
+and a header the request already has is kept. A listed host receives the trace
+id, so list only services you trust with it.
+
 ## Data minimization
 
 Defaults favor useful redacted diagnostics. Use the stricter presets when a

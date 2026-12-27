@@ -58,9 +58,9 @@
 
 ```yaml
 dependencies:
-  ispect: ^8.0.0-dev.9
-  ispectify: ^8.0.0-dev.9
-  ispectify_ws: ^8.0.0-dev.9
+  ispect: ^8.0.0-dev.10
+  ispectify: ^8.0.0-dev.10
+  ispectify_ws: ^8.0.0-dev.10
   # plus your WebSocket client, e.g.
   # ws: ^1.0.0  |  web_socket_channel: ^3.0.0  |  socket_io_client: ^3.0.0
 ```

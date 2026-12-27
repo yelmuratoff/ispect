@@ -60,6 +60,14 @@ Network - add the adapter(s) the app uses:
 
 - Dio → `packages/ispectify_dio/` (README + `example/lib/main.dart`).
 - http (`http_interceptor`) → `packages/ispectify_http/` (README + `example/main.dart`).
+- `dart:io` `HttpClient` without an interceptor → `packages/ispectify_io/` (README);
+  `ISpectHttpOverrides.install`. Not on web.
+- Network rules, only if testers need offline, delays or mocks → `ISpectDioRulesInterceptor`
+  added after `ISpectDioInterceptor`, or `ISpectHttpRulesClient` as the inner client of
+  `InterceptedClient`. Gate both with `kISpectEnabled`.
+- `traceparent`, only if the backend reads it → `ISpectDioTraceContextInterceptor` /
+  `ISpectHttpTraceContextInterceptor` before the logging interceptor, with a
+  `TraceContextPolicy` naming the project's own hosts. Ask before choosing hosts.
 - WebSocket → `packages/ispectify_ws/` (README), then copy the adapter matching the WS
   client from `packages/ispectify_ws/example/lib/interceptors/`
   (`ws_interceptor.dart`, `web_socket_channel_interceptor.dart`, `socket_io_interceptor.dart`).

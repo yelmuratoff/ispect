@@ -58,9 +58,9 @@
 ```yaml
 dependencies:
   flutter_riverpod: ^2.5.0
-  ispect: ^8.0.0-dev.9
-  ispectify: ^8.0.0-dev.9
-  ispectify_riverpod: ^8.0.0-dev.9
+  ispect: ^8.0.0-dev.10
+  ispectify: ^8.0.0-dev.10
+  ispectify_riverpod: ^8.0.0-dev.10
   material_ui: ^1.11.0
 ```
 

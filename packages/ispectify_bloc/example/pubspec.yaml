@@ -7,8 +7,8 @@ environment:
 
 dependencies:
   bloc: ^9.1.0
-  ispectify: ^8.0.0-dev.9
-  ispectify_bloc: ^8.0.0-dev.9
+  ispectify: ^8.0.0-dev.10
+  ispectify_bloc: ^8.0.0-dev.10
 
 dependency_overrides:
   ispectify:

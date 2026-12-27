@@ -69,7 +69,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.0
   cupertino_ui: ^1.1.6
-  ispect: ^8.0.0-dev.9
+  ispect: ^8.0.0-dev.10
 ```
 
 ISpect builds on `material_ui`, the standalone Material package that Flutter
@@ -275,6 +275,15 @@ The toolkit handles the diagnostics most projects rebuild by hand for every new 
 | Agent access      | Read-only `ext.ispect.*` VM service extensions let DevTools, scripts, and AI agents query the redacted log history of a running debug build.                                                                                                                                 |
 | Localization      | 14 UI languages: en, ru, kk, zh, es, fr, de, pt, ar, ko, ja, hi, ckb, ku.                                                                                                                                                                                                    |
 
+## Network workspace
+
+- **Network rules:** switch the app "Offline" or to a "Slow network" from the panel, turn a captured request into a mock with "Mock this request", or pause a request and edit it before it continues. ISpect marks every result it caused, and "Reset all" removes the rules.
+- **Timeline:** the log viewer shows requests on one time axis and lists frequent calls, at least 5 of the same method and path within 3 seconds.
+- **Capture:** server-sent events through `ispectify_dio` and `ispectify_http`, and `HttpClient` traffic through `ispectify_io`.
+- **Trace context:** `traceparent` for the hosts you list, none by default.
+
+Rules need `ISpectDioRulesInterceptor` or `ISpectHttpRulesClient` in the client, live in memory and end with the launch. Native clients, gRPC and WebSocket traffic are not changed by rules, and `ispectify_io` does not run on web.
+
 ## Compared to the obvious alternatives
 
 | Tool                    | What it does well                                                            | Where ISpect fits                                                                                                                   |
@@ -451,7 +460,7 @@ ISpect is a modular monorepo. Pick the packages your project needs. Each one wor
 
 ## Release channel
 
-The version declared in `version.config` (currently `8.0.0-dev.9`) is the
+The version declared in `version.config` (currently `8.0.0-dev.10`) is the
 repository version used by package metadata and generated documentation. It
 may be a stable release or a prerelease; check pub.dev for the latest published
 stable version before pinning a production integration.
@@ -460,7 +469,7 @@ stable version before pinning a production integration.
 
 What you can verify from the repository today:
 
-- Repository metadata and generated documentation currently target `8.0.0-dev.9`.
+- Repository metadata and generated documentation currently target `8.0.0-dev.10`.
 - SDK baseline is Dart `>=3.6.0 <4.0.0` for the pure Dart packages. `ispect` and `ispect_layout` require Flutter `>=3.47.0`, the first release with `material_ui`, and with it Dart `>=3.13.0`. Flutter packages are tested against the pinned Flutter SDK in CI, and the latest stable channel runs as an advisory signal.
 - The `production_safety` workflow runs disabled direct-API tests for every package and compares disabled/enabled release AOT probes using exact implementation sentinels.
 - Core diagnostics and supported integrations resolve one configurable default `RedactionService`; explicit integration services remain local overrides.

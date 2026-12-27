@@ -42,6 +42,32 @@ ISpect.run(
 );
 ```
 
+## Network rules, trace context and SSE
+
+Rules change what the app gets; the logging interceptor only records it. Keep
+this order: trace context, logging, rules.
+
+```dart
+if (kISpectEnabled) {
+  dio.interceptors.addAll([
+    ISpectDioTraceContextInterceptor(
+      const TraceContextPolicy(hosts: ['api.example.com']),
+    ),
+    ISpectDioInterceptor(logger: logger),
+    ISpectDioRulesInterceptor(),
+  ]);
+}
+```
+
+With the rules interceptor added, "Network rules" appears in the ISpect panel.
+Rules live in memory and are gone after a restart.
+
+The trace context interceptor is optional. It adds `traceparent` only for the
+listed hosts, none by default.
+
+A `text/event-stream` response requested with `ResponseType.stream` is recorded
+event by event while your app reads it.
+
 ## Settings
 
 `ISpectDioInterceptorSettings` captures headers, bodies, messages, and errors by default so the first diagnostic session is useful without extra configuration. Captured values are bounded and redacted before logging; `enableRedaction` defaults to `true` on every constructor.

@@ -228,6 +228,15 @@ The toolkit handles the diagnostics most projects rebuild by hand for every new 
 | Agent access      | Read-only `ext.ispect.*` VM service extensions let DevTools, scripts, and AI agents query the redacted log history of a running debug build.                                                                                                                                 |
 | Localization      | 14 UI languages: en, ru, kk, zh, es, fr, de, pt, ar, ko, ja, hi, ckb, ku.                                                                                                                                                                                                    |
 
+## Network workspace
+
+- **Network rules:** switch the app "Offline" or to a "Slow network" from the panel, turn a captured request into a mock with "Mock this request", or pause a request and edit it before it continues. ISpect marks every result it caused, and "Reset all" removes the rules.
+- **Timeline:** the log viewer shows requests on one time axis and lists frequent calls, at least 5 of the same method and path within 3 seconds.
+- **Capture:** server-sent events through `ispectify_dio` and `ispectify_http`, and `HttpClient` traffic through `ispectify_io`.
+- **Trace context:** `traceparent` for the hosts you list, none by default.
+
+Rules need `ISpectDioRulesInterceptor` or `ISpectHttpRulesClient` in the client, live in memory and end with the launch. Native clients, gRPC and WebSocket traffic are not changed by rules, and `ispectify_io` does not run on web.
+
 ## Compared to the obvious alternatives
 
 | Tool                    | What it does well                                                            | Where ISpect fits                                                                                                                   |

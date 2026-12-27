@@ -54,15 +54,15 @@
 - Requests already recorded by `ispectify_dio` or `ispectify_http` are not recorded again.
 - Same redaction engine as the HTTP interceptors.
 
-Not supported on web, where `dart:io` is unavailable.
+Not supported on web, where `dart:io` is unavailable. Traffic of native clients, which do not go through `HttpClient`, is not seen. Network rules do not apply here; they need the Dio or `http` rules adapter.
 
 ## Install
 
 ```yaml
 dependencies:
-  ispect: ^8.0.0-dev.9
-  ispectify: ^8.0.0-dev.9
-  ispectify_io: ^8.0.0-dev.9
+  ispect: ^8.0.0-dev.10
+  ispectify: ^8.0.0-dev.10
+  ispectify_io: ^8.0.0-dev.10
 ```
 
 ## Quick start

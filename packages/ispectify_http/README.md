@@ -59,9 +59,9 @@
 dependencies:
   http: ^1.5.0
   http_interceptor: ^3.0.0
-  ispect: ^8.0.0-dev.9
-  ispectify: ^8.0.0-dev.9
-  ispectify_http: ^8.0.0-dev.9
+  ispect: ^8.0.0-dev.10
+  ispectify: ^8.0.0-dev.10
+  ispectify_http: ^8.0.0-dev.10
   material_ui: ^1.11.0
 ```
 
@@ -88,6 +88,36 @@ ISpect.run(
 ```
 
 > Register `ISpectHttpInterceptor` **last** in the `interceptors` list. Request/response correlation is keyed on the `BaseRequest` instance, and `http_interceptor` lets each interceptor return a new request object. If an interceptor registered after it rebuilds the request, the response can't be matched and stays "Pending".
+
+## Network rules, trace context and SSE
+
+Rules change what the app gets, so they wrap the transport: pass
+`ISpectHttpRulesClient` as the inner client. List the trace context interceptor
+before the logging one.
+
+```dart
+final client = http_interceptor.InterceptedClient.build(
+  client: kISpectEnabled ? ISpectHttpRulesClient(http.Client()) : null,
+  interceptors: [
+    if (kISpectEnabled) ...[
+      ISpectHttpTraceContextInterceptor(
+        const TraceContextPolicy(hosts: ['api.example.com']),
+      ),
+      ISpectHttpInterceptor(logger: logger),
+    ],
+  ],
+);
+```
+
+This snippet also needs `import 'package:http/http.dart' as http;`. With the
+rules client in place, "Network rules" appears in the ISpect panel. Rules live in
+memory and are gone after a restart.
+
+The trace context interceptor is optional. It adds `traceparent` only for the
+listed hosts, none by default.
+
+A `text/event-stream` response is recorded event by event while your app reads
+it.
 
 ## Settings
 

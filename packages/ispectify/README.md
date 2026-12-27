@@ -59,7 +59,7 @@
 
 ```yaml
 dependencies:
-  ispectify: ^8.0.0-dev.9
+  ispectify: ^8.0.0-dev.10
 ```
 
 ## Logger-only quick start
@@ -317,6 +317,28 @@ logger.addObserver(const GrafanaObserver());
 HTTP log entries expose `curlCommand`/`curlCommandWith()`. Generated commands
 redact URLs, headers, and bodies by default and use `--data-raw`. Pass
 `enableRedaction: false` only for isolated local debugging.
+
+## Network rules
+
+`ISpectNetworkRules.shared` holds the rules that the Dio and `http` rules
+adapters apply. The first enabled match wins. Rules live in memory, end with the
+launch and do nothing without `ISPECT_ENABLED`.
+
+```dart
+ISpectNetworkRules.shared.put(
+  const NetworkRule(
+    id: 'cart-fails',
+    name: 'Cart fails',
+    match: NetworkRuleMatch(method: 'GET', pathPattern: '/cart'),
+    action: NetworkRespondAction(statusCode: 500),
+  ),
+);
+ISpectNetworkRules.shared.reset();
+```
+
+`NetworkRule.offline()` and `NetworkRule.slowNetwork()` are ready-made. A rule
+alone changes nothing: the client needs `ISpectDioRulesInterceptor` from
+`ispectify_dio` or `ISpectHttpRulesClient` from `ispectify_http`.
 
 ## Background isolates
 

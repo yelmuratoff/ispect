@@ -278,6 +278,10 @@ agent finds the failed request from a file without a running app.
 
 ## M2. Network workspace
 
+- [x] Done in 8.0.0-dev.10. Pinning rules across launches and the grouped
+  **Tools** screen moved to M4, which adds the storage interface and the other
+  tools. Until then the panel opens "Network rules" directly.
+
 **Task to pass:** a tester turns on "offline", sees the error screen, and turns
 it off in at most four taps. A developer finds the request that delayed a screen
 without reading timestamps.
@@ -378,6 +382,8 @@ without developer help.
    Deleting offers undo.
 4. **Deep links.** Open a link inside the app through a host callback, with recent
    links and their query parameters. Sensitive parameters are masked.
+5. **Moved from M2.** Pinning network rules across launches, on top of the storage
+   interface, and the grouped **Tools** screen.
 
 Every change goes into the active changes bar and the session.
 

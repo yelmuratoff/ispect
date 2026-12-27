@@ -6,6 +6,14 @@ ISpect runs inside internal builds where attaching a debugger is inconvenient or
 
 A tester reproduces a bug in a QA build with `ISPECT_ENABLED=true`, opens the in-app panel, filters the logs around the failing flow, and exports a diagnostic session. Network, BLoC, Riverpod, navigation, and database entries appear together in one viewer instead of having to be reconstructed from separate console logs.
 
+## Checking bad network states
+
+A tester opens "Network rules" from the panel and switches on "Offline" or "Slow network", or picks "Mock this request" on a captured call to replay an error response. ISpect marks every result it caused, and "Reset all" removes the rules. Rules end with the launch and reach only clients that have the ISpect rules adapter.
+
+## Finding the request that delayed a screen
+
+A developer switches the log viewer to the timeline to see requests on one time axis. "Frequent calls" lists a method and path called at least 5 times within 3 seconds, with the screen it came from when `ISpectNavigatorObserver` recorded it.
+
 ## Staging verification
 
 A team validates a staging release with metadata-only network capture, redaction on, and project-specific keys configured. Body capture stays off until a payload-level issue needs investigation.
