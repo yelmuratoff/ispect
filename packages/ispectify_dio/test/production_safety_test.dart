@@ -26,6 +26,27 @@ final class _ObservedErrorHandler extends ErrorInterceptorHandler {
 
 void main() {
   test(
+    'omitted flag keeps the rules interceptor inert',
+    () {
+      final rules = ISpectNetworkRules()..put(const NetworkRule.offline());
+      final options = RequestOptions(
+        path: 'https://api.example.com/users',
+        extra: {'existing': 'value'},
+      );
+      final handler = RequestInterceptorHandler();
+
+      ISpectDioRulesInterceptor(rules: rules).onRequest(options, handler);
+
+      expect(handler.isCompleted, isTrue);
+      expect(options.extra, {'existing': 'value'});
+      expect(rules.clients, isEmpty);
+    },
+    skip: kISpectEnabled
+        ? 'This regression test must run without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
     'omitted flag bypasses capture, filters, and request mutation',
     () async {
       var serialized = false;

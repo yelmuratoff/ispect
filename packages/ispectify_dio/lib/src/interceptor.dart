@@ -67,6 +67,7 @@ class ISpectDioInterceptor extends Interceptor
 
   void _captureRequest(RequestOptions options) {
     if (!captureEnabled) return;
+    options.extra.remove(DioRequestData.ruleExtraKey);
 
     final logRequest =
         settings.logRequests && settings.shouldProcessRequest(options);
@@ -194,6 +195,7 @@ class ISpectDioInterceptor extends Interceptor
         if (requestId != null) NetworkJsonKeys.requestId: requestId,
         NetworkJsonKeys.statusCode: response.statusCode,
         NetworkJsonKeys.responseData: responseDataJson,
+        ..._ruleMeta(requestOptions, redactionActive: redactionActive),
         NetworkLogRenderer.renderHintsKey: settings.responseRenderHints,
       },
     );
@@ -290,6 +292,7 @@ class ISpectDioInterceptor extends Interceptor
         if (requestId != null) NetworkJsonKeys.requestId: requestId,
         NetworkJsonKeys.statusCode: err.response?.statusCode,
         NetworkJsonKeys.errorData: errorDataJson,
+        ..._ruleMeta(requestOptions, redactionActive: redactionActive),
         NetworkLogRenderer.renderHintsKey: settings.errorRenderHints,
       },
     );
@@ -321,6 +324,25 @@ class ISpectDioInterceptor extends Interceptor
       requestData: requestData,
       url: url,
     );
+  }
+
+  Map<String, Object?> _ruleMeta(
+    RequestOptions options, {
+    required bool redactionActive,
+  }) {
+    final hit = options.extra[DioRequestData.ruleExtraKey];
+    if (hit is! NetworkRuleHit) return const {};
+    final meta = hit.toMeta();
+    if (redactionActive) {
+      for (final key in const ['id', 'name']) {
+        meta[key] = NetworkMapRedactor.redactFreeTextValue(
+          meta[key]!,
+          redactor,
+          resourceLimits: resourceLimits,
+        );
+      }
+    }
+    return {NetworkJsonKeys.networkRule: meta};
   }
 
   String? _requestIdOf(RequestOptions options) {
