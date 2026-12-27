@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.0.0-dev.9
+
+### Improvements
+
+- **HAR export:** The log viewer exports HTTP requests as a HAR file that browser DevTools and other HTTP tools can open. Headers, query values and bodies are redacted as in other formats. The format appears when the logs contain an HTTP request. In code, use the new `HarExporter.export`.
+- **Logs for coding agents:** The `ispect-read-logs` and `ispectify-read-logs` skills now read exported log files without a running app and explain how to connect through the Dart MCP server.
+
 ## 8.0.0-dev.8
 
 ### Improvements

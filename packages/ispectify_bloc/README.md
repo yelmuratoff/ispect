@@ -58,9 +58,9 @@
 ```yaml
 dependencies:
   flutter_bloc: ^9.1.0
-  ispect: ^8.0.0-dev.8
-  ispectify: ^8.0.0-dev.8
-  ispectify_bloc: ^8.0.0-dev.8
+  ispect: ^8.0.0-dev.9
+  ispectify: ^8.0.0-dev.9
+  ispectify_bloc: ^8.0.0-dev.9
   material_ui: ^1.11.0
 ```
 
@@ -249,7 +249,8 @@ For a single package, use `dart run skills@ get -p <package_name>` (for example,
 `-p ispectify_dio`). The skills cover public integration APIs, compile-time
 gating, and safe capture settings. `ispect` and `ispectify` also ship
 `ispect-read-logs` and `ispectify-read-logs`, which let an agent read redacted
-logs from a running debug build through the `ext.ispect` VM service extensions.
+logs from a running debug build through the `ext.ispect` VM service extensions,
+or from an exported log file.
 Run the same `get` command after upgrading to refresh installed skills. See
 [Dart package skills](https://dart.dev/ai/package-skills) for installation and
 update options. These consumer skills are separate from

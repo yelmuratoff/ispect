@@ -69,7 +69,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.0
   cupertino_ui: ^1.1.6
-  ispect: ^8.0.0-dev.8
+  ispect: ^8.0.0-dev.9
 ```
 
 ISpect builds on `material_ui`, the standalone Material package that Flutter
@@ -449,7 +449,7 @@ ISpect is a modular monorepo. Pick the packages your project needs. Each one wor
 
 ## Release channel
 
-The version declared in `version.config` (currently `8.0.0-dev.8`) is the
+The version declared in `version.config` (currently `8.0.0-dev.9`) is the
 repository version used by package metadata and generated documentation. It
 may be a stable release or a prerelease; check pub.dev for the latest published
 stable version before pinning a production integration.
@@ -458,7 +458,7 @@ stable version before pinning a production integration.
 
 What you can verify from the repository today:
 
-- Repository metadata and generated documentation currently target `8.0.0-dev.8`.
+- Repository metadata and generated documentation currently target `8.0.0-dev.9`.
 - SDK baseline is Dart `>=3.6.0 <4.0.0` for the pure Dart packages. `ispect` and `ispect_layout` require Flutter `>=3.47.0`, the first release with `material_ui`, and with it Dart `>=3.13.0`. Flutter packages are tested against the pinned Flutter SDK in CI, and the latest stable channel runs as an advisory signal.
 - The `production_safety` workflow runs disabled direct-API tests for every package and compares disabled/enabled release AOT probes using exact implementation sentinels.
 - Core diagnostics and supported integrations resolve one configurable default `RedactionService`; explicit integration services remain local overrides.
@@ -570,7 +570,8 @@ For a single package, use `dart run skills@ get -p <package_name>` (for example,
 `-p ispectify_dio`). The skills cover public integration APIs, compile-time
 gating, and safe capture settings. `ispect` and `ispectify` also ship
 `ispect-read-logs` and `ispectify-read-logs`, which let an agent read redacted
-logs from a running debug build through the `ext.ispect` VM service extensions.
+logs from a running debug build through the `ext.ispect` VM service extensions,
+or from an exported log file.
 Run the same `get` command after upgrading to refresh installed skills. See
 [Dart package skills](https://dart.dev/ai/package-skills) for installation and
 update options. These consumer skills are separate from
