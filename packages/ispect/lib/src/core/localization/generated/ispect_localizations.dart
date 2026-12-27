@@ -3017,6 +3017,156 @@ abstract class ISpectGeneratedLocalization {
   /// **'No client applies network rules yet. Add one of these lines to your client setup:'**
   String get networkRulesSetup;
 
+  /// No description provided for @networkRuleMock.
+  ///
+  /// In en, this message translates to:
+  /// **'Mock this request'**
+  String get networkRuleMock;
+
+  /// No description provided for @networkRuleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule'**
+  String get networkRuleNew;
+
+  /// No description provided for @networkRuleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit rule'**
+  String get networkRuleEdit;
+
+  /// No description provided for @networkRuleSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save rule'**
+  String get networkRuleSave;
+
+  /// No description provided for @networkRuleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get networkRuleName;
+
+  /// No description provided for @networkRuleHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get networkRuleHost;
+
+  /// No description provided for @networkRuleAnyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty matches any'**
+  String get networkRuleAnyHint;
+
+  /// No description provided for @networkRuleOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'GraphQL operation'**
+  String get networkRuleOperation;
+
+  /// No description provided for @networkRuleCallLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Call limit'**
+  String get networkRuleCallLimit;
+
+  /// No description provided for @networkRuleRespond.
+  ///
+  /// In en, this message translates to:
+  /// **'Respond'**
+  String get networkRuleRespond;
+
+  /// No description provided for @networkRuleDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay'**
+  String get networkRuleDelay;
+
+  /// No description provided for @networkRuleFail.
+  ///
+  /// In en, this message translates to:
+  /// **'Fail'**
+  String get networkRuleFail;
+
+  /// No description provided for @networkRuleStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status code'**
+  String get networkRuleStatus;
+
+  /// No description provided for @networkRuleDelayMs.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay, ms'**
+  String get networkRuleDelayMs;
+
+  /// No description provided for @networkRuleHeadersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name: value, one per line'**
+  String get networkRuleHeadersHint;
+
+  /// No description provided for @networkRuleStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a status from 100 to 599'**
+  String get networkRuleStatusError;
+
+  /// No description provided for @networkRuleDelayError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a delay from 0 to 60000 ms'**
+  String get networkRuleDelayError;
+
+  /// No description provided for @networkRuleCallLimitError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 or more, or leave empty'**
+  String get networkRuleCallLimitError;
+
+  /// No description provided for @networkRuleHeadersError.
+  ///
+  /// In en, this message translates to:
+  /// **'Write each header as Name: value'**
+  String get networkRuleHeadersError;
+
+  /// No description provided for @networkRuleMaskedValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Masked values to fill in'**
+  String get networkRuleMaskedValues;
+
+  /// No description provided for @networkRuleMaskedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the masked values or keep them as text'**
+  String get networkRuleMaskedError;
+
+  /// No description provided for @networkRuleKeepMasked.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as text'**
+  String get networkRuleKeepMasked;
+
+  /// No description provided for @networkRuleDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard unsaved changes?'**
+  String get networkRuleDiscardTitle;
+
+  /// No description provided for @networkRuleDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get networkRuleDiscard;
+
+  /// No description provided for @networkRuleKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get networkRuleKeepEditing;
+
   /// No description provided for @activeNetworkRules.
   ///
   /// In en, this message translates to:

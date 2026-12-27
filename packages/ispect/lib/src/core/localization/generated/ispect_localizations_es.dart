@@ -1684,6 +1684,83 @@ class ISpectGeneratedLocalizationEs extends ISpectGeneratedLocalization {
       'Ningún cliente aplica reglas de red todavía. Añade una de estas líneas a la configuración de tu cliente:';
 
   @override
+  String get networkRuleMock => 'Simular esta solicitud';
+
+  @override
+  String get networkRuleNew => 'Nueva regla';
+
+  @override
+  String get networkRuleEdit => 'Editar regla';
+
+  @override
+  String get networkRuleSave => 'Guardar regla';
+
+  @override
+  String get networkRuleName => 'Nombre';
+
+  @override
+  String get networkRuleHost => 'Host';
+
+  @override
+  String get networkRuleAnyHint => 'Vacío coincide con todo';
+
+  @override
+  String get networkRuleOperation => 'Operación GraphQL';
+
+  @override
+  String get networkRuleCallLimit => 'Límite de llamadas';
+
+  @override
+  String get networkRuleRespond => 'Responder';
+
+  @override
+  String get networkRuleDelay => 'Retrasar';
+
+  @override
+  String get networkRuleFail => 'Fallar';
+
+  @override
+  String get networkRuleStatus => 'Código de estado';
+
+  @override
+  String get networkRuleDelayMs => 'Retraso, ms';
+
+  @override
+  String get networkRuleHeadersHint => 'Nombre: valor, uno por línea';
+
+  @override
+  String get networkRuleStatusError => 'Introduce un estado de 100 a 599';
+
+  @override
+  String get networkRuleDelayError => 'Introduce un retraso de 0 a 60000 ms';
+
+  @override
+  String get networkRuleCallLimitError => 'Introduce 1 o más, o déjalo vacío';
+
+  @override
+  String get networkRuleHeadersError =>
+      'Escribe cada encabezado como Nombre: valor';
+
+  @override
+  String get networkRuleMaskedValues => 'Valores ocultos por completar';
+
+  @override
+  String get networkRuleMaskedError =>
+      'Completa los valores ocultos o consérvalos como texto';
+
+  @override
+  String get networkRuleKeepMasked => 'Conservar como texto';
+
+  @override
+  String get networkRuleDiscardTitle => '¿Descartar los cambios sin guardar?';
+
+  @override
+  String get networkRuleDiscard => 'Descartar';
+
+  @override
+  String get networkRuleKeepEditing => 'Seguir editando';
+
+  @override
   String activeNetworkRules(String names) {
     return 'Reglas activas: $names';
   }

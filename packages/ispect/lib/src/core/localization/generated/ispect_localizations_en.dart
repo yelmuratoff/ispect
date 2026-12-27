@@ -1663,6 +1663,82 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
       'No client applies network rules yet. Add one of these lines to your client setup:';
 
   @override
+  String get networkRuleMock => 'Mock this request';
+
+  @override
+  String get networkRuleNew => 'New rule';
+
+  @override
+  String get networkRuleEdit => 'Edit rule';
+
+  @override
+  String get networkRuleSave => 'Save rule';
+
+  @override
+  String get networkRuleName => 'Name';
+
+  @override
+  String get networkRuleHost => 'Host';
+
+  @override
+  String get networkRuleAnyHint => 'Empty matches any';
+
+  @override
+  String get networkRuleOperation => 'GraphQL operation';
+
+  @override
+  String get networkRuleCallLimit => 'Call limit';
+
+  @override
+  String get networkRuleRespond => 'Respond';
+
+  @override
+  String get networkRuleDelay => 'Delay';
+
+  @override
+  String get networkRuleFail => 'Fail';
+
+  @override
+  String get networkRuleStatus => 'Status code';
+
+  @override
+  String get networkRuleDelayMs => 'Delay, ms';
+
+  @override
+  String get networkRuleHeadersHint => 'Name: value, one per line';
+
+  @override
+  String get networkRuleStatusError => 'Enter a status from 100 to 599';
+
+  @override
+  String get networkRuleDelayError => 'Enter a delay from 0 to 60000 ms';
+
+  @override
+  String get networkRuleCallLimitError => 'Enter 1 or more, or leave empty';
+
+  @override
+  String get networkRuleHeadersError => 'Write each header as Name: value';
+
+  @override
+  String get networkRuleMaskedValues => 'Masked values to fill in';
+
+  @override
+  String get networkRuleMaskedError =>
+      'Fill in the masked values or keep them as text';
+
+  @override
+  String get networkRuleKeepMasked => 'Keep as text';
+
+  @override
+  String get networkRuleDiscardTitle => 'Discard unsaved changes?';
+
+  @override
+  String get networkRuleDiscard => 'Discard';
+
+  @override
+  String get networkRuleKeepEditing => 'Keep editing';
+
+  @override
   String activeNetworkRules(String names) {
     return 'Active rules: $names';
   }

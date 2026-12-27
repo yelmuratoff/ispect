@@ -1670,6 +1670,81 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
       'لا يوجد عميل يطبق قواعد الشبكة بعد. أضف أحد هذين السطرين إلى إعداد العميل:';
 
   @override
+  String get networkRuleMock => 'محاكاة هذا الطلب';
+
+  @override
+  String get networkRuleNew => 'قاعدة جديدة';
+
+  @override
+  String get networkRuleEdit => 'تعديل القاعدة';
+
+  @override
+  String get networkRuleSave => 'حفظ القاعدة';
+
+  @override
+  String get networkRuleName => 'الاسم';
+
+  @override
+  String get networkRuleHost => 'المضيف';
+
+  @override
+  String get networkRuleAnyHint => 'الفارغ يطابق الكل';
+
+  @override
+  String get networkRuleOperation => 'عملية GraphQL';
+
+  @override
+  String get networkRuleCallLimit => 'حد الاستدعاءات';
+
+  @override
+  String get networkRuleRespond => 'الرد';
+
+  @override
+  String get networkRuleDelay => 'التأخير';
+
+  @override
+  String get networkRuleFail => 'الإفشال';
+
+  @override
+  String get networkRuleStatus => 'رمز الحالة';
+
+  @override
+  String get networkRuleDelayMs => 'التأخير، مللي ثانية';
+
+  @override
+  String get networkRuleHeadersHint => 'الاسم: القيمة، واحد في كل سطر';
+
+  @override
+  String get networkRuleStatusError => 'أدخل حالة من 100 إلى 599';
+
+  @override
+  String get networkRuleDelayError => 'أدخل تأخيرًا من 0 إلى 60000 مللي ثانية';
+
+  @override
+  String get networkRuleCallLimitError => 'أدخل 1 أو أكثر، أو اتركه فارغًا';
+
+  @override
+  String get networkRuleHeadersError => 'اكتب كل رأس بصيغة الاسم: القيمة';
+
+  @override
+  String get networkRuleMaskedValues => 'قيم محجوبة يجب ملؤها';
+
+  @override
+  String get networkRuleMaskedError => 'املأ القيم المحجوبة أو أبقها كنص';
+
+  @override
+  String get networkRuleKeepMasked => 'إبقاؤها كنص';
+
+  @override
+  String get networkRuleDiscardTitle => 'تجاهل التغييرات غير المحفوظة؟';
+
+  @override
+  String get networkRuleDiscard => 'تجاهل';
+
+  @override
+  String get networkRuleKeepEditing => 'متابعة التعديل';
+
+  @override
   String activeNetworkRules(String names) {
     return 'القواعد النشطة: $names';
   }

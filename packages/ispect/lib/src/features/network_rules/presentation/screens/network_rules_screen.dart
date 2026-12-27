@@ -7,6 +7,7 @@ import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/network_rules/controllers/network_rules_controller.dart';
+import 'package:ispect/src/features/network_rules/presentation/screens/network_rule_editor_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 const double _kContentMaxWidth = 720;
@@ -68,6 +69,12 @@ class _NetworkRulesScreenState extends State<NetworkRulesScreen> {
         title: ISpectAppBarTitle(child: Text(l10n.networkRules)),
         leading: const ISpectAppBarBackButton(),
         actions: [
+          ISpectAppBarIconButton(
+            icon: Icons.add_rounded,
+            tooltip: l10n.networkRuleNew,
+            onPressed: () =>
+                NetworkRuleEditorScreen.open(context, rules: widget.rules),
+          ),
           if (_controller.rules.isNotEmpty)
             ISpectAppBarIconButton(
               icon: Icons.restart_alt_rounded,
@@ -124,6 +131,11 @@ class _NetworkRulesScreenState extends State<NetworkRulesScreen> {
                       onChanged: (value) {
                         _controller.setEnabled(rule.id, enabled: value);
                       },
+                      onEdit: () => NetworkRuleEditorScreen.open(
+                        context,
+                        rule: rule,
+                        rules: widget.rules,
+                      ),
                       onRemove: () => _controller.remove(rule.id),
                     ),
                     const Gap(8),
@@ -158,6 +170,7 @@ class _RuleSwitch extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.subtitle,
+    this.onEdit,
     this.onRemove,
   });
 
@@ -165,6 +178,7 @@ class _RuleSwitch extends StatelessWidget {
   final String? subtitle;
   final bool value;
   final ValueChanged<bool> onChanged;
+  final VoidCallback? onEdit;
   final VoidCallback? onRemove;
 
   @override
@@ -182,11 +196,23 @@ class _RuleSwitch extends StatelessWidget {
               onChanged: onChanged,
             ),
           ),
-          if (onRemove != null)
-            IconButton(
-              icon: const Icon(Icons.delete_outline_rounded),
-              tooltip: context.ispectL10n.networkRuleRemove,
-              onPressed: onRemove,
+          if (onEdit != null || onRemove != null)
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (onEdit != null)
+                  IconButton(
+                    icon: const Icon(Icons.edit_rounded),
+                    tooltip: context.ispectL10n.networkRuleEdit,
+                    onPressed: onEdit,
+                  ),
+                if (onRemove != null)
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    tooltip: context.ispectL10n.networkRuleRemove,
+                    onPressed: onRemove,
+                  ),
+              ],
             ),
         ],
       ),

@@ -1612,6 +1612,81 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get networkRulesSetup => '尚无客户端应用网络规则。请将以下其中一行添加到客户端设置中：';
 
   @override
+  String get networkRuleMock => '模拟此请求';
+
+  @override
+  String get networkRuleNew => '新建规则';
+
+  @override
+  String get networkRuleEdit => '编辑规则';
+
+  @override
+  String get networkRuleSave => '保存规则';
+
+  @override
+  String get networkRuleName => '名称';
+
+  @override
+  String get networkRuleHost => '主机';
+
+  @override
+  String get networkRuleAnyHint => '留空则匹配任意值';
+
+  @override
+  String get networkRuleOperation => 'GraphQL 操作';
+
+  @override
+  String get networkRuleCallLimit => '调用次数上限';
+
+  @override
+  String get networkRuleRespond => '返回响应';
+
+  @override
+  String get networkRuleDelay => '延迟';
+
+  @override
+  String get networkRuleFail => '使其失败';
+
+  @override
+  String get networkRuleStatus => '状态码';
+
+  @override
+  String get networkRuleDelayMs => '延迟（毫秒）';
+
+  @override
+  String get networkRuleHeadersHint => '名称: 值，每行一个';
+
+  @override
+  String get networkRuleStatusError => '请输入 100 到 599 之间的状态码';
+
+  @override
+  String get networkRuleDelayError => '请输入 0 到 60000 毫秒之间的延迟';
+
+  @override
+  String get networkRuleCallLimitError => '请输入 1 或更大的数，或留空';
+
+  @override
+  String get networkRuleHeadersError => '请按“名称: 值”填写每个请求头';
+
+  @override
+  String get networkRuleMaskedValues => '需要填写的已掩码值';
+
+  @override
+  String get networkRuleMaskedError => '请填写已掩码的值，或将其保留为文本';
+
+  @override
+  String get networkRuleKeepMasked => '保留为文本';
+
+  @override
+  String get networkRuleDiscardTitle => '放弃未保存的更改？';
+
+  @override
+  String get networkRuleDiscard => '放弃';
+
+  @override
+  String get networkRuleKeepEditing => '继续编辑';
+
+  @override
   String activeNetworkRules(String names) {
     return '已启用的规则：$names';
   }

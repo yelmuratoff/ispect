@@ -1672,6 +1672,87 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
       'Желі ережелерін қолданатын клиент әлі жоқ. Клиент баптауына мына жолдардың бірін қосыңыз:';
 
   @override
+  String get networkRuleMock => 'Бұл сұрауды имитациялау';
+
+  @override
+  String get networkRuleNew => 'Жаңа ереже';
+
+  @override
+  String get networkRuleEdit => 'Ережені өңдеу';
+
+  @override
+  String get networkRuleSave => 'Ережені сақтау';
+
+  @override
+  String get networkRuleName => 'Атауы';
+
+  @override
+  String get networkRuleHost => 'Хост';
+
+  @override
+  String get networkRuleAnyHint => 'Бос болса, бәріне сәйкес';
+
+  @override
+  String get networkRuleOperation => 'GraphQL операциясы';
+
+  @override
+  String get networkRuleCallLimit => 'Шақыру шегі';
+
+  @override
+  String get networkRuleRespond => 'Жауап беру';
+
+  @override
+  String get networkRuleDelay => 'Кідірту';
+
+  @override
+  String get networkRuleFail => 'Қате қайтару';
+
+  @override
+  String get networkRuleStatus => 'Күй коды';
+
+  @override
+  String get networkRuleDelayMs => 'Кідіріс, мс';
+
+  @override
+  String get networkRuleHeadersHint => 'Атауы: мәні, әр жолға біреуден';
+
+  @override
+  String get networkRuleStatusError =>
+      '100 мен 599 аралығындағы күйді енгізіңіз';
+
+  @override
+  String get networkRuleDelayError =>
+      '0 мен 60000 мс аралығындағы кідірісті енгізіңіз';
+
+  @override
+  String get networkRuleCallLimitError =>
+      '1 немесе одан көп енгізіңіз не бос қалдырыңыз';
+
+  @override
+  String get networkRuleHeadersError =>
+      'Әр тақырыпты «Атауы: мәні» түрінде жазыңыз';
+
+  @override
+  String get networkRuleMaskedValues => 'Толтырылатын жасырылған мәндер';
+
+  @override
+  String get networkRuleMaskedError =>
+      'Жасырылған мәндерді толтырыңыз немесе мәтін ретінде қалдырыңыз';
+
+  @override
+  String get networkRuleKeepMasked => 'Мәтін ретінде қалдыру';
+
+  @override
+  String get networkRuleDiscardTitle =>
+      'Сақталмаған өзгерістерден бас тартасыз ба?';
+
+  @override
+  String get networkRuleDiscard => 'Бас тарту';
+
+  @override
+  String get networkRuleKeepEditing => 'Өңдеуді жалғастыру';
+
+  @override
   String activeNetworkRules(String names) {
     return 'Белсенді ережелер: $names';
   }

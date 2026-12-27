@@ -1698,6 +1698,84 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
       'Noch kein Client wendet Netzwerkregeln an. Fügen Sie eine dieser Zeilen in die Einrichtung Ihres Clients ein:';
 
   @override
+  String get networkRuleMock => 'Diese Anfrage simulieren';
+
+  @override
+  String get networkRuleNew => 'Neue Regel';
+
+  @override
+  String get networkRuleEdit => 'Regel bearbeiten';
+
+  @override
+  String get networkRuleSave => 'Regel speichern';
+
+  @override
+  String get networkRuleName => 'Name';
+
+  @override
+  String get networkRuleHost => 'Host';
+
+  @override
+  String get networkRuleAnyHint => 'Leer passt auf alles';
+
+  @override
+  String get networkRuleOperation => 'GraphQL-Operation';
+
+  @override
+  String get networkRuleCallLimit => 'Aufruflimit';
+
+  @override
+  String get networkRuleRespond => 'Antworten';
+
+  @override
+  String get networkRuleDelay => 'Verzögern';
+
+  @override
+  String get networkRuleFail => 'Abbrechen lassen';
+
+  @override
+  String get networkRuleStatus => 'Statuscode';
+
+  @override
+  String get networkRuleDelayMs => 'Verzögerung, ms';
+
+  @override
+  String get networkRuleHeadersHint => 'Name: Wert, je Zeile einer';
+
+  @override
+  String get networkRuleStatusError => 'Status von 100 bis 599 eingeben';
+
+  @override
+  String get networkRuleDelayError => 'Verzögerung von 0 bis 60000 ms eingeben';
+
+  @override
+  String get networkRuleCallLimitError =>
+      '1 oder mehr eingeben oder leer lassen';
+
+  @override
+  String get networkRuleHeadersError => 'Jeden Header als Name: Wert schreiben';
+
+  @override
+  String get networkRuleMaskedValues => 'Maskierte Werte zum Ausfüllen';
+
+  @override
+  String get networkRuleMaskedError =>
+      'Maskierte Werte ausfüllen oder als Text behalten';
+
+  @override
+  String get networkRuleKeepMasked => 'Als Text behalten';
+
+  @override
+  String get networkRuleDiscardTitle =>
+      'Nicht gespeicherte Änderungen verwerfen?';
+
+  @override
+  String get networkRuleDiscard => 'Verwerfen';
+
+  @override
+  String get networkRuleKeepEditing => 'Weiter bearbeiten';
+
+  @override
   String activeNetworkRules(String names) {
     return 'Aktive Regeln: $names';
   }

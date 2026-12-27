@@ -9,6 +9,7 @@ import 'package:ispect/src/common/widgets/ispect_icon_badge.dart';
 import 'package:ispect/src/core/localization/generated/ispect_localizations.dart';
 import 'package:ispect/src/features/http_composer/presentation/screens/http_composer_screen.dart';
 import 'package:ispect/src/features/log_viewer/controllers/logs_screen_controller.dart';
+import 'package:ispect/src/features/network_rules/presentation/screens/network_rule_editor_screen.dart';
 import 'package:ispectify/ispectify.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +18,7 @@ enum LogContextAction {
   share,
   copyCurl,
   editAndResend,
+  mockRequest,
   openDetail,
   showRepeats,
   navigationFlow,
@@ -28,6 +30,7 @@ Future<void> showLogContextMenu({
   required BuildContext context,
   required Offset position,
   required ISpectLogData data,
+  ISpectLogData? correlatedData,
   VoidCallback? onShareTap,
   VoidCallback? onOpenDetail,
   VoidCallback? onNavigationFlowTap,
@@ -41,6 +44,7 @@ Future<void> showLogContextMenu({
   final hasFilterActions = data.key != null && onTypeFilterTap != null;
   final hasNavigationFlow = onNavigationFlowTap != null;
   final canEditResend = HttpComposerScreen.canOpenFromLog(data);
+  final mock = NetworkRuleEditorScreen.draftFromLog(data, correlatedData);
   final logKey = data.key;
   final logTitle = theme.getTypeTitle(context, key: logKey) ?? l10n.actions;
   final logDescription = theme.getTypeDescription(context, key: logKey);
@@ -53,6 +57,7 @@ Future<void> showLogContextMenu({
       3 +
       (data.curlCommand != null ? 1 : 0) +
       (canEditResend ? 1 : 0) +
+      (mock != null ? 1 : 0) +
       (repeatCount != null ? 1 : 0) +
       (hasNavigationFlow ? 1 : 0) +
       (hasFilterActions ? 2 : 0);
@@ -67,6 +72,7 @@ Future<void> showLogContextMenu({
       child: _LogContextMenuSheet(
         hasCurl: data.curlCommand != null,
         hasEditResend: canEditResend,
+        hasMock: mock != null,
         hasNavigationFlow: hasNavigationFlow,
         hasFilterActions: hasFilterActions,
         repeatCount: repeatCount,
@@ -92,6 +98,8 @@ Future<void> showLogContextMenu({
       if (curl != null) copyClipboard(context, value: curl);
     case LogContextAction.editAndResend:
       await HttpComposerScreen.openFromLog(context, data);
+    case LogContextAction.mockRequest:
+      await NetworkRuleEditorScreen.open(context, rule: mock?.rule);
     case LogContextAction.openDetail:
       onOpenDetail?.call();
     case LogContextAction.showRepeats:
@@ -111,6 +119,7 @@ class _LogContextMenuSheet extends StatelessWidget {
   const _LogContextMenuSheet({
     required this.hasCurl,
     required this.hasEditResend,
+    required this.hasMock,
     required this.hasNavigationFlow,
     required this.hasFilterActions,
     required this.l10n,
@@ -124,6 +133,7 @@ class _LogContextMenuSheet extends StatelessWidget {
 
   final bool hasCurl;
   final bool hasEditResend;
+  final bool hasMock;
   final bool hasNavigationFlow;
   final bool hasFilterActions;
   final int? repeatCount;
@@ -180,6 +190,14 @@ class _LogContextMenuSheet extends StatelessWidget {
                 label: l10n.composerEditAndResend,
                 onTap: () =>
                     Navigator.pop(context, LogContextAction.editAndResend),
+              ),
+            if (hasMock)
+              _ActionTile(
+                identifier: 'ispect-log-action-mock',
+                icon: Icons.theater_comedy_rounded,
+                label: l10n.networkRuleMock,
+                onTap: () =>
+                    Navigator.pop(context, LogContextAction.mockRequest),
               ),
             _ActionTile(
               identifier: 'ispect-log-action-open',

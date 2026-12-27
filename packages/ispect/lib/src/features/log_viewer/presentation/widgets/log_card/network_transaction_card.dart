@@ -72,6 +72,7 @@ class NetworkTransactionCard extends StatelessWidget {
       context: context,
       position: position,
       data: transaction.request,
+      correlatedData: transaction.error ?? transaction.response,
       onShareTap: () => shareTransaction(context, transaction),
       onOpenDetail: onOpenResponseDetail ?? onOpenRequestDetail,
       repeatCount: repeats?.count,

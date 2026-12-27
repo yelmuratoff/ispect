@@ -59,6 +59,7 @@ export 'src/network/replay/network_request_sender.dart';
 export 'src/network/replay/network_sender_registry.dart';
 export 'src/network/rules/ispect_network_rules.dart';
 export 'src/network/rules/network_rule.dart';
+export 'src/network/rules/network_rule_draft.dart';
 export 'src/observer/observer.dart';
 export 'src/options.dart';
 export 'src/redaction/constants/detection_patterns.dart';

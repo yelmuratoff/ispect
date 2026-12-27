@@ -1614,6 +1614,81 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
       '아직 네트워크 규칙을 적용하는 클라이언트가 없습니다. 클라이언트 설정에 다음 줄 중 하나를 추가하세요:';
 
   @override
+  String get networkRuleMock => '이 요청 모킹하기';
+
+  @override
+  String get networkRuleNew => '새 규칙';
+
+  @override
+  String get networkRuleEdit => '규칙 편집';
+
+  @override
+  String get networkRuleSave => '규칙 저장';
+
+  @override
+  String get networkRuleName => '이름';
+
+  @override
+  String get networkRuleHost => '호스트';
+
+  @override
+  String get networkRuleAnyHint => '비워 두면 모두 일치';
+
+  @override
+  String get networkRuleOperation => 'GraphQL 작업';
+
+  @override
+  String get networkRuleCallLimit => '호출 제한';
+
+  @override
+  String get networkRuleRespond => '응답';
+
+  @override
+  String get networkRuleDelay => '지연';
+
+  @override
+  String get networkRuleFail => '실패';
+
+  @override
+  String get networkRuleStatus => '상태 코드';
+
+  @override
+  String get networkRuleDelayMs => '지연, ms';
+
+  @override
+  String get networkRuleHeadersHint => '이름: 값, 한 줄에 하나';
+
+  @override
+  String get networkRuleStatusError => '100에서 599 사이의 상태를 입력하세요';
+
+  @override
+  String get networkRuleDelayError => '0에서 60000ms 사이의 지연을 입력하세요';
+
+  @override
+  String get networkRuleCallLimitError => '1 이상을 입력하거나 비워 두세요';
+
+  @override
+  String get networkRuleHeadersError => '각 헤더를 이름: 값 형식으로 입력하세요';
+
+  @override
+  String get networkRuleMaskedValues => '채워야 할 마스킹된 값';
+
+  @override
+  String get networkRuleMaskedError => '마스킹된 값을 채우거나 텍스트로 유지하세요';
+
+  @override
+  String get networkRuleKeepMasked => '텍스트로 유지';
+
+  @override
+  String get networkRuleDiscardTitle => '저장하지 않은 변경 사항을 버릴까요?';
+
+  @override
+  String get networkRuleDiscard => '버리기';
+
+  @override
+  String get networkRuleKeepEditing => '계속 편집';
+
+  @override
   String activeNetworkRules(String names) {
     return '활성 규칙: $names';
   }

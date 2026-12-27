@@ -1670,6 +1670,82 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
       'अभी कोई क्लाइंट नेटवर्क नियम लागू नहीं करता। अपने क्लाइंट सेटअप में इनमें से एक पंक्ति जोड़ें:';
 
   @override
+  String get networkRuleMock => 'इस अनुरोध को मॉक करें';
+
+  @override
+  String get networkRuleNew => 'नया नियम';
+
+  @override
+  String get networkRuleEdit => 'नियम संपादित करें';
+
+  @override
+  String get networkRuleSave => 'नियम सहेजें';
+
+  @override
+  String get networkRuleName => 'नाम';
+
+  @override
+  String get networkRuleHost => 'होस्ट';
+
+  @override
+  String get networkRuleAnyHint => 'खाली हो तो सब मेल खाता है';
+
+  @override
+  String get networkRuleOperation => 'GraphQL ऑपरेशन';
+
+  @override
+  String get networkRuleCallLimit => 'कॉल सीमा';
+
+  @override
+  String get networkRuleRespond => 'जवाब दें';
+
+  @override
+  String get networkRuleDelay => 'देरी करें';
+
+  @override
+  String get networkRuleFail => 'विफल करें';
+
+  @override
+  String get networkRuleStatus => 'स्थिति कोड';
+
+  @override
+  String get networkRuleDelayMs => 'देरी, ms';
+
+  @override
+  String get networkRuleHeadersHint => 'नाम: मान, हर पंक्ति में एक';
+
+  @override
+  String get networkRuleStatusError => '100 से 599 तक की स्थिति दर्ज करें';
+
+  @override
+  String get networkRuleDelayError => '0 से 60000 ms तक की देरी दर्ज करें';
+
+  @override
+  String get networkRuleCallLimitError => '1 या अधिक दर्ज करें, या खाली छोड़ें';
+
+  @override
+  String get networkRuleHeadersError => 'हर हेडर को नाम: मान के रूप में लिखें';
+
+  @override
+  String get networkRuleMaskedValues => 'भरने के लिए छिपाए गए मान';
+
+  @override
+  String get networkRuleMaskedError =>
+      'छिपाए गए मान भरें या उन्हें टेक्स्ट के रूप में रखें';
+
+  @override
+  String get networkRuleKeepMasked => 'टेक्स्ट के रूप में रखें';
+
+  @override
+  String get networkRuleDiscardTitle => 'बिना सहेजे बदलाव छोड़ दें?';
+
+  @override
+  String get networkRuleDiscard => 'छोड़ दें';
+
+  @override
+  String get networkRuleKeepEditing => 'संपादन जारी रखें';
+
+  @override
   String activeNetworkRules(String names) {
     return 'सक्रिय नियम: $names';
   }

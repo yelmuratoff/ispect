@@ -156,6 +156,11 @@ abstract final class NetworkReplayRequestParser {
     );
   }
 
+  /// Whether [value] holds a mask or a capture marker instead of real content.
+  @internal
+  static bool containsMask(String value) =>
+      _isUnsafeText(value, strictDecoding: false);
+
   static Map<String, String> _parseHeaders(
     Map<String, dynamic> map,
     Set<String> redactedKeys,

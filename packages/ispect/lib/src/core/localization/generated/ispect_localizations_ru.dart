@@ -1685,6 +1685,85 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
       'Пока ни один клиент не применяет сетевые правила. Добавьте одну из этих строк в настройку клиента:';
 
   @override
+  String get networkRuleMock => 'Замокать этот запрос';
+
+  @override
+  String get networkRuleNew => 'Новое правило';
+
+  @override
+  String get networkRuleEdit => 'Изменить правило';
+
+  @override
+  String get networkRuleSave => 'Сохранить правило';
+
+  @override
+  String get networkRuleName => 'Название';
+
+  @override
+  String get networkRuleHost => 'Хост';
+
+  @override
+  String get networkRuleAnyHint => 'Пусто — подходит любой';
+
+  @override
+  String get networkRuleOperation => 'Операция GraphQL';
+
+  @override
+  String get networkRuleCallLimit => 'Лимит вызовов';
+
+  @override
+  String get networkRuleRespond => 'Ответить';
+
+  @override
+  String get networkRuleDelay => 'Задержать';
+
+  @override
+  String get networkRuleFail => 'Вернуть сбой';
+
+  @override
+  String get networkRuleStatus => 'Код статуса';
+
+  @override
+  String get networkRuleDelayMs => 'Задержка, мс';
+
+  @override
+  String get networkRuleHeadersHint => 'Имя: значение, по одному в строке';
+
+  @override
+  String get networkRuleStatusError => 'Введите статус от 100 до 599';
+
+  @override
+  String get networkRuleDelayError => 'Введите задержку от 0 до 60000 мс';
+
+  @override
+  String get networkRuleCallLimitError =>
+      'Введите 1 или больше либо оставьте пустым';
+
+  @override
+  String get networkRuleHeadersError =>
+      'Запишите каждый заголовок как Имя: значение';
+
+  @override
+  String get networkRuleMaskedValues =>
+      'Скрытые значения, которые нужно заполнить';
+
+  @override
+  String get networkRuleMaskedError =>
+      'Заполните скрытые значения или оставьте их как текст';
+
+  @override
+  String get networkRuleKeepMasked => 'Оставить как текст';
+
+  @override
+  String get networkRuleDiscardTitle => 'Отменить несохранённые изменения?';
+
+  @override
+  String get networkRuleDiscard => 'Не сохранять';
+
+  @override
+  String get networkRuleKeepEditing => 'Продолжить';
+
+  @override
   String activeNetworkRules(String names) {
     return 'Активные правила: $names';
   }

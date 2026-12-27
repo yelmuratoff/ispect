@@ -152,6 +152,30 @@ void main() {
   );
 
   test(
+    'no mock rule is drafted when compiled out',
+    () {
+      final log = ISpectLogData(
+        'synthetic response',
+        additionalData: const {
+          TraceKeys.operation: 'GET',
+          TraceKeys.target: 'https://example.com',
+          TraceKeys.meta: {NetworkJsonKeys.statusCode: 200},
+        },
+      );
+
+      expect(
+        NetworkRuleDraft.fromTransaction(
+          NetworkTransaction(requestId: 'id', request: log, response: log),
+        ),
+        isNull,
+      );
+    },
+    skip: kISpectEnabled
+        ? 'This regression exercises a build without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
     'network rules keep and change nothing when compiled out',
     () async {
       expect(kISpectEnabled, isFalse);

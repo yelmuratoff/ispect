@@ -1614,6 +1614,81 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
       'ネットワークルールを適用するクライアントがまだありません。次のいずれかの行をクライアント設定に追加してください:';
 
   @override
+  String get networkRuleMock => 'このリクエストをモックする';
+
+  @override
+  String get networkRuleNew => '新しいルール';
+
+  @override
+  String get networkRuleEdit => 'ルールを編集';
+
+  @override
+  String get networkRuleSave => 'ルールを保存';
+
+  @override
+  String get networkRuleName => '名前';
+
+  @override
+  String get networkRuleHost => 'ホスト';
+
+  @override
+  String get networkRuleAnyHint => '空欄はすべてに一致';
+
+  @override
+  String get networkRuleOperation => 'GraphQL オペレーション';
+
+  @override
+  String get networkRuleCallLimit => '呼び出し回数の上限';
+
+  @override
+  String get networkRuleRespond => '応答する';
+
+  @override
+  String get networkRuleDelay => '遅延させる';
+
+  @override
+  String get networkRuleFail => '失敗させる';
+
+  @override
+  String get networkRuleStatus => 'ステータスコード';
+
+  @override
+  String get networkRuleDelayMs => '遅延、ms';
+
+  @override
+  String get networkRuleHeadersHint => '名前: 値（1行に1つ）';
+
+  @override
+  String get networkRuleStatusError => '100～599のステータスを入力してください';
+
+  @override
+  String get networkRuleDelayError => '0～60000 msの遅延を入力してください';
+
+  @override
+  String get networkRuleCallLimitError => '1以上を入力するか、空欄にしてください';
+
+  @override
+  String get networkRuleHeadersError => '各ヘッダーは「名前: 値」の形式で入力してください';
+
+  @override
+  String get networkRuleMaskedValues => '入力が必要なマスクされた値';
+
+  @override
+  String get networkRuleMaskedError => 'マスクされた値を入力するか、テキストのまま残してください';
+
+  @override
+  String get networkRuleKeepMasked => 'テキストのまま残す';
+
+  @override
+  String get networkRuleDiscardTitle => '保存していない変更を破棄しますか？';
+
+  @override
+  String get networkRuleDiscard => '破棄';
+
+  @override
+  String get networkRuleKeepEditing => '編集を続ける';
+
+  @override
   String activeNetworkRules(String names) {
     return '有効なルール: $names';
   }

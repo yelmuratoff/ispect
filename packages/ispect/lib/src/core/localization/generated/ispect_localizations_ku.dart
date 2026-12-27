@@ -1663,6 +1663,85 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
       'هێشتا چ کلاینت یاساکانی تۆڕ بکار ناهینیت. ئێک ژ ڤان ڕێزان ل ڕێکخستنا کلاینتێ خۆ زێدە بکە:';
 
   @override
+  String get networkRuleMock => 'ڤێ داخازیێ لاسایی بکە';
+
+  @override
+  String get networkRuleNew => 'یاسایا نوی';
+
+  @override
+  String get networkRuleEdit => 'یاسایێ دەستکاری بکە';
+
+  @override
+  String get networkRuleSave => 'یاسایێ پاشکەفت بکە';
+
+  @override
+  String get networkRuleName => 'ناڤ';
+
+  @override
+  String get networkRuleHost => 'هۆست';
+
+  @override
+  String get networkRuleAnyHint => 'ڤالا دگەل هەمیان دگونجیت';
+
+  @override
+  String get networkRuleOperation => 'کریارا GraphQL';
+
+  @override
+  String get networkRuleCallLimit => 'سنوورێ بانگکرنێ';
+
+  @override
+  String get networkRuleRespond => 'بەرسڤ بدە';
+
+  @override
+  String get networkRuleDelay => 'گیرۆ بکە';
+
+  @override
+  String get networkRuleFail => 'سەرنەکەفتی بکە';
+
+  @override
+  String get networkRuleStatus => 'کۆدا رەوشێ';
+
+  @override
+  String get networkRuleDelayMs => 'گیرۆبوون، میلی چرکە';
+
+  @override
+  String get networkRuleHeadersHint => 'ناڤ: بها، ل هەر ڕێزەکێ ئێک';
+
+  @override
+  String get networkRuleStatusError => 'رەوشەکێ ژ 100 هەتا 599 بنڤیسە';
+
+  @override
+  String get networkRuleDelayError =>
+      'گیرۆبوونەکێ ژ 0 هەتا 60000 میلی چرکە بنڤیسە';
+
+  @override
+  String get networkRuleCallLimitError => '1 یان زێدەتر بنڤیسە، یان ڤالا بهێلە';
+
+  @override
+  String get networkRuleHeadersError => 'هەر سەرپەڕەکێ وەک ناڤ: بها بنڤیسە';
+
+  @override
+  String get networkRuleMaskedValues =>
+      'بهایێن ڤەشارتی یێن دڤێت بهێنە تژیکرن';
+
+  @override
+  String get networkRuleMaskedError =>
+      'بهایێن ڤەشارتی تژی بکە یان وەک نڤیسار بهێلە';
+
+  @override
+  String get networkRuleKeepMasked => 'وەک نڤیسار بهێلە';
+
+  @override
+  String get networkRuleDiscardTitle =>
+      'گوهۆڕینێن پاشکەفت نەکری بهێنە هاڤێتن؟';
+
+  @override
+  String get networkRuleDiscard => 'بهاڤێژە';
+
+  @override
+  String get networkRuleKeepEditing => 'دەستکاریێ بەردەوام بکە';
+
+  @override
   String activeNetworkRules(String names) {
     return 'یاسایێن چالاک: $names';
   }
