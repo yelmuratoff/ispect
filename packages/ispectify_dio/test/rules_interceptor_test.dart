@@ -13,6 +13,7 @@ final class _Adapter implements HttpClientAdapter {
 
   final Error? failure;
   int calls = 0;
+  RequestOptions? last;
 
   @override
   Future<ResponseBody> fetch(
@@ -21,6 +22,7 @@ final class _Adapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     calls++;
+    last = options;
     final failure = this.failure;
     if (failure != null) throw failure;
     return ResponseBody.fromString(
@@ -251,6 +253,7 @@ void main() {
       NetworkDelayAction(Duration(milliseconds: 1)),
       NetworkRespondAction(),
       NetworkFailAction(NetworkFailureKind.noConnection),
+      NetworkPauseAction(timeout: Duration(milliseconds: 1)),
     ]) {
       logger.clearHistory();
       rules.put(
@@ -274,6 +277,99 @@ void main() {
         isNot(contains(secret)),
       );
     }
+  });
+
+  Future<PausedNetworkRequest> nextPaused() async {
+    while (rules.paused.isEmpty) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+    return rules.paused.single;
+  }
+
+  test('an edited header and body reach the transport', () async {
+    rules.put(_rule(const NetworkPauseAction()));
+    final response = dio.post<dynamic>(
+      _url,
+      data: {'name': 'old'},
+      options: Options(headers: {'x-test': 'old'}),
+    );
+    final paused = await nextPaused();
+    final original = paused.request;
+
+    paused.complete(
+      ContinuePausedRequest(
+        original.copyWith(
+          headers: {...original.headers, 'x-test': 'new'},
+          body: const JsonReplayBody({'name': 'new'}),
+        ),
+      ),
+    );
+    await response;
+
+    expect(adapter.last!.headers['x-test'], 'new');
+    expect(adapter.last!.data, {'name': 'new'});
+    expect(
+      (_metaOf(logger.history.last)[NetworkJsonKeys.networkRule]
+          as Map)['action'],
+      'pause',
+    );
+  });
+
+  test('a paused request can fail without sending', () async {
+    rules.put(_rule(const NetworkPauseAction()));
+    final expectation = expectLater(
+      dio.get<dynamic>(_url),
+      throwsA(isA<DioException>()),
+    );
+
+    (await nextPaused()).complete(
+      const FailPausedRequest(NetworkFailureKind.noConnection),
+    );
+
+    await expectation;
+    expect(adapter.calls, 0);
+    expect(
+      _metaOf(logger.history.last)[NetworkJsonKeys.networkRule],
+      containsPair('action', 'fail'),
+    );
+  });
+
+  test('a response given to a paused request is marked as a mock', () async {
+    rules.put(_rule(const NetworkPauseAction()));
+    final response = dio.get<dynamic>(_url);
+
+    (await nextPaused()).complete(
+      const RespondToPausedRequest(
+        NetworkRespondAction(statusCode: 201, body: '{"mock":true}'),
+      ),
+    );
+
+    expect((await response).data, {'mock': true});
+    expect(adapter.calls, 0);
+    expect(
+      _metaOf(logger.history.last)[NetworkJsonKeys.networkRule],
+      containsPair('action', 'respond'),
+    );
+  });
+
+  test('cancelling ends a pause at once', () async {
+    rules.put(_rule(const NetworkPauseAction()));
+    final token = CancelToken();
+    final expectation = expectLater(
+      dio.get<dynamic>(_url, cancelToken: token),
+      throwsA(
+        isA<DioException>()
+            .having((e) => e.type, 'type', DioExceptionType.cancel),
+      ),
+    );
+    await nextPaused();
+
+    token.cancel();
+
+    await expectation.timeout(const Duration(seconds: 1));
+    await Future<void>.delayed(Duration.zero);
+    expect(rules.paused, isEmpty);
+    expect(adapter.calls, 0);
   });
 
   test('a secret in a mocked body is masked in history', () async {

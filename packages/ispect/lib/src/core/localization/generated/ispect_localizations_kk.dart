@@ -1766,6 +1766,45 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get resetAll => 'Барлығын ысыру';
 
   @override
+  String get networkRulePause => 'Кідірту';
+
+  @override
+  String get networkRulePauseSummary => 'Сұрауды кідіртеді';
+
+  @override
+  String get pausedRequestTitle => 'Кідіртілген сұрау';
+
+  @override
+  String pausedRequestsCount(int count) {
+    return 'Кідіртілген сұраулар: $count';
+  }
+
+  @override
+  String get pausedRequestContinue => 'Жалғастыру';
+
+  @override
+  String pausedRequestTimeLeft(int seconds) {
+    return '$seconds с кейін өзгеріссіз жалғасады';
+  }
+
+  @override
+  String get pausedRequestLiveValues =>
+      'Нақты мәндер көрсетілген. Олар тек жадта сақталады.';
+
+  @override
+  String get pausedRequestBodyLocked =>
+      'Бұл денені өңдеу мүмкін емес, ол өзгеріссіз жіберіледі.';
+
+  @override
+  String get pausedRequestReleased => 'Күтіп тұрған сұрау жоқ';
+
+  @override
+  String get pausedRequestUrlError => 'Толық http немесе https URL енгізіңіз';
+
+  @override
+  String get pausedRequestMethodError => 'Бос орынсыз әдіс енгізіңіз';
+
+  @override
   String get mockedByIspect => 'ISpect жалған жауап берді';
 
   @override

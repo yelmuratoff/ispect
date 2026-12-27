@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:ispect/ispect.dart';
 
-enum NetworkRuleActionKind { respond, delay, fail }
+enum NetworkRuleActionKind { respond, delay, fail, pause }
 
 /// The text inputs of the rule editor.
 enum NetworkRuleField {
@@ -180,6 +180,8 @@ final class NetworkRuleEditorController extends ChangeNotifier {
               '$key: $value',
           ].join('\n')
           ..[NetworkRuleField.body] = _bodyText(body);
+      case NetworkPauseAction():
+        _kind = NetworkRuleActionKind.pause;
     }
   }
 
@@ -207,7 +209,10 @@ final class NetworkRuleEditorController extends ChangeNotifier {
         (limit == null || limit < 1)) {
       errors.add(NetworkRuleError.callLimit);
     }
-    if (_kind == NetworkRuleActionKind.fail) return errors;
+    if (_kind == NetworkRuleActionKind.fail ||
+        _kind == NetworkRuleActionKind.pause) {
+      return errors;
+    }
 
     final delay = _number(NetworkRuleField.delay);
     if (delay == null || delay < 0 || delay > _maxDelay) {
@@ -305,6 +310,11 @@ final class NetworkRuleEditorController extends ChangeNotifier {
         return NetworkDelayAction(delay);
       case NetworkRuleActionKind.fail:
         return NetworkFailAction(_failure);
+      case NetworkRuleActionKind.pause:
+        final source = _source?.action;
+        return source is NetworkPauseAction
+            ? source
+            : const NetworkPauseAction();
       case NetworkRuleActionKind.respond:
         final source = _source?.action;
         final original = source is NetworkRespondAction ? source : null;

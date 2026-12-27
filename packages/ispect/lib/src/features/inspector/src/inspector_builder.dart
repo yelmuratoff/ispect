@@ -15,6 +15,7 @@ import 'package:ispect/src/features/log_viewer/controllers/log_page_controller.d
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
 import 'package:ispect/src/features/network_rules/controllers/network_rules_controller.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/network_rules_screen.dart';
+import 'package:ispect/src/features/network_rules/presentation/screens/paused_request_screen.dart';
 import 'package:ispect/src/features/performance/src/builder.dart';
 import 'package:ispect_layout/ispect_layout.dart' as pkg_inspector;
 import 'package:material_ui/material_ui.dart';
@@ -252,7 +253,9 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
 
     unawaited(_logSubscription?.cancel());
     _logPageController.dispose();
-    _rulesController.dispose();
+    _rulesController
+      ..releaseAll()
+      ..dispose();
     if (widget.controller == null) {
       _panelController.dispose();
     }
@@ -427,13 +430,19 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
                 icon: Icons.rule_rounded,
                 badge: _rulesController.activeCount > 0
                     ? PanelBadge(
-                        label: '${_rulesController.activeCount}',
+                        label: _rulesController.pausedCount > 0
+                            ? '${_rulesController.pausedCount}'
+                            : '${_rulesController.activeCount}',
                         color: errorColor,
                       )
                     : null,
                 onPressed: _launchNetworkRules,
                 label: context.ispectL10n.networkRules,
-                tooltip: context.ispectL10n.networkRules,
+                tooltip: _rulesController.pausedCount > 0
+                    ? context.ispectL10n.pausedRequestsCount(
+                        _rulesController.pausedCount,
+                      )
+                    : context.ispectL10n.networkRules,
               ),
             ...options.panelItems,
             // Plugin-generated panel items
@@ -598,7 +607,11 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     if (navigator == null) return;
 
     _panelController.collapse();
-    await navigator.push(NetworkRulesScreen.route(model: model));
+    await navigator.push(
+      _rulesController.pausedCount > 0
+          ? PausedRequestScreen.route(model: model)
+          : NetworkRulesScreen.route(model: model),
+    );
   }
 
   Future<void> _launchPluginScreen(

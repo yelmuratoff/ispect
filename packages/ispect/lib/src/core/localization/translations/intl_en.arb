@@ -787,6 +787,31 @@
       }
    },
    "resetAll": "Reset all",
+   "networkRulePause": "Pause",
+   "networkRulePauseSummary": "Pauses the request",
+   "pausedRequestTitle": "Paused request",
+   "pausedRequestsCount": "Paused requests: {count}",
+   "@pausedRequestsCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "pausedRequestContinue": "Continue",
+   "pausedRequestTimeLeft": "Continues unchanged in {seconds} s",
+   "@pausedRequestTimeLeft": {
+      "placeholders": {
+         "seconds": {
+            "type": "int"
+         }
+      }
+   },
+   "pausedRequestLiveValues": "Real values are shown. They stay in memory.",
+   "pausedRequestBodyLocked": "This body can't be edited and is sent unchanged.",
+   "pausedRequestReleased": "No request is waiting here",
+   "pausedRequestUrlError": "Enter a full http or https URL",
+   "pausedRequestMethodError": "Enter a method without spaces",
    "mockedByIspect": "Mocked by ISpect",
    "failedByIspect": "Failed by ISpect",
    "delayedByIspect": "Delayed by ISpect"

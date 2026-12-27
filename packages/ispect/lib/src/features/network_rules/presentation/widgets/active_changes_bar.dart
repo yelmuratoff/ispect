@@ -4,6 +4,7 @@ import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/network_rules/controllers/network_rules_controller.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/network_rules_screen.dart';
+import 'package:ispect/src/features/network_rules/presentation/screens/paused_request_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The name of [rule] as shown to the user; presets are localized.
@@ -43,6 +44,10 @@ class _ActiveChangesBarState extends State<ActiveChangesBar> {
     NetworkRulesScreen.route(model: ISpect.read(context), rules: widget.rules),
   );
 
+  void _openPaused() => Navigator.of(context).push(
+    PausedRequestScreen.route(model: ISpect.read(context), rules: widget.rules),
+  );
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _controller,
@@ -68,66 +73,87 @@ class _ActiveChangesBarState extends State<ActiveChangesBar> {
         JsonColors.statusWarning.withValues(alpha: 0.16),
         background,
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: Semantics(
-              container: true,
-              liveRegion: true,
-              button: true,
-              label: summary,
+          _rulesRow(context, summary),
+          if (_controller.pausedCount > 0)
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                minimumSize: const Size.square(kMinInteractiveDimension),
+                foregroundColor: context.appTheme.textColor,
+              ),
+              onPressed: _openPaused,
+              icon: const Icon(Icons.pause_circle_outline_rounded, size: 18),
+              label: Text(l10n.pausedRequestsCount(_controller.pausedCount)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _rulesRow(BuildContext context, String summary) {
+    final l10n = context.ispectL10n;
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            container: true,
+            liveRegion: true,
+            button: true,
+            label: summary,
+            onTap: _openRules,
+            excludeSemantics: true,
+            child: InkWell(
               onTap: _openRules,
-              excludeSemantics: true,
-              child: InkWell(
-                onTap: _openRules,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: kMinInteractiveDimension,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: kMinInteractiveDimension,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.rule_rounded,
-                          size: 18,
-                          color: context.appTheme.textColor,
-                        ),
-                        const Gap(8),
-                        Expanded(
-                          child: Text(
-                            summary,
-                            style: TextStyle(
-                              color: context.appTheme.textColor,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.rule_rounded,
+                        size: 18,
+                        color: context.appTheme.textColor,
+                      ),
+                      const Gap(8),
+                      Expanded(
+                        child: Text(
+                          summary,
+                          style: TextStyle(
+                            color: context.appTheme.textColor,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
           ),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 160),
-            child: TextButton(
-              style: TextButton.styleFrom(
-                minimumSize: const Size.square(kMinInteractiveDimension),
-                foregroundColor: context.appTheme.textColor,
-              ),
-              onPressed: _controller.reset,
-              child: Text(l10n.resetAll, textAlign: TextAlign.center),
+        ),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 160),
+          child: TextButton(
+            style: TextButton.styleFrom(
+              minimumSize: const Size.square(kMinInteractiveDimension),
+              foregroundColor: context.appTheme.textColor,
             ),
+            onPressed: _controller.reset,
+            child: Text(l10n.resetAll, textAlign: TextAlign.center),
           ),
-          const Gap(4),
-        ],
-      ),
+        ),
+        const Gap(4),
+      ],
     );
   }
 }

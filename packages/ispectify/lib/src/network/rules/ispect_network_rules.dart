@@ -2,6 +2,40 @@ import 'dart:async';
 
 import 'package:ispectify/ispectify.dart';
 
+/// A request held by a [NetworkPauseAction] rule. [request] carries the real
+/// values and lives only in memory.
+final class PausedNetworkRequest {
+  PausedNetworkRequest._({
+    required this.id,
+    required this.rule,
+    required this.request,
+    required Duration timeout,
+    required void Function(PausedNetworkRequest) onDone,
+  })  : deadline = DateTime.now().add(timeout),
+        _onDone = onDone {
+    _timer = Timer(timeout, () => complete(const ContinuePausedRequest()));
+  }
+
+  final String id;
+  final NetworkRule rule;
+  final NetworkReplayRequest request;
+
+  /// When the request continues on its own.
+  final DateTime deadline;
+
+  final void Function(PausedNetworkRequest) _onDone;
+  final Completer<PausedRequestDecision> _decision = Completer();
+  late final Timer _timer;
+
+  /// Releases the request. Only the first call has an effect.
+  void complete(PausedRequestDecision decision) {
+    if (_decision.isCompleted) return;
+    _timer.cancel();
+    _decision.complete(decision);
+    _onDone(this);
+  }
+}
+
 /// The in-memory rules that change network behavior until the app exits.
 ///
 /// Does nothing without `ISPECT_ENABLED`.
@@ -12,6 +46,8 @@ final class ISpectNetworkRules {
   final List<NetworkRule> _rules = [];
   final Map<String, int> _calls = {};
   final Set<String> _clients = {};
+  final List<PausedNetworkRequest> _paused = [];
+  int _pauseCount = 0;
   // ignore: close_sinks
   final StreamController<void> _changes = StreamController<void>.broadcast();
 
@@ -24,7 +60,10 @@ final class ISpectNetworkRules {
   /// Ids of the network clients that apply these rules.
   List<String> get clients => List.unmodifiable(_clients);
 
-  /// Emits when rules, call counts or clients change.
+  /// The requests waiting for a decision, oldest first.
+  List<PausedNetworkRequest> get paused => List.unmodifiable(_paused);
+
+  /// Emits when rules, call counts, clients or paused requests change.
   Stream<void> get changes =>
       kISpectEnabled ? _changes.stream : const Stream<void>.empty();
 
@@ -43,6 +82,7 @@ final class ISpectNetworkRules {
       if (_rules[index] != rule) _calls.remove(rule.id);
       _rules[index] = rule;
     }
+    if (!rule.enabled) _release(rule.id);
     _notify();
   }
 
@@ -52,6 +92,7 @@ final class ISpectNetworkRules {
     if (index < 0) return;
     if (enabled) _calls.remove(id);
     _rules[index] = _rules[index].copyWith(enabled: enabled);
+    if (!enabled) _release(id);
     _notify();
   }
 
@@ -61,15 +102,70 @@ final class ISpectNetworkRules {
     if (index < 0) return;
     _rules.removeAt(index);
     _calls.remove(id);
+    _release(id);
     _notify();
   }
 
   /// Removes every rule and call count.
   void reset() {
+    releaseAll();
     if (_rules.isEmpty) return;
     _rules.clear();
     _calls.clear();
     _notify();
+  }
+
+  /// Holds [request] until it is decided on, [cancelled] completes or the
+  /// timeout of the rule of [hit] passes.
+  ///
+  /// Continues at once when that rule is no longer an enabled pause rule.
+  Future<PausedRequestDecision> pause(
+    NetworkRuleHit hit,
+    NetworkReplayRequest request, {
+    Future<void>? cancelled,
+  }) {
+    const unchanged = ContinuePausedRequest();
+    final action = hit.rule.action;
+    final index = _indexOf(hit.rule.id);
+    if (!kISpectEnabled ||
+        action is! NetworkPauseAction ||
+        index < 0 ||
+        !_rules[index].enabled) {
+      return Future.value(unchanged);
+    }
+    final entry = PausedNetworkRequest._(
+      id: '${_pauseCount++}',
+      rule: hit.rule,
+      request: request,
+      timeout: action.timeout,
+      onDone: (entry) {
+        _paused.remove(entry);
+        _notify();
+      },
+    );
+    _paused.add(entry);
+    _notify();
+    if (cancelled != null) {
+      unawaited(
+        cancelled.then(
+          (_) => entry.complete(unchanged),
+          onError: (Object _) => entry.complete(unchanged),
+        ),
+      );
+    }
+    return entry._decision.future;
+  }
+
+  /// Lets every paused request continue unchanged.
+  void releaseAll() => _releaseWhere((_) => true);
+
+  void _release(String ruleId) =>
+      _releaseWhere((entry) => entry.rule.id == ruleId);
+
+  void _releaseWhere(bool Function(PausedNetworkRequest) test) {
+    for (final entry in _paused.where(test).toList()) {
+      entry.complete(const ContinuePausedRequest());
+    }
   }
 
   /// Registers a network client that applies these rules.

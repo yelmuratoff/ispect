@@ -37,6 +37,70 @@ void main() {
 
   String? takenBy(NetworkRuleRequest request) => rules.take(request)?.rule.id;
 
+  group('pause', () {
+    Future<PausedRequestDecision> hold({
+      Duration timeout = const Duration(seconds: 30),
+      Future<void>? cancelled,
+    }) {
+      rules.put(_rule('p', action: NetworkPauseAction(timeout: timeout)));
+      return rules.pause(
+        rules.take(_request())!,
+        NetworkReplayRequest(
+          method: 'GET',
+          uri: Uri.parse('https://api.example.com/users/1'),
+        ),
+        cancelled: cancelled,
+      );
+    }
+
+    final releases = <String, void Function(ISpectNetworkRules)>{
+      'releaseAll': (rules) => rules.releaseAll(),
+      'reset': (rules) => rules.reset(),
+      'setEnabled false': (rules) => rules.setEnabled('p', enabled: false),
+      'remove': (rules) => rules.remove('p'),
+    };
+    for (final MapEntry(:key, :value) in releases.entries) {
+      test('$key lets the request continue unchanged', () async {
+        final decision = hold();
+        expect(rules.paused, hasLength(1));
+
+        value(rules);
+
+        expect(
+          await decision,
+          isA<ContinuePausedRequest>()
+              .having((d) => d.edited, 'edited', isNull),
+        );
+        expect(rules.paused, isEmpty);
+      });
+    }
+
+    test('the timeout lets the request continue', () async {
+      final decision = hold(timeout: const Duration(milliseconds: 5));
+
+      expect(await decision, isA<ContinuePausedRequest>());
+      expect(rules.paused, isEmpty);
+    });
+
+    test('cancelling removes the request', () async {
+      final decision = hold(cancelled: Future<void>.value());
+
+      await decision;
+
+      expect(rules.paused, isEmpty);
+    });
+
+    test('only the first decision counts', () async {
+      final decision = hold();
+
+      rules.paused.single
+        ..complete(const FailPausedRequest(NetworkFailureKind.timeout))
+        ..complete(const ContinuePausedRequest());
+
+      expect(await decision, isA<FailPausedRequest>());
+    });
+  });
+
   group('put', () {
     test('replaces a rule with the same id in place', () {
       rules

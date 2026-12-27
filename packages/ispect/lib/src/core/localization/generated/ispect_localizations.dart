@@ -3185,6 +3185,72 @@ abstract class ISpectGeneratedLocalization {
   /// **'Reset all'**
   String get resetAll;
 
+  /// No description provided for @networkRulePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get networkRulePause;
+
+  /// No description provided for @networkRulePauseSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Pauses the request'**
+  String get networkRulePauseSummary;
+
+  /// No description provided for @pausedRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused request'**
+  String get pausedRequestTitle;
+
+  /// No description provided for @pausedRequestsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused requests: {count}'**
+  String pausedRequestsCount(int count);
+
+  /// No description provided for @pausedRequestContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get pausedRequestContinue;
+
+  /// No description provided for @pausedRequestTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Continues unchanged in {seconds} s'**
+  String pausedRequestTimeLeft(int seconds);
+
+  /// No description provided for @pausedRequestLiveValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Real values are shown. They stay in memory.'**
+  String get pausedRequestLiveValues;
+
+  /// No description provided for @pausedRequestBodyLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This body can\'t be edited and is sent unchanged.'**
+  String get pausedRequestBodyLocked;
+
+  /// No description provided for @pausedRequestReleased.
+  ///
+  /// In en, this message translates to:
+  /// **'No request is waiting here'**
+  String get pausedRequestReleased;
+
+  /// No description provided for @pausedRequestUrlError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a full http or https URL'**
+  String get pausedRequestUrlError;
+
+  /// No description provided for @pausedRequestMethodError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a method without spaces'**
+  String get pausedRequestMethodError;
+
   /// No description provided for @mockedByIspect.
   ///
   /// In en, this message translates to:

@@ -15,10 +15,14 @@ final class _Client extends http.BaseClient {
   final Error? failure;
   int calls = 0;
   bool closed = false;
+  http.BaseRequest? last;
+  List<int>? lastBody;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     calls++;
+    last = request;
+    lastBody = request.finalized ? null : await request.finalize().toBytes();
     final failure = this.failure;
     if (failure != null) throw failure;
     final bytes = utf8.encode('{"real":true}');
@@ -248,6 +252,7 @@ void main() {
       NetworkDelayAction(Duration(milliseconds: 1)),
       NetworkRespondAction(),
       NetworkFailAction(NetworkFailureKind.noConnection),
+      NetworkPauseAction(timeout: Duration(milliseconds: 1)),
     ]) {
       logger.clearHistory();
       rules.put(
@@ -286,6 +291,125 @@ void main() {
     expect(history(), isNot(contains('synthetic-query-secret')));
     expect(history(), isNot(contains('synthetic-body-secret')));
     expect(history(), isNot(contains('synthetic-header-secret')));
+  });
+
+  Future<PausedNetworkRequest> nextPaused() async {
+    while (rules.paused.isEmpty) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+    return rules.paused.single;
+  }
+
+  test('an edited header and body reach the transport', () async {
+    rules.put(_rule(const NetworkPauseAction()));
+    final response = client.post(
+      _url,
+      headers: {'x-test': 'old'},
+      body: 'old',
+    );
+    final paused = await nextPaused();
+    final original = paused.request;
+
+    paused.complete(
+      ContinuePausedRequest(
+        original.copyWith(
+          headers: {...original.headers, 'x-test': 'new'},
+          body: const TextReplayBody('new'),
+        ),
+      ),
+    );
+    await response;
+
+    final sent = inner.last!;
+    expect(sent.headers['x-test'], 'new');
+    expect(utf8.decode(inner.lastBody!), 'new');
+    expect(
+      _metaOf(logger.history.last),
+      contains(NetworkJsonKeys.networkRule),
+    );
+    expect(
+      _metaOf(logger.history.last)[NetworkJsonKeys.requestId],
+      isNotNull,
+    );
+  });
+
+  test('an edited multipart request keeps its boundary', () async {
+    rules.put(_rule(const NetworkPauseAction()));
+    final response = client.send(
+      http.MultipartRequest('POST', _url)..fields['name'] = 'value',
+    );
+    final paused = await nextPaused();
+    final original = paused.request;
+
+    paused.complete(
+      ContinuePausedRequest(
+        original.copyWith(headers: {...original.headers, 'x-test': 'new'}),
+      ),
+    );
+    await response;
+
+    final sent = inner.last!;
+    final contentType = sent.headers['content-type']!;
+    expect(contentType, startsWith('multipart/form-data; boundary='));
+    final boundary = contentType.split('boundary=').last;
+    expect(utf8.decode(inner.lastBody!), startsWith('--$boundary\r\n'));
+    expect(sent.contentLength, inner.lastBody!.length);
+    expect(sent.headers['x-test'], 'new');
+  });
+
+  test('a response given to a paused request is marked as a mock', () async {
+    rules.put(_rule(const NetworkPauseAction()));
+    final response = client.get(_url);
+
+    (await nextPaused()).complete(
+      const RespondToPausedRequest(
+        NetworkRespondAction(statusCode: 201, body: 'mock'),
+      ),
+    );
+
+    expect((await response).body, 'mock');
+    expect(inner.calls, 0);
+    expect(
+      _metaOf(logger.history.last)[NetworkJsonKeys.networkRule],
+      containsPair('action', 'respond'),
+    );
+  });
+
+  test('a paused request can fail and is marked as failed', () async {
+    rules.put(_rule(const NetworkPauseAction()));
+    final expectation = expectLater(
+      client.get(_url),
+      throwsA(isA<http.ClientException>()),
+    );
+
+    (await nextPaused()).complete(
+      const FailPausedRequest(NetworkFailureKind.noConnection),
+    );
+
+    await expectation;
+    expect(inner.calls, 0);
+    expect(
+      _metaOf(logger.history.last)[NetworkJsonKeys.networkRule],
+      containsPair('action', 'fail'),
+    );
+  });
+
+  test('abort ends a pause at once', () async {
+    rules.put(_rule(const NetworkPauseAction()));
+    final trigger = Completer<void>();
+    final expectation = expectLater(
+      client.send(
+        http.AbortableRequest('GET', _url, abortTrigger: trigger.future),
+      ),
+      throwsA(isA<http.RequestAbortedException>()),
+    );
+    await nextPaused();
+
+    trigger.complete();
+
+    await expectation.timeout(const Duration(seconds: 1));
+    expect(rules.paused, isEmpty);
+    expect(inner.calls, 0);
   });
 
   test('a secret in a mocked body is masked in history', () async {

@@ -160,6 +160,8 @@ class _NetworkRulesScreenState extends State<NetworkRulesScreen> {
         return l10n.networkRuleTimeoutSummary;
       case NetworkRespondAction(:final statusCode):
         return l10n.networkRuleRespondSummary(statusCode);
+      case NetworkPauseAction():
+        return l10n.networkRulePauseSummary;
     }
   }
 }

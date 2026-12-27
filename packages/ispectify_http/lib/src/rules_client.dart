@@ -26,22 +26,42 @@ final class ISpectHttpRulesClient extends http.BaseClient {
 
     final report = ruleFailureReporters[request];
     ruleFailureReporters[request] = null;
-    final hit = _take(request);
+    var hit = _take(request);
     ruleHits[request] = hit;
     if (hit == null) return _inner.send(request);
 
-    final action = hit.rule.action;
+    var action = hit.rule.action;
+    if (action is NetworkPauseAction) {
+      final NetworkReplayRequest original;
+      try {
+        original = _snapshot(request);
+      } on Object {
+        return _inner.send(request);
+      }
+      switch (await _pause(hit, request, original)) {
+        case ContinuePausedRequest(:final edited):
+          return edited == null
+              ? _inner.send(request)
+              : _sendEdited(request, original, edited);
+        case RespondToPausedRequest(:final response):
+          action = response;
+        case FailPausedRequest(:final kind):
+          action = NetworkFailAction(kind);
+      }
+      hit = NetworkRuleHit(hit.rule.copyWith(action: action));
+      ruleHits[request] = hit;
+    }
     await _wait(
       request,
       switch (action) {
         NetworkDelayAction(:final delay) => delay,
         NetworkRespondAction(:final delay) => delay,
-        NetworkFailAction() => Duration.zero,
+        NetworkFailAction() || NetworkPauseAction() => Duration.zero,
       },
     );
 
     switch (action) {
-      case NetworkDelayAction():
+      case NetworkDelayAction() || NetworkPauseAction():
         return _inner.send(request);
       case NetworkFailAction(:final kind):
         _discardBody(request);
@@ -85,6 +105,131 @@ final class ISpectHttpRulesClient extends http.BaseClient {
     } on Object {
       return null;
     }
+  }
+
+  Future<PausedRequestDecision> _pause(
+    NetworkRuleHit hit,
+    http.BaseRequest request,
+    NetworkReplayRequest original,
+  ) async {
+    var aborted = false;
+    void abort([Object? _]) => aborted = true;
+    final decision = await _rules.pause(
+      hit,
+      original,
+      cancelled: request is http.Abortable
+          ? request.abortTrigger?.then(abort, onError: abort)
+          : null,
+    );
+    if (!aborted) return decision;
+    _discardBody(request);
+    throw http.RequestAbortedException(request.url);
+  }
+
+  NetworkReplayRequest _snapshot(http.BaseRequest request) =>
+      NetworkReplayRequest(
+        method: request.method,
+        uri: request.url,
+        headers: Map.of(request.headers),
+        body: _snapshotBody(request),
+      );
+
+  NetworkReplayBody? _snapshotBody(http.BaseRequest request) {
+    if (request is http.MultipartRequest) {
+      return MultipartReplayBody(
+        fields: [
+          for (final MapEntry(:key, :value) in request.fields.entries)
+            MultipartReplayField(key, value),
+        ],
+      );
+    }
+    if (request is! http.Request) return const MultipartReplayBody();
+    if (request.bodyBytes.isEmpty) return null;
+    final contentType = request.headers['content-type'] ?? '';
+    try {
+      if (contentType.contains('application/x-www-form-urlencoded')) {
+        return FormUrlEncodedReplayBody(request.bodyFields);
+      }
+      final text = request.body;
+      if (contentType.contains('json')) {
+        try {
+          return JsonReplayBody(jsonDecode(text));
+        } on FormatException {
+          return TextReplayBody(text, contentType: contentType);
+        }
+      }
+      return TextReplayBody(text, contentType: contentType);
+    } on Object {
+      return const MultipartReplayBody();
+    }
+  }
+
+  Future<http.StreamedResponse> _sendEdited(
+    http.BaseRequest request,
+    NetworkReplayRequest original,
+    NetworkReplayRequest edited,
+  ) async {
+    final http.BaseRequest sent;
+    try {
+      sent = _edit(request, original, edited);
+    } on Object {
+      return _inner.send(request);
+    }
+    final response = await _inner.send(sent);
+    return identical(sent, request)
+        ? response
+        : _ForwardedResponse(response, request);
+  }
+
+  http.BaseRequest _edit(
+    http.BaseRequest request,
+    NetworkReplayRequest original,
+    NetworkReplayRequest edited,
+  ) {
+    final body = original.body;
+    final editable =
+        body == null || body is JsonReplayBody || body is TextReplayBody;
+    final replacesBody = editable && !identical(edited.body, body);
+    if (!replacesBody &&
+        edited.method == original.method &&
+        edited.uri == original.uri &&
+        edited.headers.length == original.headers.length &&
+        edited.headers.entries
+            .every((entry) => original.headers[entry.key] == entry.value)) {
+      return request;
+    }
+    final copy = _EditedRequest(
+      edited.method,
+      edited.uri,
+      abortTrigger: request is http.Abortable ? request.abortTrigger : null,
+    )
+      ..followRedirects = request.followRedirects
+      ..maxRedirects = request.maxRedirects
+      ..persistentConnection = request.persistentConnection
+      ..headers.addAll(edited.headers);
+    if (!replacesBody) {
+      copy
+        ..body = request.finalize()
+        ..contentLength = request.contentLength;
+      if (request is http.MultipartRequest) {
+        copy.headers['content-type'] = request.headers['content-type']!;
+      }
+      return copy;
+    }
+    final text = switch (edited.body) {
+      JsonReplayBody(:final value) => jsonEncode(value),
+      TextReplayBody(:final text) => text,
+      _ => '',
+    };
+    final bytes = request is http.Request
+        ? request.encoding.encode(text)
+        : utf8.encode(text);
+    copy
+      ..headers.remove('content-length')
+      ..contentLength = bytes.length
+      ..body = Stream.value(bytes);
+    _discardBody(request);
+    return copy;
   }
 
   Future<void> _wait(http.BaseRequest request, Duration delay) async {
@@ -148,4 +293,40 @@ final class ISpectHttpRulesClient extends http.BaseClient {
       headers: headers,
     );
   }
+}
+
+final class _EditedRequest extends http.BaseRequest with http.Abortable {
+  _EditedRequest(super.method, super.url, {this.abortTrigger});
+
+  @override
+  final Future<void>? abortTrigger;
+
+  late final Stream<List<int>> body;
+
+  @override
+  http.ByteStream finalize() {
+    super.finalize();
+    return http.ByteStream(body);
+  }
+}
+
+final class _ForwardedResponse extends http.StreamedResponse
+    implements http.BaseResponseWithUrl {
+  _ForwardedResponse(http.StreamedResponse source, http.BaseRequest request)
+      : url = source is http.BaseResponseWithUrl
+            ? (source as http.BaseResponseWithUrl).url
+            : source.request?.url ?? request.url,
+        super(
+          source.stream,
+          source.statusCode,
+          contentLength: source.contentLength,
+          request: request,
+          headers: source.headers,
+          isRedirect: source.isRedirect,
+          persistentConnection: source.persistentConnection,
+          reasonPhrase: source.reasonPhrase,
+        );
+
+  @override
+  final Uri url;
 }

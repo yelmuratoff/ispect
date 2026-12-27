@@ -1788,6 +1788,45 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
   String get resetAll => 'Tout réinitialiser';
 
   @override
+  String get networkRulePause => 'Mettre en pause';
+
+  @override
+  String get networkRulePauseSummary => 'Met la requête en pause';
+
+  @override
+  String get pausedRequestTitle => 'Requête en pause';
+
+  @override
+  String pausedRequestsCount(int count) {
+    return 'Requêtes en pause : $count';
+  }
+
+  @override
+  String get pausedRequestContinue => 'Continuer';
+
+  @override
+  String pausedRequestTimeLeft(int seconds) {
+    return 'Continue sans changement dans $seconds s';
+  }
+
+  @override
+  String get pausedRequestLiveValues =>
+      'Les valeurs réelles sont affichées. Elles restent en mémoire.';
+
+  @override
+  String get pausedRequestBodyLocked =>
+      'Ce corps ne peut pas être modifié et est envoyé tel quel.';
+
+  @override
+  String get pausedRequestReleased => 'Aucune requête n’attend ici';
+
+  @override
+  String get pausedRequestUrlError => 'Saisissez une URL http ou https complète';
+
+  @override
+  String get pausedRequestMethodError => 'Saisissez une méthode sans espaces';
+
+  @override
   String get mockedByIspect => 'Simulé par ISpect';
 
   @override

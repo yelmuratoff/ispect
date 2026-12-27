@@ -41,6 +41,10 @@ final class NetworkRulesController extends ChangeNotifier {
 
   bool get hasClients => _rules.clients.isNotEmpty;
 
+  int get pausedCount => _rules.paused.length;
+
+  void releaseAll() => _rules.releaseAll();
+
   int callsOf(String id) => _rules.callsOf(id);
 
   void setOffline({required bool enabled}) => enabled

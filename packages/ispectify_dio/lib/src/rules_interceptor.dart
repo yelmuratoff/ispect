@@ -25,16 +25,147 @@ final class ISpectDioRulesInterceptor extends Interceptor {
       handler.next(options);
       return;
     }
-    final delay = switch (hit.rule.action) {
-      NetworkDelayAction(:final delay) => delay,
-      NetworkRespondAction(:final delay) => delay,
-      NetworkFailAction() => Duration.zero,
-    };
-    if (delay <= Duration.zero) {
-      _apply(hit, options, handler);
+    if (hit.rule.action is NetworkPauseAction) {
+      unawaited(_pause(hit, options, handler));
       return;
     }
-    final timer = Timer(delay, () => _apply(hit, options, handler));
+    _run(hit, hit.rule.action, options, handler);
+  }
+
+  Future<void> _pause(
+    NetworkRuleHit hit,
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
+    DioException? cancellation;
+    final NetworkReplayRequest original;
+    final PausedRequestDecision decision;
+    try {
+      original = _snapshot(options);
+      decision = await _rules.pause(
+        hit,
+        original,
+        cancelled: options.cancelToken?.whenCancel.then((error) {
+          cancellation = error;
+        }),
+      );
+    } on Object {
+      handler.next(options);
+      return;
+    }
+    final cancelled = cancellation;
+    if (cancelled != null) {
+      handler.reject(cancelled, true);
+      return;
+    }
+    switch (decision) {
+      case ContinuePausedRequest(:final edited):
+        if (edited != null) _edit(options, original, edited);
+        handler.next(options);
+      case RespondToPausedRequest(:final response):
+        _runDecided(hit, response, options, handler);
+      case FailPausedRequest(:final kind):
+        _runDecided(hit, NetworkFailAction(kind), options, handler);
+    }
+  }
+
+  void _runDecided(
+    NetworkRuleHit hit,
+    NetworkRuleAction action,
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) {
+    final decided = NetworkRuleHit(hit.rule.copyWith(action: action));
+    options.extra[DioRequestData.ruleExtraKey] = decided;
+    _run(decided, action, options, handler);
+  }
+
+  NetworkReplayRequest _snapshot(RequestOptions options) =>
+      NetworkReplayRequest(
+        method: options.method,
+        uri: options.uri,
+        headers: {
+          for (final MapEntry(:key, :value) in options.headers.entries)
+            if (value != null)
+              key: value is Iterable ? value.join(', ') : '$value',
+        },
+        body: _snapshotBody(options),
+      );
+
+  NetworkReplayBody? _snapshotBody(RequestOptions options) {
+    final data = options.data;
+    if (data == null) return null;
+    if (data is String) return TextReplayBody(data);
+    if (data is FormData) {
+      return MultipartReplayBody(
+        fields: [
+          for (final field in data.fields)
+            MultipartReplayField(field.key, field.value),
+        ],
+      );
+    }
+    final contentType = options.contentType ?? '';
+    if (data is Map &&
+        contentType.contains(Headers.formUrlEncodedContentType)) {
+      return FormUrlEncodedReplayBody({
+        for (final MapEntry(:key, :value) in data.entries) '$key': '$value',
+      });
+    }
+    if (data is Stream || data is List<int>) return const MultipartReplayBody();
+    try {
+      jsonEncode(data);
+      return JsonReplayBody(data);
+    } on Object {
+      return const MultipartReplayBody();
+    }
+  }
+
+  void _edit(
+    RequestOptions options,
+    NetworkReplayRequest original,
+    NetworkReplayRequest edited,
+  ) {
+    options.method = edited.method;
+    if (edited.uri != original.uri) {
+      options
+        ..path = edited.uri.toString()
+        ..queryParameters = <String, dynamic>{};
+    }
+    final kept = {for (final name in edited.headers.keys) name.toLowerCase()};
+    for (final name in original.headers.keys) {
+      if (!kept.contains(name.toLowerCase())) options.headers.remove(name);
+    }
+    for (final MapEntry(:key, :value) in edited.headers.entries) {
+      if (original.headers[key] != value) options.headers[key] = value;
+    }
+    final body = original.body;
+    final editable =
+        body == null || body is JsonReplayBody || body is TextReplayBody;
+    if (!editable || identical(edited.body, body)) return;
+    options.headers.remove(Headers.contentLengthHeader);
+    options.data = switch (edited.body) {
+      JsonReplayBody(:final value) => value,
+      TextReplayBody(:final text) => text,
+      _ => null,
+    };
+  }
+
+  void _run(
+    NetworkRuleHit hit,
+    NetworkRuleAction action,
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) {
+    final delay = switch (action) {
+      NetworkDelayAction(:final delay) => delay,
+      NetworkRespondAction(:final delay) => delay,
+      NetworkFailAction() || NetworkPauseAction() => Duration.zero,
+    };
+    if (delay <= Duration.zero) {
+      _apply(hit, action, options, handler);
+      return;
+    }
+    final timer = Timer(delay, () => _apply(hit, action, options, handler));
     final cancelled = options.cancelToken?.whenCancel;
     if (cancelled == null) return;
     unawaited(
@@ -67,16 +198,17 @@ final class ISpectDioRulesInterceptor extends Interceptor {
 
   void _apply(
     NetworkRuleHit hit,
+    NetworkRuleAction action,
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) {
-    switch (hit.rule.action) {
-      case NetworkDelayAction():
+    switch (action) {
+      case NetworkDelayAction() || NetworkPauseAction():
         handler.next(options);
       case NetworkFailAction(:final kind):
         handler.reject(_failure(hit.rule, kind, options), true);
-      case final NetworkRespondAction action:
-        _respond(action, options, handler);
+      case final NetworkRespondAction respond:
+        _respond(respond, options, handler);
     }
   }
 

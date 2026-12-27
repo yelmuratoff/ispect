@@ -1755,6 +1755,45 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get resetAll => 'هەمییان ژنوو ڕێک بخە';
 
   @override
+  String get networkRulePause => 'ڕاوەستاندن';
+
+  @override
+  String get networkRulePauseSummary => 'داخوازیێ ڕادوەستینیت';
+
+  @override
+  String get pausedRequestTitle => 'داخوازیا ڕاوەستاندی';
+
+  @override
+  String pausedRequestsCount(int count) {
+    return 'داخوازیێن ڕاوەستاندی: $count';
+  }
+
+  @override
+  String get pausedRequestContinue => 'بەردەوام بە';
+
+  @override
+  String pausedRequestTimeLeft(int seconds) {
+    return 'پشتی $seconds چرکەیان بێ گوهۆڕین بەردەوام دبیت';
+  }
+
+  @override
+  String get pausedRequestLiveValues =>
+      'بهایێن ڕاستەقینە دهێنە نیشاندان و بتنێ د بیرگەهێ دا دمینن.';
+
+  @override
+  String get pausedRequestBodyLocked =>
+      'ئەڤ ناڤەڕۆکە ناهێتە دەستکاریکرن و بێ گوهۆڕین دهێتە هنارتن.';
+
+  @override
+  String get pausedRequestReleased => 'چ داخوازی ل ڤێرێ چاڤەڕێ نینن';
+
+  @override
+  String get pausedRequestUrlError => 'URL ـەکا تەمام یا http یان https بنڤیسە';
+
+  @override
+  String get pausedRequestMethodError => 'میتۆدەکێ بێ ڤالاهی بنڤیسە';
+
+  @override
   String get mockedByIspect => 'بەرسڤا ساختە ژ ISpect';
 
   @override

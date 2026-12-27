@@ -1774,6 +1774,45 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   String get resetAll => 'Redefinir tudo';
 
   @override
+  String get networkRulePause => 'Pausar';
+
+  @override
+  String get networkRulePauseSummary => 'Pausa a requisição';
+
+  @override
+  String get pausedRequestTitle => 'Requisição pausada';
+
+  @override
+  String pausedRequestsCount(int count) {
+    return 'Requisições pausadas: $count';
+  }
+
+  @override
+  String get pausedRequestContinue => 'Continuar';
+
+  @override
+  String pausedRequestTimeLeft(int seconds) {
+    return 'Continua sem alterações em $seconds s';
+  }
+
+  @override
+  String get pausedRequestLiveValues =>
+      'Os valores reais são exibidos. Eles ficam na memória.';
+
+  @override
+  String get pausedRequestBodyLocked =>
+      'Este corpo não pode ser editado e é enviado sem alterações.';
+
+  @override
+  String get pausedRequestReleased => 'Nenhuma requisição aguardando aqui';
+
+  @override
+  String get pausedRequestUrlError => 'Informe uma URL http ou https completa';
+
+  @override
+  String get pausedRequestMethodError => 'Informe um método sem espaços';
+
+  @override
   String get mockedByIspect => 'Simulado pelo ISpect';
 
   @override

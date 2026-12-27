@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/widgets/resizable_split_view.dart';
@@ -9,7 +11,9 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/net
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_card.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_desktop_row.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
+import 'package:ispect/src/features/network_rules/controllers/paused_request_controller.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/network_rules_screen.dart';
+import 'package:ispect/src/features/network_rules/presentation/screens/paused_request_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/http_logs.dart';
@@ -353,6 +357,186 @@ void main() {
         'ISpect network rule off: Offline',
       ]),
     );
+  });
+
+  testWidgets('closing the paused request screen releases the request', (
+    tester,
+  ) async {
+    const rule = NetworkRule(
+      id: 'pause',
+      name: 'Pause',
+      match: NetworkRuleMatch(),
+      action: NetworkPauseAction(),
+    );
+    rules.put(rule);
+    PausedRequestDecision? decision;
+    unawaited(
+      rules
+          .pause(
+            const NetworkRuleHit(rule),
+            NetworkReplayRequest(
+              method: 'GET',
+              uri: Uri.parse('https://api.example.com/users'),
+            ),
+          )
+          .then((value) => decision = value),
+    );
+
+    await pumpApp(
+      tester,
+      home: PausedRequestScreen(request: rules.paused.single),
+      size: const Size(360, 800),
+      textScale: 2,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text(l10n.pausedRequestLiveValues), findsOneWidget);
+    expect(decision, isNull);
+
+    await pumpApp(tester, home: const SizedBox.shrink());
+
+    expect(decision, isA<ContinuePausedRequest>());
+    expect(rules.paused, isEmpty);
+  });
+
+  testWidgets('the paused request screen has an empty state', (tester) async {
+    await pumpApp(tester, home: const PausedRequestScreen());
+
+    expect(find.text(l10n.pausedRequestReleased), findsOneWidget);
+  });
+
+  Future<PausedRequestDecision> pauseRequest() {
+    const rule = NetworkRule(
+      id: 'pause',
+      name: 'Pause',
+      match: NetworkRuleMatch(),
+      action: NetworkPauseAction(),
+    );
+    rules.put(rule);
+    return rules.pause(
+      const NetworkRuleHit(rule),
+      NetworkReplayRequest(
+        method: 'POST',
+        uri: Uri.parse('https://api.example.com/users'),
+        headers: const {'x-test': 'old'},
+        body: const JsonReplayBody({'name': 'old'}),
+      ),
+    );
+  }
+
+  testWidgets('disposing the panel releases a paused request', (tester) async {
+    PausedRequestDecision? decision;
+    unawaited(pauseRequest().then((value) => decision = value));
+    await pumpApp(
+      tester,
+      home: const SizedBox.shrink(),
+      wrap: (context, child) => ISpectBuilder.wrap(child: child!),
+    );
+    expect(decision, isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+
+    expect(decision, isA<ContinuePausedRequest>());
+    expect(rules.paused, isEmpty);
+  });
+
+  Future<void> openPausedRequest(WidgetTester tester) async {
+    await pumpApp(
+      tester,
+      home: Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => PausedRequestScreen(request: rules.paused.single),
+            ),
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> enter(
+    WidgetTester tester,
+    PausedRequestField field,
+    String value,
+  ) => tester.enterText(
+    find.descendant(
+      of: find.byKey(ValueKey(field)),
+      matching: find.byType(EditableText),
+    ),
+    value,
+  );
+
+  Future<void> choose(WidgetTester tester, String label) async {
+    await tester.tap(find.widgetWithText(ChoiceChip, label));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> submit(WidgetTester tester) async {
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('submits an edited header and body', (tester) async {
+    PausedRequestDecision? decision;
+    unawaited(pauseRequest().then((value) => decision = value));
+    await openPausedRequest(tester);
+
+    await enter(tester, PausedRequestField.headers, 'x-test: new');
+    await enter(tester, PausedRequestField.body, '{"name":"new"}');
+    await submit(tester);
+
+    final edited = (decision! as ContinuePausedRequest).edited!;
+    expect(edited.headers, {'x-test': 'new'});
+    expect((edited.body! as JsonReplayBody).value, {'name': 'new'});
+    expect(find.byType(PausedRequestScreen), findsNothing);
+  });
+
+  testWidgets('keeps the request paused on invalid input', (tester) async {
+    PausedRequestDecision? decision;
+    unawaited(pauseRequest().then((value) => decision = value));
+    await openPausedRequest(tester);
+
+    await enter(tester, PausedRequestField.url, 'nonsense');
+    await enter(tester, PausedRequestField.body, '{');
+    await submit(tester);
+
+    expect(find.text(l10n.pausedRequestUrlError), findsOneWidget);
+    expect(find.text(l10n.composerErrorInvalidJson), findsOneWidget);
+    expect(decision, isNull);
+    expect(rules.paused, hasLength(1));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('submits a fake response', (tester) async {
+    PausedRequestDecision? decision;
+    unawaited(pauseRequest().then((value) => decision = value));
+    await openPausedRequest(tester);
+
+    await choose(tester, l10n.networkRuleRespond);
+    await enter(tester, PausedRequestField.status, '503');
+    await enter(tester, PausedRequestField.responseBody, '{"ok":false}');
+    await submit(tester);
+
+    final response = (decision! as RespondToPausedRequest).response;
+    expect(response.statusCode, 503);
+    expect(response.body, {'ok': false});
+  });
+
+  testWidgets('submits a failure', (tester) async {
+    PausedRequestDecision? decision;
+    unawaited(pauseRequest().then((value) => decision = value));
+    await openPausedRequest(tester);
+
+    await choose(tester, l10n.networkRuleFail);
+    await choose(tester, l10n.networkRuleTimeoutSummary);
+    await submit(tester);
+
+    expect((decision! as FailPausedRequest).kind, NetworkFailureKind.timeout);
   });
 
   test('dispose removes every rule', () async {

@@ -197,6 +197,24 @@ void main() {
         isNull,
       );
       expect(await rules.changes.isEmpty, isTrue);
+      expect(
+        await rules.pause(
+          const NetworkRuleHit(
+            NetworkRule(
+              id: 'pause',
+              name: 'Pause',
+              match: NetworkRuleMatch(),
+              action: NetworkPauseAction(),
+            ),
+          ),
+          NetworkReplayRequest(
+            method: 'GET',
+            uri: Uri.parse('https://example.com'),
+          ),
+        ),
+        isA<ContinuePausedRequest>(),
+      );
+      expect(rules.paused, isEmpty);
     },
     skip: kISpectEnabled
         ? 'This regression exercises a build without ISPECT_ENABLED.'

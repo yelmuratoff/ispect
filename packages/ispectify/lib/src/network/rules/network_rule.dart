@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:ispectify/src/network/replay/network_replay_request.dart';
 import 'package:meta/meta.dart';
 
 /// Selects the requests a [NetworkRule] applies to. Null means "any".
@@ -109,6 +110,48 @@ final class NetworkRespondAction extends NetworkRuleAction {
       );
 }
 
+/// Holds the request until someone decides what happens to it. After [timeout]
+/// it continues unchanged.
+final class NetworkPauseAction extends NetworkRuleAction {
+  const NetworkPauseAction({this.timeout = const Duration(seconds: 30)});
+
+  final Duration timeout;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NetworkPauseAction && other.timeout == timeout;
+
+  @override
+  int get hashCode => timeout.hashCode;
+}
+
+/// What happens to a paused request.
+@immutable
+sealed class PausedRequestDecision {
+  const PausedRequestDecision();
+}
+
+/// Sends the request, as [edited] when given.
+final class ContinuePausedRequest extends PausedRequestDecision {
+  const ContinuePausedRequest([this.edited]);
+
+  final NetworkReplayRequest? edited;
+}
+
+/// Answers the request with [response] without sending it.
+final class RespondToPausedRequest extends PausedRequestDecision {
+  const RespondToPausedRequest(this.response);
+
+  final NetworkRespondAction response;
+}
+
+/// Fails the request without sending it.
+final class FailPausedRequest extends PausedRequestDecision {
+  const FailPausedRequest(this.kind);
+
+  final NetworkFailureKind kind;
+}
+
 /// A change of network behavior for the requests that fit [match].
 @immutable
 final class NetworkRule {
@@ -201,6 +244,7 @@ final class NetworkRuleHit {
           NetworkDelayAction() => 'delay',
           NetworkFailAction() => 'fail',
           NetworkRespondAction() => 'respond',
+          NetworkPauseAction() => 'pause',
         },
       };
 }

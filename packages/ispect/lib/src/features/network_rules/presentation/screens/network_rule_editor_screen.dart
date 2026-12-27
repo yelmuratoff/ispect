@@ -199,6 +199,8 @@ class _NetworkRuleEditorScreenState extends State<NetworkRuleEditorScreen> {
                             NetworkRuleActionKind.delay =>
                               l10n.networkRuleDelay,
                             NetworkRuleActionKind.fail => l10n.networkRuleFail,
+                            NetworkRuleActionKind.pause =>
+                              l10n.networkRulePause,
                           },
                           onSelected: _controller.setKind,
                         ),
@@ -220,7 +222,8 @@ class _NetworkRuleEditorScreenState extends State<NetworkRuleEditorScreen> {
                             l10n.networkRuleStatus,
                             keyboardType: TextInputType.number,
                           ),
-                        if (kind != NetworkRuleActionKind.fail)
+                        if (kind == NetworkRuleActionKind.respond ||
+                            kind == NetworkRuleActionKind.delay)
                           _field(
                             NetworkRuleField.delay,
                             l10n.networkRuleDelayMs,

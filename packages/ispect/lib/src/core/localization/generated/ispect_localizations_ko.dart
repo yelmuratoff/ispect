@@ -1702,6 +1702,43 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get resetAll => '모두 초기화';
 
   @override
+  String get networkRulePause => '일시 중지';
+
+  @override
+  String get networkRulePauseSummary => '요청을 일시 중지';
+
+  @override
+  String get pausedRequestTitle => '일시 중지된 요청';
+
+  @override
+  String pausedRequestsCount(int count) {
+    return '일시 중지된 요청: $count';
+  }
+
+  @override
+  String get pausedRequestContinue => '계속';
+
+  @override
+  String pausedRequestTimeLeft(int seconds) {
+    return '$seconds초 후 변경 없이 계속됩니다';
+  }
+
+  @override
+  String get pausedRequestLiveValues => '실제 값이 표시됩니다. 값은 메모리에만 남습니다.';
+
+  @override
+  String get pausedRequestBodyLocked => '이 본문은 편집할 수 없으며 변경 없이 전송됩니다.';
+
+  @override
+  String get pausedRequestReleased => '대기 중인 요청이 없습니다';
+
+  @override
+  String get pausedRequestUrlError => '전체 http 또는 https URL을 입력하세요';
+
+  @override
+  String get pausedRequestMethodError => '공백 없는 메서드를 입력하세요';
+
+  @override
   String get mockedByIspect => 'ISpect가 모의 응답함';
 
   @override

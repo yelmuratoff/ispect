@@ -1759,6 +1759,45 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String get resetAll => 'ڕێکخستنەوەی هەموو';
 
   @override
+  String get networkRulePause => 'ڕاگرتن';
+
+  @override
+  String get networkRulePauseSummary => 'داواکارییەکە ڕادەگرێت';
+
+  @override
+  String get pausedRequestTitle => 'داواکاریی ڕاگیراو';
+
+  @override
+  String pausedRequestsCount(int count) {
+    return 'داواکارییە ڕاگیراوەکان: $count';
+  }
+
+  @override
+  String get pausedRequestContinue => 'بەردەوامبوون';
+
+  @override
+  String pausedRequestTimeLeft(int seconds) {
+    return 'دوای $seconds چرکە بەبێ گۆڕان بەردەوام دەبێت';
+  }
+
+  @override
+  String get pausedRequestLiveValues =>
+      'بەها ڕاستەقینەکان پیشان دەدرێن و تەنها لە بیرگەدا دەمێننەوە.';
+
+  @override
+  String get pausedRequestBodyLocked =>
+      'ئەم ناوەڕۆکە دەستکاری ناکرێت و بەبێ گۆڕان دەنێردرێت.';
+
+  @override
+  String get pausedRequestReleased => 'هیچ داواکارییەک چاوەڕێ ناکات';
+
+  @override
+  String get pausedRequestUrlError => 'URL ـی تەواوی http یان https بنووسە';
+
+  @override
+  String get pausedRequestMethodError => 'میتۆد بەبێ بۆشایی بنووسە';
+
+  @override
   String get mockedByIspect => 'وەڵامی ساختە لەلایەن ISpect';
 
   @override

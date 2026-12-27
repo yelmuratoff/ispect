@@ -1700,6 +1700,43 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get resetAll => '全部重置';
 
   @override
+  String get networkRulePause => '暂停';
+
+  @override
+  String get networkRulePauseSummary => '暂停请求';
+
+  @override
+  String get pausedRequestTitle => '已暂停的请求';
+
+  @override
+  String pausedRequestsCount(int count) {
+    return '已暂停的请求：$count';
+  }
+
+  @override
+  String get pausedRequestContinue => '继续';
+
+  @override
+  String pausedRequestTimeLeft(int seconds) {
+    return '$seconds 秒后按原样继续';
+  }
+
+  @override
+  String get pausedRequestLiveValues => '此处显示真实值，这些值仅保存在内存中。';
+
+  @override
+  String get pausedRequestBodyLocked => '此请求体无法编辑，将按原样发送。';
+
+  @override
+  String get pausedRequestReleased => '此处没有等待中的请求';
+
+  @override
+  String get pausedRequestUrlError => '请输入完整的 http 或 https URL';
+
+  @override
+  String get pausedRequestMethodError => '请输入不含空格的方法';
+
+  @override
   String get mockedByIspect => '由 ISpect 模拟';
 
   @override

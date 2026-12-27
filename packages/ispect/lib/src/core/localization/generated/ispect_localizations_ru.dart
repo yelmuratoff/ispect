@@ -1777,6 +1777,45 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get resetAll => 'Сбросить всё';
 
   @override
+  String get networkRulePause => 'Приостановить';
+
+  @override
+  String get networkRulePauseSummary => 'Приостанавливает запрос';
+
+  @override
+  String get pausedRequestTitle => 'Приостановленный запрос';
+
+  @override
+  String pausedRequestsCount(int count) {
+    return 'Приостановленные запросы: $count';
+  }
+
+  @override
+  String get pausedRequestContinue => 'Продолжить';
+
+  @override
+  String pausedRequestTimeLeft(int seconds) {
+    return 'Продолжится без изменений через $seconds с';
+  }
+
+  @override
+  String get pausedRequestLiveValues =>
+      'Показаны настоящие значения. Они остаются только в памяти.';
+
+  @override
+  String get pausedRequestBodyLocked =>
+      'Это тело нельзя изменить, оно отправится как есть.';
+
+  @override
+  String get pausedRequestReleased => 'Здесь нет ожидающего запроса';
+
+  @override
+  String get pausedRequestUrlError => 'Введите полный URL с http или https';
+
+  @override
+  String get pausedRequestMethodError => 'Введите метод без пробелов';
+
+  @override
   String get mockedByIspect => 'Подменено ISpect';
 
   @override
