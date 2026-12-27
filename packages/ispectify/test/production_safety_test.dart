@@ -152,6 +152,34 @@ void main() {
   );
 
   test(
+    'network rules keep and change nothing when compiled out',
+    () async {
+      expect(kISpectEnabled, isFalse);
+
+      final rules = ISpectNetworkRules()
+        ..put(const NetworkRule.offline())
+        ..attach('synthetic-client');
+
+      expect(rules.rules, isEmpty);
+      expect(rules.clients, isEmpty);
+      expect(rules.isActive, isFalse);
+      expect(
+        rules.take(
+          NetworkRuleRequest(
+            method: 'GET',
+            uri: Uri.parse('https://example.com'),
+          ),
+        ),
+        isNull,
+      );
+      expect(await rules.changes.isEmpty, isTrue);
+    },
+    skip: kISpectEnabled
+        ? 'This regression exercises a build without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
     'isolate log bridge opens no port and forwards nothing when compiled out',
     () async {
       expect(kISpectEnabled, isFalse);
