@@ -47,6 +47,8 @@ jobs:
                       runtime: flutter
                     - package: ispectify_http
                       runtime: flutter
+                    - package: ispectify_io
+                      runtime: flutter
                     - package: ispectify_ws
                       runtime: flutter
 

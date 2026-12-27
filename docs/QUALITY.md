@@ -64,6 +64,7 @@ Gates are planned to land package by package, starting with the business-critica
 - `ispectify`
 - `ispectify_dio`
 - `ispectify_http`
+- `ispectify_io`
 - `ispectify_db`
 - `ispectify_ws`
 - `ispectify_bloc`

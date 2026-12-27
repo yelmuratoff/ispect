@@ -69,11 +69,16 @@ class ISpectDioInterceptor extends Interceptor
     if (!captureEnabled) return;
     options.extra.remove(DioRequestData.ruleExtraKey);
 
+    final requestId = generateTraceId();
+    final uri = _uriOf(options);
+    if (uri != null) {
+      InFlightRequests.begin(requestId, options.method, uri);
+    }
+
     final logRequest =
         settings.logRequests && settings.shouldProcessRequest(options);
     if (!captureEnabled) return;
 
-    final requestId = generateTraceId();
     // RequestOptions copies carry extra, unlike Expando state.
     options.extra[NetworkJsonKeys.ispectRequestId] = requestId;
     options.extra[NetworkJsonKeys.ispectRequestStartedAt] =
@@ -123,6 +128,7 @@ class ISpectDioInterceptor extends Interceptor
     Response<dynamic> response,
     ResponseInterceptorHandler handler,
   ) {
+    _endInFlight(response.requestOptions);
     guardDiagnostics(
       _logger,
       () => _captureResponse(response),
@@ -240,6 +246,7 @@ class ISpectDioInterceptor extends Interceptor
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
+    _endInFlight(err.requestOptions);
     super.onError(err, handler);
     guardDiagnostics(
       _logger,
@@ -380,6 +387,39 @@ class ISpectDioInterceptor extends Interceptor
       }
     }
     return {NetworkJsonKeys.networkRule: meta};
+  }
+
+  Uri? _uriOf(RequestOptions options) {
+    try {
+      final snapshot = DioRequestData(
+        options,
+        resourceLimits: resourceLimits,
+      ).uriSnapshot;
+      final query = options.queryParameters;
+      if (!snapshot.isTrusted || !query.values.every(_isPlainQueryValue)) {
+        return null;
+      }
+      var url = snapshot.url;
+      final encoded = Transformer.urlEncodeQueryMap(query, options.listFormat);
+      if (encoded.isNotEmpty) {
+        url += '${url.contains('?') ? '&' : '?'}$encoded';
+      }
+      return Uri.parse(url).normalizePath();
+    } on Object {
+      return null;
+    }
+  }
+
+  static bool _isPlainQueryValue(Object? value) =>
+      value == null ||
+      value is String ||
+      value is num ||
+      value is bool ||
+      (value is List && value.every(_isPlainQueryValue));
+
+  void _endInFlight(RequestOptions options) {
+    final id = _requestIdOf(options);
+    if (id != null) InFlightRequests.end(id);
   }
 
   String? _requestIdOf(RequestOptions options) {

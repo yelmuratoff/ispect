@@ -91,19 +91,25 @@ class ISpectHttpInterceptor
   void _captureRequest(BaseRequest request) {
     if (!captureEnabled) return;
 
+    final requestId = generateTraceId();
+    InFlightRequests.begin(requestId, request.method, request.url);
+    inFlightIds[request] = requestId;
+
     final logRequest =
         settings.logRequests && settings.shouldProcessRequest(request);
     if (!captureEnabled) return;
 
-    final requestId = generateTraceId();
     _requestIds[request] = requestId;
     _stopwatches[request] = Stopwatch()..start();
     ruleHits[request] = null;
-    ruleFailureReporters[request] = (hit, message) => guardDiagnostics(
-          _logger,
-          () => _captureRuleFailure(request, requestId, hit, message),
-          what: 'http rule failure capture',
-        );
+    ruleFailureReporters[request] = (hit, message) {
+      InFlightRequests.end(requestId);
+      guardDiagnostics(
+        _logger,
+        () => _captureRuleFailure(request, requestId, hit, message),
+        what: 'http rule failure capture',
+      );
+    };
 
     if (!logRequest || !_requestCaptureEnabled) return;
 
@@ -250,6 +256,9 @@ class ISpectHttpInterceptor
     required BaseResponse response,
   }) async {
     if (!kISpectEnabled) return response;
+    final sent = response.request;
+    final sentId = sent != null ? _requestIds[sent] : null;
+    if (sentId != null) InFlightRequests.end(sentId);
     final hit = ruleHitOf(response.request);
     if (response is StreamedResponse &&
         SseEventParser.isEventStream(response.headers['content-type'])) {

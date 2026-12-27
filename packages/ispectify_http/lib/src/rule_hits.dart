@@ -8,5 +8,7 @@ final Expando<NetworkRuleHit> ruleHits = Expando<NetworkRuleHit>('ispect_rule');
 final Expando<RuleFailureReporter> ruleFailureReporters =
     Expando<RuleFailureReporter>('ispect_rule_failure');
 
+final Expando<String> inFlightIds = Expando<String>('ispect_in_flight');
+
 NetworkRuleHit? ruleHitOf(BaseRequest? request) =>
     request == null ? null : ruleHits[request];

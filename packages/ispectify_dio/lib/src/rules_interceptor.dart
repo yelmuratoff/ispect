@@ -138,6 +138,10 @@ final class ISpectDioRulesInterceptor extends Interceptor {
     for (final MapEntry(:key, :value) in edited.headers.entries) {
       if (original.headers[key] != value) options.headers[key] = value;
     }
+    final requestId = options.extra[NetworkJsonKeys.ispectRequestId];
+    if (requestId is String) {
+      InFlightRequests.begin(requestId, options.method, options.uri);
+    }
     final body = original.body;
     final editable =
         body == null || body is JsonReplayBody || body is TextReplayBody;

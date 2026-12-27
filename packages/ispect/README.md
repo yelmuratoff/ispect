@@ -130,6 +130,7 @@ flutter build apk
 | Structured logging only, with no Flutter UI     | `ispectify`                         |
 | In-app panel, navigator observer, and inspector | `ispect`                            |
 | Dio or `http` requests                          | `ispectify_dio` or `ispectify_http` |
+| Plain `dart:io` `HttpClient` requests           | `ispectify_io`                      |
 | WebSocket frames                                | `ispectify_ws`                      |
 | Database or storage operations                  | `ispectify_db`                      |
 | BLoC/Cubit lifecycle                            | `ispectify_bloc`                    |
@@ -442,6 +443,7 @@ ISpect is a modular monorepo. Pick the packages your project needs. Each one wor
 | [`ispectify`](https://pub.dev/packages/ispectify)                   | Pure-Dart logging core: typed log entries, filtering, tracing, observers.                       |
 | [`ispectify_dio`](https://pub.dev/packages/ispectify_dio)           | Dio HTTP interceptor with automatic redaction.                                                  |
 | [`ispectify_http`](https://pub.dev/packages/ispectify_http)         | `http` package interceptor with automatic redaction.                                            |
+| [`ispectify_io`](https://pub.dev/packages/ispectify_io)             | `dart:io` `HttpClient` capture with automatic redaction.                                        |
 | [`ispectify_ws`](https://pub.dev/packages/ispectify_ws)             | Provider-agnostic WebSocket capture (any client) with automatic redaction.                      |
 | [`ispectify_db`](https://pub.dev/packages/ispectify_db)             | Database operation tracing for SQL, ORMs, and KV stores.                                        |
 | [`ispectify_bloc`](https://pub.dev/packages/ispectify_bloc)         | BLoC event, state, transition, and error observer.                                              |
@@ -530,8 +532,8 @@ CI verifies both behavior and release reachability:
 
 - The disabled API matrix calls public entry points directly in `ispectify`,
   `ispectify_db`, `ispectify_riverpod`, `ispect`, `ispect_layout`,
-  `ispectify_bloc`, `ispectify_dio`, `ispectify_http`, and `ispectify_ws`
-  without defining `ISPECT_ENABLED`.
+  `ispectify_bloc`, `ispectify_dio`, `ispectify_http`, `ispectify_io`, and
+  `ispectify_ws` without defining `ISPECT_ENABLED`.
 - The release job builds the same arm64 probe twice: once with the flag omitted
   and once with it enabled as a positive control. The probe calls the UI, layout,
   database, Dio, HTTP, WebSocket, BLoC, and Riverpod APIs without an outer flag

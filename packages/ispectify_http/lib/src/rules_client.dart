@@ -23,7 +23,16 @@ final class ISpectHttpRulesClient extends http.BaseClient {
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     if (!kISpectEnabled) return _inner.send(request);
+    try {
+      return await _applyRules(request);
+    } on Object {
+      final id = inFlightIds[request];
+      if (id != null) InFlightRequests.end(id);
+      rethrow;
+    }
+  }
 
+  Future<http.StreamedResponse> _applyRules(http.BaseRequest request) async {
     final report = ruleFailureReporters[request];
     ruleFailureReporters[request] = null;
     var hit = _take(request);
@@ -175,10 +184,14 @@ final class ISpectHttpRulesClient extends http.BaseClient {
     } on Object {
       return _inner.send(request);
     }
-    final response = await _inner.send(sent);
-    return identical(sent, request)
-        ? response
-        : _ForwardedResponse(response, request);
+    if (identical(sent, request)) return _inner.send(request);
+    final editedId = generateTraceId();
+    InFlightRequests.begin(editedId, sent.method, sent.url);
+    try {
+      return _ForwardedResponse(await _inner.send(sent), request);
+    } finally {
+      InFlightRequests.end(editedId);
+    }
   }
 
   http.BaseRequest _edit(

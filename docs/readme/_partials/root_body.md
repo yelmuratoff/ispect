@@ -83,6 +83,7 @@ flutter build apk
 | Structured logging only, with no Flutter UI     | `ispectify`                         |
 | In-app panel, navigator observer, and inspector | `ispect`                            |
 | Dio or `http` requests                          | `ispectify_dio` or `ispectify_http` |
+| Plain `dart:io` `HttpClient` requests           | `ispectify_io`                      |
 | WebSocket frames                                | `ispectify_ws`                      |
 | Database or storage operations                  | `ispectify_db`                      |
 | BLoC/Cubit lifecycle                            | `ispectify_bloc`                    |

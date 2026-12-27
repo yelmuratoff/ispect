@@ -39,6 +39,7 @@ export 'src/network/filter/sampling_filter.dart';
 export 'src/network/filter/status_code_filter.dart';
 export 'src/network/filter/url_exclusion_filter.dart';
 export 'src/network/graphql_operation.dart';
+export 'src/network/in_flight_requests.dart';
 export 'src/network/multipart_capture.dart';
 export 'src/network/network_interceptor_settings.dart';
 export 'src/network/network_interceptor_settings_builder.dart';

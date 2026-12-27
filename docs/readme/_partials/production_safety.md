@@ -43,8 +43,8 @@ CI verifies both behavior and release reachability:
 
 - The disabled API matrix calls public entry points directly in `ispectify`,
   `ispectify_db`, `ispectify_riverpod`, `ispect`, `ispect_layout`,
-  `ispectify_bloc`, `ispectify_dio`, `ispectify_http`, and `ispectify_ws`
-  without defining `ISPECT_ENABLED`.
+  `ispectify_bloc`, `ispectify_dio`, `ispectify_http`, `ispectify_io`, and
+  `ispectify_ws` without defining `ISPECT_ENABLED`.
 - The release job builds the same arm64 probe twice: once with the flag omitted
   and once with it enabled as a positive control. The probe calls the UI, layout,
   database, Dio, HTTP, WebSocket, BLoC, and Riverpod APIs without an outer flag

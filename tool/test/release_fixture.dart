@@ -12,6 +12,7 @@ const List<String> releaseFixturePackages = [
   'ispectify_db',
   'ispectify_dio',
   'ispectify_http',
+  'ispectify_io',
   'ispectify_riverpod',
   'ispectify_ws',
 ];

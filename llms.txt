@@ -26,6 +26,7 @@ need on demand instead of working from memorized API. Treat each package's expor
 - [ispectify_db](packages/ispectify_db/README.md): Passive database observability for ISpect with operation tracing, timings, slow-query logs, result projection, and redaction.
 - [ispectify_dio](packages/ispectify_dio/README.md): Dio interceptor for ISpect that captures correlated request, response, error, timing, and redacted payload diagnostics.
 - [ispectify_http](packages/ispectify_http/README.md): http_interceptor integration for ISpect with correlated HTTP request, response, error, timing, and redacted payload logs.
+- [ispectify_io](packages/ispectify_io/README.md): dart:io HttpClient capture for ISpect with correlated request, response, error, timing, and redacted payload logs.
 - [ispectify_riverpod](packages/ispectify_riverpod/README.md): Riverpod ProviderObserver for ISpect with add, update, dispose, fail, and redacted metadata logging.
 - [ispectify_ws](packages/ispectify_ws/README.md): Provider-agnostic WebSocket diagnostics for ISpect - connection lifecycle, sent and received frame logging, session grouping, and redaction for any WebSocket client.
 
@@ -38,6 +39,7 @@ need on demand instead of working from memorized API. Treat each package's expor
 - [packages/ispectify_db/example/lib/main.dart](packages/ispectify_db/example/lib/main.dart): example wiring for `ispectify_db`.
 - [packages/ispectify_dio/example/lib/main.dart](packages/ispectify_dio/example/lib/main.dart): example wiring for `ispectify_dio`.
 - [packages/ispectify_http/example/main.dart](packages/ispectify_http/example/main.dart): example wiring for `ispectify_http`.
+- [packages/ispectify_io/example/lib/main.dart](packages/ispectify_io/example/lib/main.dart): example wiring for `ispectify_io`.
 - [packages/ispectify_riverpod/example/main.dart](packages/ispectify_riverpod/example/main.dart): example wiring for `ispectify_riverpod`.
 - [packages/ispectify_ws/example/lib/main.dart](packages/ispectify_ws/example/lib/main.dart): example wiring for `ispectify_ws`.
 

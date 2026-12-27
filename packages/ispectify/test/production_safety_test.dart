@@ -172,6 +172,20 @@ void main() {
   );
 
   test(
+    'no request is registered as in flight when compiled out',
+    () {
+      final uri = Uri.parse('https://example.com');
+      InFlightRequests.begin('id', 'GET', uri);
+
+      expect(InFlightRequests.contains('GET', uri), isFalse);
+      expect(InFlightRequests.claim('GET', uri), isNull);
+    },
+    skip: kISpectEnabled
+        ? 'This regression exercises a build without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
     'no mock rule is drafted when compiled out',
     () {
       final log = ISpectLogData(

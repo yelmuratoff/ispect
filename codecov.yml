@@ -40,6 +40,10 @@ flags:
     paths:
       - packages/ispectify_http/lib/
     carryforward: true
+  ispectify_io:
+    paths:
+      - packages/ispectify_io/lib/
+    carryforward: true
   ispectify_ws:
     paths:
       - packages/ispectify_ws/lib/

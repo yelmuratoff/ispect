@@ -220,6 +220,29 @@ void main() {
     expect(inner.calls, 0);
   });
 
+  test('an aborted or failed request is no longer in flight', () async {
+    final url = _url.replace(path: '/released');
+    rules.put(_rule(const NetworkDelayAction(Duration(seconds: 30))));
+    final trigger = Completer<void>();
+    final aborted = expectLater(
+      client.send(
+        http.AbortableRequest('GET', url, abortTrigger: trigger.future),
+      ),
+      throwsA(isA<http.RequestAbortedException>()),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(InFlightRequests.contains('GET', url), isTrue);
+
+    trigger.complete();
+    await aborted;
+    expect(InFlightRequests.contains('GET', url), isFalse);
+
+    rules.reset();
+    client = buildClient(_Client(failure: StateError('client')));
+    await expectLater(client.get(url), throwsStateError);
+    expect(InFlightRequests.contains('GET', url), isFalse);
+  });
+
   test('a client failure reaches the app unchanged and unlogged', () async {
     final failure = StateError('client');
     rules.put(_rule(const NetworkDelayAction(Duration(milliseconds: 1))));
