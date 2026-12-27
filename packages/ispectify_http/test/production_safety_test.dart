@@ -42,6 +42,30 @@ void main() {
   );
 
   test(
+    'omitted flag keeps the trace context interceptor inert',
+    () async {
+      final interceptor = ISpectHttpTraceContextInterceptor(
+        const TraceContextPolicy(hosts: ['api.example.com']),
+      );
+      final request =
+          http.Request('GET', Uri.parse('https://api.example.com/users'));
+
+      expect(
+        await interceptor.shouldInterceptRequest(request: request),
+        isFalse,
+      );
+      expect(
+        await interceptor.interceptRequest(request: request),
+        same(request),
+      );
+      expect(request.headers, isEmpty);
+    },
+    skip: kISpectEnabled
+        ? 'This regression test must run without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
     'omitted flag bypasses capture, filters, and redaction',
     () async {
       var requestFilterCalls = 0;

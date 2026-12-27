@@ -47,6 +47,24 @@ void main() {
   );
 
   test(
+    'omitted flag keeps the trace context interceptor inert',
+    () {
+      final options = RequestOptions(path: 'https://api.example.com/users');
+      final handler = RequestInterceptorHandler();
+
+      ISpectDioTraceContextInterceptor(
+        const TraceContextPolicy(hosts: ['api.example.com']),
+      ).onRequest(options, handler);
+
+      expect(handler.isCompleted, isTrue);
+      expect(options.headers, isNot(contains('traceparent')));
+    },
+    skip: kISpectEnabled
+        ? 'This regression test must run without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
     'omitted flag bypasses capture, filters, and request mutation',
     () async {
       var serialized = false;

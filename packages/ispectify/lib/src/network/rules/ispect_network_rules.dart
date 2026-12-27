@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ispectify/ispectify.dart';
+import 'package:ispectify/src/network/host_pattern.dart';
 
 /// A request held by a [NetworkPauseAction] rule. [request] carries the real
 /// values and lives only in memory.
@@ -214,16 +215,9 @@ final class ISpectNetworkRules {
     final NetworkRuleMatch(:method, :host, :pathPattern) = match;
     return (method == null ||
             method.toUpperCase() == request.method.toUpperCase()) &&
-        (host == null || _fitsHost(host.toLowerCase(), request.uri.host)) &&
+        (host == null || fitsHostPattern(host, request.uri.host)) &&
         (pathPattern == null ||
             NetworkPathPattern.matches(pathPattern, request.uri.path));
-  }
-
-  bool _fitsHost(String pattern, String host) {
-    final actual = host.toLowerCase();
-    if (!pattern.startsWith('*.')) return actual == pattern;
-    final suffix = pattern.substring(1);
-    return actual.length > suffix.length && actual.endsWith(suffix);
   }
 
   void _notify() => _changes.add(null);

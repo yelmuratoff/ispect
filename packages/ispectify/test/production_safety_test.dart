@@ -18,6 +18,18 @@ final class _ProductionObserver extends ISpectObserver {
 
 void main() {
   test(
+    'omitted flag keeps trace context off for every host',
+    () {
+      const policy = TraceContextPolicy(hosts: ['api.example.com']);
+
+      expect(policy.allows(Uri.parse('https://api.example.com')), isFalse);
+    },
+    skip: kISpectEnabled
+        ? 'This regression exercises a build without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
     'direct logger remains disabled when ISPECT_ENABLED is omitted',
     () {
       expect(kISpectEnabled, isFalse);
