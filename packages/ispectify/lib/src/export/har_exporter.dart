@@ -166,6 +166,7 @@ abstract final class HarExporter {
         ? loggedAt
         : loggedAt.subtract(Duration(milliseconds: milliseconds));
     final failure = error?.failure;
+    final rule = masked.networkRule;
 
     return {
       'startedDateTime': startedAt.toIso8601String(),
@@ -176,6 +177,10 @@ abstract final class HarExporter {
       'timings': {'send': 0, 'wait': milliseconds, 'receive': 0},
       '_ispectRequestId': source.requestId,
       if (failure != null) '_ispectError': failure,
+      if (rule != null) '_ispectNetworkRule': rule,
+      if (rule != null)
+        'comment': 'Changed by ISpect rule "${rule['name']}" '
+            '(${rule['action']}).',
     };
   }
 

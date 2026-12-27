@@ -226,6 +226,28 @@ void main() {
       expect(firstLog.key, equals('test_key_1'));
     });
 
+    test('keeps the ISpect rule marker through export and import', () async {
+      const rule = {'id': 'rule-1', 'name': 'Offline', 'action': 'fail'};
+      final log = ISpectLogData(
+        'GET /orders failed',
+        key: ISpectLogType.httpError.key,
+        additionalData: const {
+          TraceKeys.meta: {NetworkJsonKeys.networkRule: rule},
+        },
+      );
+
+      final imported = await service.importFromJson(
+        await service.exportToJson([log]),
+      );
+
+      final transaction = NetworkTransaction(
+        requestId: 'req-1',
+        request: imported.single,
+        error: imported.single,
+      );
+      expect(transaction.networkRule, rule);
+    });
+
     test('should import logs from legacy JSON format (array only)', () async {
       // Arrange
       final legacyJson = jsonEncode(

@@ -103,6 +103,32 @@ void main() {
     });
   });
 
+  test('keeps the ISpect rule marker in saved and text exports', () {
+    const rule = {'id': 'rule-1', 'name': 'Offline', 'action': 'fail'};
+    final logs = [
+      ISpectLogData(
+        'GET /orders failed',
+        key: ISpectLogType.httpError.key,
+        additionalData: const {
+          TraceKeys.meta: {NetworkJsonKeys.networkRule: rule},
+        },
+      ),
+    ];
+    final saved = readSession(LogExporter.toJsonLines(logs));
+    final record = jsonEncode(
+      answerSession(saved, 'getLog', {'id': saved.single['id']! as String}),
+    );
+
+    expect(record, contains(jsonEncode(rule)));
+    for (final document in [
+      LogExporter.toText(logs),
+      LogExporter.toMarkdown(logs),
+    ]) {
+      expect(document, contains(NetworkJsonKeys.networkRule));
+      expect(document, contains('Offline'));
+    }
+  });
+
   test('counts every built-in error key as an error', () {
     final logs = [
       for (final type in ISpectLogType.builtIn)

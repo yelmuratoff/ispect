@@ -91,6 +91,7 @@ file holds only HTTP requests; open it with any HAR reader.
   `additional-data.meta`: `status-code`, `response-data`, `error-data.response`
   and the `request` inside them. An `http-request` entry has `success: true`
   even when the request fails later, so check for a matching `http-error`.
+- `additional-data.meta.network-rule` means ISpect made or delayed the result.
 
 Common keys: `error`, `exception`, `http-request`, `http-response`,
 `http-error`, `ws-error`, `bloc-error`, `riverpod-fail`, `db-error`, plus the

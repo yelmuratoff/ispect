@@ -84,8 +84,68 @@ List<Map<String, dynamic>> _entries(String document) =>
 Map<String, dynamic> _part(Map<String, dynamic> entry, String key) =>
     entry[key] as Map<String, dynamic>;
 
+ISpectLogData _ruledResponse(String name) => _httpLog(
+      ISpectLogType.httpResponse,
+      durationMs: 120,
+      meta: {
+        NetworkJsonKeys.statusCode: 200,
+        NetworkJsonKeys.networkRule: {
+          'id': 'rule-1',
+          'name': name,
+          'action': 'respond',
+        },
+      },
+    );
+
 void main() {
   tearDown(ISpectRedaction.reset);
+
+  test('marks only the entries an ISpect rule changed', () async {
+    final document = await HarExporter.export([
+      _transaction(response: _ruledResponse('Empty list')),
+      _transaction(id: 'req-2', response: _response()),
+      _transaction(
+        id: 'req-3',
+        error: _httpLog(
+          ISpectLogType.httpError,
+          meta: {
+            NetworkJsonKeys.networkRule: {
+              'id': 'rule-2',
+              'name': 'Offline',
+              'action': 'fail',
+            },
+          },
+        ),
+      ),
+    ]);
+
+    final [responded, untouched, failed] = _entries(document);
+    expect(responded['_ispectNetworkRule'], {
+      'id': 'rule-1',
+      'name': 'Empty list',
+      'action': 'respond',
+    });
+    expect(
+      responded['comment'],
+      'Changed by ISpect rule "Empty list" (respond).',
+    );
+    expect(untouched, isNot(contains('_ispectNetworkRule')));
+    expect(untouched, isNot(contains('comment')));
+    expect(failed['comment'], 'Changed by ISpect rule "Offline" (fail).');
+  });
+
+  test('masks a secret in a rule name', () async {
+    final document = await HarExporter.export([
+      _transaction(
+        response: _ruledResponse(
+          'https://api.example.com/users?token=RULE_NAME_SECRET',
+        ),
+      ),
+    ]);
+
+    expect(document, isNot(contains('RULE_NAME_SECRET')));
+    expect(_entries(document).single, contains('_ispectNetworkRule'));
+  });
 
   test('maps a successful request to a HAR 1.2 entry', () async {
     final document = await HarExporter.export([
