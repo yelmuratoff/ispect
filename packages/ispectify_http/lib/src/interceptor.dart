@@ -251,6 +251,10 @@ class ISpectHttpInterceptor
   }) async {
     if (!kISpectEnabled) return response;
     final hit = ruleHitOf(response.request);
+    if (response is StreamedResponse &&
+        SseEventParser.isEventStream(response.headers['content-type'])) {
+      return _recordEvents(response, hit);
+    }
     if (_shouldTeeBody(response) && response is StreamedResponse) {
       final request = response.request;
       if (request != null) _stopwatches[request]?.stop();
@@ -262,6 +266,41 @@ class ISpectHttpInterceptor
       what: 'http response capture',
     );
     return response;
+  }
+
+  StreamedResponse _recordEvents(
+    StreamedResponse response,
+    NetworkRuleHit? hit,
+  ) {
+    var result = response;
+    guardDiagnostics(
+      _logger,
+      () {
+        final prepared = _captureResponse(response, hit: hit);
+        if (prepared == null) return;
+        final isErrorResponse = _isErrorStatus(response.statusCode);
+        final redactionActive = settings.isRedactionActive;
+        final events = recordSseStream(
+          response.stream,
+          logger: _logger,
+          logSource: 'http',
+          url: prepared.target,
+          correlationId: prepared.requestId,
+          includeData: isErrorResponse
+              ? settings.printErrorData
+              : settings.printResponseData,
+          enableRedaction: redactionActive,
+          redactor: redactor,
+          resourceLimits: resourceLimits,
+          meta: _ruleMeta(hit, redactionActive: redactionActive),
+          isCapturing: () => _captureResponseEnabled(isErrorResponse),
+        );
+        if (identical(events, response.stream)) return;
+        result = _TeedStreamedResponse(response, events);
+      },
+      what: 'http response capture',
+    );
+    return result;
   }
 
   // http_interceptor 3 hands response interceptors the unread StreamedResponse.
@@ -370,23 +409,23 @@ class ISpectHttpInterceptor
     };
   }
 
-  void _captureResponse(
+  _PreparedResponse? _captureResponse(
     BaseResponse response, {
     required NetworkRuleHit? hit,
     Response? body,
   }) {
-    if (!captureEnabled) return;
+    if (!captureEnabled) return null;
 
     final isErrorResponse = _isErrorStatus(response.statusCode);
 
     if (!isErrorResponse &&
         (!settings.logResponses || !settings.shouldProcessResponse(response))) {
-      return;
+      return null;
     }
     if (isErrorResponse && !settings.shouldProcessError(response)) {
-      return;
+      return null;
     }
-    if (!_captureResponseEnabled(isErrorResponse)) return;
+    if (!_captureResponseEnabled(isErrorResponse)) return null;
 
     final prepared = _prepareResponse(
       response,
@@ -394,14 +433,15 @@ class ISpectHttpInterceptor
       isErrorResponse: isErrorResponse,
       hit: hit,
     );
-    if (prepared == null) return;
+    if (prepared == null) return null;
 
-    if (!_captureResponseEnabled(isErrorResponse)) return;
+    if (!_captureResponseEnabled(isErrorResponse)) return null;
     if (isErrorResponse) {
       _logErrorResponse(prepared);
     } else {
       _logSuccessResponse(prepared);
     }
+    return prepared;
   }
 
   _PreparedResponse? _prepareResponse(

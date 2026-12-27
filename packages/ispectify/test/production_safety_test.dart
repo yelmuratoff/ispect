@@ -152,6 +152,26 @@ void main() {
   );
 
   test(
+    'server-sent events are not recorded when compiled out',
+    () {
+      final logger = ISpectLogger();
+      addTearDown(logger.dispose);
+      const source = Stream<List<int>>.empty();
+
+      expect(
+        identical(
+          recordSseStream(source, logger: logger, logSource: 'test'),
+          source,
+        ),
+        isTrue,
+      );
+    },
+    skip: kISpectEnabled
+        ? 'This regression exercises a build without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
     'no mock rule is drafted when compiled out',
     () {
       final log = ISpectLogData(

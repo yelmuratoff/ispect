@@ -123,11 +123,42 @@ class ISpectDioInterceptor extends Interceptor
     Response<dynamic> response,
     ResponseInterceptorHandler handler,
   ) {
-    super.onResponse(response, handler);
     guardDiagnostics(
       _logger,
       () => _captureResponse(response),
       what: 'Dio response capture',
+    );
+    super.onResponse(response, handler);
+  }
+
+  void _recordEvents(
+    Response<dynamic> response, {
+    required String url,
+    required String? requestId,
+    required bool redactionActive,
+  }) {
+    final body = response.data;
+    if (body is! ResponseBody ||
+        !SseEventParser.isEventStream(
+          response.headers[Headers.contentTypeHeader]?.firstOrNull,
+        )) {
+      return;
+    }
+    body.stream = recordSseStream(
+      body.stream,
+      logger: _logger,
+      logSource: 'dio',
+      url: url,
+      correlationId: requestId,
+      includeData: settings.printResponseData,
+      enableRedaction: redactionActive,
+      redactor: redactor,
+      resourceLimits: resourceLimits,
+      meta: _ruleMeta(
+        response.requestOptions,
+        redactionActive: redactionActive,
+      ),
+      isCapturing: () => _responseCaptureEnabled,
     );
   }
 
@@ -198,6 +229,12 @@ class ISpectDioInterceptor extends Interceptor
         ..._ruleMeta(requestOptions, redactionActive: redactionActive),
         NetworkLogRenderer.renderHintsKey: settings.responseRenderHints,
       },
+    );
+    _recordEvents(
+      response,
+      url: url,
+      requestId: requestId,
+      redactionActive: redactionActive,
     );
   }
 
