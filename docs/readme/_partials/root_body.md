@@ -1,14 +1,12 @@
 <!-- partial:header -->
 
-<div align="center">
-  <a href="https://github.com/yelmuratoff/ispect/blob/benchmark-data/report.md">
-    <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fyelmuratoff%2Fispect%2Fbenchmark-data%2Fbadge.json&style=for-the-badge" alt="Latest benchmark result">
-  </a>
-</div>
+**The whole bug, in one file.**
 
-ISpect is a pre-release diagnostics toolkit for Flutter and Dart. It runs inside internal builds (developer machines, QA, staging) and gives testers and engineers a way to look at logs, network calls, database operations, BLoC events, navigation, and the widget tree without attaching a debugger. The toolkit is compile-time gated. Omit `--dart-define=ISPECT_ENABLED=true` and every entry point becomes a `const`-guarded no-op that Dart's tree-shaker can drop from release builds.
+ISpect shows logs, network calls, database operations, state changes, navigation and layout inside your running Flutter app, with no debugger attached. When something breaks, a tester saves the session as one file and an engineer opens it with the steps and logs in order.
 
-[Live web demo](https://yelmuratoff.github.io/ispect/). Drop an exported log file in to walk through a session in the browser.
+It is made for internal builds: development, QA and staging. ISpect runs only with `--dart-define=ISPECT_ENABLED=true`. Without the flag every entry point is a `const`-guarded no-op that Dart's tree-shaker can drop from release builds.
+
+[Live web demo](https://yelmuratoff.github.io/ispect/) (drop an exported log file in to walk through a session) · [Benchmarks](https://github.com/yelmuratoff/ispect/blob/benchmark-data/report.md)
 
 ## Start here
 

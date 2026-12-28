@@ -5,57 +5,31 @@
 -->
 
 <div align="center">
-  <img src="https://github.com/yelmuratoff/packages_assets/blob/main/assets/ispect/ispect.png?raw=true" width="400">
+  <img src="https://raw.githubusercontent.com/yelmuratoff/ispect/main/assets/brand/logo-plate.png" width="380" alt="ISpect, diagnostics for Flutter">
 
   <p>
     <a href="https://pub.dev/packages/ispect">
-      <img src="https://img.shields.io/pub/v/ispect?include_prereleases&style=for-the-badge&logo=flutter&labelColor=0360a9&color=2ab7f6" alt="pub version">
-    </a>
-    <a href="https://github.com/yelmuratoff/ispect/blob/main/LICENSE">
-      <img src="https://img.shields.io/badge/license-mit-blue?style=for-the-badge&labelColor=0360a9&color=2ab7f6" alt="License">
-    </a>
-    <a href="https://github.com/yelmuratoff/ispect">
-      <img src="https://img.shields.io/github/stars/yelmuratoff/ispect?style=for-the-badge&logo=github&labelColor=0360a9&color=2ab7f6" alt="GitHub stars">
-    </a>
-    <a href="https://codecov.io/gh/yelmuratoff/ispect">
-      <img src="https://img.shields.io/codecov/c/github/yelmuratoff/ispect?style=for-the-badge&logo=codecov&labelColor=0360a9&color=2ab7f6" alt="Coverage">
-    </a>
-  </p>
-
-  <p>
-    <a href="https://github.com/yelmuratoff/ispect/actions/workflows/production_safety.yml">
-      <img src="https://img.shields.io/github/actions/workflow/status/yelmuratoff/ispect/production_safety.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Production%20Safety&labelColor=0360a9" alt="Production Safety workflow">
+      <img src="https://img.shields.io/pub/v/ispect?include_prereleases&style=flat-square&labelColor=1b1b1f&color=2f6fe0" alt="pub version">
     </a>
     <a href="https://github.com/yelmuratoff/ispect/actions/workflows/test.yml">
-      <img src="https://img.shields.io/github/actions/workflow/status/yelmuratoff/ispect/test.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Test%20%26%20Analyze&labelColor=0360a9" alt="Test and Analyze workflow">
+      <img src="https://img.shields.io/github/actions/workflow/status/yelmuratoff/ispect/test.yml?branch=main&style=flat-square&labelColor=1b1b1f&label=Test%20%26%20Analyze" alt="Test and Analyze workflow">
     </a>
-    <a href="https://github.com/yelmuratoff/ispect/actions/workflows/deploy-web-logs-viewer.yml">
-      <img src="https://img.shields.io/github/actions/workflow/status/yelmuratoff/ispect/deploy-web-logs-viewer.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Web%20Demo%20Deploy&labelColor=0360a9" alt="Deploy Web Logs Viewer workflow">
+    <a href="https://github.com/yelmuratoff/ispect/actions/workflows/production_safety.yml">
+      <img src="https://img.shields.io/github/actions/workflow/status/yelmuratoff/ispect/production_safety.yml?branch=main&style=flat-square&labelColor=1b1b1f&label=Production%20Safety" alt="Production Safety workflow">
     </a>
-  </p>
-
-  <p>
-    <a href="https://pub.dev/packages/ispect/score">
-      <img src="https://img.shields.io/pub/likes/ispect?style=for-the-badge&logo=flutter&labelColor=0360a9&color=2ab7f6" alt="Pub likes">
-    </a>
-    <a href="https://pub.dev/packages/ispect/score">
-      <img src="https://img.shields.io/pub/points/ispect?style=for-the-badge&logo=flutter&labelColor=0360a9&color=2ab7f6" alt="Pub points">
-    </a>
-    <a href="https://pub.dev/packages/ispect">
-      <img src="https://img.shields.io/pub/dm/ispect?style=for-the-badge&logo=flutter&labelColor=0360a9&color=2ab7f6" alt="Pub downloads">
+    <a href="https://github.com/yelmuratoff/ispect/blob/main/LICENSE">
+      <img src="https://img.shields.io/badge/license-MIT-2f6fe0?style=flat-square&labelColor=1b1b1f" alt="MIT license">
     </a>
   </p>
 </div>
 
-<div align="center">
-  <a href="https://github.com/yelmuratoff/ispect/blob/benchmark-data/report.md">
-    <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fyelmuratoff%2Fispect%2Fbenchmark-data%2Fbadge.json&style=for-the-badge" alt="Latest benchmark result">
-  </a>
-</div>
+**The whole bug, in one file.**
 
-ISpect is a pre-release diagnostics toolkit for Flutter and Dart. It runs inside internal builds (developer machines, QA, staging) and gives testers and engineers a way to look at logs, network calls, database operations, BLoC events, navigation, and the widget tree without attaching a debugger. The toolkit is compile-time gated. Omit `--dart-define=ISPECT_ENABLED=true` and every entry point becomes a `const`-guarded no-op that Dart's tree-shaker can drop from release builds.
+ISpect shows logs, network calls, database operations, state changes, navigation and layout inside your running Flutter app, with no debugger attached. When something breaks, a tester saves the session as one file and an engineer opens it with the steps and logs in order.
 
-[Live web demo](https://yelmuratoff.github.io/ispect/). Drop an exported log file in to walk through a session in the browser.
+It is made for internal builds: development, QA and staging. ISpect runs only with `--dart-define=ISPECT_ENABLED=true`. Without the flag every entry point is a `const`-guarded no-op that Dart's tree-shaker can drop from release builds.
+
+[Live web demo](https://yelmuratoff.github.io/ispect/) (drop an exported log file in to walk through a session) · [Benchmarks](https://github.com/yelmuratoff/ispect/blob/benchmark-data/report.md)
 
 ## Start here
 

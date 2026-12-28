@@ -10,6 +10,8 @@ render() {
   rsvg-convert -w "$2" -h "$2" "$brand/$1.svg" -o "$3"
 }
 
+rsvg-convert -w 1148 "$brand/logo-plate.svg" -o "$brand/logo-plate.png"
+
 while IFS= read -r favicon; do
   web="$(dirname "$favicon")"
   render mark-small 32 "$favicon"
@@ -24,7 +26,7 @@ while IFS= read -r icon; do
   case "$icon" in
     */ios/*)
       render mark-maskable "$size" "$icon"
-      magick "$icon" -alpha off "$icon"
+      magick "$icon" -alpha off -define png:exclude-chunks=date,time "$icon"
       ;;
     *) render mark "$size" "$icon" ;;
   esac
