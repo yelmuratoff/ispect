@@ -130,6 +130,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
   late final AppLifecycleRecorder _lifecycleRecorder;
   late final BugReportController _bugReportController;
   Route<void>? _bugReportRoute;
+  final GlobalKey _hostKey = GlobalKey(debugLabel: 'ISpect host');
   StreamSubscription<ISpectLogData>? _logSubscription;
   ISpectLogger? _subscribedLogger;
   bool _isInitialized = false;
@@ -307,9 +308,12 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
             navigatorKey: _navigatorKey,
             hasOverlayRoute: _hasOverlayRoute,
             routeObserver: _overlayRouteObserver,
-            child: UserActionRecorder(
-              enabled: model.options.recordUserActions,
-              child: currentChild,
+            child: RepaintBoundary(
+              key: _hostKey,
+              child: UserActionRecorder(
+                enabled: model.options.recordUserActions,
+                child: currentChild,
+              ),
             ),
           ),
         );

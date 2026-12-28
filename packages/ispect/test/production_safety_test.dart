@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/observers/transition.dart';
 import 'package:ispect/src/features/screen_capture/ispect_mask.dart';
+import 'package:ispect/src/features/screen_capture/screen_capture.dart';
 import 'package:material_ui/material_ui.dart';
 
 final class _ProductionSafetyPlugin extends InspectorPlugin {
@@ -194,6 +195,26 @@ void main() {
     );
 
     expect(tester.allRenderObjects.whereType<RenderISpectMask>(), isEmpty);
+  }, skip: kISpectEnabled);
+
+  testWidgets('no screen picture is taken or read without the flag', (
+    tester,
+  ) async {
+    var rootReads = 0;
+    final capture = ScreenCapture(
+      root: () {
+        rootReads++;
+        return null;
+      },
+    );
+    final header = Uint8List(33)
+      ..setAll(0, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+      ..setAll(8, [0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52])
+      ..setAll(16, [0, 0, 0, 1, 0, 0, 0, 1]);
+
+    expect(await capture.take(pixelRatio: 1, maxBytes: 1024), isNull);
+    expect(ISpectReportImage.tryParse(header), isNull);
+    expect(rootReads, 0);
   }, skip: kISpectEnabled);
 
   test('a bug report is neither written nor read without the flag', () async {
