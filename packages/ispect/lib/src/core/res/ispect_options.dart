@@ -71,6 +71,7 @@ final class ISpectOptions {
     this.initialSettings,
     this.metadataProvider,
     this.onPickComposerFile,
+    this.recordUserActions = false,
   });
 
   /// The locale setting for `ISpect`, defining the language and region preferences.
@@ -260,6 +261,13 @@ final class ISpectOptions {
   /// the "attach file" control, so no file-picker dependency is required.
   final ISpectComposerFilePicker? onPickComposerFile;
 
+  /// Records the host app's taps and long presses as log entries.
+  ///
+  /// An entry names the widget type, the route and a string `ValueKey` or
+  /// `Semantics.identifier` that looks written by a developer. Labels, entered
+  /// text and coordinates are never recorded. Off by default.
+  final bool recordUserActions;
+
   /// Creates a new `ISpectOptions` instance with updated values while retaining
   /// existing ones where not specified.
   ///
@@ -295,6 +303,7 @@ final class ISpectOptions {
     ISpectSettingsState? initialSettings,
     ISpectMetadataProvider? metadataProvider,
     ISpectComposerFilePicker? onPickComposerFile,
+    bool? recordUserActions,
   }) => ISpectOptions(
     locale: locale ?? this.locale,
     observer: observer ?? this.observer,
@@ -317,6 +326,7 @@ final class ISpectOptions {
     initialSettings: initialSettings ?? this.initialSettings,
     metadataProvider: metadataProvider ?? this.metadataProvider,
     onPickComposerFile: onPickComposerFile ?? this.onPickComposerFile,
+    recordUserActions: recordUserActions ?? this.recordUserActions,
   );
 
   @override
@@ -345,7 +355,8 @@ final class ISpectOptions {
         other.onSettingsChanged == onSettingsChanged &&
         other.initialSettings == initialSettings &&
         other.metadataProvider == metadataProvider &&
-        other.onPickComposerFile == onPickComposerFile;
+        other.onPickComposerFile == onPickComposerFile &&
+        other.recordUserActions == recordUserActions;
   }
 
   static const _deepEquality = DeepCollectionEquality();
@@ -373,6 +384,7 @@ final class ISpectOptions {
     initialSettings,
     metadataProvider,
     onPickComposerFile,
+    recordUserActions,
   ]);
 
   @override
@@ -399,5 +411,6 @@ final class ISpectOptions {
       initialSettings: $initialSettings,
       metadataProvider: $metadataProvider,
       onPickComposerFile: $onPickComposerFile,
+      recordUserActions: $recordUserActions,
       )''';
 }

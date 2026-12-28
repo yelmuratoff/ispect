@@ -153,6 +153,31 @@ void main() {
     skip: kISpectEnabled,
   );
 
+  testWidgets('recording user actions records nothing without the flag', (
+    tester,
+  ) async {
+    addTearDown(ISpect.dispose);
+    var taps = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ISpectBuilder.wrap(
+          options: const ISpectOptions(recordUserActions: true),
+          child: Scaffold(
+            body: FilledButton(
+              onPressed: () => taps++,
+              child: const Text('target'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('target'));
+
+    expect(taps, 1);
+    expect(ISpect.logger.history, isEmpty);
+  }, skip: kISpectEnabled);
+
   test(
     'disabled initialization creates no native share-cleanup state',
     () async {

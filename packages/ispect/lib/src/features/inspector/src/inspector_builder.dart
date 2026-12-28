@@ -17,6 +17,7 @@ import 'package:ispect/src/features/network_rules/controllers/network_rules_cont
 import 'package:ispect/src/features/network_rules/presentation/screens/network_rules_screen.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/paused_request_screen.dart';
 import 'package:ispect/src/features/performance/src/builder.dart';
+import 'package:ispect/src/features/steps/recorder/user_action_recorder.dart';
 import 'package:ispect_layout/ispect_layout.dart' as pkg_inspector;
 import 'package:material_ui/material_ui.dart';
 
@@ -288,7 +289,10 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
             navigatorKey: _navigatorKey,
             hasOverlayRoute: _hasOverlayRoute,
             routeObserver: _overlayRouteObserver,
-            child: currentChild,
+            child: UserActionRecorder(
+              enabled: model.options.recordUserActions,
+              child: currentChild,
+            ),
           ),
         );
 
