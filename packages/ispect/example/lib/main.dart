@@ -125,6 +125,10 @@ class _MyAppState extends State<MyApp> {
           // avoid spam; severeJankFactor (default 2.0) sets the threshold.
           enableJankLogging: false,
           // severeJankFactor: 2.0,
+          // Record taps for the Steps view and bug reports. A tap keeps the
+          // widget type, a string ValueKey or Semantics.identifier and the
+          // route, never a label or entered text. Off by default.
+          recordUserActions: true,
           // Environment metadata shown in the header of exported/shared logs.
           // Supply values you already own (package_info_plus / device_info_plus
           // / --dart-define); ISpect never collects them. Resolution may be
@@ -213,6 +217,7 @@ class _HomePage extends StatelessWidget {
             runSpacing: 8,
             children: [
               FilledButton(
+                key: const ValueKey('log_info_button'),
                 onPressed: () => logger.info('Hello from ISpect!'),
                 child: const Text('info'),
               ),
@@ -229,6 +234,7 @@ class _HomePage extends StatelessWidget {
                 child: const Text('debug'),
               ),
               FilledButton.tonal(
+                key: const ValueKey('log_error_button'),
                 onPressed: () => logger.error(
                   'Something went wrong',
                   exception: StateError('Demo error'),
@@ -262,6 +268,7 @@ class _HomePage extends StatelessWidget {
           const SizedBox(height: 24),
           const _SectionTitle('Tools'),
           OutlinedButton.icon(
+            key: const ValueKey('open_json_viewer_button'),
             onPressed: () => _openJsonViewer(context),
             icon: const Icon(Icons.data_object),
             label: const Text('Open JSON viewer'),
@@ -300,7 +307,9 @@ class _HomePage extends StatelessWidget {
           const _SectionTitle('Inside the panel'),
           const Text(
             'Tap the floating ISpect button to open the panel:\n'
-            '• Logs - filter, search, export, import, share.\n'
+            '• Logs - filter, search, steps, export, import, share.\n'
+            '• Report a bug - a session file with your description, sent '
+            'through onShare.\n'
             '• HTTP composer (api icon) - replay or craft a request; the '
             '"attach file" control appears because onPickComposerFile is set.\n'
             '• Performance, widget inspector, color picker.',

@@ -45,6 +45,11 @@ void exerciseDiagnosticsApis() {
     ),
   );
 
+  logger
+    ..userAction(widget: 'FilledButton', elementId: 'release_probe')
+    ..appLifecycle(AppLifecycleChange.background);
+  SessionSteps.toMarkdown(SessionSteps.of(logger.history));
+
   ISpectNetworkRules()
     ..put(
       const NetworkRule(

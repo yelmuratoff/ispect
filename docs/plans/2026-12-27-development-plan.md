@@ -334,20 +334,20 @@ three hardest items to provide
 survey is from 2008 and covers Apache, Eclipse and Mozilla. It supports recording
 steps before working on screenshots.
 
-1. **Step recorder.** `ISpectOptions.recordUserActions`, off by default. A tap
+1. [x] **Step recorder.** `ISpectOptions.recordUserActions`, off by default. A tap
    stores the widget type, a string `ValueKey` or `Semantics.identifier`, and the
    route. It never stores labels, entered text or coordinates. Sentry also leaves
    labels out unless PII is allowed
    (<https://docs.sentry.io/platforms/dart/guides/flutter/integrations/user-interaction-instrumentation/>).
    A passive `Listener` goes around the host child in `inspector_builder.dart`.
    Prototype it first with dialogs, platform views and web.
-2. **Lifecycle.** Background, foreground and memory pressure entries. New log keys
+2. [x] **Lifecycle.** Background, foreground and memory pressure entries. New log keys
    `user-action` and `app-lifecycle`, wired with the `add-log-type` skill.
-3. **Steps view.** Built from existing entries when the session is read:
+3. [x] **Steps view.** Built from existing entries when the session is read:
    `Opened /cart → tapped FilledButton [checkout_button] → POST /orders failed
    (500)`. Copy as Markdown. The same list through `ext.ispect.getSteps` and the
    session script.
-4. **Report.** One form: what went wrong, what was expected, the time window (five
+4. [x] **Report.** One form: what went wrong, what was expected, the time window (five
    minutes by default) and a preview of what is included. The result is the
    session JSON with an optional `report` block, passed to `onShare`. The web
    viewer opens on the report. Check that 7.2.0 also imports such a file; if it

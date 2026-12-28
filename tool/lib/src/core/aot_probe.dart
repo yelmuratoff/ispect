@@ -19,6 +19,7 @@ const List<String> aotProbeSentinels = [
   'bloc_event_ids',
   'provider-name',
   'slow-network',
+  'caused by ISpect rule',
 ];
 
 /// Repository-relative package that holds the probe program.

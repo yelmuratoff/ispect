@@ -116,6 +116,41 @@ list is empty by default. It goes over `https`, or `http` to a loopback host,
 and a header the request already has is kept. A listed host receives the trace
 id, so list only services you trust with it.
 
+## Recorded actions and bug reports
+
+Taps are recorded only with `ISpectOptions(recordUserActions: true)`, which is
+off by default. The same option records background, foreground and memory
+pressure. A tap or a long press stores:
+
+- the widget type, from a fixed list of Material and Cupertino names, with
+  `InkWell`, `GestureDetector`, `PlatformView`, `ModalBarrier` or `EditableText`
+  as fallbacks;
+- a string `ValueKey`, otherwise a `Semantics.identifier`;
+- the route, when `ISpectNavigatorObserver` is registered;
+- the gesture and whether the control was enabled.
+
+It never stores a label, a hint, a tooltip, entered text or a coordinate. Taps
+on ISpect's own panel and screens are not recorded.
+
+An identifier is kept only when it looks like one a developer wrote: it starts
+with a Latin letter, holds at most 64 characters from `A-Z a-z 0-9 _ . : / -`,
+and every run of four or more digits becomes `{id}`. Anything with spaces, `@`
+or non-ASCII letters is dropped. An identifier that contains a person's name in
+plain letters passes this rule, so do not build keys from user data.
+
+A bug report is a session JSON with a `report` block. The text a tester types is
+sent as written, except values ISpect recognizes as sensitive, which are masked.
+Treat the file like any other exported session. The rule for taps does not cover
+the rest of the report: it includes the log entries from the chosen time window,
+and its steps can contain route names, request paths and the first line of an
+error message. These pass through redaction, which masks only the values it
+recognizes. ISpect sends nothing by itself: it hands the file to `onShare`, or
+saves it.
+
+Not recorded: clicks inside an `iframe` on web and activation by a hardware
+keyboard. A custom widget appears as `InkWell` or `GestureDetector` with its
+identifier.
+
 ## Data minimization
 
 Defaults favor useful redacted diagnostics. Use the stricter presets when a

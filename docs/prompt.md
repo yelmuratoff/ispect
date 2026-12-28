@@ -72,6 +72,14 @@ Network - add the adapter(s) the app uses:
   client from `packages/ispectify_ws/example/lib/interceptors/`
   (`ws_interceptor.dart`, `web_socket_channel_interceptor.dart`, `socket_io_interceptor.dart`).
 
+Steps and bug reports, only if testers send reports:
+
+- `ISpectOptions.recordUserActions: true` records taps for the Steps view and "Report a bug".
+  Ask before turning it on. `onShare` is what sends the report; without it, and on web, the
+  file is saved.
+- A string `ValueKey` or `Semantics.identifier` on important controls names them in the steps.
+  Use fixed developer identifiers such as `checkout_button`, never user data.
+
 State management - add the one the app uses:
 
 - BLoC → `packages/ispectify_bloc/` (README).

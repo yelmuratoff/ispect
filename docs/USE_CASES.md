@@ -6,6 +6,10 @@ ISpect runs inside internal builds where attaching a debugger is inconvenient or
 
 A tester reproduces a bug in a QA build with `ISPECT_ENABLED=true`, opens the in-app panel, filters the logs around the failing flow, and exports a diagnostic session. Network, BLoC, Riverpod, navigation, and database entries appear together in one viewer instead of having to be reconstructed from separate console logs.
 
+## Sending a bug report
+
+With `ISpectOptions(recordUserActions: true)` and an `onShare` callback, a tester picks "Report a bug" in the panel, writes what went wrong and sends the file. A developer pastes or loads it in the log viewer, or opens it in the web viewer, and sees the description, then the steps: screens, taps, failed requests and errors in order. Tap steps carry no labels or typed text. Error steps can show the first line of a log message, and request steps show the URL path, both after redaction. ISpect 7.2.0 imports the file but does not show the report.
+
 ## Checking bad network states
 
 A tester opens "Network rules" from the panel and switches on "Offline" or "Slow network", or picks "Mock this request" on a captured call to replay an error response. ISpect marks every result it caused, and "Reset all" removes the rules. Rules end with the launch and reach only clients that have the ISpect rules adapter.

@@ -69,7 +69,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.0
   cupertino_ui: ^1.1.6
-  ispect: ^8.0.0-dev.10
+  ispect: ^8.0.0-dev.11
 ```
 
 ISpect builds on `material_ui`, the standalone Material package that Flutter
@@ -284,6 +284,24 @@ The toolkit handles the diagnostics most projects rebuild by hand for every new 
 
 Rules need `ISpectDioRulesInterceptor` or `ISpectHttpRulesClient` in the client, live in memory and end with the launch. Native clients, gRPC and WebSocket traffic are not changed by rules, and `ispectify_io` does not run on web.
 
+## Steps and bug reports
+
+```dart
+ISpectOptions(
+  observer: observer,
+  recordUserActions: true,
+  onShare: (request) async {
+    // Send request.filePaths, for example with package:share_plus.
+  },
+)
+```
+
+- **Steps:** the log viewer lists screens, taps, app state changes, failed requests and errors in order, and copies them as Markdown. A tap keeps the widget type, a string `ValueKey` or `Semantics.identifier` and the route, never a label, typed text or position.
+- **Report a bug:** from the panel, a tester writes what went wrong, checks what will be included and sends a session file through `onShare`. Without `onShare`, and on web, the file is saved.
+- **Open a report:** paste or load the file in the log viewer, open it in the web viewer, or show it with `ISpectSessionScreen`. ISpect 7.2.0 imports the file but does not show the report.
+
+Recording is off by default. Clicks inside an `iframe` on web and activation by a hardware keyboard are not recorded, a custom widget appears as `InkWell` or `GestureDetector`, and an identifier that contains a person's name in plain letters is kept.
+
 ## Compared to the obvious alternatives
 
 | Tool                    | What it does well                                                            | Where ISpect fits                                                                                                                   |
@@ -461,7 +479,7 @@ ISpect is a modular monorepo. Pick the packages your project needs. Each one wor
 
 ## Release channel
 
-The version declared in `version.config` (currently `8.0.0-dev.10`) is the
+The version declared in `version.config` (currently `8.0.0-dev.11`) is the
 repository version used by package metadata and generated documentation. It
 may be a stable release or a prerelease; check pub.dev for the latest published
 stable version before pinning a production integration.
@@ -470,7 +488,7 @@ stable version before pinning a production integration.
 
 What you can verify from the repository today:
 
-- Repository metadata and generated documentation currently target `8.0.0-dev.10`.
+- Repository metadata and generated documentation currently target `8.0.0-dev.11`.
 - SDK baseline is Dart `>=3.6.0 <4.0.0` for the pure Dart packages. `ispect` and `ispect_layout` require Flutter `>=3.47.0`, the first release with `material_ui`, and with it Dart `>=3.13.0`. Flutter packages are tested against the pinned Flutter SDK in CI, and the latest stable channel runs as an advisory signal.
 - The `production_safety` workflow runs disabled direct-API tests for every package and compares disabled/enabled release AOT probes using exact implementation sentinels.
 - Core diagnostics and supported integrations resolve one configurable default `RedactionService`; explicit integration services remain local overrides.

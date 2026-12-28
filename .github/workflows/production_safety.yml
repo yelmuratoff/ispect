@@ -189,6 +189,8 @@ jobs:
                     "provider-name"
                     "slow-network"
                     "timeline-websocket-toggle"
+                    "caused by ISpect rule"
+                    "ispect-bug-report-what-happened"
                   )
                   for sentinel in "${sentinels[@]}"; do
                     if grep -Fq "$sentinel" "$scratch/disabled-strings.txt"; then

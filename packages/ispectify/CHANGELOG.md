@@ -1,5 +1,21 @@
 # Changelog
 
+## 8.0.0-dev.11
+
+### Improvements
+
+- **Steps:** The log viewer has a third view that lists screens, taps, app state changes, failed requests and errors in order. A step opens its log entry, the list copies as Markdown, and the current filters and search apply.
+- **Recording taps:** Set `ISpectOptions(recordUserActions: true)` to record taps, long presses, backgrounding and memory pressure. It is off by default. A tap keeps the widget type, a string `ValueKey` or `Semantics.identifier` and the route, never a label, typed text or position.
+- **Bug reports:** "Report a bug" in the ISpect panel asks what went wrong and what you expected, shows what will be included and sends a session file through `onShare`. Without `onShare`, and on web, the file is saved. ISpect 7.2.0 imports the file but does not show the report.
+- **Opening a report:** Paste or load the file in the log viewer, or open it in the web viewer, to see the report first with its steps and logs. In code, use `ISpectSessionScreen`.
+- **Steps for coding agents:** Read them from a running app with `ext.ispect.getSteps`, or from a session file with the `steps` command of the log reading skills.
+
+### Bug Fixes
+
+- **Paused requests:** A request no longer stays held when applying your edit fails. It continues as it was, and a request that a rule could not pause is no longer marked as caused by it.
+- **Rule names:** A rule saved without a name is named after what you filled in instead of `* *`.
+- **Screen readers:** A request that failed without a status is read as "Failed" instead of "Pending".
+
 ## 8.0.0-dev.10
 
 ### Improvements
