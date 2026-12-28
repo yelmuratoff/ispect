@@ -23,7 +23,7 @@ Run the correct package-scoped analyzer, tests, and repo consistency checks for 
 4. Use Flutter web demo commands for `web_logs_viewer`:
    - `cd web_logs_viewer && flutter pub get`
    - `cd web_logs_viewer && flutter analyze`
-   - `cd web_logs_viewer && flutter test`
+   - `cd web_logs_viewer && flutter test --dart-define=ISPECT_ENABLED=true`
 5. If docs, changelogs, `version.config`, or package pubspecs changed, also run:
    - `dart run tool/bin/ispect_tool.dart version check`
    - `dart run tool/bin/ispect_tool.dart deps`

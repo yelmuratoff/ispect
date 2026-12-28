@@ -5,44 +5,20 @@
 -->
 
 <div align="center">
-  <img src="https://github.com/yelmuratoff/packages_assets/blob/main/assets/ispect/ispect.png?raw=true" width="400">
+  <img src="https://raw.githubusercontent.com/yelmuratoff/ispect/main/assets/brand/logo-plate.png" width="380" alt="ISpect, diagnostics for Flutter">
 
   <p>
     <a href="https://pub.dev/packages/ispectify">
-      <img src="https://img.shields.io/pub/v/ispectify?include_prereleases&style=for-the-badge&logo=flutter&labelColor=0360a9&color=2ab7f6" alt="pub version">
-    </a>
-    <a href="https://github.com/yelmuratoff/ispect/blob/main/LICENSE">
-      <img src="https://img.shields.io/badge/license-mit-blue?style=for-the-badge&labelColor=0360a9&color=2ab7f6" alt="License">
-    </a>
-    <a href="https://github.com/yelmuratoff/ispect">
-      <img src="https://img.shields.io/github/stars/yelmuratoff/ispect?style=for-the-badge&logo=github&labelColor=0360a9&color=2ab7f6" alt="GitHub stars">
-    </a>
-    <a href="https://codecov.io/gh/yelmuratoff/ispect">
-      <img src="https://img.shields.io/codecov/c/github/yelmuratoff/ispect?style=for-the-badge&logo=codecov&labelColor=0360a9&color=2ab7f6" alt="Coverage">
-    </a>
-  </p>
-
-  <p>
-    <a href="https://github.com/yelmuratoff/ispect/actions/workflows/production_safety.yml">
-      <img src="https://img.shields.io/github/actions/workflow/status/yelmuratoff/ispect/production_safety.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Production%20Safety&labelColor=0360a9" alt="Production Safety workflow">
+      <img src="https://img.shields.io/pub/v/ispectify?include_prereleases&style=flat-square&labelColor=1b1b1f&color=2f6fe0" alt="pub version">
     </a>
     <a href="https://github.com/yelmuratoff/ispect/actions/workflows/test.yml">
-      <img src="https://img.shields.io/github/actions/workflow/status/yelmuratoff/ispect/test.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Test%20%26%20Analyze&labelColor=0360a9" alt="Test and Analyze workflow">
+      <img src="https://img.shields.io/github/actions/workflow/status/yelmuratoff/ispect/test.yml?branch=main&style=flat-square&labelColor=1b1b1f&label=Test%20%26%20Analyze" alt="Test and Analyze workflow">
     </a>
-    <a href="https://github.com/yelmuratoff/ispect/actions/workflows/deploy-web-logs-viewer.yml">
-      <img src="https://img.shields.io/github/actions/workflow/status/yelmuratoff/ispect/deploy-web-logs-viewer.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Web%20Demo%20Deploy&labelColor=0360a9" alt="Deploy Web Logs Viewer workflow">
+    <a href="https://github.com/yelmuratoff/ispect/actions/workflows/production_safety.yml">
+      <img src="https://img.shields.io/github/actions/workflow/status/yelmuratoff/ispect/production_safety.yml?branch=main&style=flat-square&labelColor=1b1b1f&label=Production%20Safety" alt="Production Safety workflow">
     </a>
-  </p>
-
-  <p>
-    <a href="https://pub.dev/packages/ispectify/score">
-      <img src="https://img.shields.io/pub/likes/ispectify?style=for-the-badge&logo=flutter&labelColor=0360a9&color=2ab7f6" alt="Pub likes">
-    </a>
-    <a href="https://pub.dev/packages/ispectify/score">
-      <img src="https://img.shields.io/pub/points/ispectify?style=for-the-badge&logo=flutter&labelColor=0360a9&color=2ab7f6" alt="Pub points">
-    </a>
-    <a href="https://pub.dev/packages/ispectify">
-      <img src="https://img.shields.io/pub/dm/ispectify?style=for-the-badge&logo=flutter&labelColor=0360a9&color=2ab7f6" alt="Pub downloads">
+    <a href="https://github.com/yelmuratoff/ispect/blob/main/LICENSE">
+      <img src="https://img.shields.io/badge/license-MIT-2f6fe0?style=flat-square&labelColor=1b1b1f" alt="MIT license">
     </a>
   </p>
 </div>
@@ -373,6 +349,9 @@ Open a receiver on the main isolate and hand its port to the background
 isolate. There, attach a forwarder to the logger:
 
 ```dart
+import 'dart:isolate';
+
+import 'package:ispectify/ispectify.dart';
 import 'package:ispectify/ispectify_isolate.dart';
 
 final receiver = ISpectIsolateLogReceiver.open(logger);
@@ -386,7 +365,9 @@ Future<void> syncOrders(SendPort? port) async {
 ```
 
 Each entry crosses as one redacted JSON Lines record, so secrets are masked
-before they leave the background isolate. A build without `ISPECT_ENABLED`
+before they leave the background isolate. Redaction settings belong to one
+isolate: if you added your own keys with `ISpectRedaction.configure`, call it
+in the background isolate as well, before the first log. A build without `ISPECT_ENABLED`
 opens no port: `open` returns `null`, which is why the port is nullable above,
 and the forwarder sends nothing.
 
@@ -397,6 +378,8 @@ previous, closed port. Call `receiver.close()` when the app no longer needs
 background logs.
 
 ```dart
+import 'dart:ui';
+
 if (receiver != null) {
   IsolateNameServer.removePortNameMapping('ispect-logs');
   IsolateNameServer.registerPortWithName(receiver.sendPort, 'ispect-logs');

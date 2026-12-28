@@ -12,51 +12,11 @@ flutter run --dart-define=ISPECT_ENABLED=true
 flutter build apk
 ```
 
-For environment-aware control:
-
-```dart
-import 'package:flutter/foundation.dart';
-
-class ISpectConfig {
-  static const bool isEnabled = bool.fromEnvironment(
-    'ISPECT_ENABLED',
-    defaultValue: kDebugMode,
-  );
-
-  static const String environment = String.fromEnvironment(
-    'ENVIRONMENT',
-    defaultValue: 'development',
-  );
-
-  static bool get shouldInitialize => isEnabled && environment != 'production';
-}
-```
-
 Release checklist:
 
 - Keep production jobs free of `--dart-define=ISPECT_ENABLED=true`.
 - Keep debug-only setup inside `ISpect.run(...)` and `ISpectBuilder.wrap(...)` entry points.
-- Add an environment guard (`ENVIRONMENT != 'production'`) for internal staging builds that share the same pipeline as production.
 - Check the generated artifact if your compliance process needs binary evidence.
 
-CI verifies both behavior and release reachability:
-
-- The disabled API matrix calls public entry points directly in `ispectify`,
-  `ispectify_db`, `ispectify_riverpod`, `ispect`, `ispect_layout`,
-  `ispectify_bloc`, `ispectify_dio`, `ispectify_http`, `ispectify_io`, and
-  `ispectify_ws` without defining `ISPECT_ENABLED`.
-- The release job builds the same arm64 probe twice: once with the flag omitted
-  and once with it enabled as a positive control. The probe calls the UI, layout,
-  database, Dio, HTTP, WebSocket, BLoC, and Riverpod APIs without an outer flag
-  branch.
-- Exact implementation sentinels must be absent from disabled extracted AOT and
-  present in the enabled control: `ISpect Log Screen`,
-  `ISpectScopeNotFoundError`, `[ISpect] Console logging failed safely.`,
-  `Select a widget first, then press Compare.`, `statementDigest`,
-  `_ispect_started_at`, `ispect_sw`,
-  `ISpect WebSocket frame capture failed safely.`, `bloc_event_ids`, and
-  `provider-name`.
-
-Raw occurrences of the package name are reported only as diagnostic context;
-they are not used as a security threshold because compiler and dependency
-metadata can change independently of reachable diagnostics implementations.
+CI builds the same release twice, with and without the flag, and fails if the
+disabled build still contains ISpect code. [Quality gates](https://github.com/yelmuratoff/ispect/blob/main/docs/QUALITY.md#production-safety) lists what it checks.

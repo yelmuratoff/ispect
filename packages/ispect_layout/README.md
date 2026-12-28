@@ -5,44 +5,20 @@
 -->
 
 <div align="center">
-  <img src="https://github.com/yelmuratoff/packages_assets/blob/main/assets/ispect/ispect.png?raw=true" width="400">
+  <img src="https://raw.githubusercontent.com/yelmuratoff/ispect/main/assets/brand/logo-plate.png" width="380" alt="ISpect, diagnostics for Flutter">
 
   <p>
     <a href="https://pub.dev/packages/ispect_layout">
-      <img src="https://img.shields.io/pub/v/ispect_layout?include_prereleases&style=for-the-badge&logo=flutter&labelColor=0360a9&color=2ab7f6" alt="pub version">
-    </a>
-    <a href="https://github.com/yelmuratoff/ispect/blob/main/LICENSE">
-      <img src="https://img.shields.io/badge/license-mit-blue?style=for-the-badge&labelColor=0360a9&color=2ab7f6" alt="License">
-    </a>
-    <a href="https://github.com/yelmuratoff/ispect">
-      <img src="https://img.shields.io/github/stars/yelmuratoff/ispect?style=for-the-badge&logo=github&labelColor=0360a9&color=2ab7f6" alt="GitHub stars">
-    </a>
-    <a href="https://codecov.io/gh/yelmuratoff/ispect">
-      <img src="https://img.shields.io/codecov/c/github/yelmuratoff/ispect?style=for-the-badge&logo=codecov&labelColor=0360a9&color=2ab7f6" alt="Coverage">
-    </a>
-  </p>
-
-  <p>
-    <a href="https://github.com/yelmuratoff/ispect/actions/workflows/production_safety.yml">
-      <img src="https://img.shields.io/github/actions/workflow/status/yelmuratoff/ispect/production_safety.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Production%20Safety&labelColor=0360a9" alt="Production Safety workflow">
+      <img src="https://img.shields.io/pub/v/ispect_layout?include_prereleases&style=flat-square&labelColor=1b1b1f&color=2f6fe0" alt="pub version">
     </a>
     <a href="https://github.com/yelmuratoff/ispect/actions/workflows/test.yml">
-      <img src="https://img.shields.io/github/actions/workflow/status/yelmuratoff/ispect/test.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Test%20%26%20Analyze&labelColor=0360a9" alt="Test and Analyze workflow">
+      <img src="https://img.shields.io/github/actions/workflow/status/yelmuratoff/ispect/test.yml?branch=main&style=flat-square&labelColor=1b1b1f&label=Test%20%26%20Analyze" alt="Test and Analyze workflow">
     </a>
-    <a href="https://github.com/yelmuratoff/ispect/actions/workflows/deploy-web-logs-viewer.yml">
-      <img src="https://img.shields.io/github/actions/workflow/status/yelmuratoff/ispect/deploy-web-logs-viewer.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Web%20Demo%20Deploy&labelColor=0360a9" alt="Deploy Web Logs Viewer workflow">
+    <a href="https://github.com/yelmuratoff/ispect/actions/workflows/production_safety.yml">
+      <img src="https://img.shields.io/github/actions/workflow/status/yelmuratoff/ispect/production_safety.yml?branch=main&style=flat-square&labelColor=1b1b1f&label=Production%20Safety" alt="Production Safety workflow">
     </a>
-  </p>
-
-  <p>
-    <a href="https://pub.dev/packages/ispect_layout/score">
-      <img src="https://img.shields.io/pub/likes/ispect_layout?style=for-the-badge&logo=flutter&labelColor=0360a9&color=2ab7f6" alt="Pub likes">
-    </a>
-    <a href="https://pub.dev/packages/ispect_layout/score">
-      <img src="https://img.shields.io/pub/points/ispect_layout?style=for-the-badge&logo=flutter&labelColor=0360a9&color=2ab7f6" alt="Pub points">
-    </a>
-    <a href="https://pub.dev/packages/ispect_layout">
-      <img src="https://img.shields.io/pub/dm/ispect_layout?style=for-the-badge&logo=flutter&labelColor=0360a9&color=2ab7f6" alt="Pub downloads">
+    <a href="https://github.com/yelmuratoff/ispect/blob/main/LICENSE">
+      <img src="https://img.shields.io/badge/license-MIT-2f6fe0?style=flat-square&labelColor=1b1b1f" alt="MIT license">
     </a>
   </p>
 </div>
@@ -66,22 +42,22 @@ A standalone package. It works on its own, without the rest of the [ISpect toolk
 
 ## What it surfaces
 
-- Render box: size, padding, constraints, hit-test path visualisation.
-- Decoration: colour, per-side border, shadows (including `spreadRadius`), gradients (visual preview, stops, `begin` / `end`, `tileMode`), `DecorationImage`, and `ShapeDecoration` (shape, radius, shadows, gradient).
+- Render box: size, padding, constraints, hit-test path visualization.
+- Decoration: color, per-side border, shadows (including `spreadRadius`), gradients (visual preview, stops, `begin` / `end`, `tileMode`), `DecorationImage`, and `ShapeDecoration` (shape, radius, shadows, gradient).
 - Layout helpers: `Padding` insets, `ConstrainedBox` / `SizedBox` constraints, and `Align` / `Center` alignment with size factors.
 - Border radius formatted per corner (TL, TR, BR, BL), collapsed when uniform. Elliptical radii rendered as `x×y`.
 - Text: plain-text preview, span-by-span style breakdown, `didExceedMaxLines`, `maxLines`, `overflow`, `textScaler`.
 - Render-object coverage: `RenderFlex`, `RenderStack`, `RenderWrap`, `RenderImage`, `RenderOpacity`, `RenderAnimatedOpacity`, `RenderPhysicalShape`, `RenderPhysicalModel`, `RenderFittedBox`, `RenderAspectRatio`, `RenderCustomPaint`, `RenderTransform` (matrix decomposition), `RenderBackdropFilter`, every `RenderClip*`, and `RenderEditable` (text fields).
 - Wrapper ancestors: when the selection is wrapped in same-size proxies (Transform, ClipRRect, BackdropFilter, Opacity, FittedBox, and the rest), each ancestor's properties appear as a separate sub-section.
 - Compare mode: tap Compare (or press `Alt+Y`) and pick a second widget to see horizontal and vertical gaps or LTRB offsets with a visual overlay.
-- Colour picker with pixel-level sampling, `ColorScheme` hints, a zoom/magnifier overlay, and physical-keyboard shortcuts.
+- Color picker with pixel-level sampling, `ColorScheme` hints, a zoom/magnifier overlay, and physical-keyboard shortcuts.
 
 ### Profile and release builds
 
 Everything above is read from public render-object state, so it works in profile and release builds compiled with `ISPECT_ENABLED` (pass `isEnabled: true`; the inspector is off by default in release). Two limitations remain:
 
 - `--obfuscate` mangles type names, so render-object labels, breadcrumb chips, `clipper` / `painter` / `shape` values, and `SvgPicture` detection show obfuscated names.
-- `ColorFilter.mode(...)` and `ColorFilter.matrix(...)` on a `DecorationImage` or `SvgPicture` show as `ColorFilter` in release; `dart:ui` exposes no accessors for their colour, blend mode, or matrix.
+- `ColorFilter.mode(...)` and `ColorFilter.matrix(...)` on a `DecorationImage` or `SvgPicture` show as `ColorFilter` in release; `dart:ui` exposes no accessors for their color, blend mode, or matrix.
 
 ## Install
 
@@ -128,7 +104,7 @@ Default keyboard shortcuts are chosen so they do not collide with normal typing:
 
 - `Alt+W`, widget inspector.
 - `Alt+Y`, compare the selected widget with another widget.
-- `Alt+C`, colour picker.
+- `Alt+C`, color picker.
 - `Alt+Z`, zoom overlay.
 
 Panel state and value precision are configured on `Inspector` itself:
@@ -153,6 +129,7 @@ For custom multi-key shortcuts, pass `ShortcutActivator`s to `InspectorControlle
 
 ```dart
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ispect_layout/ispect_layout.dart';
 
 final controller = InspectorController(

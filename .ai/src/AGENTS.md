@@ -35,7 +35,7 @@ Captured diagnostics can contain sensitive data, so redaction and data minimizat
 - Flutter tests: `cd packages/<package> && flutter test --dart-define=ISPECT_ENABLED=true --coverage`
 - Disabled-build check (Dart): `cd packages/<package> && dart test --run-skipped test/production_safety_test.dart`
 - Disabled-build check (Flutter): `cd packages/<package> && flutter test --run-skipped test/production_safety_test.dart`
-- Web demo: `cd web_logs_viewer && flutter pub get && flutter analyze && flutter test`
+- Web demo: `cd web_logs_viewer && flutter pub get && flutter analyze && flutter test --dart-define=ISPECT_ENABLED=true`
 - Format changed Dart files: `dart format <paths>`
 - README drift check: `dart run tool/bin/ispect_tool.dart readme --check`
 - Version/dependency checks: `dart run tool/bin/ispect_tool.dart version check && dart run tool/bin/ispect_tool.dart deps`

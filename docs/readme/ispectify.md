@@ -326,6 +326,9 @@ Open a receiver on the main isolate and hand its port to the background
 isolate. There, attach a forwarder to the logger:
 
 ```dart
+import 'dart:isolate';
+
+import 'package:ispectify/ispectify.dart';
 import 'package:ispectify/ispectify_isolate.dart';
 
 final receiver = ISpectIsolateLogReceiver.open(logger);
@@ -339,7 +342,9 @@ Future<void> syncOrders(SendPort? port) async {
 ```
 
 Each entry crosses as one redacted JSON Lines record, so secrets are masked
-before they leave the background isolate. A build without `ISPECT_ENABLED`
+before they leave the background isolate. Redaction settings belong to one
+isolate: if you added your own keys with `ISpectRedaction.configure`, call it
+in the background isolate as well, before the first log. A build without `ISPECT_ENABLED`
 opens no port: `open` returns `null`, which is why the port is nullable above,
 and the forwarder sends nothing.
 
@@ -350,6 +355,8 @@ previous, closed port. Call `receiver.close()` when the app no longer needs
 background logs.
 
 ```dart
+import 'dart:ui';
+
 if (receiver != null) {
   IsolateNameServer.removePortNameMapping('ispect-logs');
   IsolateNameServer.registerPortWithName(receiver.sendPort, 'ispect-logs');

@@ -30,6 +30,6 @@ If `$ARGUMENTS` is `web_logs_viewer`, run:
 
 - `cd web_logs_viewer && flutter pub get`
 - `cd web_logs_viewer && flutter analyze`
-- `cd web_logs_viewer && flutter test`
+- `cd web_logs_viewer && flutter test --dart-define=ISPECT_ENABLED=true`
 
 Summarize pass/fail output and point to the first actionable failure.
