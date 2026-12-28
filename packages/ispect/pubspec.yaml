@@ -1,5 +1,5 @@
 name: ispect
-description: In-app observability and QA diagnostics toolkit for Flutter, with logs, network tracing, layout inspection, exports, and redaction.
+description: See logs, network calls and layout inside your running Flutter app, and share a session as one file. Compiled out of release builds by default.
 version: 8.0.0-dev.8
 homepage: https://github.com/yelmuratoff/ispect
 repository: https://github.com/yelmuratoff/ispect
@@ -13,8 +13,10 @@ topics:
   - debug-toolkit
 
 screenshots:
-  - description: "A network response opened as JSON, the widget inspector on a Paragraph, and the floating ISpect panel, all inside the running app."
-    path: assets/screenshots/banner.webp
+  - description: "The desktop log viewer: a list of logs, requests and errors on the left, an HTTP response opened as searchable JSON on the right."
+    path: assets/screenshots/log_viewer.webp
+  - description: "The widget inspector on a phone, showing the size, padding, constraints and text style of the selected widget."
+    path: assets/screenshots/inspector.webp
 
 platforms:
   android:

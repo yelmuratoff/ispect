@@ -1,6 +1,6 @@
 # Security and Data Handling
 
-ISpect is a pre-release diagnostics toolkit. On an internal build, it captures whatever streams you enable: logs, network requests and responses, database trace arguments, BLoC events and states, Riverpod provider lifecycle events, navigation events, exported sessions, and observer events.
+ISpect is a diagnostics toolkit for internal builds. There it captures whatever streams you enable: logs, network requests and responses, database trace arguments, BLoC events and states, Riverpod provider lifecycle events, navigation events, exported sessions, and observer events.
 
 The default posture favors useful diagnostics in internal builds: network
 payloads, headers, exceptions, stack traces, and state values are visible after
