@@ -2008,4 +2008,35 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   String bugReportSaved(String path) {
     return 'Relatório salvo: $path';
   }
+
+  @override
+  String get sessionFile => 'Arquivo de sessão';
+
+  @override
+  String get sessionReport => 'Relatório de erro';
+
+  @override
+  String get sessionContext => 'Quando e onde';
+
+  @override
+  String get sessionOpenLogs => 'Abrir todos os registros';
+
+  @override
+  String get sessionLoading => 'Abrindo o arquivo';
+
+  @override
+  String get sessionInvalid =>
+      'Não foi possível ler este arquivo como uma sessão.';
+
+  @override
+  String get sessionEmpty => 'A sessão não tem registros.';
+
+  @override
+  String sessionSkippedEntries(int count) {
+    return 'Entradas ignoradas: $count';
+  }
+
+  @override
+  String get sessionTruncated =>
+      'O arquivo está incompleto: um limite de tamanho cortou parte dele.';
 }

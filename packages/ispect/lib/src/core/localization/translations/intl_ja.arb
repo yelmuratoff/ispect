@@ -574,5 +574,14 @@
    "bugReportSending": "レポートを準備しています",
    "bugReportFailed": "レポートを書き出せませんでした。入力内容は保持されています。再試行するか、期間を短くしてください。",
    "bugReportSent": "レポートを送信しました",
-   "bugReportSaved": "レポートを保存しました: {path}"
+   "bugReportSaved": "レポートを保存しました: {path}",
+   "sessionFile": "セッションファイル",
+   "sessionReport": "不具合レポート",
+   "sessionContext": "日時と環境",
+   "sessionOpenLogs": "すべてのログを開く",
+   "sessionLoading": "ファイルを開いています",
+   "sessionInvalid": "このファイルをセッションとして読み込めませんでした。",
+   "sessionEmpty": "このセッションにはログがありません。",
+   "sessionSkippedEntries": "スキップされたエントリ: {count}",
+   "sessionTruncated": "ファイルは不完全です。サイズ制限により一部が削られています。"
 }

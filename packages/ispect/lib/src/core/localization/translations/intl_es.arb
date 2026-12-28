@@ -574,5 +574,14 @@
    "bugReportSending": "Preparando el informe",
    "bugReportFailed": "El informe no se exportó. Tu texto se conserva. Inténtalo de nuevo o elige un intervalo más corto.",
    "bugReportSent": "Informe enviado",
-   "bugReportSaved": "Informe guardado: {path}"
+   "bugReportSaved": "Informe guardado: {path}",
+   "sessionFile": "Archivo de sesión",
+   "sessionReport": "Informe de error",
+   "sessionContext": "Cuándo y dónde",
+   "sessionOpenLogs": "Abrir todos los registros",
+   "sessionLoading": "Abriendo el archivo",
+   "sessionInvalid": "Este archivo no se pudo leer como una sesión.",
+   "sessionEmpty": "La sesión no tiene registros.",
+   "sessionSkippedEntries": "Entradas omitidas: {count}",
+   "sessionTruncated": "El archivo está incompleto: un límite de tamaño recortó una parte."
 }

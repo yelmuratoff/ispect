@@ -1988,4 +1988,34 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String bugReportSaved(String path) {
     return 'ڕاپۆرت هاتە پاشەکەوتکرن: $path';
   }
+
+  @override
+  String get sessionFile => 'پەڕگەی دانیشتنێ';
+
+  @override
+  String get sessionReport => 'ڕاپۆرتا خەلەتیێ';
+
+  @override
+  String get sessionContext => 'کەنگی و ل کیڤە';
+
+  @override
+  String get sessionOpenLogs => 'هەمی تومارا ڤەکە';
+
+  @override
+  String get sessionLoading => 'پەڕگە دهێتە ڤەکرن';
+
+  @override
+  String get sessionInvalid => 'ئەڤ پەڕگە وەک دانیشتن نەهاتە خواندن.';
+
+  @override
+  String get sessionEmpty => 'دانیشتنێ چ تومار نینن.';
+
+  @override
+  String sessionSkippedEntries(int count) {
+    return 'تومارێن دەربازکری: $count';
+  }
+
+  @override
+  String get sessionTruncated =>
+      'پەڕگە نەتمامە: سنۆرێ قەبارەی پشکەک ژێ بڕیە.';
 }

@@ -1927,4 +1927,33 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String bugReportSaved(String path) {
     return 'レポートを保存しました: $path';
   }
+
+  @override
+  String get sessionFile => 'セッションファイル';
+
+  @override
+  String get sessionReport => '不具合レポート';
+
+  @override
+  String get sessionContext => '日時と環境';
+
+  @override
+  String get sessionOpenLogs => 'すべてのログを開く';
+
+  @override
+  String get sessionLoading => 'ファイルを開いています';
+
+  @override
+  String get sessionInvalid => 'このファイルをセッションとして読み込めませんでした。';
+
+  @override
+  String get sessionEmpty => 'このセッションにはログがありません。';
+
+  @override
+  String sessionSkippedEntries(int count) {
+    return 'スキップされたエントリ: $count';
+  }
+
+  @override
+  String get sessionTruncated => 'ファイルは不完全です。サイズ制限により一部が削られています。';
 }

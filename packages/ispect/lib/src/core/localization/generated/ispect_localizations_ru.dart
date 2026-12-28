@@ -2012,4 +2012,34 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String bugReportSaved(String path) {
     return 'Отчёт сохранён: $path';
   }
+
+  @override
+  String get sessionFile => 'Файл сессии';
+
+  @override
+  String get sessionReport => 'Отчёт об ошибке';
+
+  @override
+  String get sessionContext => 'Когда и где';
+
+  @override
+  String get sessionOpenLogs => 'Открыть все логи';
+
+  @override
+  String get sessionLoading => 'Открытие файла';
+
+  @override
+  String get sessionInvalid => 'Не удалось прочитать этот файл как сессию.';
+
+  @override
+  String get sessionEmpty => 'В сессии нет логов.';
+
+  @override
+  String sessionSkippedEntries(int count) {
+    return 'Пропущено записей: $count';
+  }
+
+  @override
+  String get sessionTruncated =>
+      'Файл неполный: часть отрезана из-за ограничения размера.';
 }

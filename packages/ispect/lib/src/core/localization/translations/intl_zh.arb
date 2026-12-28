@@ -574,5 +574,14 @@
     "bugReportSending": "正在准备报告",
     "bugReportFailed": "报告未导出。您输入的文字已保留。请重试或选择更短的时间范围。",
     "bugReportSent": "报告已发送",
-    "bugReportSaved": "报告已保存：{path}"
+    "bugReportSaved": "报告已保存：{path}",
+    "sessionFile": "会话文件",
+    "sessionReport": "问题报告",
+    "sessionContext": "时间与环境",
+    "sessionOpenLogs": "打开全部日志",
+    "sessionLoading": "正在打开文件",
+    "sessionInvalid": "无法将此文件作为会话读取。",
+    "sessionEmpty": "该会话没有日志。",
+    "sessionSkippedEntries": "跳过的条目：{count}",
+    "sessionTruncated": "文件不完整：大小限制截掉了部分内容。"
 }

@@ -602,5 +602,14 @@
     "bugReportSending": "ڕاپۆرت دهێتە ئامادەکرن",
     "bugReportFailed": "ڕاپۆرت نەهاتە دەرئێخستن. نڤیسینا تە پاراستیە. دووبارە هەول بدە یان ماوەیەکێ کورتتر هەلبژێرە.",
     "bugReportSent": "ڕاپۆرت هاتە هنارتن",
-    "bugReportSaved": "ڕاپۆرت هاتە پاشەکەوتکرن: {path}"
+    "bugReportSaved": "ڕاپۆرت هاتە پاشەکەوتکرن: {path}",
+    "sessionFile": "پەڕگەی دانیشتنێ",
+    "sessionReport": "ڕاپۆرتا خەلەتیێ",
+    "sessionContext": "کەنگی و ل کیڤە",
+    "sessionOpenLogs": "هەمی تومارا ڤەکە",
+    "sessionLoading": "پەڕگە دهێتە ڤەکرن",
+    "sessionInvalid": "ئەڤ پەڕگە وەک دانیشتن نەهاتە خواندن.",
+    "sessionEmpty": "دانیشتنێ چ تومار نینن.",
+    "sessionSkippedEntries": "تومارێن دەربازکری: {count}",
+    "sessionTruncated": "پەڕگە نەتمامە: سنۆرێ قەبارەی پشکەک ژێ بڕیە."
 }

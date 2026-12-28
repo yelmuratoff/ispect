@@ -3580,6 +3580,60 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Report saved: {path}'**
   String bugReportSaved(String path);
+
+  /// No description provided for @sessionFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Session file'**
+  String get sessionFile;
+
+  /// No description provided for @sessionReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug report'**
+  String get sessionReport;
+
+  /// No description provided for @sessionContext.
+  ///
+  /// In en, this message translates to:
+  /// **'When and where'**
+  String get sessionContext;
+
+  /// No description provided for @sessionOpenLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open all logs'**
+  String get sessionOpenLogs;
+
+  /// No description provided for @sessionLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the file'**
+  String get sessionLoading;
+
+  /// No description provided for @sessionInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be read as a session.'**
+  String get sessionInvalid;
+
+  /// No description provided for @sessionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The session has no log entries.'**
+  String get sessionEmpty;
+
+  /// No description provided for @sessionSkippedEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries skipped: {count}'**
+  String sessionSkippedEntries(int count);
+
+  /// No description provided for @sessionTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is incomplete: a size limit cut part of it.'**
+  String get sessionTruncated;
 }
 
 class _ISpectGeneratedLocalizationDelegate

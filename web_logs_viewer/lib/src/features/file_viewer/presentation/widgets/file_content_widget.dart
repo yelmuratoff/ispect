@@ -55,36 +55,58 @@ class FileContentWidget extends StatelessWidget {
           Text('File Size: ${formatFileSize(contentSizeInBytes)}'),
           const SizedBox(height: 8),
           const SizedBox(height: 32),
-          FilledButton(
-            onPressed: () async {
-              final jsonError = inspection.jsonError;
-              if (jsonError != null) {
-                ISpectToaster.showErrorToast(
-                  context,
-                  title: 'Invalid JSON',
-                  message: jsonError.message,
-                );
-                return;
-              }
-              final data = await viewerContent(content, inspection);
-              if (!context.mounted) return;
-              await Navigator.of(context).push(
+          if (inspection.session case final session?) ...[
+            FilledButton(
+              onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (context) => JsonScreen(
-                    data: {
-                      'display_name': displayName,
-                      'mime_type': mimeType,
-                      'file_name': file.fileName,
-                      'size': formatFileSize(contentSizeInBytes),
-                      'content': data,
-                    },
-                  ),
+                  builder: (_) => ISpectSessionScreen(content: content),
                 ),
-              );
-            },
-            child: const Text('View in JSON Viewer'),
-          ),
+              ),
+              child: Text(switch (session) {
+                SessionFileKind.report => 'Open report',
+                SessionFileKind.logs => 'Open session',
+              }),
+            ),
+            const SizedBox(height: 8),
+          ],
+          if (inspection.session == null)
+            FilledButton(
+              onPressed: () => _openJsonViewer(context),
+              child: const Text('View in JSON Viewer'),
+            )
+          else
+            OutlinedButton(
+              onPressed: () => _openJsonViewer(context),
+              child: const Text('View in JSON Viewer'),
+            ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _openJsonViewer(BuildContext context) async {
+    final jsonError = inspection.jsonError;
+    if (jsonError != null) {
+      ISpectToaster.showErrorToast(
+        context,
+        title: 'Invalid JSON',
+        message: jsonError.message,
+      );
+      return;
+    }
+    final data = await viewerContent(content, inspection);
+    if (!context.mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => JsonScreen(
+          data: {
+            'display_name': displayName,
+            'mime_type': mimeType,
+            'file_name': file.fileName,
+            'size': formatFileSize(contentSizeInBytes),
+            'content': data,
+          },
+        ),
       ),
     );
   }

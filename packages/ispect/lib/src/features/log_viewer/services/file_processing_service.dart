@@ -104,10 +104,23 @@ class FileProcessingService {
         format: FileFormat.json,
         decodedJson: decodedJson,
         hasDecodedJson: true,
+        isSession: isISpectSession(decodedJson),
         resourceLimits: _resourceLimits,
         processingPolicy: _processingPolicy,
       );
     } on JsonInputLimitException {
+      if (_isSessionWithinImportLimits(trimmedContent)) {
+        return FileProcessingSuccess(
+          content: originalContent,
+          displayName: 'JSON',
+          mimeType: 'application/json',
+          fileName: _pastedFileName,
+          format: FileFormat.json,
+          isSession: true,
+          resourceLimits: _resourceLimits,
+          processingPolicy: _processingPolicy,
+        );
+      }
       return const FileProcessingFailure(
         fileName: _pastedFileName,
         error: FileProcessingError.exceedsSafeLimits,
@@ -123,6 +136,24 @@ class FileProcessingService {
         resourceLimits: _resourceLimits,
         processingPolicy: _processingPolicy,
       );
+    }
+  }
+
+  bool _isSessionWithinImportLimits(String content) {
+    if (!kISpectEnabled) return false;
+    final limits = _resourceLimits;
+    try {
+      return isISpectSession(
+        JsonInputPreflight.decode(
+          content,
+          characterLimit: limits.maxImportCharacters,
+          encodedByteLimit: limits.maxImportBytes,
+          nestingDepthLimit: limits.maxTraversalDepth,
+          approximateNodeLimit: limits.maxImportNodes,
+        ),
+      );
+    } on FormatException {
+      return false;
     }
   }
 

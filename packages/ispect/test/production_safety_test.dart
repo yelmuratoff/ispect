@@ -206,6 +206,22 @@ void main() {
     );
   }, skip: kISpectEnabled);
 
+  testWidgets('a session screen shows nothing without the flag', (
+    tester,
+  ) async {
+    const content = '{"logs":[],"metadata":{"platform":"ispect"}}';
+
+    await tester.pumpWidget(const ISpectSessionScreen(content: content));
+    await tester.pump();
+
+    expect(find.byType(Text), findsNothing);
+    expect(
+      isISpectSession({'logs': <Object?>[], 'report': <String, Object?>{}}),
+      isFalse,
+    );
+    expect(tester.takeException(), isNull);
+  }, skip: kISpectEnabled);
+
   test(
     'disabled initialization creates no native share-cleanup state',
     () async {

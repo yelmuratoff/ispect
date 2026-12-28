@@ -1927,4 +1927,33 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String bugReportSaved(String path) {
     return '보고서 저장됨: $path';
   }
+
+  @override
+  String get sessionFile => '세션 파일';
+
+  @override
+  String get sessionReport => '버그 보고서';
+
+  @override
+  String get sessionContext => '시간 및 환경';
+
+  @override
+  String get sessionOpenLogs => '모든 로그 열기';
+
+  @override
+  String get sessionLoading => '파일을 여는 중';
+
+  @override
+  String get sessionInvalid => '이 파일을 세션으로 읽을 수 없습니다.';
+
+  @override
+  String get sessionEmpty => '세션에 로그가 없습니다.';
+
+  @override
+  String sessionSkippedEntries(int count) {
+    return '건너뛴 항목: $count';
+  }
+
+  @override
+  String get sessionTruncated => '파일이 불완전합니다. 크기 제한으로 일부가 잘렸습니다.';
 }

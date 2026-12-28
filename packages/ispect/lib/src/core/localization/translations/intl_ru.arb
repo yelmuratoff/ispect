@@ -574,5 +574,14 @@
     "bugReportSending": "Готовим отчёт",
     "bugReportFailed": "Отчёт не выгружен. Ваш текст сохранён. Повторите попытку или выберите период покороче.",
     "bugReportSent": "Отчёт отправлен",
-    "bugReportSaved": "Отчёт сохранён: {path}"
+    "bugReportSaved": "Отчёт сохранён: {path}",
+    "sessionFile": "Файл сессии",
+    "sessionReport": "Отчёт об ошибке",
+    "sessionContext": "Когда и где",
+    "sessionOpenLogs": "Открыть все логи",
+    "sessionLoading": "Открытие файла",
+    "sessionInvalid": "Не удалось прочитать этот файл как сессию.",
+    "sessionEmpty": "В сессии нет логов.",
+    "sessionSkippedEntries": "Пропущено записей: {count}",
+    "sessionTruncated": "Файл неполный: часть отрезана из-за ограничения размера."
 }

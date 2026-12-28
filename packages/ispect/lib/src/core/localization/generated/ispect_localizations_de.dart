@@ -2026,4 +2026,35 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
   String bugReportSaved(String path) {
     return 'Bericht gespeichert: $path';
   }
+
+  @override
+  String get sessionFile => 'Sitzungsdatei';
+
+  @override
+  String get sessionReport => 'Fehlerbericht';
+
+  @override
+  String get sessionContext => 'Wann und wo';
+
+  @override
+  String get sessionOpenLogs => 'Alle Protokolle öffnen';
+
+  @override
+  String get sessionLoading => 'Datei wird geöffnet';
+
+  @override
+  String get sessionInvalid =>
+      'Diese Datei konnte nicht als Sitzung gelesen werden.';
+
+  @override
+  String get sessionEmpty => 'Die Sitzung enthält keine Protokolle.';
+
+  @override
+  String sessionSkippedEntries(int count) {
+    return 'Übersprungene Einträge: $count';
+  }
+
+  @override
+  String get sessionTruncated =>
+      'Die Datei ist unvollständig: Eine Größenbegrenzung hat einen Teil entfernt.';
 }

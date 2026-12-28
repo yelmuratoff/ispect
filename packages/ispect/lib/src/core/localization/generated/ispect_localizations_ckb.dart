@@ -1993,4 +1993,34 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String bugReportSaved(String path) {
     return 'ڕاپۆرتەکە پاشەکەوت کرا: $path';
   }
+
+  @override
+  String get sessionFile => 'فایلی دانیشتن';
+
+  @override
+  String get sessionReport => 'ڕاپۆرتی هەڵە';
+
+  @override
+  String get sessionContext => 'کەی و لە کوێ';
+
+  @override
+  String get sessionOpenLogs => 'کردنەوەی هەموو تۆمارەکان';
+
+  @override
+  String get sessionLoading => 'فایلەکە دەکرێتەوە';
+
+  @override
+  String get sessionInvalid => 'ئەم فایلە وەک دانیشتن نەخوێندرایەوە.';
+
+  @override
+  String get sessionEmpty => 'دانیشتنەکە هیچ تۆمارێکی تێدا نییە.';
+
+  @override
+  String sessionSkippedEntries(int count) {
+    return 'تۆمارە پەڕێنراوەکان: $count';
+  }
+
+  @override
+  String get sessionTruncated =>
+      'فایلەکە ناتەواوە: سنووری قەبارە بەشێکی لێ بڕیوە.';
 }

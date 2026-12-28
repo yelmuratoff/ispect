@@ -953,5 +953,21 @@
             "type": "String"
          }
       }
-   }
+   },
+   "sessionFile": "Session file",
+   "sessionReport": "Bug report",
+   "sessionContext": "When and where",
+   "sessionOpenLogs": "Open all logs",
+   "sessionLoading": "Opening the file",
+   "sessionInvalid": "This file could not be read as a session.",
+   "sessionEmpty": "The session has no log entries.",
+   "sessionSkippedEntries": "Entries skipped: {count}",
+   "@sessionSkippedEntries": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "sessionTruncated": "The file is incomplete: a size limit cut part of it."
 }

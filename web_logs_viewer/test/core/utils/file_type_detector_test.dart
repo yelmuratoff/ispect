@@ -51,6 +51,30 @@ void main() {
     });
   });
 
+  group('session files', () {
+    test('tells a report from a session and from other JSON', () {
+      SessionFileKind? kindOf(String content) =>
+          inspectFileContent(content, 'file.json').session;
+
+      expect(kindOf('{"logs":[],"report":{}}'), SessionFileKind.report);
+      expect(
+        kindOf('{"logs":[],"metadata":{"platform":"ispect"}}'),
+        SessionFileKind.logs,
+      );
+      expect(kindOf('{"logs":[]}'), isNull);
+      expect(kindOf('{not-json}'), isNull);
+    });
+
+    test('marks content already known to be JSON', () {
+      final result = inspectAs('{"logs":[],"report":{}}', (
+        displayName: 'JSON',
+        mimeType: 'application/json',
+      ));
+
+      expect(result.session, SessionFileKind.report);
+    });
+  });
+
   group('inspectFileContent', () {
     test('classifies valid JSON content', () {
       final result = inspectFileContent('{"value": 1}', 'session.txt');

@@ -574,5 +574,14 @@
    "bugReportSending": "جارٍ تجهيز التقرير",
    "bugReportFailed": "لم يتم تصدير التقرير. تم الاحتفاظ بنصك. حاول مرة أخرى أو اختر نطاقًا زمنيًا أقصر.",
    "bugReportSent": "تم إرسال التقرير",
-   "bugReportSaved": "تم حفظ التقرير: {path}"
+   "bugReportSaved": "تم حفظ التقرير: {path}",
+   "sessionFile": "ملف الجلسة",
+   "sessionReport": "تقرير الخطأ",
+   "sessionContext": "متى وأين",
+   "sessionOpenLogs": "فتح كل السجلات",
+   "sessionLoading": "جارٍ فتح الملف",
+   "sessionInvalid": "تعذرت قراءة هذا الملف كجلسة.",
+   "sessionEmpty": "لا تحتوي الجلسة على أي سجلات.",
+   "sessionSkippedEntries": "السجلات المتخطاة: {count}",
+   "sessionTruncated": "الملف غير مكتمل: حد الحجم اقتطع جزءًا منه."
 }

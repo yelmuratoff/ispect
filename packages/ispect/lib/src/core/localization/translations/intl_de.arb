@@ -574,5 +574,14 @@
    "bugReportSending": "Bericht wird vorbereitet",
    "bugReportFailed": "Der Bericht wurde nicht exportiert. Ihr Text bleibt erhalten. Versuchen Sie es erneut oder wählen Sie ein kürzeres Zeitfenster.",
    "bugReportSent": "Bericht gesendet",
-   "bugReportSaved": "Bericht gespeichert: {path}"
+   "bugReportSaved": "Bericht gespeichert: {path}",
+   "sessionFile": "Sitzungsdatei",
+   "sessionReport": "Fehlerbericht",
+   "sessionContext": "Wann und wo",
+   "sessionOpenLogs": "Alle Protokolle öffnen",
+   "sessionLoading": "Datei wird geöffnet",
+   "sessionInvalid": "Diese Datei konnte nicht als Sitzung gelesen werden.",
+   "sessionEmpty": "Die Sitzung enthält keine Protokolle.",
+   "sessionSkippedEntries": "Übersprungene Einträge: {count}",
+   "sessionTruncated": "Die Datei ist unvollständig: Eine Größenbegrenzung hat einen Teil entfernt."
 }

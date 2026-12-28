@@ -22,8 +22,11 @@ class SessionLogsScreen extends StatefulWidget {
     this.sessionDate,
     this.onShare,
     this.metadataProvider,
+    this.initialLog,
   });
 
+  /// The entry of [logs] to show when the screen opens.
+  final ISpectLogData? initialLog;
   final String? appBarTitle;
   final List<ISpectLogData>? logs;
   final String? sessionPath;
@@ -66,6 +69,7 @@ class _SessionLogsScreenState extends State<SessionLogsScreen> {
       ),
       appBarTitle: _resolveTitle(context, scope),
       logs: _logs,
+      initialLog: widget.initialLog,
       onClearHistory: _clearLogs,
     );
   }

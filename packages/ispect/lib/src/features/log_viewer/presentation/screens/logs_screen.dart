@@ -1,6 +1,7 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/controllers/logger_notifier.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/screen_size.dart';
 import 'package:ispect/src/common/widgets/adaptive_sheet.dart';
 import 'package:ispect/src/common/widgets/ispect_alert_dialog.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
@@ -9,6 +10,7 @@ import 'package:ispect/src/features/log_viewer/domain/models/file_processing_res
 import 'package:ispect/src/features/log_viewer/presentation/screens/daily_sessions.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/error_summary_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/navigation_flow.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_viewer_dialogs.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/logs_builder.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/logs_viewer_body.dart';
@@ -28,8 +30,11 @@ class LogsScreen extends StatefulWidget {
     this.controller,
     this.logs,
     this.onClearHistory,
+    this.initialLog,
   });
 
+  /// The entry to show when the screen opens.
+  final ISpectLogData? initialLog;
   final String? appBarTitle;
   final ISpectOptions options;
   final ISpectViewController? controller;
@@ -63,6 +68,24 @@ class _LogsScreenState extends State<LogsScreen> {
           onSettingsChanged: _handleSettingsChanged,
         );
     _logsViewController.addListener(_mirrorSettingsToScope);
+    if (widget.initialLog case final log?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showLog(log));
+    }
+  }
+
+  void _showLog(ISpectLogData log) {
+    if (!mounted) return;
+    final screenSize = context.screenSize;
+    if (screenSize.isDesktop) {
+      _logsViewController.selectAndFollowDetail(log);
+    } else if (!screenSize.isPhone) {
+      _logsViewController.activeData = log;
+    } else {
+      LogDetailView(
+        activeData: log,
+        onShowRelated: _logsViewController.searchByCorrelationId,
+      ).push(context);
+    }
   }
 
   @override
@@ -337,6 +360,8 @@ class _LogsScreenState extends State<LogsScreen> {
     }
 
     switch (result) {
+      case final FileProcessingSuccess success when success.isSession:
+        _openSession(success.content);
       case final FileProcessingSuccess success:
         JsonScreen(
           data: success.viewerData,
@@ -346,6 +371,19 @@ class _LogsScreenState extends State<LogsScreen> {
       case FileProcessingFailure(:final error):
         _showContentProcessingError(_localizedProcessingError(error));
     }
+  }
+
+  void _openSession(String content) {
+    final model = ISpect.read(context);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ISpectScopeController(
+          model: model,
+          child: ISpectSessionScreen(content: content, options: widget.options),
+        ),
+        settings: const RouteSettings(name: 'ISpect Session Screen'),
+      ),
+    );
   }
 
   String _localizedProcessingError(FileProcessingError error) =>

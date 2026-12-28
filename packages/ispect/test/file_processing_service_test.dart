@@ -173,6 +173,38 @@ void main() {
       expect(errorOf(result), FileProcessingError.exceedsSafeLimits);
     });
 
+    test('marks a session and leaves other JSON unmarked', () {
+      final session = expectSuccess(
+        service.processPastedContent(
+          '{"logs":[],"metadata":{"platform":"ispect"}}',
+        ),
+      );
+      final other = expectSuccess(service.processPastedContent('{"logs":[]}'));
+
+      expect(session.isSession, isTrue);
+      expect(other.isSession, isFalse);
+    });
+
+    test('accepts a session above the viewer node budget', () {
+      final constrained = FileProcessingService(
+        resourceLimits: DiagnosticResourceLimits.balanced.copyWith(
+          maxViewerNodes: 10,
+        ),
+      );
+      final entries = List.filled(20, '{"message":"a"}').join(',');
+
+      final result = expectSuccess(
+        constrained.processPastedContent('{"logs":[$entries],"report":{}}'),
+      );
+
+      expect(result.isSession, isTrue);
+      expect(result.hasDecodedJson, isFalse);
+      expect(
+        errorOf(constrained.processPastedContent('{"logs":[$entries]}')),
+        FileProcessingError.exceedsSafeLimits,
+      );
+    });
+
     test('rejects an invalid local scheduling policy', () {
       const invalid = FileProcessingService(
         processingPolicy: DiagnosticProcessingPolicy(

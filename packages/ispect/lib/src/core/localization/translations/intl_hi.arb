@@ -574,5 +574,14 @@
    "bugReportSending": "रिपोर्ट तैयार की जा रही है",
    "bugReportFailed": "रिपोर्ट निर्यात नहीं हुई। आपका पाठ सुरक्षित है। फिर से प्रयास करें या छोटी समय सीमा चुनें।",
    "bugReportSent": "रिपोर्ट भेज दी गई",
-   "bugReportSaved": "रिपोर्ट सहेजी गई: {path}"
+   "bugReportSaved": "रिपोर्ट सहेजी गई: {path}",
+   "sessionFile": "सत्र फ़ाइल",
+   "sessionReport": "बग रिपोर्ट",
+   "sessionContext": "कब और कहाँ",
+   "sessionOpenLogs": "सभी लॉग खोलें",
+   "sessionLoading": "फ़ाइल खोली जा रही है",
+   "sessionInvalid": "इस फ़ाइल को सत्र के रूप में नहीं पढ़ा जा सका।",
+   "sessionEmpty": "सत्र में कोई लॉग नहीं है।",
+   "sessionSkippedEntries": "छोड़ी गई प्रविष्टियाँ: {count}",
+   "sessionTruncated": "फ़ाइल अधूरी है: आकार सीमा ने इसका कुछ हिस्सा काट दिया।"
 }

@@ -574,5 +574,14 @@
     "bugReportSending": "Есеп дайындалып жатыр",
     "bugReportFailed": "Есеп экспортталмады. Мәтініңіз сақталды. Қайталап көріңіз немесе қысқарақ аралықты таңдаңыз.",
     "bugReportSent": "Есеп жіберілді",
-    "bugReportSaved": "Есеп сақталды: {path}"
+    "bugReportSaved": "Есеп сақталды: {path}",
+    "sessionFile": "Сессия файлы",
+    "sessionReport": "Қате туралы есеп",
+    "sessionContext": "Қашан және қайда",
+    "sessionOpenLogs": "Барлық логтарды ашу",
+    "sessionLoading": "Файл ашылуда",
+    "sessionInvalid": "Бұл файлды сессия ретінде оқу мүмкін болмады.",
+    "sessionEmpty": "Сессияда лог жоқ.",
+    "sessionSkippedEntries": "Өткізілген жазбалар: {count}",
+    "sessionTruncated": "Файл толық емес: өлшем шегі оның бір бөлігін қиып тастаған."
 }

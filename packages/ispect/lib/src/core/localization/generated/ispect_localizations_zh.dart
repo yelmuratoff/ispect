@@ -1923,4 +1923,33 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String bugReportSaved(String path) {
     return '报告已保存：$path';
   }
+
+  @override
+  String get sessionFile => '会话文件';
+
+  @override
+  String get sessionReport => '问题报告';
+
+  @override
+  String get sessionContext => '时间与环境';
+
+  @override
+  String get sessionOpenLogs => '打开全部日志';
+
+  @override
+  String get sessionLoading => '正在打开文件';
+
+  @override
+  String get sessionInvalid => '无法将此文件作为会话读取。';
+
+  @override
+  String get sessionEmpty => '该会话没有日志。';
+
+  @override
+  String sessionSkippedEntries(int count) {
+    return '跳过的条目：$count';
+  }
+
+  @override
+  String get sessionTruncated => '文件不完整：大小限制截掉了部分内容。';
 }

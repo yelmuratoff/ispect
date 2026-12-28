@@ -574,5 +574,14 @@
     "bugReportSending": "Preparando o relatório",
     "bugReportFailed": "O relatório não foi exportado. Seu texto foi mantido. Tente novamente ou escolha um intervalo menor.",
     "bugReportSent": "Relatório enviado",
-    "bugReportSaved": "Relatório salvo: {path}"
+    "bugReportSaved": "Relatório salvo: {path}",
+    "sessionFile": "Arquivo de sessão",
+    "sessionReport": "Relatório de erro",
+    "sessionContext": "Quando e onde",
+    "sessionOpenLogs": "Abrir todos os registros",
+    "sessionLoading": "Abrindo o arquivo",
+    "sessionInvalid": "Não foi possível ler este arquivo como uma sessão.",
+    "sessionEmpty": "A sessão não tem registros.",
+    "sessionSkippedEntries": "Entradas ignoradas: {count}",
+    "sessionTruncated": "O arquivo está incompleto: um limite de tamanho cortou parte dele."
 }

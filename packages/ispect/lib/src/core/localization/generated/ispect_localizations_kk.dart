@@ -2000,4 +2000,34 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String bugReportSaved(String path) {
     return 'Есеп сақталды: $path';
   }
+
+  @override
+  String get sessionFile => 'Сессия файлы';
+
+  @override
+  String get sessionReport => 'Қате туралы есеп';
+
+  @override
+  String get sessionContext => 'Қашан және қайда';
+
+  @override
+  String get sessionOpenLogs => 'Барлық логтарды ашу';
+
+  @override
+  String get sessionLoading => 'Файл ашылуда';
+
+  @override
+  String get sessionInvalid => 'Бұл файлды сессия ретінде оқу мүмкін болмады.';
+
+  @override
+  String get sessionEmpty => 'Сессияда лог жоқ.';
+
+  @override
+  String sessionSkippedEntries(int count) {
+    return 'Өткізілген жазбалар: $count';
+  }
+
+  @override
+  String get sessionTruncated =>
+      'Файл толық емес: өлшем шегі оның бір бөлігін қиып тастаған.';
 }
