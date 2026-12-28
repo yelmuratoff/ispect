@@ -11,6 +11,11 @@
 - **Watching a report:** `ISpectSessionScreen`, the log viewer and the web viewer show the screenshot and play the replay next to the steps. Nothing plays by itself.
 - **Session files:** Pictures have their own size budget and never push the texts of a report out of the file. A damaged or oversized picture is left out and the report still opens. ISpect 7.2.0 imports a file with pictures but does not show them.
 
+### Bug Fixes
+
+- **Keyboard focus on the web:** Focus returns to your app when its browser tab becomes active again. Before, ISpect took it, and a text field lost the cursor. The app also starts without a "RenderBox was not laid out" error.
+- **Performance overlay:** Turning it on or off no longer recreates the ISpect panel or reports a null check error on the web. The size limits of your app stay the same while it is on.
+
 ## 8.0.0-dev.11
 
 ### Improvements
