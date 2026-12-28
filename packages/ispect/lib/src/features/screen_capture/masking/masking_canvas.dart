@@ -44,13 +44,6 @@ bool _isTrustedDecoration(Decoration? decoration) {
 bool _isTrustedPainter(CustomPainter? painter) =>
     painter == null || painter.runtimeType == ScrollbarPainter;
 
-enum _Trust { none, outline, full }
-
-_Trust _trustOf(RenderObject node) {
-  if (node is MaterialInkController) return _Trust.outline;
-  return _isTrustedNode(node) ? _Trust.full : _Trust.none;
-}
-
 bool _isTrustedNode(RenderObject node) {
   final type = node.runtimeType;
   if (type == RenderPhysicalModel) return true;
@@ -112,13 +105,13 @@ final class _NodeScope {
     required this.bounds,
     required this.transform,
     required this.saveCount,
-  }) : trust = _trustOf(node);
+  }) : isTrusted = _isTrustedNode(node);
 
   final RenderObject node;
   final Rect bounds;
   final Float64List transform;
   final int saveCount;
-  final _Trust trust;
+  final bool isTrusted;
   final List<VoidCallback> pending = <VoidCallback>[];
   int shapes = 0;
   int clips = 0;
@@ -143,12 +136,12 @@ final class MaskingCanvas implements Canvas {
 
   bool get revealsContent => _revealsContent;
 
-  bool get _drawsExactly => _revealsContent || _current.trust == _Trust.full;
+  bool get _drawsExactly => _revealsContent || _current.isTrusted;
 
-  bool get _drawsOutlines =>
-      !_revealsContent && _current.trust == _Trust.outline;
+  bool get _isLimited => !_drawsExactly;
 
-  bool get _isLimited => !_revealsContent && _current.trust == _Trust.none;
+  bool get _paintsInk =>
+      !_revealsContent && _current.node is MaterialInkController;
 
   void countClip({bool isDifference = false}) {
     if (!_isLimited) return;
@@ -293,10 +286,18 @@ final class MaskingCanvas implements Canvas {
   void _content(Rect bounds) =>
       _emit(bounds, () => target.drawRect(bounds, _maskPaint()));
 
-  void _clip(VoidCallback apply, {bool isDifference = false}) {
+  void _clip(VoidCallback apply, {Rect? rect, bool isDifference = false}) {
     flushPending();
+    if (_paintsInk) {
+      final scope = _current;
+      final node = scope.node;
+      final isFirst = scope.clips++ == 0;
+      if (isFirst && node is RenderBox && rect == Offset.zero & node.size) {
+        apply();
+      }
+      return;
+    }
     countClip(isDifference: isDifference);
-    if (isDifference && _drawsOutlines) return;
     apply();
   }
 
@@ -434,7 +435,7 @@ final class MaskingCanvas implements Canvas {
       );
       return;
     }
-    if (_drawsOutlines || points.isEmpty) return;
+    if (points.isEmpty) return;
     _emit(
       _pointBounds(points, paint.strokeWidth),
       () {},
@@ -501,24 +502,18 @@ final class MaskingCanvas implements Canvas {
     double sweepAngle,
     bool useCenter,
     Paint paint,
-  ) {
-    if (_drawsOutlines) return;
-    _shape(
-      rect,
-      paint,
-      (paint) => target.drawArc(rect, startAngle, sweepAngle, useCenter, paint),
-    );
-  }
+  ) => _shape(
+    rect,
+    paint,
+    (paint) => target.drawArc(rect, startAngle, sweepAngle, useCenter, paint),
+  );
 
   @override
-  void drawLine(Offset p1, Offset p2, Paint paint) {
-    if (_drawsOutlines) return;
-    _shape(
-      Rect.fromPoints(p1, p2).inflate(paint.strokeWidth / 2 + .1),
-      paint,
-      (paint) => target.drawLine(p1, p2, paint),
-    );
-  }
+  void drawLine(Offset p1, Offset p2, Paint paint) => _shape(
+    Rect.fromPoints(p1, p2).inflate(paint.strokeWidth / 2 + .1),
+    paint,
+    (paint) => target.drawLine(p1, p2, paint),
+  );
 
   @override
   void drawPaint(Paint paint) {
@@ -601,6 +596,7 @@ final class MaskingCanvas implements Canvas {
     bool doAntiAlias = true,
   }) => _clip(
     () => target.clipRect(rect, clipOp: clipOp, doAntiAlias: doAntiAlias),
+    rect: clipOp == ui.ClipOp.intersect ? rect : null,
     isDifference: clipOp == ui.ClipOp.difference,
   );
 

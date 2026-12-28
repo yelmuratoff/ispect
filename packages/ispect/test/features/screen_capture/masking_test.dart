@@ -385,6 +385,84 @@ final class _SecretTogglePainter extends ToggleablePainter {
   bool shouldRepaint(CustomPainter oldDelegate) => true;
 }
 
+typedef _InkPaint = void Function(Canvas canvas, Rect rect, int secret);
+
+void _inkRects(Canvas canvas, Rect rect, int secret) {
+  for (var i = 0; i < 5; i++) {
+    canvas.drawRect(
+      (rect.topLeft + Offset(i * 10, 0)) &
+          Size(5, (secret == 0 ? i + 1 : 5 - i) * 6),
+      Paint()..color = Colors.red,
+    );
+  }
+}
+
+void _inkRoundedRects(Canvas canvas, Rect rect, int secret) {
+  for (var i = 0; i < 5; i++) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        (rect.topLeft + Offset(i * 10, 0)) &
+            Size(5, (secret == 0 ? i + 1 : 5 - i) * 6),
+        const Radius.circular(2),
+      ),
+      Paint()..color = Colors.red,
+    );
+  }
+}
+
+void _inkCircles(Canvas canvas, Rect rect, int secret) {
+  for (var i = 0; i < 5; i++) {
+    canvas.drawCircle(
+      rect.topLeft + Offset(i * 10 + 3, (secret == 0 ? i : 4 - i) * 6 + 3),
+      3,
+      Paint()..color = Colors.red,
+    );
+  }
+}
+
+void _inkClips(Canvas canvas, Rect rect, int secret) {
+  canvas.save();
+  for (var i = 1; i <= 3; i++) {
+    canvas.clipRect(
+      Rect.fromLTWH(
+        rect.left,
+        rect.top,
+        rect.width - i * (secret == 0 ? 2 : 12),
+        rect.height,
+      ),
+    );
+  }
+  canvas
+    ..drawRect(rect, Paint()..color = Colors.red)
+    ..restore();
+}
+
+final class _SecretDecoration extends Decoration {
+  const _SecretDecoration(this.secret, this.paint);
+
+  final int secret;
+  final _InkPaint paint;
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
+      _SecretBoxPainter(this);
+}
+
+final class _SecretBoxPainter extends BoxPainter {
+  _SecretBoxPainter(this.decoration);
+
+  final _SecretDecoration decoration;
+
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) =>
+      decoration.paint(canvas, offset & configuration.size!, decoration.secret);
+}
+
+Widget _ink(int secret, _InkPaint paint) => Ink(
+  decoration: _SecretDecoration(secret, paint),
+  child: const SizedBox(width: 90, height: 40),
+);
+
 final class _SecretShape extends ShapeBorder {
   const _SecretShape(this.secret);
 
@@ -585,6 +663,11 @@ final Map<String, Widget Function(int secret)> _cases = {
     decoration: BoxDecoration(border: _SecretBoxBorder(secret)),
     child: const SizedBox(width: 90, height: 40),
   ),
+  'ink drawing several rects': (secret) => _ink(secret, _inkRects),
+  'ink drawing several rounded rects': (secret) =>
+      _ink(secret, _inkRoundedRects),
+  'ink drawing several circles': (secret) => _ink(secret, _inkCircles),
+  'ink clipping many times': (secret) => _ink(secret, _inkClips),
   'render object clipping its child many times': _ClippedBars.new,
   'toggle painter subclass': (secret) => _painted(_SecretTogglePainter(secret)),
   'physical shape with a custom border': (secret) => PhysicalShape(

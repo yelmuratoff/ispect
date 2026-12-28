@@ -180,6 +180,9 @@ person leave visible is sent as it is.
 - The length of a bar built from plain boxes.
 - Up to two flat shapes of a custom painter, with their color and size. A painter
   that draws more, or draws an image, becomes one gray box.
+- The same limit holds for everything one `Material` paints as ink, such as `Ink`
+  backgrounds and splashes. Beyond two shapes they become one gray box behind the
+  content, and their clips are ignored.
 
 A screen where any of these is sensitive needs `ISpectMask`.
 
