@@ -5,6 +5,13 @@ homepage: https://github.com/yelmuratoff/ispect
 repository: https://github.com/yelmuratoff/ispect
 issue_tracker: https://github.com/yelmuratoff/ispect/issues
 
+topics:
+  - dio
+  - network
+  - logging
+  - interceptor
+  - ispect
+
 environment:
   sdk: ">=3.6.0 <4.0.0"
 
