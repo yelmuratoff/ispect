@@ -173,6 +173,13 @@ void main() {
       ),
     );
     await tester.tap(find.text('target'));
+    [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    tester.binding.handleMemoryPressure();
 
     expect(taps, 1);
     expect(ISpect.logger.history, isEmpty);

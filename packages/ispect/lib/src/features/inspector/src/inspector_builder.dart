@@ -17,6 +17,7 @@ import 'package:ispect/src/features/network_rules/controllers/network_rules_cont
 import 'package:ispect/src/features/network_rules/presentation/screens/network_rules_screen.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/paused_request_screen.dart';
 import 'package:ispect/src/features/performance/src/builder.dart';
+import 'package:ispect/src/features/steps/recorder/app_lifecycle_recorder.dart';
 import 'package:ispect/src/features/steps/recorder/user_action_recorder.dart';
 import 'package:ispect_layout/ispect_layout.dart' as pkg_inspector;
 import 'package:material_ui/material_ui.dart';
@@ -124,6 +125,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
   late final _OverlayRouteObserver _overlayRouteObserver;
   late final ISpectModalTracker _modalTracker;
   late final ValueNotifier<bool> _isPanelVisible;
+  late final AppLifecycleRecorder _lifecycleRecorder;
   StreamSubscription<ISpectLogData>? _logSubscription;
   ISpectLogger? _subscribedLogger;
   bool _isInitialized = false;
@@ -148,6 +150,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     _overlayRouteObserver = _OverlayRouteObserver(_hasOverlayRoute);
     _modalTracker = ISpectModalTracker()..addListener(_onModalsChanged);
     _isPanelVisible = ValueNotifier<bool>(true);
+    _lifecycleRecorder = AppLifecycleRecorder();
     _isInitialized = true;
 
     _syncPlugins();
@@ -162,7 +165,13 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     }
 
     _applyInitialSettings();
+    model.addListener(_syncLifecycleRecorder);
+    _syncLifecycleRecorder();
   }
+
+  void _syncLifecycleRecorder() => model.options.recordUserActions
+      ? _lifecycleRecorder.attach()
+      : _lifecycleRecorder.detach();
 
   @override
   void didUpdateWidget(covariant ISpectBuilder oldWidget) {
@@ -265,7 +274,10 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
       ..removeListener(_onModalsChanged)
       ..dispose();
     _isPanelVisible.dispose();
-    model.dispose();
+    _lifecycleRecorder.detach();
+    model
+      ..removeListener(_syncLifecycleRecorder)
+      ..dispose();
     super.dispose();
   }
 
