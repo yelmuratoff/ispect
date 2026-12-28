@@ -19,6 +19,9 @@ abstract base class ISpectStorage {
   final bool hidesValues;
 
   /// Whether ISpect may call [write] and [delete].
+  ///
+  /// Passing the storage to `ISpectNetworkRules.restorePinned` also lets ISpect
+  /// write the pinned rules key, whatever this says.
   final bool allowsChanges;
 
   /// The keys the storage holds.

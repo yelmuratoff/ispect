@@ -16,6 +16,34 @@ final class _ProductionObserver extends ISpectObserver {
   }
 }
 
+final class _CountingStorage extends ISpectStorage {
+  _CountingStorage() : super(id: 'pins', name: 'Pins', allowsChanges: true);
+
+  int calls = 0;
+
+  @override
+  Future<List<String>> keys() async {
+    calls++;
+    return const [];
+  }
+
+  @override
+  Future<Object?> read(String key) async {
+    calls++;
+    return null;
+  }
+
+  @override
+  Future<void> write(String key, Object value) async {
+    calls++;
+  }
+
+  @override
+  Future<void> delete(String key) async {
+    calls++;
+  }
+}
+
 void main() {
   test(
     'omitted flag keeps trace context off for every host',
@@ -300,6 +328,31 @@ void main() {
         isA<ContinuePausedRequest>(),
       );
       expect(rules.paused, isEmpty);
+    },
+    skip: kISpectEnabled
+        ? 'This regression exercises a build without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
+    'pinned rules never touch the storage when compiled out',
+    () async {
+      expect(kISpectEnabled, isFalse);
+
+      final storage = _CountingStorage();
+      final rules = ISpectNetworkRules();
+      await rules.restorePinned(storage);
+      rules.put(const NetworkRule.offline());
+
+      expect(await rules.setPinned('offline', pinned: true), isFalse);
+      rules
+        ..remove('offline')
+        ..reset();
+      await pumpEventQueue();
+
+      expect(rules.canPin, isFalse);
+      expect(rules.isPinned('offline'), isFalse);
+      expect(storage.calls, 0);
     },
     skip: kISpectEnabled
         ? 'This regression exercises a build without ISPECT_ENABLED.'

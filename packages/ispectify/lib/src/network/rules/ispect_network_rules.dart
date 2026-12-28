@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:ispectify/ispectify.dart';
 import 'package:ispectify/src/network/host_pattern.dart';
+import 'package:ispectify/src/network/rules/network_rule_codec.dart';
+import 'package:ispectify/src/network/rules/pinned_network_rules.dart';
 
 /// A request held by a [NetworkPauseAction] rule. [request] carries the real
 /// values and lives only in memory.
@@ -37,13 +39,25 @@ final class PausedNetworkRequest {
   }
 }
 
-/// The in-memory rules that change network behavior until the app exits.
+/// The rules that change network behavior until the app exits. Pinned rules are
+/// kept between launches.
 ///
 /// Does nothing without `ISPECT_ENABLED`.
 final class ISpectNetworkRules {
   /// The rule set that network clients use by default.
   static final ISpectNetworkRules shared = ISpectNetworkRules();
 
+  /// The storage key that holds the pinned rules.
+  static const pinnedRulesKey = 'ispect.pinned-rules';
+
+  /// Whether [rule] can be saved. A respond body must be null, text or JSON.
+  static bool isPinnable(NetworkRule rule) => isPinnableNetworkRule(rule);
+
+  late final PinnedNetworkRules _pins = PinnedNetworkRules(
+    storageKey: pinnedRulesKey,
+    currentRules: () => _rules,
+    onChanged: _notify,
+  );
   final List<NetworkRule> _rules = [];
   final Map<String, int> _calls = {};
   final Set<String> _clients = {};
@@ -71,6 +85,39 @@ final class ISpectNetworkRules {
   /// How many requests the rule [ruleId] has changed.
   int callsOf(String ruleId) => _calls[ruleId] ?? 0;
 
+  /// Whether rules can be pinned. False until [restorePinned] has read the
+  /// storage.
+  bool get canPin => _pins.canPin;
+
+  /// Whether the rule [id] is saved in the storage.
+  bool isPinned(String id) => _pins.isPinned(id);
+
+  /// Adds the rules pinned in [storage] and saves later pins there.
+  ///
+  /// Passing [storage] lets ISpect write [pinnedRulesKey] to it. A storage that
+  /// hides values is not used. A rule already added under the same id wins.
+  /// Completes within two seconds and never throws.
+  Future<void> restorePinned(ISpectStorage storage) async {
+    if (!kISpectEnabled) return;
+    await _pins.restore(
+      storage,
+      add: (rule) {
+        if (_indexOf(rule.id) < 0) {
+          _rules.insert(_insertionIndex(rule.id), rule);
+        }
+      },
+    );
+  }
+
+  /// Pins or unpins the rule [id]. Completes with true when saved.
+  Future<bool> setPinned(String id, {required bool pinned}) {
+    final index = _indexOf(id);
+    if (pinned && (index < 0 || !isPinnable(_rules[index]))) {
+      return Future.value(false);
+    }
+    return _pins.setPinned(id, pinned: pinned);
+  }
+
   /// Adds [rule] or replaces the one with the same id.
   ///
   /// New presets go first, other new rules last.
@@ -84,6 +131,7 @@ final class ISpectNetworkRules {
       _rules[index] = rule;
     }
     if (!rule.enabled) _release(rule.id);
+    _pins.update(rule.id);
     _notify();
   }
 
@@ -94,22 +142,25 @@ final class ISpectNetworkRules {
     if (enabled) _calls.remove(id);
     _rules[index] = _rules[index].copyWith(enabled: enabled);
     if (!enabled) _release(id);
+    _pins.update(id);
     _notify();
   }
 
-  /// Removes the rule [id].
+  /// Removes the rule [id] and unpins it.
   void remove(String id) {
     final index = _indexOf(id);
     if (index < 0) return;
     _rules.removeAt(index);
     _calls.remove(id);
     _release(id);
+    _pins.unpin(id);
     _notify();
   }
 
-  /// Removes every rule and call count.
+  /// Removes every rule and call count and unpins everything.
   void reset() {
     releaseAll();
+    _pins.unpinAll();
     if (_rules.isEmpty) return;
     _rules.clear();
     _calls.clear();
