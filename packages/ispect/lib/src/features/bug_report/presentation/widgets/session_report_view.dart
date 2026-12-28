@@ -1,6 +1,7 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/report_image_view.dart';
 import 'package:ispect/src/features/bug_report/services/session_file_loader.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,6 +51,14 @@ class SessionReportView extends StatelessWidget {
               if (report.expected.trim().isNotEmpty) ...[
                 _Heading(l10n.bugReportExpected),
                 Text(report.expected, style: style),
+                const Gap(16),
+              ],
+              if (report.screenshot case final screenshot?) ...[
+                _Heading(l10n.reportScreenshot),
+                ReportImageView(
+                  image: screenshot,
+                  semanticsLabel: l10n.reportScreenshot,
+                ),
                 const Gap(16),
               ],
               _Heading(l10n.sessionContext),

@@ -2014,4 +2014,43 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get sessionTruncated => 'الملف غير مكتمل: حد الحجم اقتطع جزءًا منه.';
+
+  @override
+  String get bugReportAddScreenshot => 'إضافة لقطة شاشة';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'النصوص والصور مغطاة. تحقق من لقطة الشاشة قبل إرسالها.';
+
+  @override
+  String get bugReportCapturing => 'جارٍ التقاط الشاشة';
+
+  @override
+  String get bugReportScreenshotUnavailable => 'تعذر التقاط هذه الشاشة.';
+
+  @override
+  String get bugReportRemoveScreenshot => 'إزالة';
+
+  @override
+  String get bugReportUseCurrentScreen => 'استخدام الشاشة الحالية';
+
+  @override
+  String get reportScreenshot => 'لقطة الشاشة';
+
+  @override
+  String get reportImageInvalid => 'تعذر عرض هذه الصورة.';
+
+  @override
+  String get reportImageZoomIn => 'تكبير';
+
+  @override
+  String get reportImageZoomOut => 'تصغير';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return 'الصور المستبعدة: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable => 'تعذرت قراءة تقرير الخطأ في هذا الملف.';
 }

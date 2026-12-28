@@ -581,5 +581,17 @@
    "sessionInvalid": "このファイルをセッションとして読み込めませんでした。",
    "sessionEmpty": "このセッションにはログがありません。",
    "sessionSkippedEntries": "スキップされたエントリ: {count}",
-   "sessionTruncated": "ファイルは不完全です。サイズ制限により一部が削られています。"
+   "sessionTruncated": "ファイルは不完全です。サイズ制限により一部が削られています。",
+   "bugReportAddScreenshot": "スクリーンショットを追加",
+   "bugReportScreenshotCovered": "テキストと画像は隠されています。送信前にスクリーンショットを確認してください。",
+   "bugReportCapturing": "画面を取得しています",
+   "bugReportScreenshotUnavailable": "この画面は取得できませんでした。",
+   "bugReportRemoveScreenshot": "削除",
+   "bugReportUseCurrentScreen": "現在の画面を使用",
+   "reportScreenshot": "スクリーンショット",
+   "reportImageInvalid": "この画像は表示できませんでした。",
+   "reportImageZoomIn": "拡大",
+   "reportImageZoomOut": "縮小",
+   "sessionSkippedImages": "除外された画像: {count}",
+   "sessionReportUnreadable": "このファイルのバグレポートは読み取れませんでした。"
 }

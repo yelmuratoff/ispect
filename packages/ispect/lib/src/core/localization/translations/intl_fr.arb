@@ -581,5 +581,17 @@
    "sessionInvalid": "Impossible de lire ce fichier comme une session.",
    "sessionEmpty": "La session ne contient aucun journal.",
    "sessionSkippedEntries": "Entrées ignorées : {count}",
-   "sessionTruncated": "Le fichier est incomplet : une limite de taille en a retiré une partie."
+   "sessionTruncated": "Le fichier est incomplet : une limite de taille en a retiré une partie.",
+   "bugReportAddScreenshot": "Ajouter une capture d’écran",
+   "bugReportScreenshotCovered": "Le texte et les images sont masqués. Vérifiez la capture avant de l’envoyer.",
+   "bugReportCapturing": "Capture de l’écran en cours",
+   "bugReportScreenshotUnavailable": "Impossible de capturer cet écran.",
+   "bugReportRemoveScreenshot": "Retirer",
+   "bugReportUseCurrentScreen": "Utiliser l’écran actuel",
+   "reportScreenshot": "Capture d’écran",
+   "reportImageInvalid": "Impossible d’afficher cette image.",
+   "reportImageZoomIn": "Zoom avant",
+   "reportImageZoomOut": "Zoom arrière",
+   "sessionSkippedImages": "Images omises : {count}",
+   "sessionReportUnreadable": "Impossible de lire le rapport de bug de ce fichier."
 }

@@ -581,5 +581,17 @@
    "sessionInvalid": "تعذرت قراءة هذا الملف كجلسة.",
    "sessionEmpty": "لا تحتوي الجلسة على أي سجلات.",
    "sessionSkippedEntries": "السجلات المتخطاة: {count}",
-   "sessionTruncated": "الملف غير مكتمل: حد الحجم اقتطع جزءًا منه."
+   "sessionTruncated": "الملف غير مكتمل: حد الحجم اقتطع جزءًا منه.",
+   "bugReportAddScreenshot": "إضافة لقطة شاشة",
+   "bugReportScreenshotCovered": "النصوص والصور مغطاة. تحقق من لقطة الشاشة قبل إرسالها.",
+   "bugReportCapturing": "جارٍ التقاط الشاشة",
+   "bugReportScreenshotUnavailable": "تعذر التقاط هذه الشاشة.",
+   "bugReportRemoveScreenshot": "إزالة",
+   "bugReportUseCurrentScreen": "استخدام الشاشة الحالية",
+   "reportScreenshot": "لقطة الشاشة",
+   "reportImageInvalid": "تعذر عرض هذه الصورة.",
+   "reportImageZoomIn": "تكبير",
+   "reportImageZoomOut": "تصغير",
+   "sessionSkippedImages": "الصور المستبعدة: {count}",
+   "sessionReportUnreadable": "تعذرت قراءة تقرير الخطأ في هذا الملف."
 }

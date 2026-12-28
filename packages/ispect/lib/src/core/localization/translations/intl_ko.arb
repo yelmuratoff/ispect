@@ -581,5 +581,17 @@
     "sessionInvalid": "이 파일을 세션으로 읽을 수 없습니다.",
     "sessionEmpty": "세션에 로그가 없습니다.",
     "sessionSkippedEntries": "건너뛴 항목: {count}",
-    "sessionTruncated": "파일이 불완전합니다. 크기 제한으로 일부가 잘렸습니다."
+    "sessionTruncated": "파일이 불완전합니다. 크기 제한으로 일부가 잘렸습니다.",
+    "bugReportAddScreenshot": "스크린샷 추가",
+    "bugReportScreenshotCovered": "텍스트와 이미지는 가려집니다. 보내기 전에 스크린샷을 확인하세요.",
+    "bugReportCapturing": "화면을 캡처하는 중",
+    "bugReportScreenshotUnavailable": "이 화면은 캡처할 수 없습니다.",
+    "bugReportRemoveScreenshot": "삭제",
+    "bugReportUseCurrentScreen": "현재 화면 사용",
+    "reportScreenshot": "스크린샷",
+    "reportImageInvalid": "이 이미지를 표시할 수 없습니다.",
+    "reportImageZoomIn": "확대",
+    "reportImageZoomOut": "축소",
+    "sessionSkippedImages": "제외된 이미지: {count}",
+    "sessionReportUnreadable": "이 파일의 버그 보고서를 읽을 수 없습니다."
 }

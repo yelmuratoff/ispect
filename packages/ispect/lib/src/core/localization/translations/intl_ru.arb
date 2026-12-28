@@ -581,5 +581,17 @@
     "sessionInvalid": "Не удалось прочитать этот файл как сессию.",
     "sessionEmpty": "В сессии нет логов.",
     "sessionSkippedEntries": "Пропущено записей: {count}",
-    "sessionTruncated": "Файл неполный: часть отрезана из-за ограничения размера."
+    "sessionTruncated": "Файл неполный: часть отрезана из-за ограничения размера.",
+    "bugReportAddScreenshot": "Добавить скриншот",
+    "bugReportScreenshotCovered": "Текст и изображения закрыты. Проверьте скриншот перед отправкой.",
+    "bugReportCapturing": "Снимаем экран",
+    "bugReportScreenshotUnavailable": "Этот экран не удалось снять.",
+    "bugReportRemoveScreenshot": "Убрать",
+    "bugReportUseCurrentScreen": "Взять текущий экран",
+    "reportScreenshot": "Скриншот",
+    "reportImageInvalid": "Это изображение не удалось показать.",
+    "reportImageZoomIn": "Увеличить",
+    "reportImageZoomOut": "Уменьшить",
+    "sessionSkippedImages": "Пропущено изображений: {count}",
+    "sessionReportUnreadable": "Отчёт об ошибке в этом файле не удалось прочитать."
 }

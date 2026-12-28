@@ -581,5 +581,17 @@
    "sessionInvalid": "Este archivo no se pudo leer como una sesión.",
    "sessionEmpty": "La sesión no tiene registros.",
    "sessionSkippedEntries": "Entradas omitidas: {count}",
-   "sessionTruncated": "El archivo está incompleto: un límite de tamaño recortó una parte."
+   "sessionTruncated": "El archivo está incompleto: un límite de tamaño recortó una parte.",
+   "bugReportAddScreenshot": "Añadir captura de pantalla",
+   "bugReportScreenshotCovered": "El texto y las imágenes están cubiertos. Revisa la captura antes de enviarla.",
+   "bugReportCapturing": "Capturando la pantalla",
+   "bugReportScreenshotUnavailable": "No se pudo capturar esta pantalla.",
+   "bugReportRemoveScreenshot": "Quitar",
+   "bugReportUseCurrentScreen": "Usar la pantalla actual",
+   "reportScreenshot": "Captura de pantalla",
+   "reportImageInvalid": "No se pudo mostrar esta imagen.",
+   "reportImageZoomIn": "Acercar",
+   "reportImageZoomOut": "Alejar",
+   "sessionSkippedImages": "Imágenes omitidas: {count}",
+   "sessionReportUnreadable": "No se pudo leer el informe de error de este archivo."
 }

@@ -609,5 +609,17 @@
    "sessionInvalid": "ئەم فایلە وەک دانیشتن نەخوێندرایەوە.",
    "sessionEmpty": "دانیشتنەکە هیچ تۆمارێکی تێدا نییە.",
    "sessionSkippedEntries": "تۆمارە پەڕێنراوەکان: {count}",
-   "sessionTruncated": "فایلەکە ناتەواوە: سنووری قەبارە بەشێکی لێ بڕیوە."
+   "sessionTruncated": "فایلەکە ناتەواوە: سنووری قەبارە بەشێکی لێ بڕیوە.",
+   "bugReportAddScreenshot": "زیادکردنی وێنەی شاشە",
+   "bugReportScreenshotCovered": "دەق و وێنەکان داپۆشراون. پێش ناردن وێنەی شاشەکە بپشکنە.",
+   "bugReportCapturing": "وێنەی شاشە دەگیرێت",
+   "bugReportScreenshotUnavailable": "نەتوانرا وێنەی ئەم شاشەیە بگیرێت.",
+   "bugReportRemoveScreenshot": "لابردن",
+   "bugReportUseCurrentScreen": "شاشەی ئێستا بەکاربهێنە",
+   "reportScreenshot": "وێنەی شاشە",
+   "reportImageInvalid": "نەتوانرا ئەم وێنەیە پیشان بدرێت.",
+   "reportImageZoomIn": "گەورەکردن",
+   "reportImageZoomOut": "بچووککردنەوە",
+   "sessionSkippedImages": "وێنە دەرهێنراوەکان: {count}",
+   "sessionReportUnreadable": "نەتوانرا ڕاپۆرتی هەڵەی ناو ئەم فایلە بخوێندرێتەوە."
 }

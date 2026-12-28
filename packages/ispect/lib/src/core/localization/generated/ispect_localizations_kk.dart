@@ -2024,4 +2024,45 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   @override
   String get sessionTruncated =>
       'Файл толық емес: өлшем шегі оның бір бөлігін қиып тастаған.';
+
+  @override
+  String get bugReportAddScreenshot => 'Скриншот қосу';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'Мәтін мен суреттер жабылған. Жібермес бұрын скриншотты тексеріңіз.';
+
+  @override
+  String get bugReportCapturing => 'Экран түсірілуде';
+
+  @override
+  String get bugReportScreenshotUnavailable =>
+      'Бұл экранды түсіру мүмкін болмады.';
+
+  @override
+  String get bugReportRemoveScreenshot => 'Алып тастау';
+
+  @override
+  String get bugReportUseCurrentScreen => 'Ағымдағы экранды пайдалану';
+
+  @override
+  String get reportScreenshot => 'Скриншот';
+
+  @override
+  String get reportImageInvalid => 'Бұл суретті көрсету мүмкін болмады.';
+
+  @override
+  String get reportImageZoomIn => 'Үлкейту';
+
+  @override
+  String get reportImageZoomOut => 'Кішірейту';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return 'Қалдырылған суреттер: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable =>
+      'Бұл файлдағы қате туралы есепті оқу мүмкін болмады.';
 }

@@ -1950,4 +1950,43 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get sessionTruncated => '파일이 불완전합니다. 크기 제한으로 일부가 잘렸습니다.';
+
+  @override
+  String get bugReportAddScreenshot => '스크린샷 추가';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      '텍스트와 이미지는 가려집니다. 보내기 전에 스크린샷을 확인하세요.';
+
+  @override
+  String get bugReportCapturing => '화면을 캡처하는 중';
+
+  @override
+  String get bugReportScreenshotUnavailable => '이 화면은 캡처할 수 없습니다.';
+
+  @override
+  String get bugReportRemoveScreenshot => '삭제';
+
+  @override
+  String get bugReportUseCurrentScreen => '현재 화면 사용';
+
+  @override
+  String get reportScreenshot => '스크린샷';
+
+  @override
+  String get reportImageInvalid => '이 이미지를 표시할 수 없습니다.';
+
+  @override
+  String get reportImageZoomIn => '확대';
+
+  @override
+  String get reportImageZoomOut => '축소';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return '제외된 이미지: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable => '이 파일의 버그 보고서를 읽을 수 없습니다.';
 }

@@ -19,6 +19,7 @@ import 'package:ispect/src/features/network_rules/controllers/network_rules_cont
 import 'package:ispect/src/features/network_rules/presentation/screens/network_rules_screen.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/paused_request_screen.dart';
 import 'package:ispect/src/features/performance/src/builder.dart';
+import 'package:ispect/src/features/screen_capture/screen_capture.dart';
 import 'package:ispect/src/features/steps/recorder/app_lifecycle_recorder.dart';
 import 'package:ispect/src/features/steps/recorder/user_action_recorder.dart';
 import 'package:ispect_layout/ispect_layout.dart' as pkg_inspector;
@@ -156,7 +157,9 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     _modalTracker = ISpectModalTracker()..addListener(_onModalsChanged);
     _isPanelVisible = ValueNotifier<bool>(true);
     _lifecycleRecorder = AppLifecycleRecorder();
-    _bugReportController = BugReportController();
+    _bugReportController = BugReportController(
+      capture: ScreenCapture(root: _hostBox),
+    );
     _isInitialized = true;
 
     _syncPlugins();
@@ -173,6 +176,11 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     _applyInitialSettings();
     model.addListener(_syncLifecycleRecorder);
     _syncLifecycleRecorder();
+  }
+
+  RenderBox? _hostBox() {
+    final renderObject = _hostKey.currentContext?.findRenderObject();
+    return renderObject is RenderBox ? renderObject : null;
   }
 
   void _syncLifecycleRecorder() => model.options.recordUserActions
@@ -662,6 +670,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     final route = BugReportScreen.route(
       model: model,
       controller: _bugReportController,
+      pixelRatio: View.of(navigator.context).devicePixelRatio,
     );
     _bugReportRoute = route;
     await navigator.push(route);

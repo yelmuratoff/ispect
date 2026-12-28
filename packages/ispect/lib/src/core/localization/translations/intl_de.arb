@@ -581,5 +581,17 @@
    "sessionInvalid": "Diese Datei konnte nicht als Sitzung gelesen werden.",
    "sessionEmpty": "Die Sitzung enthält keine Protokolle.",
    "sessionSkippedEntries": "Übersprungene Einträge: {count}",
-   "sessionTruncated": "Die Datei ist unvollständig: Eine Größenbegrenzung hat einen Teil entfernt."
+   "sessionTruncated": "Die Datei ist unvollständig: Eine Größenbegrenzung hat einen Teil entfernt.",
+   "bugReportAddScreenshot": "Screenshot hinzufügen",
+   "bugReportScreenshotCovered": "Texte und Bilder sind verdeckt. Prüfen Sie den Screenshot vor dem Senden.",
+   "bugReportCapturing": "Bildschirm wird aufgenommen",
+   "bugReportScreenshotUnavailable": "Dieser Bildschirm konnte nicht aufgenommen werden.",
+   "bugReportRemoveScreenshot": "Entfernen",
+   "bugReportUseCurrentScreen": "Aktuellen Bildschirm verwenden",
+   "reportScreenshot": "Screenshot",
+   "reportImageInvalid": "Dieses Bild konnte nicht angezeigt werden.",
+   "reportImageZoomIn": "Vergrößern",
+   "reportImageZoomOut": "Verkleinern",
+   "sessionSkippedImages": "Ausgelassene Bilder: {count}",
+   "sessionReportUnreadable": "Der Fehlerbericht in dieser Datei konnte nicht gelesen werden."
 }

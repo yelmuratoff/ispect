@@ -2036,4 +2036,44 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   @override
   String get sessionTruncated =>
       'Файл неполный: часть отрезана из-за ограничения размера.';
+
+  @override
+  String get bugReportAddScreenshot => 'Добавить скриншот';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'Текст и изображения закрыты. Проверьте скриншот перед отправкой.';
+
+  @override
+  String get bugReportCapturing => 'Снимаем экран';
+
+  @override
+  String get bugReportScreenshotUnavailable => 'Этот экран не удалось снять.';
+
+  @override
+  String get bugReportRemoveScreenshot => 'Убрать';
+
+  @override
+  String get bugReportUseCurrentScreen => 'Взять текущий экран';
+
+  @override
+  String get reportScreenshot => 'Скриншот';
+
+  @override
+  String get reportImageInvalid => 'Это изображение не удалось показать.';
+
+  @override
+  String get reportImageZoomIn => 'Увеличить';
+
+  @override
+  String get reportImageZoomOut => 'Уменьшить';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return 'Пропущено изображений: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable =>
+      'Отчёт об ошибке в этом файле не удалось прочитать.';
 }

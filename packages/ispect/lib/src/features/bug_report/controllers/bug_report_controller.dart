@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/services/network_transaction_service.dart';
+import 'package:ispect/src/common/utils/resource_limits.dart';
+import 'package:ispect/src/features/screen_capture/screen_capture.dart';
 
 /// How far back from its opening a bug report reaches.
 enum BugReportWindow {
@@ -23,6 +25,9 @@ enum BugReportWindow {
 enum BugReportOutcome { busy, missingText, failed, shared, saved }
 
 enum BugReportMetadataState { notConfigured, loading, ready, failed }
+
+/// Whether the screen that was open has a picture to add.
+enum ScreenshotState { capturing, available, unavailable }
 
 /// What a report would hold for the chosen window.
 @immutable
@@ -59,7 +64,9 @@ class BugReportController extends ChangeNotifier {
     BugReportSave? save,
     DateTime Function()? clock,
     bool isWeb = kIsWeb,
-  }) : _share = share ?? _shareFile,
+    ScreenCapture? capture,
+  }) : _capture = capture,
+       _share = share ?? _shareFile,
        _save = save ?? _saveFile,
        _clock = clock ?? DateTime.now,
        _isWeb = isWeb;
@@ -68,6 +75,8 @@ class BugReportController extends ChangeNotifier {
   static const _maxSubjectLength = 80;
   static const _fallbackSubject = 'ISpect bug report';
   static const _metadataTimeout = Duration(seconds: 10);
+  static const _captureTimeout = Duration(seconds: 10);
+  static const _screenshotBudgetShare = 8;
   static const _exportFields = {
     'exportedAt',
     'version',
@@ -81,6 +90,14 @@ class BugReportController extends ChangeNotifier {
   final BugReportSave _save;
   final DateTime Function() _clock;
   final bool _isWeb;
+  final ScreenCapture? _capture;
+
+  int _opening = 0;
+  Timer? _captureTimer;
+  ScreenshotState _screenshotState = ScreenshotState.unavailable;
+  ISpectReportImage? _candidate;
+  ISpectReportImage? _screenshot;
+  int _screenshotOpening = 0;
 
   /// The optional second text of the draft.
   String expected = '';
@@ -120,6 +137,57 @@ class BugReportController extends ChangeNotifier {
   bool get hasFailed => _hasFailed;
   bool get isTextMissing => _isTextMissing;
   String get savedPath => _savedPath;
+  ScreenshotState get screenshotState => _screenshotState;
+
+  /// The picture of the screen that was open, held while the form is open.
+  ISpectReportImage? get candidate => _candidate;
+
+  /// The picture added to the draft.
+  ISpectReportImage? get screenshot => _screenshot;
+
+  /// Identifies the latest opening of the form, for [close].
+  int get opening => _opening;
+
+  /// Whether the draft holds a picture of another screen than the one that was
+  /// open this time.
+  bool get canUseCurrentScreen {
+    final candidate = _candidate;
+    final screenshot = _screenshot;
+    return candidate != null &&
+        screenshot != null &&
+        _screenshotOpening != _opening &&
+        !listEquals(candidate.png, screenshot.png);
+  }
+
+  void attachScreenshot() {
+    final candidate = _candidate;
+    if (!kISpectEnabled || _isSending || candidate == null) return;
+    _screenshot = candidate;
+    _screenshotOpening = _opening;
+    _notify();
+  }
+
+  void replaceScreenshot(ISpectReportImage image) {
+    if (!kISpectEnabled || _isSending) return;
+    _screenshot = image;
+    _notify();
+  }
+
+  void removeScreenshot() {
+    if (!kISpectEnabled || _isSending || _screenshot == null) return;
+    _screenshot = null;
+    _notify();
+  }
+
+  /// Drops what only the open form holds. Does nothing for an [opening] that a
+  /// later one replaced.
+  void close(int opening) {
+    if (opening != _opening) return;
+    _opening++;
+    _captureTimer?.cancel();
+    _candidate = null;
+    _screenshotState = ScreenshotState.unavailable;
+  }
 
   set whatHappened(String value) {
     _whatHappened = value;
@@ -130,8 +198,10 @@ class BugReportController extends ChangeNotifier {
 
   /// Fixes the list of logs, so that entries logged while the form is filled in
   /// do not move the window.
-  void open({ISpectMetadataProvider? metadataProvider}) {
-    if (!kISpectEnabled || _isSending) return;
+  void open({ISpectMetadataProvider? metadataProvider, double pixelRatio = 1}) {
+    if (!kISpectEnabled) return;
+    unawaited(_takeScreenshot(pixelRatio));
+    if (_isSending) return;
     _openedAt = _clock();
     _logs = List.of(ISpect.loggerIfInitialized?.history ?? const []);
     _hasFailed = false;
@@ -170,6 +240,7 @@ class BugReportController extends ChangeNotifier {
         createdAt: _openedAt,
         from: contents.from,
         steps: contents.steps,
+        screenshot: _screenshot,
       );
       const service = LogsJsonService();
       final content = await service.exportToJson(
@@ -204,6 +275,7 @@ class BugReportController extends ChangeNotifier {
     _whatHappened = '';
     expected = '';
     _window = BugReportWindow.fiveMinutes;
+    _screenshot = null;
     _isSending = false;
     _sentCount++;
     _notify();
@@ -213,7 +285,46 @@ class BugReportController extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
+    _captureTimer?.cancel();
     super.dispose();
+  }
+
+  Future<void> _takeScreenshot(double pixelRatio) async {
+    final opening = ++_opening;
+    _captureTimer?.cancel();
+    _candidate = null;
+    final capture = _capture;
+    if (capture == null) {
+      _screenshotState = ScreenshotState.unavailable;
+      return;
+    }
+    _screenshotState = ScreenshotState.capturing;
+    _captureTimer = Timer(_captureTimeout, () => _finishCapture(opening, null));
+    ISpectReportImage? image;
+    try {
+      final captured = await capture.take(
+        pixelRatio: pixelRatio,
+        maxBytes:
+            ISpectResourceLimits.current.maxExportDocumentBytes ~/
+            _screenshotBudgetShare,
+      );
+      image = captured?.image;
+    } on Object {
+      image = null;
+    }
+    _finishCapture(opening, image);
+  }
+
+  void _finishCapture(int opening, ISpectReportImage? image) {
+    if (opening != _opening || _screenshotState != ScreenshotState.capturing) {
+      return;
+    }
+    _captureTimer?.cancel();
+    _candidate = image;
+    _screenshotState = image == null
+        ? ScreenshotState.unavailable
+        : ScreenshotState.available;
+    _notify();
   }
 
   void _notify() {
@@ -288,7 +399,13 @@ class BugReportController extends ChangeNotifier {
     final json = await service.exportToJson(
       const [],
       includeMetadata: false,
-      report: report,
+      report: ISpectBugReport(
+        whatHappened: report.whatHappened,
+        expected: report.expected,
+        createdAt: report.createdAt,
+        from: report.from,
+        steps: report.steps,
+      ),
     );
     final text = service.getReportFromJson(json)?.whatHappened.trim() ?? '';
     if (text.isEmpty) return _fallbackSubject;

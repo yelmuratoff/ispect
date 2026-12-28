@@ -2009,4 +2009,45 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   @override
   String get sessionTruncated =>
       'The file is incomplete: a size limit cut part of it.';
+
+  @override
+  String get bugReportAddScreenshot => 'Add screenshot';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'Text and pictures are covered. Check the screenshot before you send it.';
+
+  @override
+  String get bugReportCapturing => 'Capturing the screen';
+
+  @override
+  String get bugReportScreenshotUnavailable =>
+      'This screen could not be captured.';
+
+  @override
+  String get bugReportRemoveScreenshot => 'Remove';
+
+  @override
+  String get bugReportUseCurrentScreen => 'Use current screen';
+
+  @override
+  String get reportScreenshot => 'Screenshot';
+
+  @override
+  String get reportImageInvalid => 'This picture could not be shown.';
+
+  @override
+  String get reportImageZoomIn => 'Zoom in';
+
+  @override
+  String get reportImageZoomOut => 'Zoom out';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return 'Pictures left out: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable =>
+      'The bug report in this file could not be read.';
 }

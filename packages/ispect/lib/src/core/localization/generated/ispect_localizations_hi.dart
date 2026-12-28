@@ -2017,4 +2017,45 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   @override
   String get sessionTruncated =>
       'फ़ाइल अधूरी है: आकार सीमा ने इसका कुछ हिस्सा काट दिया।';
+
+  @override
+  String get bugReportAddScreenshot => 'स्क्रीनशॉट जोड़ें';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'टेक्स्ट और चित्र ढके हुए हैं। भेजने से पहले स्क्रीनशॉट जाँच लें।';
+
+  @override
+  String get bugReportCapturing => 'स्क्रीन कैप्चर हो रही है';
+
+  @override
+  String get bugReportScreenshotUnavailable =>
+      'इस स्क्रीन को कैप्चर नहीं किया जा सका।';
+
+  @override
+  String get bugReportRemoveScreenshot => 'हटाएँ';
+
+  @override
+  String get bugReportUseCurrentScreen => 'मौजूदा स्क्रीन उपयोग करें';
+
+  @override
+  String get reportScreenshot => 'स्क्रीनशॉट';
+
+  @override
+  String get reportImageInvalid => 'यह चित्र दिखाया नहीं जा सका।';
+
+  @override
+  String get reportImageZoomIn => 'ज़ूम इन करें';
+
+  @override
+  String get reportImageZoomOut => 'ज़ूम आउट करें';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return 'छोड़े गए चित्र: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable =>
+      'इस फ़ाइल की बग रिपोर्ट पढ़ी नहीं जा सकी।';
 }

@@ -11,6 +11,7 @@ final class SessionFile {
     required this.metadata,
     required this.skippedEntries,
     this.skippedImages = 0,
+    this.isReportUnreadable = false,
   });
 
   static const _exportFields = {
@@ -29,6 +30,9 @@ final class SessionFile {
 
   /// Pictures of the report that could not be read.
   final int skippedImages;
+
+  /// Whether the file has a report that could not be read.
+  final bool isReportUnreadable;
 
   bool get isTruncated => metadata['truncated'] == true;
 
@@ -94,5 +98,6 @@ Future<SessionFile> _decode(_SessionInput input) async {
     metadata: session.metadata ?? const {},
     skippedEntries: session.logs.skippedEntries,
     skippedImages: session.skippedImages,
+    isReportUnreadable: session.isReportUnreadable,
   );
 }

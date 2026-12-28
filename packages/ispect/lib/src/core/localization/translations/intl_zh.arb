@@ -581,5 +581,17 @@
     "sessionInvalid": "无法将此文件作为会话读取。",
     "sessionEmpty": "该会话没有日志。",
     "sessionSkippedEntries": "跳过的条目：{count}",
-    "sessionTruncated": "文件不完整：大小限制截掉了部分内容。"
+    "sessionTruncated": "文件不完整：大小限制截掉了部分内容。",
+    "bugReportAddScreenshot": "添加截图",
+    "bugReportScreenshotCovered": "文字和图片已遮盖。发送前请检查截图。",
+    "bugReportCapturing": "正在截取屏幕",
+    "bugReportScreenshotUnavailable": "无法截取此屏幕。",
+    "bugReportRemoveScreenshot": "移除",
+    "bugReportUseCurrentScreen": "使用当前屏幕",
+    "reportScreenshot": "截图",
+    "reportImageInvalid": "无法显示此图片。",
+    "reportImageZoomIn": "放大",
+    "reportImageZoomOut": "缩小",
+    "sessionSkippedImages": "略去的图片：{count}",
+    "sessionReportUnreadable": "无法读取此文件中的错误报告。"
 }

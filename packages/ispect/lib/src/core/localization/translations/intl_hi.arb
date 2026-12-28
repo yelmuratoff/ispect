@@ -581,5 +581,17 @@
    "sessionInvalid": "इस फ़ाइल को सत्र के रूप में नहीं पढ़ा जा सका।",
    "sessionEmpty": "सत्र में कोई लॉग नहीं है।",
    "sessionSkippedEntries": "छोड़ी गई प्रविष्टियाँ: {count}",
-   "sessionTruncated": "फ़ाइल अधूरी है: आकार सीमा ने इसका कुछ हिस्सा काट दिया।"
+   "sessionTruncated": "फ़ाइल अधूरी है: आकार सीमा ने इसका कुछ हिस्सा काट दिया।",
+   "bugReportAddScreenshot": "स्क्रीनशॉट जोड़ें",
+   "bugReportScreenshotCovered": "टेक्स्ट और चित्र ढके हुए हैं। भेजने से पहले स्क्रीनशॉट जाँच लें।",
+   "bugReportCapturing": "स्क्रीन कैप्चर हो रही है",
+   "bugReportScreenshotUnavailable": "इस स्क्रीन को कैप्चर नहीं किया जा सका।",
+   "bugReportRemoveScreenshot": "हटाएँ",
+   "bugReportUseCurrentScreen": "मौजूदा स्क्रीन उपयोग करें",
+   "reportScreenshot": "स्क्रीनशॉट",
+   "reportImageInvalid": "यह चित्र दिखाया नहीं जा सका।",
+   "reportImageZoomIn": "ज़ूम इन करें",
+   "reportImageZoomOut": "ज़ूम आउट करें",
+   "sessionSkippedImages": "छोड़े गए चित्र: {count}",
+   "sessionReportUnreadable": "इस फ़ाइल की बग रिपोर्ट पढ़ी नहीं जा सकी।"
 }

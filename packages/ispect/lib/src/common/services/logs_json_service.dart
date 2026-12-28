@@ -234,6 +234,7 @@ class LogsJsonService {
       LogsImportResult logs,
       ISpectBugReport? report,
       int skippedImages,
+      bool isReportUnreadable,
       Map<String, dynamic>? metadata,
     })
   >
@@ -243,12 +244,17 @@ class LogsJsonService {
       redactionService: null,
       enableRedaction: true,
     );
-    final report = _readReport(imported.document);
+    final document = imported.document;
+    final report = _readReport(document);
     return (
       logs: imported.logs,
       report: report.report,
       skippedImages: report.skippedImages,
-      metadata: _extractMetadata(imported.document),
+      isReportUnreadable:
+          report.report == null &&
+          document is Map<String, dynamic> &&
+          document[ISpectBugReport.exportKey] != null,
+      metadata: _extractMetadata(document),
     );
   });
 

@@ -1946,4 +1946,42 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get sessionTruncated => '文件不完整：大小限制截掉了部分内容。';
+
+  @override
+  String get bugReportAddScreenshot => '添加截图';
+
+  @override
+  String get bugReportScreenshotCovered => '文字和图片已遮盖。发送前请检查截图。';
+
+  @override
+  String get bugReportCapturing => '正在截取屏幕';
+
+  @override
+  String get bugReportScreenshotUnavailable => '无法截取此屏幕。';
+
+  @override
+  String get bugReportRemoveScreenshot => '移除';
+
+  @override
+  String get bugReportUseCurrentScreen => '使用当前屏幕';
+
+  @override
+  String get reportScreenshot => '截图';
+
+  @override
+  String get reportImageInvalid => '无法显示此图片。';
+
+  @override
+  String get reportImageZoomIn => '放大';
+
+  @override
+  String get reportImageZoomOut => '缩小';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return '略去的图片：$count';
+  }
+
+  @override
+  String get sessionReportUnreadable => '无法读取此文件中的错误报告。';
 }

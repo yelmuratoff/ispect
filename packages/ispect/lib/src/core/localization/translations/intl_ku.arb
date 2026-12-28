@@ -609,5 +609,17 @@
     "sessionInvalid": "ئەڤ پەڕگە وەک دانیشتن نەهاتە خواندن.",
     "sessionEmpty": "دانیشتنێ چ تومار نینن.",
     "sessionSkippedEntries": "تومارێن دەربازکری: {count}",
-    "sessionTruncated": "پەڕگە نەتمامە: سنۆرێ قەبارەی پشکەک ژێ بڕیە."
+    "sessionTruncated": "پەڕگە نەتمامە: سنۆرێ قەبارەی پشکەک ژێ بڕیە.",
+    "bugReportAddScreenshot": "وێنەیێ شاشەیێ زێدە بکە",
+    "bugReportScreenshotCovered": "نڤیسار و وێنە هاتینە نخافتن. بەری فرێکرنێ وێنەیێ شاشەیێ بپشکنە.",
+    "bugReportCapturing": "وێنەیێ شاشەیێ دهێتە گرتن",
+    "bugReportScreenshotUnavailable": "وێنەیێ ڤێ شاشەیێ نەهاتە گرتن.",
+    "bugReportRemoveScreenshot": "راکرن",
+    "bugReportUseCurrentScreen": "شاشەیا نوکە بکاربینە",
+    "reportScreenshot": "وێنەیێ شاشەیێ",
+    "reportImageInvalid": "ئەڤ وێنە نەهاتە نیشاندان.",
+    "reportImageZoomIn": "مەزنکرن",
+    "reportImageZoomOut": "بچویککرن",
+    "sessionSkippedImages": "وێنەیێن دەرئێخستی: {count}",
+    "sessionReportUnreadable": "ڕاپۆرتا خەلەتیێ یا ڤێ پەڕگەیێ نەهاتە خواندن."
 }

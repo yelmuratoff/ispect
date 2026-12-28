@@ -2017,4 +2017,45 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   @override
   String get sessionTruncated =>
       'فایلەکە ناتەواوە: سنووری قەبارە بەشێکی لێ بڕیوە.';
+
+  @override
+  String get bugReportAddScreenshot => 'زیادکردنی وێنەی شاشە';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'دەق و وێنەکان داپۆشراون. پێش ناردن وێنەی شاشەکە بپشکنە.';
+
+  @override
+  String get bugReportCapturing => 'وێنەی شاشە دەگیرێت';
+
+  @override
+  String get bugReportScreenshotUnavailable =>
+      'نەتوانرا وێنەی ئەم شاشەیە بگیرێت.';
+
+  @override
+  String get bugReportRemoveScreenshot => 'لابردن';
+
+  @override
+  String get bugReportUseCurrentScreen => 'شاشەی ئێستا بەکاربهێنە';
+
+  @override
+  String get reportScreenshot => 'وێنەی شاشە';
+
+  @override
+  String get reportImageInvalid => 'نەتوانرا ئەم وێنەیە پیشان بدرێت.';
+
+  @override
+  String get reportImageZoomIn => 'گەورەکردن';
+
+  @override
+  String get reportImageZoomOut => 'بچووککردنەوە';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return 'وێنە دەرهێنراوەکان: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable =>
+      'نەتوانرا ڕاپۆرتی هەڵەی ناو ئەم فایلە بخوێندرێتەوە.';
 }

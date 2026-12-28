@@ -2051,4 +2051,45 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
   @override
   String get sessionTruncated =>
       'Die Datei ist unvollständig: Eine Größenbegrenzung hat einen Teil entfernt.';
+
+  @override
+  String get bugReportAddScreenshot => 'Screenshot hinzufügen';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'Texte und Bilder sind verdeckt. Prüfen Sie den Screenshot vor dem Senden.';
+
+  @override
+  String get bugReportCapturing => 'Bildschirm wird aufgenommen';
+
+  @override
+  String get bugReportScreenshotUnavailable =>
+      'Dieser Bildschirm konnte nicht aufgenommen werden.';
+
+  @override
+  String get bugReportRemoveScreenshot => 'Entfernen';
+
+  @override
+  String get bugReportUseCurrentScreen => 'Aktuellen Bildschirm verwenden';
+
+  @override
+  String get reportScreenshot => 'Screenshot';
+
+  @override
+  String get reportImageInvalid => 'Dieses Bild konnte nicht angezeigt werden.';
+
+  @override
+  String get reportImageZoomIn => 'Vergrößern';
+
+  @override
+  String get reportImageZoomOut => 'Verkleinern';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return 'Ausgelassene Bilder: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable =>
+      'Der Fehlerbericht in dieser Datei konnte nicht gelesen werden.';
 }

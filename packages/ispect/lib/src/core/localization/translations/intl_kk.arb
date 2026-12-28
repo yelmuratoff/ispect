@@ -581,5 +581,17 @@
     "sessionInvalid": "Бұл файлды сессия ретінде оқу мүмкін болмады.",
     "sessionEmpty": "Сессияда лог жоқ.",
     "sessionSkippedEntries": "Өткізілген жазбалар: {count}",
-    "sessionTruncated": "Файл толық емес: өлшем шегі оның бір бөлігін қиып тастаған."
+    "sessionTruncated": "Файл толық емес: өлшем шегі оның бір бөлігін қиып тастаған.",
+    "bugReportAddScreenshot": "Скриншот қосу",
+    "bugReportScreenshotCovered": "Мәтін мен суреттер жабылған. Жібермес бұрын скриншотты тексеріңіз.",
+    "bugReportCapturing": "Экран түсірілуде",
+    "bugReportScreenshotUnavailable": "Бұл экранды түсіру мүмкін болмады.",
+    "bugReportRemoveScreenshot": "Алып тастау",
+    "bugReportUseCurrentScreen": "Ағымдағы экранды пайдалану",
+    "reportScreenshot": "Скриншот",
+    "reportImageInvalid": "Бұл суретті көрсету мүмкін болмады.",
+    "reportImageZoomIn": "Үлкейту",
+    "reportImageZoomOut": "Кішірейту",
+    "sessionSkippedImages": "Қалдырылған суреттер: {count}",
+    "sessionReportUnreadable": "Бұл файлдағы қате туралы есепті оқу мүмкін болмады."
 }

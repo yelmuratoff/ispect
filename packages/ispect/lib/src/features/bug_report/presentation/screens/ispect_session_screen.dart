@@ -130,6 +130,8 @@ class _ISpectSessionScreenState extends State<ISpectSessionScreen> {
       if (file.skippedEntries > 0)
         l10n.sessionSkippedEntries(file.skippedEntries),
       if (file.isTruncated) l10n.sessionTruncated,
+      if (file.skippedImages > 0) l10n.sessionSkippedImages(file.skippedImages),
+      if (file.isReportUnreadable) l10n.sessionReportUnreadable,
     ];
     final note = notes.isEmpty ? null : _SessionNote(lines: notes);
 

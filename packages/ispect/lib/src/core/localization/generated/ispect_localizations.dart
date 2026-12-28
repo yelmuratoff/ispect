@@ -3622,6 +3622,78 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'The file is incomplete: a size limit cut part of it.'**
   String get sessionTruncated;
+
+  /// No description provided for @bugReportAddScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Add screenshot'**
+  String get bugReportAddScreenshot;
+
+  /// No description provided for @bugReportScreenshotCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Text and pictures are covered. Check the screenshot before you send it.'**
+  String get bugReportScreenshotCovered;
+
+  /// No description provided for @bugReportCapturing.
+  ///
+  /// In en, this message translates to:
+  /// **'Capturing the screen'**
+  String get bugReportCapturing;
+
+  /// No description provided for @bugReportScreenshotUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen could not be captured.'**
+  String get bugReportScreenshotUnavailable;
+
+  /// No description provided for @bugReportRemoveScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get bugReportRemoveScreenshot;
+
+  /// No description provided for @bugReportUseCurrentScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Use current screen'**
+  String get bugReportUseCurrentScreen;
+
+  /// No description provided for @reportScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot'**
+  String get reportScreenshot;
+
+  /// No description provided for @reportImageInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture could not be shown.'**
+  String get reportImageInvalid;
+
+  /// No description provided for @reportImageZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get reportImageZoomIn;
+
+  /// No description provided for @reportImageZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get reportImageZoomOut;
+
+  /// No description provided for @sessionSkippedImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures left out: {count}'**
+  String sessionSkippedImages(int count);
+
+  /// No description provided for @sessionReportUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The bug report in this file could not be read.'**
+  String get sessionReportUnreadable;
 }
 
 class _ISpectGeneratedLocalizationDelegate
