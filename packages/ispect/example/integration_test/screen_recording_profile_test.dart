@@ -58,6 +58,7 @@ void main() {
               'screen-recording-${isRecording ? 'on' : 'off'}-round-$round';
           await _resetScroll(tester);
           recordTimes.clear();
+          binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
           if (isRecording) recorder.start();
 
           final timings = <FrameTiming>[];
