@@ -62,8 +62,9 @@ dart <skill-dir>/scripts/ispect_session.dart session.json getSummary
 It reads a JSON export from the log viewer, a JSON Lines export, and the
 `.jsonl` and `.jsonl.gz` files of the file log history. Methods, arguments and
 replies match the live ones below, except that `getSummary` has no
-`protocolVersion` or `capacity`, and `query` searches the redacted text. A HAR
-file holds only HTTP requests; open it with any HAR reader.
+`protocolVersion` or `capacity`, and `query` searches the redacted text. The
+`steps` command answers like `ext.ispect.getSteps`. A HAR file holds only HTTP
+requests; open it with any HAR reader.
 
 ## Methods
 
@@ -87,6 +88,10 @@ file holds only HTTP requests; open it with any HAR reader.
 - `ext.ispect.getTrace` with `id` set to a `correlationId` or `transactionId`
   value from an entry, not the entry `id`: up to 200 entries for one HTTP call,
   WebSocket connection, or database transaction, oldest first.
+- `ext.ispect.getSteps`: what happened, in words: screens, taps, lifecycle
+  changes, failed requests and errors, the newest listed oldest first. `limit`
+  as in `getLogs`; `hasMore` reports older steps. Pass a step's `logId` to
+  `getLog` for the entry behind it. Needs `protocolVersion` 3.
 - HTTP status and bodies are only in the full record, under
   `additional-data.meta`: `status-code`, `response-data`, `error-data.response`
   and the `request` inside them. An `http-request` entry has `success: true`

@@ -6,7 +6,7 @@ typedef Json = Map<String, Object?>;
 const _prefix = 'ext.ispect.';
 const _usage =
     'Usage: ispect_session.dart <file> <method> [name=value ...]\n'
-    'Methods: getSummary, getLogs, getLog, getTrace\n'
+    'Methods: getSummary, getLogs, getLog, getTrace, steps\n'
     'Files: a JSON or JSON Lines log export, a .jsonl or .jsonl.gz history '
     'segment';
 const _levels = ['critical', 'error', 'warning', 'info', 'debug', 'verbose'];
@@ -25,6 +25,18 @@ const _defaultLimit = 50;
 const _maxLimit = 200;
 const _maxText = 512;
 const _maxField = 256;
+const _maxStepError = 200;
+final _lineBreaks = RegExp(r'[\r\n\v\f\u0085\u2028\u2029]+');
+final _queryStart = RegExp('[?#]');
+final _authority = RegExp('^(?:[A-Za-z][A-Za-z0-9+.-]*:)?//[^/]*');
+final _typeName = RegExp(
+  r"^(?:Instance of '([A-Za-z]\w*)(?:<.*>)?'"
+  r'|((?:[A-Za-z]\w*)?(?:Exception|Error))(?=$|[:\[\(<])'
+  r'|([A-Za-z]\w*(?:Exception|Error))(?= ))',
+);
+final _routeTypeSuffix = RegExp(r' \((?:Page|Popup|Modal|Other|Null)\)$');
+
+typedef _Step = ({String kind, String text, bool isFailure});
 
 void main(List<String> args) {
   if (args.length < 2) return _fail(_usage, code: 64);
@@ -83,6 +95,7 @@ Json answerSession(
   'getLogs' => _page(logs, parameters),
   'getLog' => _full(logs[_indexOf(logs, _required(parameters, 'id'))]),
   'getTrace' => _trace(logs, _required(parameters, 'id')),
+  'steps' || 'getSteps' => _steps(logs, parameters),
   _ => throw FormatException('Unknown method $method.\n$_usage'),
 };
 
@@ -123,10 +136,7 @@ Json _page(List<Json> logs, Map<String, String> parameters) {
   if (minLevel != null && !_levels.contains(minLevel)) {
     throw FormatException('minLevel must be one of ${_levels.join(', ')}.');
   }
-  final limit = int.tryParse(parameters['limit'] ?? '$_defaultLimit');
-  if (limit == null || limit < 1 || limit > _maxLimit) {
-    throw const FormatException('limit must be from 1 to $_maxLimit.');
-  }
+  final limit = _limit(parameters);
   final detail = parameters['detail'] ?? 'compact';
   if (detail != 'compact' && detail != 'full') {
     throw const FormatException('detail must be compact or full.');
@@ -179,6 +189,164 @@ Json _trace(List<Json> logs, String id) {
     'hasMore': found.length > _maxLimit,
   };
 }
+
+int _limit(Map<String, String> parameters) {
+  final raw = _optional(parameters, 'limit');
+  final limit = raw == null ? _defaultLimit : int.tryParse(raw);
+  if (limit == null || limit < 1 || limit > _maxLimit) {
+    throw const FormatException('limit must be from 1 to $_maxLimit.');
+  }
+  return limit;
+}
+
+Json _steps(List<Json> logs, Map<String, String> parameters) {
+  final limit = _limit(parameters);
+  final found = <({DateTime time, int order, Json json})>[];
+  for (final (order, log) in logs.indexed) {
+    final step = _stepOf(log);
+    final time = DateTime.tryParse('${log['time']}');
+    if (step == null || time == null) continue;
+    final fields = <String, Object?>{
+      'logId': log['id'],
+      'time': time.toIso8601String(),
+      'kind': step.kind,
+      'text': step.text.replaceAll(_lineBreaks, ' '),
+      'isFailure': step.isFailure,
+    };
+    found.add((time: time, order: order, json: fields));
+  }
+  found.sort((a, b) {
+    final byTime = a.time.compareTo(b.time);
+    return byTime != 0 ? byTime : a.order.compareTo(b.order);
+  });
+  final hasMore = found.length > limit;
+  return {
+    'steps': [
+      for (final step in found.skip(hasMore ? found.length - limit : 0))
+        step.json,
+    ],
+    'hasMore': hasMore,
+  };
+}
+
+_Step? _stepOf(Json log) {
+  final key = log['key'];
+  final message = '${log['message'] ?? ''}';
+  if (key == 'route') return _navigationStep(message);
+  if (key == 'user-action') {
+    return (kind: 'action', text: message, isFailure: false);
+  }
+  if (key == 'app-lifecycle') {
+    return (kind: 'lifecycle', text: message, isFailure: false);
+  }
+  final data = _data(log);
+  if (key == 'http-response' ||
+      key == 'http-error' ||
+      data['category'] == 'network') {
+    final meta = _map(data['meta']);
+    final status = _status(meta, data);
+    if (!_isError(log) && (status == null || status < 400)) return null;
+    final url = _url(data);
+    if (url != null) {
+      return (
+        kind: 'request',
+        text: _requestText(data, url, status, _map(meta?['network-rule'])),
+        isFailure: true,
+      );
+    }
+  }
+  if (!_isError(log)) return null;
+  return (kind: 'error', text: _errorText(log, message), isFailure: true);
+}
+
+_Step? _navigationStep(String message) {
+  final line = message.split('\n').first;
+  final opened = line.startsWith('Push | ') || line.startsWith('Replace | ');
+  if (!opened && !line.startsWith('Pop | ')) return null;
+  final arrow = line.lastIndexOf(' → ');
+  if (arrow < 0) return null;
+  final name = line.substring(arrow + 3).replaceFirst(_routeTypeSuffix, '');
+  if (name == 'Unknown') return null;
+  final verb = opened ? 'Opened' : 'Returned to';
+  return (kind: 'navigation', text: '$verb $name', isFailure: false);
+}
+
+int? _status(Json? meta, Json data) {
+  final code = meta?['status-code'];
+  if (code is int) return code;
+  final flat = data['statusCode'];
+  return flat is int ? flat : null;
+}
+
+String? _url(Json data) {
+  final target = data['target'];
+  if (target is String) return target;
+  final nested = _requestData(_map(data['meta']) ?? data)?['url'];
+  if (nested is String) return nested;
+  final url = data['url'];
+  return url is String ? url : null;
+}
+
+Json? _requestData(Json payload) {
+  final error = _map(payload['error-data']);
+  return _map(payload['request-data']) ??
+      _map(_map(payload['response-data'])?['request']) ??
+      _map(error?['request']) ??
+      _map(_map(error?['response'])?['request']);
+}
+
+String _requestText(Json data, String url, int? status, Json? rule) {
+  final operation = data['operation'];
+  final method = operation is String ? operation : data['method'];
+  final path = url.split(_queryStart).first.replaceFirst(_authority, '').trim();
+  final ruleName = rule?['name'] ?? rule?['id'];
+  return [
+    if (method is String) method else 'Request',
+    if (path.isEmpty) '/' else path,
+    'failed',
+    if (status != null) '($status)',
+    if (ruleName != null) '(caused by ISpect rule "$ruleName")',
+  ].join(' ');
+}
+
+String _errorText(Json log, String message) {
+  final data = _data(log);
+  final diagnostic = _string(log['exception']) ?? _string(log['error']);
+  final operation = _string(data['operation']);
+  final traced = operation == null ? null : _string(data['error']);
+  final type = _typeOf(diagnostic) ?? _typeOf(traced);
+  if (type != null) return type;
+
+  final trimmed = message.trim();
+  var source = trimmed.isNotEmpty ? trimmed : diagnostic?.trim() ?? '';
+  if (operation != null &&
+      _isBareFailure(source.split(_lineBreaks).first, operation)) {
+    final target = _string(data['target']);
+    source = [operation, if (target != null) target, 'failed'].join(' ');
+  }
+  final line = source.split(_lineBreaks).first;
+  if (line.isEmpty) return _string(log['key']) ?? 'error';
+  return String.fromCharCodes(line.runes.take(_maxStepError));
+}
+
+bool _isBareFailure(String line, String operation) =>
+    line == 'FAILED' ||
+    line == '$operation FAILED' ||
+    line.endsWith(') FAILED') &&
+        (line.startsWith('(') || line.startsWith('$operation ('));
+
+String? _typeOf(String? diagnostic) {
+  if (diagnostic == null) return null;
+  final match = _typeName.firstMatch(diagnostic);
+  final name = match?.group(1) ?? match?.group(2) ?? match?.group(3);
+  final isFamilyOnly =
+      (name == 'Exception' || name == 'Error') && name == diagnostic;
+  return isFamilyOnly ? null : name;
+}
+
+String? _string(Object? value) => value is String ? value : null;
+
+Json? _map(Object? value) => value is Json ? value : null;
 
 Json _full(Json log) => {
   'id': log['id'],

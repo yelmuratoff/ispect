@@ -30,6 +30,9 @@ import 'package:ispectify/src/service_extensions/service_extension_handler.dart'
 /// - [getTrace]: the oldest [maxLimit] entries whose correlation or
 ///   transaction ID equals `id`, such as the request, response, and error of
 ///   one HTTP call; `hasMore` reports the rest.
+/// - [getSteps]: the newest [SessionSteps] of the history, oldest first, in
+///   the [SessionStep.toJson] shape; `limit` works as in [getLogs] and
+///   `hasMore` reports older steps.
 ///
 /// Invalid parameters answer with an `invalidParams` error whose message
 /// says how to correct the call.
@@ -37,13 +40,15 @@ import 'package:ispectify/src/service_extensions/service_extension_handler.dart'
 /// Registration is a no-op unless `ISPECT_ENABLED` is set at compile time.
 abstract final class ISpectServiceExtensions {
   /// The version [getSummary] reports. Version 2 added `detail=full` to
-  /// [getLogs]; a client that needs it checks for at least 2.
-  static const protocolVersion = 2;
+  /// [getLogs]; a client that needs it checks for at least 2. Version 3 added
+  /// [getSteps].
+  static const protocolVersion = 3;
 
   static const getSummary = 'ext.ispect.getSummary';
   static const getLogs = 'ext.ispect.getLogs';
   static const getLog = 'ext.ispect.getLog';
   static const getTrace = 'ext.ispect.getTrace';
+  static const getSteps = 'ext.ispect.getSteps';
 
   static const defaultLimit = 50;
   static const maxLimit = 200;

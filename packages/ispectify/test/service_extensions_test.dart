@@ -540,6 +540,85 @@ void main() {
     });
   });
 
+  group('getSteps', () {
+    List<Object?> textsOf(Map<String, Object?> body) => [
+          for (final step in body['steps']! as List<Object?>)
+            (step! as Map<String, Object?>)['text'],
+        ];
+
+    test('returns the steps of the history, oldest first', () {
+      logger
+        ..route('Push | /home → /cart (Page)')
+        ..info('not a step')
+        ..userAction(widget: 'FilledButton', elementId: 'pay');
+
+      final body = _call(logger, ISpectServiceExtensions.getSteps);
+
+      expect(body['steps'], [
+        for (final step in SessionSteps.of(logger.history)) step.toJson(),
+      ]);
+      expect(textsOf(body), ['Opened /cart', 'Tapped FilledButton [pay]']);
+      expect(body['hasMore'], isFalse);
+    });
+
+    test('keeps the newest steps within the limit', () {
+      for (var i = 0; i < 3; i++) {
+        logger.userAction(widget: 'InkWell', elementId: 'tile_$i');
+      }
+
+      final body = _call(logger, ISpectServiceExtensions.getSteps, {
+        'limit': '2',
+      });
+
+      expect(textsOf(body), [
+        'Tapped InkWell [tile_1]',
+        'Tapped InkWell [tile_2]',
+      ]);
+      expect(body['hasMore'], isTrue);
+    });
+
+    test('caps a page at the default limit', () {
+      for (var i = 0; i <= ISpectServiceExtensions.defaultLimit; i++) {
+        logger.userAction(widget: 'InkWell');
+      }
+
+      final body = _call(logger, ISpectServiceExtensions.getSteps);
+
+      expect(body['steps'], hasLength(ISpectServiceExtensions.defaultLimit));
+      expect(body['hasMore'], isTrue);
+    });
+
+    test('rejects an invalid limit', () {
+      for (final limit in [
+        '0',
+        'many',
+        '${ISpectServiceExtensions.maxLimit + 1}',
+      ]) {
+        final response = _callError(logger, ISpectServiceExtensions.getSteps, {
+          'limit': limit,
+        });
+
+        expect(response.errorCode, ServiceExtensionResponse.invalidParams);
+        expect(response.errorDetail, contains('limit must be'));
+      }
+    });
+
+    test('redacts a secret in an error message', () {
+      final raw = _loggerWithRawHistory([
+        ISpectLogData(
+          'sign in failed with password=$_secret',
+          logLevel: LogLevel.error,
+        ),
+      ]);
+      addTearDown(raw.dispose);
+
+      final body = _call(raw, ISpectServiceExtensions.getSteps);
+
+      expect(textsOf(body).single, startsWith('sign in failed'));
+      expect(jsonEncode(body), isNot(contains(_secret)));
+    });
+  });
+
   test('answers an error when the logger is unavailable', () async {
     expect(
       _callError(null, ISpectServiceExtensions.getSummary).errorCode,
@@ -569,6 +648,7 @@ void main() {
       ISpectServiceExtensions.getLogs,
       ISpectServiceExtensions.getLog,
       ISpectServiceExtensions.getTrace,
+      ISpectServiceExtensions.getSteps,
     ]) {
       expect(
         () => registerExtension(

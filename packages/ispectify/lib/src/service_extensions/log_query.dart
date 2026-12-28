@@ -229,6 +229,18 @@ final class LogQuery {
     };
   }
 
+  Map<String, Object?> steps({required int limit}) {
+    final steps = SessionSteps.of(_logger.history);
+    final hasMore = steps.length > limit;
+    return {
+      'steps': [
+        for (final step in steps.skip(hasMore ? steps.length - limit : 0))
+          step.toJson(),
+      ],
+      'hasMore': hasMore,
+    };
+  }
+
   Map<String, Object?> _compact(ISpectLogData log) {
     final record = _redactedRecord(log);
     final data = record['additional-data'];

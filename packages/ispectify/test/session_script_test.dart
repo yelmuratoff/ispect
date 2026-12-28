@@ -103,6 +103,138 @@ void main() {
     });
   });
 
+  group('derives the same steps as the running app', () {
+    late ISpectLogger recorded;
+    late List<Json> saved;
+
+    ISpectLogData network(
+      String key, {
+      required Map<String, Object?> meta,
+      String? target,
+      bool success = false,
+    }) =>
+        ISpectLogData(
+          'network',
+          key: key,
+          additionalData: <String, dynamic>{
+            TraceKeys.category: TraceCategoryIds.network,
+            TraceKeys.operation: 'POST',
+            if (target != null) TraceKeys.target: target,
+            TraceKeys.success: success,
+            TraceKeys.meta: meta,
+          },
+        );
+
+    setUp(() {
+      recorded = ISpectLogger(
+        options: ISpectLoggerOptions(useConsoleLogs: false),
+      )
+        ..route('Push | /home → /cart (Page)')
+        ..route('Pop | /cart → /home (Modal)')
+        ..route('Push | /home → Unknown (Page)')
+        ..userAction(widget: 'FilledButton', elementId: 'pay')
+        ..appLifecycle(AppLifecycleChange.memoryPressure)
+        ..logData(
+          network(
+            'http-error',
+            target: 'https://api.example.com/orders?user=7#top',
+            meta: <String, dynamic>{
+              NetworkJsonKeys.statusCode: 500,
+              NetworkJsonKeys.networkRule: <String, dynamic>{
+                'id': 'rule-1',
+                'name': 'Offline',
+              },
+            },
+          ),
+        )
+        ..logData(
+          network(
+            'http-response',
+            meta: <String, dynamic>{
+              NetworkJsonKeys.statusCode: 404,
+              NetworkJsonKeys.requestData: <String, dynamic>{
+                NetworkJsonKeys.url: 'https://api.example.com/carts',
+              },
+            },
+          ),
+        )
+        ..logData(
+          network(
+            'http-response',
+            target: 'https://api.example.com/ok',
+            success: true,
+            meta: <String, dynamic>{NetworkJsonKeys.statusCode: 200},
+          ),
+        )
+        ..blocError(source: 'bloc', target: 'CartBloc', error: 'out of stock')
+        ..handle(exception: const FormatException('bad'))
+        ..logData(
+          ISpectLogData(
+            'sign in failed with password=hunter2\nsecond line',
+            logLevel: LogLevel.error,
+          ),
+        )
+        ..logData(
+          ISpectLogData(
+            'Tapped InkWell',
+            key: ISpectLogType.userAction.key,
+            time: DateTime(2000),
+          ),
+        );
+      saved = readSession(LogExporter.toJsonLines(recorded.history));
+    });
+
+    tearDown(() => recorded.dispose());
+
+    Json liveSteps(Map<String, String> parameters) => jsonDecode(
+          ServiceExtensionHandler.handle(
+            ISpectServiceExtensions.getSteps,
+            parameters,
+            logger: recorded,
+          ).result!,
+        ) as Json;
+
+    test('for every kind of step', () {
+      final reply = answerSession(saved, 'steps', const {});
+      final texts = [
+        for (final step in reply['steps']! as List<Object?>)
+          (step! as Json)['text']! as String,
+      ];
+
+      expect(reply, liveSteps(const {}));
+      expect(texts, hasLength(10));
+      expect(
+        texts,
+        containsAll([
+          'Tapped InkWell',
+          'Opened /cart',
+          'Returned to /home',
+          'Tapped FilledButton [pay]',
+          'Memory pressure',
+          'POST /orders failed (500) (caused by ISpect rule "Offline")',
+          'POST /carts failed (404)',
+          'error CartBloc failed',
+          'FormatException',
+        ]),
+      );
+      expect(texts.first, 'Tapped InkWell');
+      expect(texts.join(), isNot(contains('hunter2')));
+    });
+
+    test('within a limit', () {
+      const parameters = {'limit': '3'};
+
+      expect(
+        answerSession(saved, 'getSteps', parameters),
+        liveSteps(parameters),
+      );
+      expect(
+        () => answerSession(saved, 'steps', const {'limit': '0'}),
+        throwsFormatException,
+      );
+    });
+  });
+
   test('keeps the ISpect rule marker in saved and text exports', () {
     const rule = {'id': 'rule-1', 'name': 'Offline', 'action': 'fail'};
     final logs = [

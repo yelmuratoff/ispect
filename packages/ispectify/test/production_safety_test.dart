@@ -157,6 +157,21 @@ void main() {
 
       expect(response.result, isNull);
       expect(response.errorDetail, contains('ISPECT_ENABLED'));
+
+      expect(
+        () => registerExtension(
+          ISpectServiceExtensions.getSteps,
+          (_, __) async => ServiceExtensionResponse.result('{}'),
+        ),
+        returnsNormally,
+      );
+      final steps = ServiceExtensionHandler.handle(
+        ISpectServiceExtensions.getSteps,
+        const {},
+        logger: logger,
+      );
+      expect(steps.result, isNull);
+      expect(steps.errorDetail, contains('ISPECT_ENABLED'));
     },
     skip: kISpectEnabled
         ? 'This regression exercises a build without ISPECT_ENABLED.'
