@@ -31,7 +31,7 @@ void main() {
   final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com'));
 
   ISpect.run(
-    () => runApp(const MyApp()),
+    () => runApp(MyApp(dio: dio)),
     logger: logger,
     onInit: () {
       dio.interceptors.add(

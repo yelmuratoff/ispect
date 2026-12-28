@@ -22,7 +22,7 @@ packages/
   ispect_devtools/    # Flutter DevTools tab, built from ispect_devtools_extension/.
 ```
 
-Only `ispect` and `ispect_layout` depend on Flutter. Every `ispectify*` package is pure Dart.
+`ispect`, `ispect_layout` and `ispect_devtools` need Flutter. Every `ispectify*` package is pure Dart.
 
 Dependencies: every `ispectify_*` package depends on `ispectify`. `ispect` depends on `ispectify`, `ispect_layout`, and `draggable_panel`, not on the `ispectify_*` adapters; apps add those alongside it. `ispect_layout` has no internal dependencies.
 

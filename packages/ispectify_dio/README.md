@@ -54,7 +54,7 @@ void main() {
   final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com'));
 
   ISpect.run(
-    () => runApp(const MyApp()),
+    () => runApp(MyApp(dio: dio)),
     logger: logger,
     onInit: () {
       dio.interceptors.add(
@@ -140,9 +140,11 @@ resource limits, and individual payload fields.
 
 Redaction is on by default. It masks auth headers, tokens, passwords, API keys, cookies, common personal data and financial data before an entry reaches logs or observers.
 
-Add the keys that only your app knows about. One call covers every ISpect integration:
+Add the keys that only your app knows about. One call covers every ISpect integration in the current isolate, except an integration that you gave its own `RedactionService`. Add the keys to that service too.
 
 ```dart
+import 'package:ispectify/ispectify.dart';
+
 ISpectRedaction.configure(
   service: RedactionService(
     additionalSensitiveKeys: {'tenant_id', 'internal_token'},

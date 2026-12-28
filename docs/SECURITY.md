@@ -27,14 +27,17 @@ flutter build apk
 ```
 
 The flag is the only gate that removes the code. A build that has the flag
-can still hide the panel at runtime:
+can still hide the panel at runtime. Compare with the environments you allow,
+so that a build with no `ENVIRONMENT` keeps the panel hidden:
 
 ```dart
 const environment = String.fromEnvironment('ENVIRONMENT');
 
-ISpectBuilder.wrap(
-  isISpectEnabled: environment != 'production',
-  child: child!,
+MaterialApp(
+  builder: (_, child) => ISpectBuilder.wrap(
+    isISpectEnabled: environment == 'staging',
+    child: child!,
+  ),
 );
 ```
 

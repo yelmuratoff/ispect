@@ -36,7 +36,7 @@ void main() {
   );
 
   ISpect.run(
-    () => runApp(const MyApp()),
+    () => runApp(MyApp(client: client)),
     logger: logger,
   );
 }

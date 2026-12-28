@@ -298,7 +298,9 @@ Future<void> syncOrders(SendPort? port) async {
 ```
 
 Each entry crosses as one redacted JSON Lines record, so secrets are masked
-before they leave the background isolate. A build without `ISPECT_ENABLED`
+before they leave the background isolate. Redaction settings belong to one
+isolate: if you added your own keys with `ISpectRedaction.configure`, call it
+in the background isolate as well, before the first log. A build without `ISPECT_ENABLED`
 opens no port: `open` returns `null`, which is why the port is nullable above,
 and the forwarder sends nothing.
 
