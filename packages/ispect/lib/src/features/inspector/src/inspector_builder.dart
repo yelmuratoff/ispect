@@ -14,6 +14,7 @@ import 'package:ispect/src/core/res/ispect_default_palette.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:ispect/src/features/bug_report/presentation/screens/bug_report_screen.dart';
 import 'package:ispect/src/features/http_composer/presentation/screens/http_composer_screen.dart';
+import 'package:ispect/src/features/inspector/src/layout_aware_traversal_policy.dart';
 import 'package:ispect/src/features/log_viewer/controllers/log_page_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
 import 'package:ispect/src/features/network_rules/controllers/network_rules_controller.dart';
@@ -128,6 +129,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
   /// non-interactive so the app below stays usable while no ISpect route is open.
   late final ValueNotifier<bool> _hasOverlayRoute;
   late final _OverlayRouteObserver _overlayRouteObserver;
+  final _traversalPolicy = LayoutAwareTraversalPolicy();
   late final ISpectModalTracker _modalTracker;
   late final ValueNotifier<bool> _isPanelVisible;
   late final AppLifecycleRecorder _lifecycleRecorder;
@@ -363,7 +365,13 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
           child: currentChild,
         );
 
-        return ISpectScopeController(model: model, child: currentChild);
+        return ISpectScopeController(
+          model: model,
+          child: FocusTraversalGroup(
+            policy: _traversalPolicy,
+            child: currentChild,
+          ),
+        );
       },
     );
   }

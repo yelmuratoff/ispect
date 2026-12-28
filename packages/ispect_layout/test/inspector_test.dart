@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect_layout/ispect_layout.dart';
@@ -229,6 +231,35 @@ Widget _buildMaterialShapeBody() {
 
 void main() {
   group('Inspector', () {
+    testWidgets('leaves focus to the app when the view regains it', (
+      tester,
+    ) async {
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (_, child) => Inspector(child: child!),
+          home: Scaffold(body: TextField(focusNode: node, autofocus: true)),
+        ),
+      );
+      await tester.pump();
+
+      for (final (state, direction) in [
+        (ViewFocusState.unfocused, ViewFocusDirection.undefined),
+        (ViewFocusState.focused, ViewFocusDirection.forward),
+      ]) {
+        tester.binding.handleViewFocusChanged(
+          ViewFocusEvent(
+            viewId: tester.view.viewId,
+            state: state,
+            direction: direction,
+          ),
+        );
+        await tester.pump();
+        expect(node.hasPrimaryFocus, state == ViewFocusState.focused);
+      }
+    });
+
     testWidgets('panel shows up properly', (tester) async {
       await tester.pumpWidget(_buildBody());
 
