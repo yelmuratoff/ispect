@@ -45,6 +45,7 @@ final class ISpectHttpRulesClient extends http.BaseClient {
       try {
         original = _snapshot(request);
       } on Object {
+        ruleHits[request] = null;
         return _inner.send(request);
       }
       switch (await _pause(hit, request, original)) {
@@ -182,6 +183,7 @@ final class ISpectHttpRulesClient extends http.BaseClient {
     try {
       sent = _edit(request, original, edited);
     } on Object {
+      ruleHits[request] = null;
       return _inner.send(request);
     }
     if (identical(sent, request)) return _inner.send(request);

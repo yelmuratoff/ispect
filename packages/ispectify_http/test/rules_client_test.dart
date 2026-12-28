@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:http_interceptor/http_interceptor.dart' show InterceptedClient;
@@ -37,6 +38,31 @@ final class _Client extends http.BaseClient {
 
   @override
   void close() => closed = true;
+}
+
+final class _BrokenRequest extends http.Request {
+  _BrokenRequest(super.method, super.url);
+
+  bool broken = false;
+
+  @override
+  Uint8List get bodyBytes {
+    if (!broken) return super.bodyBytes;
+    broken = false;
+    throw StateError('body');
+  }
+}
+
+final class _Breaking extends http.BaseClient {
+  _Breaking(this.inner);
+
+  final http.Client inner;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    if (request is _BrokenRequest) request.broken = true;
+    return inner.send(request);
+  }
 }
 
 NetworkRule _rule(NetworkRuleAction action, {int? maxCalls}) => NetworkRule(
@@ -353,6 +379,60 @@ void main() {
     expect(
       _metaOf(logger.history.last)[NetworkJsonKeys.requestId],
       isNotNull,
+    );
+  });
+
+  test('a failed snapshot sends the request without a marker', () async {
+    rules.put(_rule(const NetworkPauseAction()));
+    client = InterceptedClient.build(
+      interceptors: [ISpectHttpInterceptor(logger: logger)],
+      client: _Breaking(ISpectHttpRulesClient(inner, rules: rules)),
+    );
+    final request = _BrokenRequest('POST', _url)..body = 'old';
+
+    final response =
+        await client.send(request).timeout(const Duration(seconds: 2));
+    await response.stream.drain<void>();
+
+    expect(inner.calls, 1);
+    expect(utf8.decode(inner.lastBody!), 'old');
+    expect(logger.history.last.key, ISpectLogType.httpResponse.key);
+    expect(
+      _metaOf(logger.history.last),
+      isNot(contains(NetworkJsonKeys.networkRule)),
+    );
+  });
+
+  test('a failed edit sends the original request without a marker', () async {
+    rules.put(_rule(const NetworkPauseAction()));
+    final request = http.Request('POST', _url)
+      ..encoding = latin1
+      ..headers['x-test'] = 'old'
+      ..body = 'old';
+    final response = client.send(request);
+    final paused = await nextPaused();
+    final original = paused.request;
+
+    paused.complete(
+      ContinuePausedRequest(
+        original.copyWith(
+          method: 'PUT',
+          headers: {...original.headers, 'x-test': 'new'},
+          body: const TextReplayBody('новый'),
+        ),
+      ),
+    );
+    await (await response.timeout(const Duration(seconds: 2)))
+        .stream
+        .drain<void>();
+
+    expect(inner.last!.method, 'POST');
+    expect(inner.last!.headers['x-test'], 'old');
+    expect(utf8.decode(inner.lastBody!), 'old');
+    expect(logger.history.last.key, ISpectLogType.httpResponse.key);
+    expect(
+      _metaOf(logger.history.last),
+      isNot(contains(NetworkJsonKeys.networkRule)),
     );
   });
 

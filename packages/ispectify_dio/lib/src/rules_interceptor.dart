@@ -50,6 +50,7 @@ final class ISpectDioRulesInterceptor extends Interceptor {
         }),
       );
     } on Object {
+      options.extra.remove(DioRequestData.ruleExtraKey);
       handler.next(options);
       return;
     }
@@ -60,7 +61,7 @@ final class ISpectDioRulesInterceptor extends Interceptor {
     }
     switch (decision) {
       case ContinuePausedRequest(:final edited):
-        if (edited != null) _edit(options, original, edited);
+        if (edited != null) _editOrRestore(options, original, edited);
         handler.next(options);
       case RespondToPausedRequest(:final response):
         _runDecided(hit, response, options, handler);
@@ -120,6 +121,35 @@ final class ISpectDioRulesInterceptor extends Interceptor {
     }
   }
 
+  void _editOrRestore(
+    RequestOptions options,
+    NetworkReplayRequest original,
+    NetworkReplayRequest edited,
+  ) {
+    final method = options.method;
+    final path = options.path;
+    final queryParameters = options.queryParameters;
+    final headers = Map<String, dynamic>.of(options.headers);
+    final Object? data = options.data;
+    try {
+      _edit(options, original, edited);
+      final requestId = options.extra[NetworkJsonKeys.ispectRequestId];
+      if (requestId is String) {
+        InFlightRequests.begin(requestId, options.method, options.uri);
+      }
+    } on Object {
+      options
+        ..method = method
+        ..path = path
+        ..queryParameters = queryParameters
+        ..data = data;
+      options.headers
+        ..clear()
+        ..addAll(headers);
+      options.extra.remove(DioRequestData.ruleExtraKey);
+    }
+  }
+
   void _edit(
     RequestOptions options,
     NetworkReplayRequest original,
@@ -137,10 +167,6 @@ final class ISpectDioRulesInterceptor extends Interceptor {
     }
     for (final MapEntry(:key, :value) in edited.headers.entries) {
       if (original.headers[key] != value) options.headers[key] = value;
-    }
-    final requestId = options.extra[NetworkJsonKeys.ispectRequestId];
-    if (requestId is String) {
-      InFlightRequests.begin(requestId, options.method, options.uri);
     }
     final body = original.body;
     final editable =

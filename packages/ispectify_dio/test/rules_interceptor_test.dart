@@ -38,6 +38,33 @@ final class _Adapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+final class _ThrowsOnce {
+  bool _thrown = false;
+
+  @override
+  String toString() {
+    if (_thrown) return 'value';
+    _thrown = true;
+    throw StateError('header');
+  }
+}
+
+final class _RejectingOptions extends RequestOptions {
+  _RejectingOptions({
+    super.path,
+    super.method,
+    super.data,
+    super.headers,
+    super.queryParameters,
+  });
+
+  @override
+  set data(Object? value) {
+    if (value is Map && value['name'] == 'new') throw StateError('data');
+    super.data = value;
+  }
+}
+
 NetworkRule _rule(NetworkRuleAction action, {int? maxCalls}) => NetworkRule(
       id: 'rule',
       name: 'Test rule',
@@ -312,6 +339,67 @@ void main() {
       (_metaOf(logger.history.last)[NetworkJsonKeys.networkRule]
           as Map)['action'],
       'pause',
+    );
+  });
+
+  test('a failed snapshot sends the request without a marker', () async {
+    rules.put(_rule(const NetworkPauseAction()));
+    final header = _ThrowsOnce();
+    dio.interceptors.insert(
+      dio.interceptors.length - 1,
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          options.headers['x-broken'] = header;
+          handler.next(options);
+        },
+      ),
+    );
+
+    await dio.get<dynamic>(_url).timeout(const Duration(seconds: 2));
+
+    expect(adapter.calls, 1);
+    expect(adapter.last!.headers['x-broken'], same(header));
+    expect(logger.history.last.key, ISpectLogType.httpResponse.key);
+    expect(
+      _metaOf(logger.history.last),
+      isNot(contains(NetworkJsonKeys.networkRule)),
+    );
+  });
+
+  test('a failed edit sends the original request without a marker', () async {
+    rules.put(_rule(const NetworkPauseAction()));
+    final response = dio.fetch<dynamic>(
+      _RejectingOptions(
+        path: _url,
+        method: 'POST',
+        data: {'name': 'old'},
+        headers: {'x-test': 'old'},
+        queryParameters: {'page': '1'},
+      ),
+    );
+    final paused = await nextPaused();
+    final original = paused.request;
+
+    paused.complete(
+      ContinuePausedRequest(
+        original.copyWith(
+          method: 'PUT',
+          uri: Uri.parse('$_url/edited'),
+          headers: {...original.headers, 'x-test': 'new'},
+          body: const JsonReplayBody({'name': 'new'}),
+        ),
+      ),
+    );
+    await response.timeout(const Duration(seconds: 2));
+
+    expect(adapter.last!.method, 'POST');
+    expect(adapter.last!.uri, Uri.parse('$_url?page=1'));
+    expect(adapter.last!.headers['x-test'], 'old');
+    expect(adapter.last!.data, {'name': 'old'});
+    expect(logger.history.last.key, ISpectLogType.httpResponse.key);
+    expect(
+      _metaOf(logger.history.last),
+      isNot(contains(NetworkJsonKeys.networkRule)),
     );
   });
 
