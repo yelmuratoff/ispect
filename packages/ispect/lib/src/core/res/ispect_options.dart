@@ -261,9 +261,10 @@ final class ISpectOptions {
   /// the "attach file" control, so no file-picker dependency is required.
   final ISpectComposerFilePicker? onPickComposerFile;
 
-  /// Records the host app's taps and long presses as log entries.
+  /// Records the host app's taps, long presses, moves to the background and
+  /// back, and memory pressure as log entries.
   ///
-  /// An entry names the widget type, the route and a string `ValueKey` or
+  /// A tap entry names the widget type, the route and a string `ValueKey` or
   /// `Semantics.identifier` that looks written by a developer. Labels, entered
   /// text and coordinates are never recorded. Off by default.
   final bool recordUserActions;

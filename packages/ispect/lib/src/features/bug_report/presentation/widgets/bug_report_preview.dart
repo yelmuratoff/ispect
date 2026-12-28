@@ -118,7 +118,7 @@ class BugReportPreview extends StatelessWidget {
     final style = TextStyle(color: context.appTheme.textColor);
     return switch (controller.metadataState) {
       BugReportMetadataState.loading => [
-        LinearProgressIndicator(semanticsLabel: l10n.bugReportSending),
+        LinearProgressIndicator(semanticsLabel: l10n.loading),
       ],
       BugReportMetadataState.failed => [
         Text(l10n.bugReportMetadataFailed, style: style),

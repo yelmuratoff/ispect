@@ -75,6 +75,7 @@ void main() {
     Size size = const Size(400, 900),
     double textScale = 1,
     ISpectMetadataProvider? metadataProvider,
+    bool settles = true,
   }) async {
     tester.view
       ..physicalSize = size
@@ -111,7 +112,12 @@ void main() {
       ),
     );
     await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
+    if (settles) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
   }
 
   Future<void> reveal(WidgetTester tester, Finder finder) async {
@@ -162,6 +168,23 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(StepTile), findsOneWidget);
+    });
+
+    testWidgets('announces that the app details are loading', (tester) async {
+      final metadata = Completer<ISpectMetadata>();
+      await openForm(
+        tester,
+        metadataProvider: () => metadata.future,
+        settles: false,
+      );
+
+      expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
+      expect(find.bySemanticsLabel(l10n.bugReportSending), findsNothing);
+
+      metadata.complete(const ISpectMetadata(appName: 'Shop'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('appName: Shop'), findsOneWidget);
     });
 
     testWidgets('offers a longer window when there are no entries', (
