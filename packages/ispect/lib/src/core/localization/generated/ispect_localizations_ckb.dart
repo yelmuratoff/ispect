@@ -1945,6 +1945,11 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return 'چوارچێوەکانی دووبارە لێدانەوە: $count، ماوەی $time';
+  }
+
+  @override
   String get bugReportNoEntries => 'هیچ تۆمارێک لەم ماوەیەدا نییە.';
 
   @override
@@ -2017,4 +2022,124 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   @override
   String get sessionTruncated =>
       'فایلەکە ناتەواوە: سنووری قەبارە بەشێکی لێ بڕیوە.';
+
+  @override
+  String get bugReportAddScreenshot => 'زیادکردنی وێنەی شاشە';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'دەق و وێنەکان داپۆشراون. پێش ناردن وێنەی شاشەکە بپشکنە.';
+
+  @override
+  String get bugReportCapturing => 'وێنەی شاشە دەگیرێت';
+
+  @override
+  String get bugReportScreenshotUnavailable =>
+      'نەتوانرا وێنەی ئەم شاشەیە بگیرێت.';
+
+  @override
+  String get bugReportRemoveScreenshot => 'لابردن';
+
+  @override
+  String get bugReportUseCurrentScreen => 'شاشەی ئێستا بەکاربهێنە';
+
+  @override
+  String get bugReportEditScreenshot => 'دەستکاری';
+
+  @override
+  String get screenshotEditorTitle => 'دەستکاریکردنی وێنەی شاشە';
+
+  @override
+  String get screenshotEditorDraw => 'کێشان';
+
+  @override
+  String get screenshotEditorHide => 'شاردنەوە';
+
+  @override
+  String get screenshotEditorUndo => 'پووچەڵکردنەوە';
+
+  @override
+  String get screenshotEditorDone => 'تەواو';
+
+  @override
+  String get screenshotEditorAddArea => 'زیادکردنی ناوچەی شاراوە';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return 'ناوچەی شاراوە $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => 'بردن بۆ چەپ';
+
+  @override
+  String get screenshotEditorMoveRight => 'بردن بۆ ڕاست';
+
+  @override
+  String get screenshotEditorMoveUp => 'بردن بۆ سەرەوە';
+
+  @override
+  String get screenshotEditorMoveDown => 'بردن بۆ خوارەوە';
+
+  @override
+  String get screenshotEditorWider => 'پانترکردن';
+
+  @override
+  String get screenshotEditorNarrower => 'تەسکترکردن';
+
+  @override
+  String get screenshotEditorTaller => 'بەرزترکردن';
+
+  @override
+  String get screenshotEditorShorter => 'کورتترکردن';
+
+  @override
+  String get screenshotEditorFailed => 'نەتوانرا گۆڕانکارییەکان پاشەکەوت بکرێن.';
+
+  @override
+  String get screenshotEditorDiscardTitle => 'گۆڕانکارییەکان فڕێ بدرێن؟';
+
+  @override
+  String get reportScreenshot =>'وێنەی شاشە';
+
+  @override
+  String get reportImageInvalid => 'نەتوانرا ئەم وێنەیە پیشان بدرێت.';
+
+  @override
+  String get reportImageZoomIn => 'گەورەکردن';
+
+  @override
+  String get reportImageZoomOut => 'بچووککردنەوە';
+
+  @override
+  String get replayTitle => 'دووبارە لێدانەوە';
+
+  @override
+  String get replayPlay => 'لێدان';
+
+  @override
+  String get replayPause => 'وەستاندنی کاتی';
+
+  @override
+  String get replayPreviousStep => 'هەنگاوی پێشوو';
+
+  @override
+  String get replayNextStep => 'هەنگاوی داهاتوو';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time، چوارچێوەی $index لە $count';
+  }
+
+  @override
+  String get replayShowMoment => 'ئەم ساتە پیشان بدە';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return 'وێنە دەرهێنراوەکان: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable =>
+      'نەتوانرا ڕاپۆرتی هەڵەی ناو ئەم فایلە بخوێندرێتەوە.';
 }

@@ -1960,6 +1960,11 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return 'Quadros da reprodução: $count, abrangendo $time';
+  }
+
+  @override
   String get bugReportNoEntries => 'Não há registros neste intervalo.';
 
   @override
@@ -2033,4 +2038,124 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   @override
   String get sessionTruncated =>
       'O arquivo está incompleto: um limite de tamanho cortou parte dele.';
+
+  @override
+  String get bugReportAddScreenshot => 'Adicionar captura de tela';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'O texto e as imagens estão cobertos. Confira a captura antes de enviar.';
+
+  @override
+  String get bugReportCapturing => 'Capturando a tela';
+
+  @override
+  String get bugReportScreenshotUnavailable =>
+      'Não foi possível capturar esta tela.';
+
+  @override
+  String get bugReportRemoveScreenshot => 'Remover';
+
+  @override
+  String get bugReportUseCurrentScreen => 'Usar a tela atual';
+
+  @override
+  String get bugReportEditScreenshot => 'Editar';
+
+  @override
+  String get screenshotEditorTitle => 'Editar captura de tela';
+
+  @override
+  String get screenshotEditorDraw => 'Desenhar';
+
+  @override
+  String get screenshotEditorHide => 'Ocultar';
+
+  @override
+  String get screenshotEditorUndo => 'Desfazer';
+
+  @override
+  String get screenshotEditorDone => 'Concluir';
+
+  @override
+  String get screenshotEditorAddArea => 'Adicionar área oculta';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return 'Área oculta $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => 'Mover para a esquerda';
+
+  @override
+  String get screenshotEditorMoveRight => 'Mover para a direita';
+
+  @override
+  String get screenshotEditorMoveUp => 'Mover para cima';
+
+  @override
+  String get screenshotEditorMoveDown => 'Mover para baixo';
+
+  @override
+  String get screenshotEditorWider => 'Alargar';
+
+  @override
+  String get screenshotEditorNarrower => 'Estreitar';
+
+  @override
+  String get screenshotEditorTaller => 'Aumentar a altura';
+
+  @override
+  String get screenshotEditorShorter => 'Diminuir a altura';
+
+  @override
+  String get screenshotEditorFailed => 'Não foi possível salvar as alterações.';
+
+  @override
+  String get screenshotEditorDiscardTitle => 'Descartar as alterações?';
+
+  @override
+  String get reportScreenshot =>'Captura de tela';
+
+  @override
+  String get reportImageInvalid => 'Não foi possível exibir esta imagem.';
+
+  @override
+  String get reportImageZoomIn => 'Ampliar';
+
+  @override
+  String get reportImageZoomOut => 'Reduzir';
+
+  @override
+  String get replayTitle => 'Reprodução';
+
+  @override
+  String get replayPlay => 'Reproduzir';
+
+  @override
+  String get replayPause => 'Pausar';
+
+  @override
+  String get replayPreviousStep => 'Passo anterior';
+
+  @override
+  String get replayNextStep => 'Próximo passo';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time, quadro $index de $count';
+  }
+
+  @override
+  String get replayShowMoment => 'Mostrar este momento';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return 'Imagens omitidas: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable =>
+      'Não foi possível ler o relatório de bug deste arquivo.';
 }

@@ -1884,6 +1884,11 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return '리플레이 프레임: $count, 기간 $time';
+  }
+
+  @override
   String get bugReportNoEntries => '이 기간에는 로그가 없습니다.';
 
   @override
@@ -1950,4 +1955,122 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get sessionTruncated => '파일이 불완전합니다. 크기 제한으로 일부가 잘렸습니다.';
+
+  @override
+  String get bugReportAddScreenshot => '스크린샷 추가';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      '텍스트와 이미지는 가려집니다. 보내기 전에 스크린샷을 확인하세요.';
+
+  @override
+  String get bugReportCapturing => '화면을 캡처하는 중';
+
+  @override
+  String get bugReportScreenshotUnavailable => '이 화면은 캡처할 수 없습니다.';
+
+  @override
+  String get bugReportRemoveScreenshot => '삭제';
+
+  @override
+  String get bugReportUseCurrentScreen => '현재 화면 사용';
+
+  @override
+  String get bugReportEditScreenshot => '편집';
+
+  @override
+  String get screenshotEditorTitle => '스크린샷 편집';
+
+  @override
+  String get screenshotEditorDraw => '그리기';
+
+  @override
+  String get screenshotEditorHide => '가리기';
+
+  @override
+  String get screenshotEditorUndo => '실행 취소';
+
+  @override
+  String get screenshotEditorDone => '완료';
+
+  @override
+  String get screenshotEditorAddArea => '가림 영역 추가';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return '가림 영역 $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => '왼쪽으로 이동';
+
+  @override
+  String get screenshotEditorMoveRight => '오른쪽으로 이동';
+
+  @override
+  String get screenshotEditorMoveUp => '위로 이동';
+
+  @override
+  String get screenshotEditorMoveDown => '아래로 이동';
+
+  @override
+  String get screenshotEditorWider => '넓히기';
+
+  @override
+  String get screenshotEditorNarrower => '좁히기';
+
+  @override
+  String get screenshotEditorTaller => '높이기';
+
+  @override
+  String get screenshotEditorShorter => '낮추기';
+
+  @override
+  String get screenshotEditorFailed => '변경 사항을 저장할 수 없습니다.';
+
+  @override
+  String get screenshotEditorDiscardTitle => '변경 사항을 버릴까요?';
+
+  @override
+  String get reportScreenshot =>'스크린샷';
+
+  @override
+  String get reportImageInvalid => '이 이미지를 표시할 수 없습니다.';
+
+  @override
+  String get reportImageZoomIn => '확대';
+
+  @override
+  String get reportImageZoomOut => '축소';
+
+  @override
+  String get replayTitle => '리플레이';
+
+  @override
+  String get replayPlay => '재생';
+
+  @override
+  String get replayPause => '일시정지';
+
+  @override
+  String get replayPreviousStep => '이전 단계';
+
+  @override
+  String get replayNextStep => '다음 단계';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time, 프레임 $index/$count';
+  }
+
+  @override
+  String get replayShowMoment => '이 순간 보기';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return '제외된 이미지: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable => '이 파일의 버그 보고서를 읽을 수 없습니다.';
 }

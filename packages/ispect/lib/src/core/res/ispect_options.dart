@@ -72,6 +72,7 @@ final class ISpectOptions {
     this.metadataProvider,
     this.onPickComposerFile,
     this.recordUserActions = false,
+    this.recordScreen = false,
   });
 
   /// The locale setting for `ISpect`, defining the language and region preferences.
@@ -262,12 +263,20 @@ final class ISpectOptions {
   final ISpectComposerFilePicker? onPickComposerFile;
 
   /// Records the host app's taps, long presses, moves to the background and
-  /// back, and memory pressure as log entries.
+  /// back to the foreground, and memory pressure as log entries.
   ///
   /// A tap entry names the widget type, the route and a string `ValueKey` or
   /// `Semantics.identifier` that looks written by a developer. Labels, entered
   /// text and coordinates are never recorded. Off by default.
   final bool recordUserActions;
+
+  /// Keeps a short replay of the host screen in memory for bug reports.
+  ///
+  /// Text, images and custom painting are masked while a frame is recorded. At
+  /// most one frame per second is taken, only when the app draws, and recording
+  /// slows down or stops on a device where a frame is expensive. Off by
+  /// default.
+  final bool recordScreen;
 
   /// Creates a new `ISpectOptions` instance with updated values while retaining
   /// existing ones where not specified.
@@ -305,6 +314,7 @@ final class ISpectOptions {
     ISpectMetadataProvider? metadataProvider,
     ISpectComposerFilePicker? onPickComposerFile,
     bool? recordUserActions,
+    bool? recordScreen,
   }) => ISpectOptions(
     locale: locale ?? this.locale,
     observer: observer ?? this.observer,
@@ -328,6 +338,7 @@ final class ISpectOptions {
     metadataProvider: metadataProvider ?? this.metadataProvider,
     onPickComposerFile: onPickComposerFile ?? this.onPickComposerFile,
     recordUserActions: recordUserActions ?? this.recordUserActions,
+    recordScreen: recordScreen ?? this.recordScreen,
   );
 
   @override
@@ -357,7 +368,8 @@ final class ISpectOptions {
         other.initialSettings == initialSettings &&
         other.metadataProvider == metadataProvider &&
         other.onPickComposerFile == onPickComposerFile &&
-        other.recordUserActions == recordUserActions;
+        other.recordUserActions == recordUserActions &&
+        other.recordScreen == recordScreen;
   }
 
   static const _deepEquality = DeepCollectionEquality();
@@ -386,6 +398,7 @@ final class ISpectOptions {
     metadataProvider,
     onPickComposerFile,
     recordUserActions,
+    recordScreen,
   ]);
 
   @override
@@ -413,5 +426,6 @@ final class ISpectOptions {
       metadataProvider: $metadataProvider,
       onPickComposerFile: $onPickComposerFile,
       recordUserActions: $recordUserActions,
+      recordScreen: $recordScreen,
       )''';
 }

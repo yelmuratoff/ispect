@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
@@ -32,7 +33,175 @@ List<ISpectLogData> _logs(int count) => [
 Map<String, Object?> _decode(String json) =>
     jsonDecode(json) as Map<String, Object?>;
 
+ISpectReportImage _image({List<int> body = const []}) {
+  final bytes = Uint8List(33 + body.length)
+    ..setAll(0, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+    ..setAll(12, 'IHDR'.codeUnits)
+    ..setAll(33, body);
+  ByteData.sublistView(bytes)
+    ..setUint32(8, 13)
+    ..setUint32(16, 10)
+    ..setUint32(20, 20);
+  return ISpectReportImage.tryParse(bytes)!;
+}
+
+List<ISpectReplayFrame> _frames(int count, {int size = 300}) => [
+  for (var index = 0; index < count; index++)
+    ISpectReplayFrame(
+      time: DateTime(2026, 1, 1, 12, 0, 0, index),
+      image: _image(body: List.filled(size, index % 256)),
+    ),
+];
+
+ISpectBugReport _pictureReport({
+  ISpectReportImage? screenshot,
+  List<ISpectReplayFrame> frames = const [],
+  String whatHappened = 'The cart stayed empty',
+}) => ISpectBugReport(
+  whatHappened: whatHappened,
+  expected: 'One item in the cart',
+  createdAt: DateTime(2026, 1, 1, 12, 5),
+  steps: [_step(1)],
+  screenshot: screenshot,
+  frames: frames,
+);
+
 void main() {
+  test('pictures round-trip with their times', () async {
+    final screenshot = _image(body: [1, 2, 3]);
+    final frames = _frames(3);
+
+    final json = await _service.exportToJson(
+      _logs(1),
+      report: _pictureReport(screenshot: screenshot, frames: frames),
+    );
+    final report = _service.getReportFromJson(json)!;
+
+    expect(report.screenshot!.png, screenshot.png);
+    expect(
+      [for (final frame in report.frames) frame.time],
+      [for (final frame in frames) frame.time],
+    );
+    expect(
+      [for (final frame in report.frames) frame.image.png],
+      [for (final frame in frames) frame.image.png],
+    );
+    expect(_service.getMetadataFromJson(json)!['truncated'], isFalse);
+  });
+
+  test('a report without pictures has the same bytes as before', () async {
+    final json = await _service.exportToJson(
+      const [],
+      includeMetadata: false,
+      report: _report(steps: [_step(1)]),
+    );
+
+    expect(
+      json,
+      '{"logs":[],"report":{"version":1,'
+      '"createdAt":"2026-01-01T12:05:00.000",'
+      '"from":"2026-01-01T12:00:00.000",'
+      '"whatHappened":"The cart stayed '
+      'empty","expected":"One item in the '
+      'cart","steps":[{"logId":"step-1","time":"2026-01-01T12:00:01.000",'
+      '"kind":"action","text":"Tapped button 1","isFailure":false}]}}',
+    );
+  });
+
+  test('a tight limit keeps texts, the screenshot and new frames', () async {
+    const limits = DiagnosticResourceLimits(
+      maxCapturedValueBytes: 1024,
+      maxLogRecordBytes: 2048,
+      maxExportDocumentBytes: 8192,
+    );
+    final frames = _frames(10);
+
+    final json = await const LogsJsonService(resourceLimits: limits)
+        .exportToJson(
+          _logs(100),
+          report: _pictureReport(
+            screenshot: _image(body: List.filled(300, 7)),
+            frames: frames,
+          ),
+        );
+    final report = _service.getReportFromJson(json)!;
+
+    expect(report.whatHappened, 'The cart stayed empty');
+    expect(report.steps, hasLength(1));
+    expect(report.screenshot, isNotNull);
+    expect(report.frames, isNotEmpty);
+    expect(report.frames.length, lessThan(10));
+    expect(
+      [for (final frame in report.frames) frame.time],
+      [for (final frame in frames.skip(10 - report.frames.length)) frame.time],
+    );
+    expect(_service.getMetadataFromJson(json)!['truncated'], isTrue);
+    expect(utf8.encode(json).length, lessThanOrEqualTo(8192));
+  });
+
+  test('the node limit cuts frames', () async {
+    const limits = DiagnosticResourceLimits(maxExportNodes: 200);
+
+    final json = await const LogsJsonService(
+      resourceLimits: limits,
+    ).exportToJson(const [], report: _pictureReport(frames: _frames(100)));
+
+    expect(
+      _service.getReportFromJson(json)!.frames.length,
+      inExclusiveRange(0, 100),
+    );
+    expect(_service.getMetadataFromJson(json)!['truncated'], isTrue);
+  });
+
+  test('a base64 text that looks like a token is not masked', () async {
+    const token = 'AKIAIOSFODNN7EXAMPLE';
+    final screenshot = _image(body: base64Decode(token));
+
+    final json = await _service.exportToJson(
+      const [],
+      report: _pictureReport(
+        screenshot: screenshot,
+        whatHappened: 'I typed password=hunter2secret',
+      ),
+    );
+
+    expect(json, contains(token));
+    expect(json, isNot(contains('hunter2secret')));
+    expect(_service.getReportFromJson(json)!.screenshot!.png, screenshot.png);
+  });
+
+  test('301 frames are cut to the newest 300', () async {
+    final frames = _frames(301, size: 1);
+
+    final json = await _service.exportToJson(
+      const [],
+      report: _pictureReport(frames: frames),
+    );
+    final written = _service.getReportFromJson(json)!.frames;
+
+    expect(written, hasLength(300));
+    expect(written.first.time, frames[1].time);
+    expect(_service.getMetadataFromJson(json)!['truncated'], isTrue);
+  });
+
+  test('the constrained limits keep a readable file', () async {
+    const limits = DiagnosticResourceLimits.constrained;
+    const service = LogsJsonService(resourceLimits: limits);
+
+    final json = await service.exportToJson(
+      _logs(10),
+      report: _pictureReport(frames: _frames(300, size: 9000)),
+    );
+    final report = service.getReportFromJson(json)!;
+
+    expect(report.frames.length, inExclusiveRange(0, 300));
+    expect(
+      utf8.encode(json).length,
+      lessThanOrEqualTo(limits.maxExportDocumentBytes),
+    );
+    expect(await service.importFromJson(json), hasLength(10));
+  });
+
   test('a report round-trips next to the logs', () async {
     const whatHappened = 'He said "no"\nthen **nothing** | `code` 🤯 لا يعمل';
     const expected = '# Title\n- [link](docs) \\ ✅';

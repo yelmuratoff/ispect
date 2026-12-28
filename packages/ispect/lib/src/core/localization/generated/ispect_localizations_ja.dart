@@ -1884,6 +1884,11 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return 'リプレイのフレーム: $count、対象時間 $time';
+  }
+
+  @override
   String get bugReportNoEntries => 'この期間のログはありません。';
 
   @override
@@ -1950,4 +1955,122 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
 
   @override
   String get sessionTruncated => 'ファイルは不完全です。サイズ制限により一部が削られています。';
+
+  @override
+  String get bugReportAddScreenshot => 'スクリーンショットを追加';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'テキストと画像は隠されています。送信前にスクリーンショットを確認してください。';
+
+  @override
+  String get bugReportCapturing => '画面を取得しています';
+
+  @override
+  String get bugReportScreenshotUnavailable => 'この画面は取得できませんでした。';
+
+  @override
+  String get bugReportRemoveScreenshot => '削除';
+
+  @override
+  String get bugReportUseCurrentScreen => '現在の画面を使用';
+
+  @override
+  String get bugReportEditScreenshot => '編集';
+
+  @override
+  String get screenshotEditorTitle => 'スクリーンショットを編集';
+
+  @override
+  String get screenshotEditorDraw => '描画';
+
+  @override
+  String get screenshotEditorHide => '隠す';
+
+  @override
+  String get screenshotEditorUndo => '元に戻す';
+
+  @override
+  String get screenshotEditorDone => '完了';
+
+  @override
+  String get screenshotEditorAddArea => '非表示の範囲を追加';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return '非表示の範囲 $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => '左へ移動';
+
+  @override
+  String get screenshotEditorMoveRight => '右へ移動';
+
+  @override
+  String get screenshotEditorMoveUp => '上へ移動';
+
+  @override
+  String get screenshotEditorMoveDown => '下へ移動';
+
+  @override
+  String get screenshotEditorWider => '幅を広げる';
+
+  @override
+  String get screenshotEditorNarrower => '幅を狭める';
+
+  @override
+  String get screenshotEditorTaller => '高くする';
+
+  @override
+  String get screenshotEditorShorter => '低くする';
+
+  @override
+  String get screenshotEditorFailed => '変更を保存できませんでした。';
+
+  @override
+  String get screenshotEditorDiscardTitle => '変更を破棄しますか？';
+
+  @override
+  String get reportScreenshot =>'スクリーンショット';
+
+  @override
+  String get reportImageInvalid => 'この画像は表示できませんでした。';
+
+  @override
+  String get reportImageZoomIn => '拡大';
+
+  @override
+  String get reportImageZoomOut => '縮小';
+
+  @override
+  String get replayTitle => 'リプレイ';
+
+  @override
+  String get replayPlay => '再生';
+
+  @override
+  String get replayPause => '一時停止';
+
+  @override
+  String get replayPreviousStep => '前の手順';
+
+  @override
+  String get replayNextStep => '次の手順';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time、フレーム $index/$count';
+  }
+
+  @override
+  String get replayShowMoment => 'この時点を表示';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return '除外された画像: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable => 'このファイルのバグレポートは読み取れませんでした。';
 }

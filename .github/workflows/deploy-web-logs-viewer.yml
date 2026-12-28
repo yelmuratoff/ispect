@@ -55,7 +55,7 @@ jobs:
          - name: Run tests
            run: |
               cd web_logs_viewer
-              flutter test --coverage
+              flutter test --dart-define=ISPECT_ENABLED=true --coverage
 
          - name: Build web app
            run: |

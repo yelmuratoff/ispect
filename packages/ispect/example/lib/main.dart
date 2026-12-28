@@ -129,6 +129,9 @@ class _MyAppState extends State<MyApp> {
           // widget type, a string ValueKey or Semantics.identifier and the
           // route, never a label or entered text. Off by default.
           recordUserActions: true,
+          // Keep a short masked replay of the screen in memory for bug
+          // reports. Off by default.
+          recordScreen: true,
           // Environment metadata shown in the header of exported/shared logs.
           // Supply values you already own (package_info_plus / device_info_plus
           // / --dart-define); ISpect never collects them. Resolution may be
@@ -305,14 +308,32 @@ class _HomePage extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           const _SectionTitle('Inside the panel'),
-          const Text(
-            'Tap the floating ISpect button to open the panel:\n'
-            '• Logs - filter, search, steps, export, import, share.\n'
-            '• Report a bug - a session file with your description, sent '
-            'through onShare.\n'
-            '• HTTP composer (api icon) - replay or craft a request; the '
-            '"attach file" control appears because onPickComposerFile is set.\n'
-            '• Performance, widget inspector, color picker.',
+          // Screenshots and replays cover text. This help is static, so it may
+          // be shown in them.
+          const ISpectMask(
+            masked: false,
+            child: Text(
+              'Tap the floating ISpect button to open the panel:\n'
+              '• Logs - filter, search, steps, export, import, share.\n'
+              '• Report a bug - a session file with your description, sent '
+              'through onShare.\n'
+              '• HTTP composer (api icon) - replay or craft a request; the '
+              '"attach file" control appears because onPickComposerFile is '
+              'set.\n'
+              '• Performance, widget inspector, color picker.',
+            ),
+          ),
+          const SizedBox(height: 24),
+          const _SectionTitle('Hidden from screenshots'),
+          // The whole region is one box in screenshots and replays.
+          const ISpectMask(
+            child: Card(
+              child: ListTile(
+                leading: Icon(Icons.account_balance_wallet),
+                title: Text('Demo balance'),
+                subtitle: Text('1,234.56'),
+              ),
+            ),
           ),
           // Other logger methods: verbose / provider / print / log / logData.
         ],

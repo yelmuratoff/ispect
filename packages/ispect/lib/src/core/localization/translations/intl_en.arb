@@ -933,6 +933,17 @@
          }
       }
    },
+   "bugReportReplay": "Replay frames: {count}, covering {time}",
+   "@bugReportReplay": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         },
+         "time": {
+            "type": "String"
+         }
+      }
+   },
    "bugReportNoEntries": "No log entries in this time window.",
    "bugReportLongerWindow": "Use a longer window",
    "bugReportNoMetadata": "No device or app details are set up. To add them, use:",
@@ -967,5 +978,69 @@
          }
       }
    },
-   "sessionTruncated": "The file is incomplete: a size limit cut part of it."
+   "sessionTruncated": "The file is incomplete: a size limit cut part of it.",
+   "bugReportAddScreenshot": "Add screenshot",
+   "bugReportScreenshotCovered": "Text and pictures are covered. Check the screenshot before you send it.",
+   "bugReportCapturing": "Capturing the screen",
+   "bugReportScreenshotUnavailable": "This screen could not be captured.",
+   "bugReportRemoveScreenshot": "Remove",
+   "bugReportUseCurrentScreen": "Use current screen",
+   "bugReportEditScreenshot": "Edit",
+   "screenshotEditorTitle": "Edit screenshot",
+   "screenshotEditorDraw": "Draw",
+   "screenshotEditorHide": "Hide",
+   "screenshotEditorUndo": "Undo",
+   "screenshotEditorDone": "Done",
+   "screenshotEditorAddArea": "Add hidden area",
+   "screenshotEditorArea": "Hidden area {number}",
+   "@screenshotEditorArea": {
+      "placeholders": {
+         "number": {
+            "type": "int"
+         }
+      }
+   },
+   "screenshotEditorMoveLeft": "Move left",
+   "screenshotEditorMoveRight": "Move right",
+   "screenshotEditorMoveUp": "Move up",
+   "screenshotEditorMoveDown": "Move down",
+   "screenshotEditorWider": "Make wider",
+   "screenshotEditorNarrower": "Make narrower",
+   "screenshotEditorTaller": "Make taller",
+   "screenshotEditorShorter": "Make shorter",
+   "screenshotEditorFailed": "The changes could not be saved.",
+   "screenshotEditorDiscardTitle": "Discard the changes?",
+   "reportScreenshot": "Screenshot",
+   "reportImageInvalid": "This picture could not be shown.",
+   "reportImageZoomIn": "Zoom in",
+   "reportImageZoomOut": "Zoom out",
+   "replayTitle": "Replay",
+   "replayPlay": "Play",
+   "replayPause": "Pause",
+   "replayPreviousStep": "Previous step",
+   "replayNextStep": "Next step",
+   "replayFrameValue": "{time}, frame {index} of {count}",
+   "@replayFrameValue": {
+      "placeholders": {
+         "time": {
+            "type": "String"
+         },
+         "index": {
+            "type": "int"
+         },
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "replayShowMoment": "Show this moment",
+   "sessionSkippedImages": "Pictures left out: {count}",
+   "@sessionSkippedImages": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "sessionReportUnreadable": "The bug report in this file could not be read."
 }

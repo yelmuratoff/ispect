@@ -1945,6 +1945,11 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return 'रीप्ले फ़्रेम: $count, अवधि $time';
+  }
+
+  @override
   String get bugReportNoEntries => 'इस समय सीमा में कोई लॉग नहीं है।';
 
   @override
@@ -2017,4 +2022,124 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   @override
   String get sessionTruncated =>
       'फ़ाइल अधूरी है: आकार सीमा ने इसका कुछ हिस्सा काट दिया।';
+
+  @override
+  String get bugReportAddScreenshot => 'स्क्रीनशॉट जोड़ें';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'टेक्स्ट और चित्र ढके हुए हैं। भेजने से पहले स्क्रीनशॉट जाँच लें।';
+
+  @override
+  String get bugReportCapturing => 'स्क्रीन कैप्चर हो रही है';
+
+  @override
+  String get bugReportScreenshotUnavailable =>
+      'इस स्क्रीन को कैप्चर नहीं किया जा सका।';
+
+  @override
+  String get bugReportRemoveScreenshot => 'हटाएँ';
+
+  @override
+  String get bugReportUseCurrentScreen => 'मौजूदा स्क्रीन उपयोग करें';
+
+  @override
+  String get bugReportEditScreenshot => 'संपादित करें';
+
+  @override
+  String get screenshotEditorTitle => 'स्क्रीनशॉट संपादित करें';
+
+  @override
+  String get screenshotEditorDraw => 'रेखा खींचें';
+
+  @override
+  String get screenshotEditorHide => 'छिपाएँ';
+
+  @override
+  String get screenshotEditorUndo => 'पूर्ववत करें';
+
+  @override
+  String get screenshotEditorDone => 'हो गया';
+
+  @override
+  String get screenshotEditorAddArea => 'छिपा क्षेत्र जोड़ें';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return 'छिपा क्षेत्र $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => 'बाएँ ले जाएँ';
+
+  @override
+  String get screenshotEditorMoveRight => 'दाएँ ले जाएँ';
+
+  @override
+  String get screenshotEditorMoveUp => 'ऊपर ले जाएँ';
+
+  @override
+  String get screenshotEditorMoveDown => 'नीचे ले जाएँ';
+
+  @override
+  String get screenshotEditorWider => 'चौड़ा करें';
+
+  @override
+  String get screenshotEditorNarrower => 'सँकरा करें';
+
+  @override
+  String get screenshotEditorTaller => 'ऊँचा करें';
+
+  @override
+  String get screenshotEditorShorter => 'छोटा करें';
+
+  @override
+  String get screenshotEditorFailed => 'बदलाव सहेजे नहीं जा सके।';
+
+  @override
+  String get screenshotEditorDiscardTitle => 'बदलाव छोड़ दें?';
+
+  @override
+  String get reportScreenshot =>'स्क्रीनशॉट';
+
+  @override
+  String get reportImageInvalid => 'यह चित्र दिखाया नहीं जा सका।';
+
+  @override
+  String get reportImageZoomIn => 'ज़ूम इन करें';
+
+  @override
+  String get reportImageZoomOut => 'ज़ूम आउट करें';
+
+  @override
+  String get replayTitle => 'रीप्ले';
+
+  @override
+  String get replayPlay => 'चलाएँ';
+
+  @override
+  String get replayPause => 'रोकें';
+
+  @override
+  String get replayPreviousStep => 'पिछला चरण';
+
+  @override
+  String get replayNextStep => 'अगला चरण';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time, फ़्रेम $index / $count';
+  }
+
+  @override
+  String get replayShowMoment => 'यह क्षण दिखाएँ';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return 'छोड़े गए चित्र: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable =>
+      'इस फ़ाइल की बग रिपोर्ट पढ़ी नहीं जा सकी।';
 }

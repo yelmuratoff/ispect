@@ -1881,6 +1881,11 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return '回放帧数：$count，时长 $time';
+  }
+
+  @override
   String get bugReportNoEntries => '此时间范围内没有日志。';
 
   @override
@@ -1946,4 +1951,121 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get sessionTruncated => '文件不完整：大小限制截掉了部分内容。';
+
+  @override
+  String get bugReportAddScreenshot => '添加截图';
+
+  @override
+  String get bugReportScreenshotCovered => '文字和图片已遮盖。发送前请检查截图。';
+
+  @override
+  String get bugReportCapturing => '正在截取屏幕';
+
+  @override
+  String get bugReportScreenshotUnavailable => '无法截取此屏幕。';
+
+  @override
+  String get bugReportRemoveScreenshot => '移除';
+
+  @override
+  String get bugReportUseCurrentScreen => '使用当前屏幕';
+
+  @override
+  String get bugReportEditScreenshot => '编辑';
+
+  @override
+  String get screenshotEditorTitle => '编辑截图';
+
+  @override
+  String get screenshotEditorDraw => '画线';
+
+  @override
+  String get screenshotEditorHide => '遮盖';
+
+  @override
+  String get screenshotEditorUndo => '撤销';
+
+  @override
+  String get screenshotEditorDone => '完成';
+
+  @override
+  String get screenshotEditorAddArea => '添加遮盖区域';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return '遮盖区域 $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => '左移';
+
+  @override
+  String get screenshotEditorMoveRight => '右移';
+
+  @override
+  String get screenshotEditorMoveUp => '上移';
+
+  @override
+  String get screenshotEditorMoveDown => '下移';
+
+  @override
+  String get screenshotEditorWider => '加宽';
+
+  @override
+  String get screenshotEditorNarrower => '缩窄';
+
+  @override
+  String get screenshotEditorTaller => '加高';
+
+  @override
+  String get screenshotEditorShorter => '降低';
+
+  @override
+  String get screenshotEditorFailed => '无法保存更改。';
+
+  @override
+  String get screenshotEditorDiscardTitle => '放弃更改？';
+
+  @override
+  String get reportScreenshot =>'截图';
+
+  @override
+  String get reportImageInvalid => '无法显示此图片。';
+
+  @override
+  String get reportImageZoomIn => '放大';
+
+  @override
+  String get reportImageZoomOut => '缩小';
+
+  @override
+  String get replayTitle => '回放';
+
+  @override
+  String get replayPlay => '播放';
+
+  @override
+  String get replayPause => '暂停';
+
+  @override
+  String get replayPreviousStep => '上一步';
+
+  @override
+  String get replayNextStep => '下一步';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time，第 $index 帧，共 $count 帧';
+  }
+
+  @override
+  String get replayShowMoment => '显示此刻';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return '略去的图片：$count';
+  }
+
+  @override
+  String get sessionReportUnreadable => '无法读取此文件中的错误报告。';
 }

@@ -48,7 +48,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.0
   cupertino_ui: ^1.1.6
-  ispect: ^8.0.0-dev.11
+  ispect: ^8.0.0-dev.12
 ```
 
 ISpect builds on `material_ui`, the standalone Material package that Flutter
@@ -262,6 +262,7 @@ Rules need `ISpectDioRulesInterceptor` or `ISpectHttpRulesClient` in the client,
 ISpectOptions(
   observer: observer,
   recordUserActions: true,
+  recordScreen: true,
   onShare: (request) async {
     // Send request.filePaths, for example with package:share_plus.
   },
@@ -270,7 +271,11 @@ ISpectOptions(
 
 - **Steps:** the log viewer lists screens, taps, app state changes, failed requests and errors in order, and copies them as Markdown. A tap keeps the widget type, a string `ValueKey` or `Semantics.identifier` and the route, never a label, typed text or position.
 - **Report a bug:** from the panel, a tester writes what went wrong, checks what will be included and sends a session file through `onShare`. Without `onShare`, and on web, the file is saved.
-- **Open a report:** paste or load the file in the log viewer, open it in the web viewer, or show it with `ISpectSessionScreen`. ISpect 7.2.0 imports the file but does not show the report.
+- **Screenshot:** the tester can add a picture of the screen that was open, draw on it and hide more of it. Text, images and custom painting are masked.
+- **Replay:** with `recordScreen`, the report carries masked frames of what led to the bug, at most one per second.
+- **Open a report:** paste or load the file in the log viewer, open it in the web viewer, or show it with `ISpectSessionScreen`. The replay plays next to the steps when you press "Play". ISpect 7.2.0 imports the file but does not show the report or its pictures.
+
+Cover sensitive regions with `ISpectMask`, and show static content with `ISpectMask(masked: false)`. Colors, icons and the size of covered areas stay visible; see [Screenshots and replay](https://github.com/yelmuratoff/ispect/blob/main/docs/SECURITY.md#screenshots-and-replay).
 
 Recording is off by default. Clicks inside an `iframe` on web and activation by a hardware keyboard are not recorded, a custom widget appears as `InkWell` or `GestureDetector`, and an identifier that contains a person's name in plain letters is kept.
 

@@ -1,5 +1,22 @@
 # Changelog
 
+## 8.0.0-dev.12
+
+### Improvements
+
+- **Screenshots in bug reports:** "Report a bug" can add a picture of the screen that was open. Tap "Add screenshot" to include it, then look at it, edit it or remove it. Text, images and custom painting are masked before the picture exists.
+- **Editing a screenshot:** Draw on the picture or hide more of it. The marks are part of the exported pixels, and the file holds no original.
+- **Screen replay:** Set `ISpectOptions(recordScreen: true)` to send a short replay with a report. It is off by default, takes at most one masked frame per second while the app draws, and slows down or stops on a device where a frame is expensive. The form says how many frames are included and lets you leave them out.
+- **Masking regions:** `ISpectMask` covers a region completely. `ISpectMask(masked: false)` shows static content in screenshots and replays. Text fields, platform views and textures are always covered.
+- **Watching a report:** `ISpectSessionScreen`, the log viewer and the web viewer show the screenshot and play the replay next to the steps. Nothing plays by itself.
+- **Session files:** Pictures have their own size budget and never push the texts of a report out of the file. A damaged or oversized picture is left out and the report still opens. ISpect 7.2.0 imports a file with pictures but does not show them.
+- **New logo:** The READMEs, the web log viewer and the example apps use a new ISpect logo, and the README opens with a shorter introduction.
+
+### Bug Fixes
+
+- **Keyboard focus on the web:** Focus returns to your app when its browser tab becomes active again. Before, ISpect took it, and a text field lost the cursor. The app also starts without a "RenderBox was not laid out" error.
+- **Performance overlay:** Turning it on or off no longer recreates the ISpect panel or reports a null check error on the web. The size limits of your app stay the same while it is on.
+
 ## 8.0.0-dev.11
 
 ### Improvements
@@ -9,7 +26,6 @@
 - **Bug reports:** "Report a bug" in the ISpect panel asks what went wrong and what you expected, shows what will be included and sends a session file through `onShare`. Without `onShare`, and on web, the file is saved. ISpect 7.2.0 imports the file but does not show the report.
 - **Opening a report:** Paste or load the file in the log viewer, or open it in the web viewer, to see the report first with its steps and logs. In code, use `ISpectSessionScreen`.
 - **Steps for coding agents:** Read them from a running app with `ext.ispect.getSteps`, or from a session file with the `steps` command of the log reading skills.
-- **New logo:** The READMEs, the web log viewer and the example apps use a new ISpect logo, and the README opens with a shorter introduction.
 
 ### Bug Fixes
 

@@ -1953,6 +1953,11 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return 'Қайта ойнату кадрлары: $count, қамтитын уақыт $time';
+  }
+
+  @override
   String get bugReportNoEntries => 'Бұл уақыт аралығында логтар жоқ.';
 
   @override
@@ -2024,4 +2029,124 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   @override
   String get sessionTruncated =>
       'Файл толық емес: өлшем шегі оның бір бөлігін қиып тастаған.';
+
+  @override
+  String get bugReportAddScreenshot => 'Скриншот қосу';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'Мәтін мен суреттер жабылған. Жібермес бұрын скриншотты тексеріңіз.';
+
+  @override
+  String get bugReportCapturing => 'Экран түсірілуде';
+
+  @override
+  String get bugReportScreenshotUnavailable =>
+      'Бұл экранды түсіру мүмкін болмады.';
+
+  @override
+  String get bugReportRemoveScreenshot => 'Алып тастау';
+
+  @override
+  String get bugReportUseCurrentScreen => 'Ағымдағы экранды пайдалану';
+
+  @override
+  String get bugReportEditScreenshot => 'Өңдеу';
+
+  @override
+  String get screenshotEditorTitle => 'Скриншотты өңдеу';
+
+  @override
+  String get screenshotEditorDraw => 'Сызу';
+
+  @override
+  String get screenshotEditorHide => 'Жасыру';
+
+  @override
+  String get screenshotEditorUndo => 'Болдырмау';
+
+  @override
+  String get screenshotEditorDone => 'Дайын';
+
+  @override
+  String get screenshotEditorAddArea => 'Жасырын аймақ қосу';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return '$number-жасырын аймақ';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => 'Солға жылжыту';
+
+  @override
+  String get screenshotEditorMoveRight => 'Оңға жылжыту';
+
+  @override
+  String get screenshotEditorMoveUp => 'Жоғары жылжыту';
+
+  @override
+  String get screenshotEditorMoveDown => 'Төмен жылжыту';
+
+  @override
+  String get screenshotEditorWider => 'Кеңейту';
+
+  @override
+  String get screenshotEditorNarrower => 'Тарылту';
+
+  @override
+  String get screenshotEditorTaller => 'Биіктету';
+
+  @override
+  String get screenshotEditorShorter => 'Аласарту';
+
+  @override
+  String get screenshotEditorFailed => 'Өзгерістерді сақтау мүмкін болмады.';
+
+  @override
+  String get screenshotEditorDiscardTitle => 'Өзгерістерден бас тартасыз ба?';
+
+  @override
+  String get reportScreenshot =>'Скриншот';
+
+  @override
+  String get reportImageInvalid => 'Бұл суретті көрсету мүмкін болмады.';
+
+  @override
+  String get reportImageZoomIn => 'Үлкейту';
+
+  @override
+  String get reportImageZoomOut => 'Кішірейту';
+
+  @override
+  String get replayTitle => 'Қайта ойнату';
+
+  @override
+  String get replayPlay => 'Ойнату';
+
+  @override
+  String get replayPause => 'Кідірту';
+
+  @override
+  String get replayPreviousStep => 'Алдыңғы қадам';
+
+  @override
+  String get replayNextStep => 'Келесі қадам';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time, кадр $index / $count';
+  }
+
+  @override
+  String get replayShowMoment => 'Осы сәтті көрсету';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return 'Қалдырылған суреттер: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable =>
+      'Бұл файлдағы қате туралы есепті оқу мүмкін болмады.';
 }

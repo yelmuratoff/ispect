@@ -152,6 +152,80 @@ Not recorded: clicks inside an `iframe` on web and activation by a hardware
 keyboard. A custom widget appears as `InkWell` or `GestureDetector` with its
 identifier.
 
+## Screenshots and replay
+
+A bug report can carry a picture of the screen and a short replay. The form takes
+the picture of the screen that was open and adds it only when the person taps
+"Add screenshot". Replay is recorded only with
+`ISpectOptions(recordScreen: true)`, which is off by default. The form says how
+many frames are included and lets the person leave them out.
+
+### What is covered
+
+Content is replaced while a frame is recorded, so an unmasked picture of the app
+never exists in memory. When masking fails, there is no picture.
+
+- Text, rich text and images, including SVG, are replaced with gray boxes.
+- Text fields, platform views and textures are always covered.
+- Custom painting and shader output are reduced to flat color or gray boxes.
+- The live screen does not change.
+
+These masks do not depend on `ISpectRedaction.enabled`, and no option turns them
+off for the whole app. Redaction does not read pictures: what the masks and the
+person leave visible is sent as it is.
+
+### What stays visible
+
+- Layout, background colors, icons and the state of controls such as a switch.
+- The size of a covered area, which hints at the length of the text.
+- The length of a bar built from plain boxes.
+- Up to two flat shapes of a custom painter, with their color and size. A painter
+  that draws more, or draws an image, becomes one gray box.
+- The same limit holds for everything one `Material` paints as ink, such as `Ink`
+  backgrounds and splashes. Beyond two shapes they become one gray box behind the
+  content, and their clips are ignored.
+
+A screen where any of these is sensitive needs `ISpectMask`.
+
+### `ISpectMask`
+
+```dart
+// The whole region is one gray box.
+ISpectMask(child: AccountCard(account: account))
+
+// Static content that may be shown as it is.
+ISpectMask(masked: false, child: const OnboardingIllustration())
+```
+
+`ISpectMask(masked: false)` shows text, images and custom painting below it. Use
+it for static content only. Text fields, platform views and textures stay covered
+there, and a masked `ISpectMask` inside it wins. Inside a covered region,
+`masked: false` shows nothing.
+
+A menu or dialog opened from inside `ISpectMask` is drawn elsewhere in the widget
+tree and gets only the default masking.
+
+### Before and after sending
+
+The person can draw on the screenshot and hide more of it. The marks are part of
+the exported pixels, and the file holds no original.
+
+Replay frames stay in memory and are not written to disk, the log history or a VM
+service response. They leave the app only inside a report that is sent or saved.
+At most one frame per second is taken at half scale, only when the app draws, and
+none while an ISpect screen or dialog covers the app or the app is in the
+background. Recording slows down, or stops until the next launch, on a device
+where a frame is expensive.
+
+### Known limits
+
+- Replay cost was not measured on a phone. The recorder limits its own cost, and
+  a check on your own devices is advised before relying on it.
+- Real platform views and the skwasm renderer were not tried.
+- Custom painting appears as described above unless you show it with
+  `ISpectMask(masked: false)`.
+- ISpect 7.2.0 imports a file with pictures but does not show them.
+
 ## Data minimization
 
 Defaults favor useful redacted diagnostics. Use the stricter presets when a

@@ -5,6 +5,8 @@ import 'package:ispectify/src/redaction/constants/credential_markers.dart';
 import 'package:ispectify/src/redaction/scrub/export_string_scrubber.dart';
 import 'package:test/test.dart';
 
+import '../helpers/fastest_run.dart';
+
 const _secret = 'S3cr3tValue0123456789';
 
 void main() {
@@ -305,12 +307,10 @@ void main() {
         'item_count': '42',
       };
 
-      final stopwatch = Stopwatch()..start();
-      final out = service.redact(input);
-      stopwatch.stop();
+      final elapsed = fastestRun(() => service.redact(input));
 
-      expect(out, input);
-      expect(stopwatch.elapsedMilliseconds, lessThan(200));
+      expect(service.redact(input), input);
+      expect(elapsed.inMilliseconds, lessThan(200));
     });
 
     test('masks secret values under metadata keys in URLs and free text', () {

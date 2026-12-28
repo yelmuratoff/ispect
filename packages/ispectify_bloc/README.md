@@ -34,9 +34,9 @@
 ```yaml
 dependencies:
   flutter_bloc: ^9.1.0
-  ispect: ^8.0.0-dev.11
-  ispectify: ^8.0.0-dev.11
-  ispectify_bloc: ^8.0.0-dev.11
+  ispect: ^8.0.0-dev.12
+  ispectify: ^8.0.0-dev.12
+  ispectify_bloc: ^8.0.0-dev.12
   material_ui: ^1.11.0
 ```
 

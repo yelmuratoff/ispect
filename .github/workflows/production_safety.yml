@@ -191,6 +191,8 @@ jobs:
                     "timeline-websocket-toggle"
                     "caused by ISpect rule"
                     "ispect-bug-report-what-happened"
+                    "ispect-bug-report-add-screenshot"
+                    "ispect-replay-play"
                   )
                   for sentinel in "${sentinels[@]}"; do
                     if grep -Fq "$sentinel" "$scratch/disabled-strings.txt"; then

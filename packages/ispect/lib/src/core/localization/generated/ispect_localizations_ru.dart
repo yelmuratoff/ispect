@@ -1964,6 +1964,11 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return 'Кадры повтора: $count, охватывают $time';
+  }
+
+  @override
   String get bugReportNoEntries => 'За этот период нет логов.';
 
   @override
@@ -2036,4 +2041,123 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   @override
   String get sessionTruncated =>
       'Файл неполный: часть отрезана из-за ограничения размера.';
+
+  @override
+  String get bugReportAddScreenshot => 'Добавить скриншот';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'Текст и изображения закрыты. Проверьте скриншот перед отправкой.';
+
+  @override
+  String get bugReportCapturing => 'Снимаем экран';
+
+  @override
+  String get bugReportScreenshotUnavailable => 'Этот экран не удалось снять.';
+
+  @override
+  String get bugReportRemoveScreenshot => 'Убрать';
+
+  @override
+  String get bugReportUseCurrentScreen => 'Взять текущий экран';
+
+  @override
+  String get bugReportEditScreenshot => 'Изменить';
+
+  @override
+  String get screenshotEditorTitle => 'Редактирование скриншота';
+
+  @override
+  String get screenshotEditorDraw => 'Рисовать';
+
+  @override
+  String get screenshotEditorHide => 'Скрыть';
+
+  @override
+  String get screenshotEditorUndo => 'Отменить';
+
+  @override
+  String get screenshotEditorDone => 'Готово';
+
+  @override
+  String get screenshotEditorAddArea => 'Добавить скрытую область';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return 'Скрытая область $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => 'Сдвинуть влево';
+
+  @override
+  String get screenshotEditorMoveRight => 'Сдвинуть вправо';
+
+  @override
+  String get screenshotEditorMoveUp => 'Сдвинуть вверх';
+
+  @override
+  String get screenshotEditorMoveDown => 'Сдвинуть вниз';
+
+  @override
+  String get screenshotEditorWider => 'Сделать шире';
+
+  @override
+  String get screenshotEditorNarrower => 'Сделать уже';
+
+  @override
+  String get screenshotEditorTaller => 'Сделать выше';
+
+  @override
+  String get screenshotEditorShorter => 'Сделать ниже';
+
+  @override
+  String get screenshotEditorFailed => 'Не удалось сохранить изменения.';
+
+  @override
+  String get screenshotEditorDiscardTitle => 'Отменить изменения?';
+
+  @override
+  String get reportScreenshot =>'Скриншот';
+
+  @override
+  String get reportImageInvalid => 'Это изображение не удалось показать.';
+
+  @override
+  String get reportImageZoomIn => 'Увеличить';
+
+  @override
+  String get reportImageZoomOut => 'Уменьшить';
+
+  @override
+  String get replayTitle => 'Повтор';
+
+  @override
+  String get replayPlay => 'Воспроизвести';
+
+  @override
+  String get replayPause => 'Пауза';
+
+  @override
+  String get replayPreviousStep => 'Предыдущий шаг';
+
+  @override
+  String get replayNextStep => 'Следующий шаг';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time, кадр $index из $count';
+  }
+
+  @override
+  String get replayShowMoment => 'Показать этот момент';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return 'Пропущено изображений: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable =>
+      'Отчёт об ошибке в этом файле не удалось прочитать.';
 }

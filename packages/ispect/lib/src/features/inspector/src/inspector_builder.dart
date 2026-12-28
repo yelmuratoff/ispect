@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/logger_settings.dart';
+import 'package:ispect/src/common/utils/resource_limits.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/error_boundary.dart';
 import 'package:ispect/src/common/widgets/ispect_modal_tracker.dart';
@@ -13,12 +14,15 @@ import 'package:ispect/src/core/res/ispect_default_palette.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:ispect/src/features/bug_report/presentation/screens/bug_report_screen.dart';
 import 'package:ispect/src/features/http_composer/presentation/screens/http_composer_screen.dart';
+import 'package:ispect/src/features/inspector/src/layout_aware_traversal_policy.dart';
 import 'package:ispect/src/features/log_viewer/controllers/log_page_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
 import 'package:ispect/src/features/network_rules/controllers/network_rules_controller.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/network_rules_screen.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/paused_request_screen.dart';
 import 'package:ispect/src/features/performance/src/builder.dart';
+import 'package:ispect/src/features/replay/screen_recorder.dart';
+import 'package:ispect/src/features/screen_capture/screen_capture.dart';
 import 'package:ispect/src/features/steps/recorder/app_lifecycle_recorder.dart';
 import 'package:ispect/src/features/steps/recorder/user_action_recorder.dart';
 import 'package:ispect_layout/ispect_layout.dart' as pkg_inspector;
@@ -125,11 +129,14 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
   /// non-interactive so the app below stays usable while no ISpect route is open.
   late final ValueNotifier<bool> _hasOverlayRoute;
   late final _OverlayRouteObserver _overlayRouteObserver;
+  final _traversalPolicy = LayoutAwareTraversalPolicy();
   late final ISpectModalTracker _modalTracker;
   late final ValueNotifier<bool> _isPanelVisible;
   late final AppLifecycleRecorder _lifecycleRecorder;
   late final BugReportController _bugReportController;
+  late final ScreenRecorder _screenRecorder;
   Route<void>? _bugReportRoute;
+  final GlobalKey _hostKey = GlobalKey(debugLabel: 'ISpect host');
   StreamSubscription<ISpectLogData>? _logSubscription;
   ISpectLogger? _subscribedLogger;
   bool _isInitialized = false;
@@ -155,7 +162,18 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     _modalTracker = ISpectModalTracker()..addListener(_onModalsChanged);
     _isPanelVisible = ValueNotifier<bool>(true);
     _lifecycleRecorder = AppLifecycleRecorder();
-    _bugReportController = BugReportController();
+    _screenRecorder = ScreenRecorder(
+      capture: ScreenCapture(
+        root: () => _screenRecorder.canRecord ? _hostBox() : null,
+      ),
+      isHostVisible: () =>
+          !_hasOverlayRoute.value && !_modalTracker.hasOpenModal,
+      maxBytes: ISpectResourceLimits.current.maxExportDocumentBytes ~/ 8,
+    );
+    _bugReportController = BugReportController(
+      capture: ScreenCapture(root: _hostBox),
+      recorder: _screenRecorder,
+    );
     _isInitialized = true;
 
     _syncPlugins();
@@ -170,13 +188,25 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     }
 
     _applyInitialSettings();
-    model.addListener(_syncLifecycleRecorder);
+    model
+      ..addListener(_syncLifecycleRecorder)
+      ..addListener(_syncScreenRecorder);
     _syncLifecycleRecorder();
+    _syncScreenRecorder();
+  }
+
+  RenderBox? _hostBox() {
+    final renderObject = _hostKey.currentContext?.findRenderObject();
+    return renderObject is RenderBox ? renderObject : null;
   }
 
   void _syncLifecycleRecorder() => model.options.recordUserActions
       ? _lifecycleRecorder.attach()
       : _lifecycleRecorder.detach();
+
+  void _syncScreenRecorder() => model.options.recordScreen
+      ? _screenRecorder.start()
+      : _screenRecorder.stop();
 
   @override
   void didUpdateWidget(covariant ISpectBuilder oldWidget) {
@@ -280,9 +310,11 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
       ..dispose();
     _isPanelVisible.dispose();
     _lifecycleRecorder.detach();
+    _screenRecorder.stop();
     _bugReportController.dispose();
     model
       ..removeListener(_syncLifecycleRecorder)
+      ..removeListener(_syncScreenRecorder)
       ..dispose();
     super.dispose();
   }
@@ -307,9 +339,12 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
             navigatorKey: _navigatorKey,
             hasOverlayRoute: _hasOverlayRoute,
             routeObserver: _overlayRouteObserver,
-            child: UserActionRecorder(
-              enabled: model.options.recordUserActions,
-              child: currentChild,
+            child: RepaintBoundary(
+              key: _hostKey,
+              child: UserActionRecorder(
+                enabled: model.options.recordUserActions,
+                child: currentChild,
+              ),
             ),
           ),
         );
@@ -330,7 +365,13 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
           child: currentChild,
         );
 
-        return ISpectScopeController(model: model, child: currentChild);
+        return ISpectScopeController(
+          model: model,
+          child: FocusTraversalGroup(
+            policy: _traversalPolicy,
+            child: currentChild,
+          ),
+        );
       },
     );
   }
@@ -658,6 +699,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     final route = BugReportScreen.route(
       model: model,
       controller: _bugReportController,
+      pixelRatio: View.of(navigator.context).devicePixelRatio,
     );
     _bugReportRoute = route;
     await navigator.push(route);

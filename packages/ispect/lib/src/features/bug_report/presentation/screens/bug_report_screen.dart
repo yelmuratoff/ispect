@@ -9,6 +9,7 @@ import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_field.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_preview.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_screenshot.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_setup_line.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_submit_bar.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_window_selector.dart';
@@ -29,8 +30,12 @@ class BugReportScreen extends StatefulWidget {
   static Route<void> route({
     required ISpectScopeModel model,
     required BugReportController controller,
+    double pixelRatio = 1,
   }) {
-    controller.open(metadataProvider: model.options.metadataProvider);
+    controller.open(
+      metadataProvider: model.options.metadataProvider,
+      pixelRatio: pixelRatio,
+    );
     return MaterialPageRoute<void>(
       builder: (_) => ISpectScopeController(
         model: model,
@@ -55,11 +60,13 @@ class _BugReportScreenState extends State<BugReportScreen> {
   final _expectedFocus = FocusNode();
   bool _isStepsExpanded = false;
   late final int _sentCountAtOpening;
+  late final int _opening;
 
   @override
   void initState() {
     super.initState();
     _sentCountAtOpening = widget.controller.sentCount;
+    _opening = widget.controller.opening;
     widget.controller.addListener(_closeOnceSent);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _whatHappenedFocus.requestFocus();
@@ -68,7 +75,9 @@ class _BugReportScreenState extends State<BugReportScreen> {
 
   @override
   void dispose() {
-    widget.controller.removeListener(_closeOnceSent);
+    widget.controller
+      ..removeListener(_closeOnceSent)
+      ..close(_opening);
     _whatHappened.dispose();
     _expected.dispose();
     _whatHappenedFocus.dispose();
@@ -167,6 +176,7 @@ class _BugReportScreenState extends State<BugReportScreen> {
                         sliver: BugReportPreview(
                           controller: controller,
                           recordsTaps: options.recordUserActions,
+                          recordsScreen: options.recordScreen,
                           isStepsExpanded: _isStepsExpanded,
                           onToggleSteps: () => setState(
                             () => _isStepsExpanded = !_isStepsExpanded,
@@ -239,6 +249,8 @@ class _BugReportScreenState extends State<BugReportScreen> {
           helperText: l10n.bugReportOptional,
           onChanged: (value) => controller.expected = value,
         ),
+        const Gap(16),
+        BugReportScreenshot(controller: controller),
         const Gap(16),
         BugReportWindowSelector(
           selected: controller.window,

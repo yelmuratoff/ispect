@@ -3497,6 +3497,12 @@ abstract class ISpectGeneratedLocalization {
   /// **'Steps: {count}'**
   String bugReportStepCount(int count);
 
+  /// No description provided for @bugReportReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay frames: {count}, covering {time}'**
+  String bugReportReplay(int count, String time);
+
   /// No description provided for @bugReportNoEntries.
   ///
   /// In en, this message translates to:
@@ -3622,6 +3628,228 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'The file is incomplete: a size limit cut part of it.'**
   String get sessionTruncated;
+
+  /// No description provided for @bugReportAddScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Add screenshot'**
+  String get bugReportAddScreenshot;
+
+  /// No description provided for @bugReportScreenshotCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Text and pictures are covered. Check the screenshot before you send it.'**
+  String get bugReportScreenshotCovered;
+
+  /// No description provided for @bugReportCapturing.
+  ///
+  /// In en, this message translates to:
+  /// **'Capturing the screen'**
+  String get bugReportCapturing;
+
+  /// No description provided for @bugReportScreenshotUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen could not be captured.'**
+  String get bugReportScreenshotUnavailable;
+
+  /// No description provided for @bugReportRemoveScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get bugReportRemoveScreenshot;
+
+  /// No description provided for @bugReportUseCurrentScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Use current screen'**
+  String get bugReportUseCurrentScreen;
+
+  /// No description provided for @bugReportEditScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get bugReportEditScreenshot;
+
+  /// No description provided for @screenshotEditorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit screenshot'**
+  String get screenshotEditorTitle;
+
+  /// No description provided for @screenshotEditorDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get screenshotEditorDraw;
+
+  /// No description provided for @screenshotEditorHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get screenshotEditorHide;
+
+  /// No description provided for @screenshotEditorUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get screenshotEditorUndo;
+
+  /// No description provided for @screenshotEditorDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get screenshotEditorDone;
+
+  /// No description provided for @screenshotEditorAddArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Add hidden area'**
+  String get screenshotEditorAddArea;
+
+  /// No description provided for @screenshotEditorArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden area {number}'**
+  String screenshotEditorArea(int number);
+
+  /// No description provided for @screenshotEditorMoveLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Move left'**
+  String get screenshotEditorMoveLeft;
+
+  /// No description provided for @screenshotEditorMoveRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Move right'**
+  String get screenshotEditorMoveRight;
+
+  /// No description provided for @screenshotEditorMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get screenshotEditorMoveUp;
+
+  /// No description provided for @screenshotEditorMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get screenshotEditorMoveDown;
+
+  /// No description provided for @screenshotEditorWider.
+  ///
+  /// In en, this message translates to:
+  /// **'Make wider'**
+  String get screenshotEditorWider;
+
+  /// No description provided for @screenshotEditorNarrower.
+  ///
+  /// In en, this message translates to:
+  /// **'Make narrower'**
+  String get screenshotEditorNarrower;
+
+  /// No description provided for @screenshotEditorTaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Make taller'**
+  String get screenshotEditorTaller;
+
+  /// No description provided for @screenshotEditorShorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Make shorter'**
+  String get screenshotEditorShorter;
+
+  /// No description provided for @screenshotEditorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The changes could not be saved.'**
+  String get screenshotEditorFailed;
+
+  /// No description provided for @screenshotEditorDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the changes?'**
+  String get screenshotEditorDiscardTitle;
+
+  /// No description provided for @reportScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot'**
+  String get reportScreenshot;
+
+  /// No description provided for @reportImageInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture could not be shown.'**
+  String get reportImageInvalid;
+
+  /// No description provided for @reportImageZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get reportImageZoomIn;
+
+  /// No description provided for @reportImageZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get reportImageZoomOut;
+
+  /// No description provided for @replayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get replayTitle;
+
+  /// No description provided for @replayPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get replayPlay;
+
+  /// No description provided for @replayPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get replayPause;
+
+  /// No description provided for @replayPreviousStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous step'**
+  String get replayPreviousStep;
+
+  /// No description provided for @replayNextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Next step'**
+  String get replayNextStep;
+
+  /// No description provided for @replayFrameValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}, frame {index} of {count}'**
+  String replayFrameValue(String time, int index, int count);
+
+  /// No description provided for @replayShowMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this moment'**
+  String get replayShowMoment;
+
+  /// No description provided for @sessionSkippedImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures left out: {count}'**
+  String sessionSkippedImages(int count);
+
+  /// No description provided for @sessionReportUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The bug report in this file could not be read.'**
+  String get sessionReportUnreadable;
 }
 
 class _ISpectGeneratedLocalizationDelegate

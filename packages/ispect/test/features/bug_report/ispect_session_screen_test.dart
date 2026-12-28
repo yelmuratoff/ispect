@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/core/localization/generated/ispect_localizations_en.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/report_image_view.dart';
 import 'package:ispect/src/features/bug_report/services/session_file_loader.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
+import 'package:ispect/src/features/replay/replay_player.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _phone = Size(360, 800);
@@ -206,6 +208,108 @@ void main() {
     );
     expect(find.byType(LogsScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows the screenshot after the texts', (tester) async {
+    final screenshot = ISpectReportImage.tryParse(
+      base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwAD'
+        'hgGAWjR9awAAAABJRU5ErkJggg==',
+      ),
+    );
+    final content = await tester.runAsync(
+      () => const LogsJsonService().exportToJson(
+        const [],
+        report: ISpectBugReport(
+          whatHappened: _whatHappened,
+          expected: _expected,
+          createdAt: t0,
+          screenshot: screenshot,
+        ),
+      ),
+    );
+
+    await pumpSession(tester, content!);
+
+    final order = [
+      find.text(_expected),
+      find.byType(ReportImageView),
+      find.text(l10n.sessionContext),
+    ].map((finder) => top(tester, finder)).toList();
+    expect(order, [...order]..sort());
+  });
+
+  for (final size in [_phone, _desktop]) {
+    testWidgets('plays the replay at ${size.width.toInt()} px', (tester) async {
+      final image = ISpectReportImage.tryParse(
+        base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwAD'
+          'hgGAWjR9awAAAABJRU5ErkJggg==',
+        ),
+      )!;
+      final content = await tester.runAsync(
+        () => const LogsJsonService().exportToJson(
+          const [],
+          report: ISpectBugReport(
+            whatHappened: _whatHappened,
+            expected: _expected,
+            createdAt: t0,
+            frames: [ISpectReplayFrame(time: t0, image: image)],
+          ),
+        ),
+      );
+
+      await pumpSession(tester, content!, size: size);
+
+      expect(find.byType(ReplayPlayer), findsOneWidget);
+      expect(find.text(_whatHappened), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('has no player without frames', (tester) async {
+    await pumpSession(tester, await sessionJson(tester));
+
+    expect(find.byType(ReplayPlayer), findsNothing);
+    expect(find.byTooltip(l10n.replayShowMoment), findsNothing);
+  });
+
+  testWidgets('notes a picture that was left out', (tester) async {
+    await pumpSession(
+      tester,
+      jsonEncode({
+        'logs': <Object?>[],
+        'report': {
+          'version': 1,
+          'createdAt': t0.toIso8601String(),
+          'from': null,
+          'whatHappened': 'Broken',
+          'expected': '',
+          'steps': <Object?>[],
+          'screenshot': {'png': 'not a picture'},
+        },
+      }),
+    );
+
+    expect(find.text(l10n.sessionSkippedImages(1)), findsOneWidget);
+    expect(find.text('Broken'), findsOneWidget);
+    expect(find.byType(ReportImageView), findsNothing);
+  });
+
+  testWidgets('notes a report that cannot be read', (tester) async {
+    await pumpSession(
+      tester,
+      jsonEncode({
+        'logs': [
+          {'message': 'kept', 'time': t0.toIso8601String()},
+        ],
+        'report': {'version': 99},
+        'metadata': {'platform': 'ispect'},
+      }),
+    );
+
+    expect(find.text(l10n.sessionReportUnreadable), findsOneWidget);
+    expect(find.byType(LogsScreen), findsOneWidget);
   });
 
   testWidgets('a pasted report opens on the report', (tester) async {

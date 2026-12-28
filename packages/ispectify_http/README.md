@@ -35,9 +35,9 @@
 dependencies:
   http: ^1.5.0
   http_interceptor: ^3.0.0
-  ispect: ^8.0.0-dev.11
-  ispectify: ^8.0.0-dev.11
-  ispectify_http: ^8.0.0-dev.11
+  ispect: ^8.0.0-dev.12
+  ispectify: ^8.0.0-dev.12
+  ispectify_http: ^8.0.0-dev.12
   material_ui: ^1.11.0
 ```
 
