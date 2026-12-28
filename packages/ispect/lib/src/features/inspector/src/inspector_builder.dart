@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/logger_settings.dart';
+import 'package:ispect/src/common/utils/resource_limits.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/error_boundary.dart';
 import 'package:ispect/src/common/widgets/ispect_modal_tracker.dart';
@@ -19,6 +20,7 @@ import 'package:ispect/src/features/network_rules/controllers/network_rules_cont
 import 'package:ispect/src/features/network_rules/presentation/screens/network_rules_screen.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/paused_request_screen.dart';
 import 'package:ispect/src/features/performance/src/builder.dart';
+import 'package:ispect/src/features/replay/screen_recorder.dart';
 import 'package:ispect/src/features/screen_capture/screen_capture.dart';
 import 'package:ispect/src/features/steps/recorder/app_lifecycle_recorder.dart';
 import 'package:ispect/src/features/steps/recorder/user_action_recorder.dart';
@@ -130,6 +132,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
   late final ValueNotifier<bool> _isPanelVisible;
   late final AppLifecycleRecorder _lifecycleRecorder;
   late final BugReportController _bugReportController;
+  late final ScreenRecorder _screenRecorder;
   Route<void>? _bugReportRoute;
   final GlobalKey _hostKey = GlobalKey(debugLabel: 'ISpect host');
   StreamSubscription<ISpectLogData>? _logSubscription;
@@ -157,8 +160,17 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     _modalTracker = ISpectModalTracker()..addListener(_onModalsChanged);
     _isPanelVisible = ValueNotifier<bool>(true);
     _lifecycleRecorder = AppLifecycleRecorder();
+    _screenRecorder = ScreenRecorder(
+      capture: ScreenCapture(
+        root: () => _screenRecorder.canRecord ? _hostBox() : null,
+      ),
+      isHostVisible: () =>
+          !_hasOverlayRoute.value && !_modalTracker.hasOpenModal,
+      maxBytes: ISpectResourceLimits.current.maxExportDocumentBytes ~/ 8,
+    );
     _bugReportController = BugReportController(
       capture: ScreenCapture(root: _hostBox),
+      recorder: _screenRecorder,
     );
     _isInitialized = true;
 
@@ -174,8 +186,11 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     }
 
     _applyInitialSettings();
-    model.addListener(_syncLifecycleRecorder);
+    model
+      ..addListener(_syncLifecycleRecorder)
+      ..addListener(_syncScreenRecorder);
     _syncLifecycleRecorder();
+    _syncScreenRecorder();
   }
 
   RenderBox? _hostBox() {
@@ -186,6 +201,10 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
   void _syncLifecycleRecorder() => model.options.recordUserActions
       ? _lifecycleRecorder.attach()
       : _lifecycleRecorder.detach();
+
+  void _syncScreenRecorder() => model.options.recordScreen
+      ? _screenRecorder.start()
+      : _screenRecorder.stop();
 
   @override
   void didUpdateWidget(covariant ISpectBuilder oldWidget) {
@@ -289,9 +308,11 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
       ..dispose();
     _isPanelVisible.dispose();
     _lifecycleRecorder.detach();
+    _screenRecorder.stop();
     _bugReportController.dispose();
     model
       ..removeListener(_syncLifecycleRecorder)
+      ..removeListener(_syncScreenRecorder)
       ..dispose();
     super.dispose();
   }

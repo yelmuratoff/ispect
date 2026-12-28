@@ -561,6 +561,7 @@
     "bugReportIncluded": "Что войдёт в отчёт",
     "bugReportRequestCount": "Запросы: {count}",
     "bugReportStepCount": "Шаги: {count}",
+    "bugReportReplay": "Кадры повтора: {count}, охватывают {time}",
     "bugReportNoEntries": "За этот период нет логов.",
     "bugReportLongerWindow": "Взять период побольше",
     "bugReportNoMetadata": "Сведения об устройстве и приложении не настроены. Чтобы добавить их, используйте:",

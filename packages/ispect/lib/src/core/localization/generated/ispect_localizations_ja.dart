@@ -1884,6 +1884,11 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return 'リプレイのフレーム: $count、対象時間 $time';
+  }
+
+  @override
   String get bugReportNoEntries => 'この期間のログはありません。';
 
   @override

@@ -1945,6 +1945,11 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return 'چوارچێوەکانی دووبارە لێدانەوە: $count، ماوەی $time';
+  }
+
+  @override
   String get bugReportNoEntries => 'هیچ تۆمارێک لەم ماوەیەدا نییە.';
 
   @override

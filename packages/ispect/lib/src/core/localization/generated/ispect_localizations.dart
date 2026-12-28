@@ -3497,6 +3497,12 @@ abstract class ISpectGeneratedLocalization {
   /// **'Steps: {count}'**
   String bugReportStepCount(int count);
 
+  /// No description provided for @bugReportReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay frames: {count}, covering {time}'**
+  String bugReportReplay(int count, String time);
+
   /// No description provided for @bugReportNoEntries.
   ///
   /// In en, this message translates to:

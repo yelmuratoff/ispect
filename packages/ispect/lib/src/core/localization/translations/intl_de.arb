@@ -561,6 +561,7 @@
    "bugReportIncluded": "Was enthalten ist",
    "bugReportRequestCount": "Anfragen: {count}",
    "bugReportStepCount": "Schritte: {count}",
+   "bugReportReplay": "Wiedergabebilder: {count}, Zeitraum {time}",
    "bugReportNoEntries": "Keine Protokolle in diesem Zeitfenster.",
    "bugReportLongerWindow": "Längeres Zeitfenster verwenden",
    "bugReportNoMetadata": "Keine Geräte- oder App-Angaben eingerichtet. So fügen Sie sie hinzu:",

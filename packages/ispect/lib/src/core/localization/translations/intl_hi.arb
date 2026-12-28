@@ -561,6 +561,7 @@
    "bugReportIncluded": "क्या शामिल है",
    "bugReportRequestCount": "अनुरोध: {count}",
    "bugReportStepCount": "चरण: {count}",
+   "bugReportReplay": "रीप्ले फ़्रेम: {count}, अवधि {time}",
    "bugReportNoEntries": "इस समय सीमा में कोई लॉग नहीं है।",
    "bugReportLongerWindow": "लंबी समय सीमा चुनें",
    "bugReportNoMetadata": "डिवाइस या ऐप का विवरण सेट नहीं है। जोड़ने के लिए इसका उपयोग करें:",

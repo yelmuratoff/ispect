@@ -1884,6 +1884,11 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return '리플레이 프레임: $count, 기간 $time';
+  }
+
+  @override
   String get bugReportNoEntries => '이 기간에는 로그가 없습니다.';
 
   @override

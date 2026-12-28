@@ -1938,6 +1938,11 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return 'Replay frames: $count, covering $time';
+  }
+
+  @override
   String get bugReportNoEntries => 'No log entries in this time window.';
 
   @override

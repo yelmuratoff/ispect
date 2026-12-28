@@ -561,6 +561,7 @@
    "bugReportIncluded": "含まれる内容",
    "bugReportRequestCount": "リクエスト: {count}",
    "bugReportStepCount": "手順: {count}",
+   "bugReportReplay": "リプレイのフレーム: {count}、対象時間 {time}",
    "bugReportNoEntries": "この期間のログはありません。",
    "bugReportLongerWindow": "期間を長くする",
    "bugReportNoMetadata": "端末やアプリの情報が設定されていません。追加するには次を使用します:",

@@ -1953,6 +1953,11 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return 'Қайта ойнату кадрлары: $count, қамтитын уақыт $time';
+  }
+
+  @override
   String get bugReportNoEntries => 'Бұл уақыт аралығында логтар жоқ.';
 
   @override

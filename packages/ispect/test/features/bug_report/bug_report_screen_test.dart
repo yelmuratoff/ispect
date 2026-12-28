@@ -10,7 +10,28 @@ import 'package:ispect/src/features/bug_report/controllers/bug_report_controller
 import 'package:ispect/src/features/bug_report/presentation/screens/bug_report_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/steps_view.dart';
+import 'package:ispect/src/features/replay/screen_recorder.dart';
+import 'package:ispect/src/features/screen_capture/screen_capture.dart';
 import 'package:material_ui/material_ui.dart';
+
+final class _FakeCapture implements ScreenCapture {
+  int _taken = 0;
+
+  @override
+  Future<CapturedScreen?> take({
+    required double pixelRatio,
+    required int maxBytes,
+    bool requestFrame = true,
+  }) async {
+    final image = ISpectReportImage.tryParse(
+      Uint8List(33)
+        ..setAll(0, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+        ..setAll(8, [0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52])
+        ..setAll(16, [0, 0, 0, ++_taken, 0, 0, 0, 1]),
+    )!;
+    return (image: image, recordTime: Duration.zero);
+  }
+}
 
 void main() {
   final l10n = ISpectGeneratedLocalizationEn();
@@ -72,6 +93,7 @@ void main() {
     WidgetTester tester, {
     bool share = true,
     bool recording = true,
+    bool recordScreen = false,
     Size size = const Size(400, 900),
     double textScale = 1,
     ISpectMetadataProvider? metadataProvider,
@@ -85,6 +107,7 @@ void main() {
       isISpectEnabled: true,
       options: ISpectOptions(
         recordUserActions: recording,
+        recordScreen: recordScreen,
         onShare: share ? (_) async {} : null,
         metadataProvider: metadataProvider,
       ),
@@ -126,6 +149,113 @@ void main() {
   }
 
   group('BugReportScreen', skip: !kISpectEnabled, () {
+    testWidgets('has no replay row while the screen is not recorded', (
+      tester,
+    ) async {
+      await openForm(tester);
+
+      expect(find.byType(SwitchListTile), findsNothing);
+    });
+
+    testWidgets('has nothing to leave out without replay frames', (
+      tester,
+    ) async {
+      await openForm(tester, recordScreen: true);
+
+      final row = find.byType(SwitchListTile, skipOffstage: false);
+      expect(
+        find.text(l10n.bugReportReplay(0, '0:00'), skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(tester.widget<SwitchListTile>(row).onChanged, isNull);
+      expect(tester.widget<SwitchListTile>(row).value, isFalse);
+    });
+
+    Future<ScreenRecorder> recordTwoFrames(WidgetTester tester) async {
+      final start = DateTime.now().subtract(const Duration(minutes: 2));
+      var time = start;
+      var isHostVisible = true;
+      final recorder = ScreenRecorder(
+        capture: _FakeCapture(),
+        isHostVisible: () => isHostVisible,
+        maxBytes: 1024,
+        clock: () => time,
+      )..start();
+      await tester.pump(const Duration(seconds: 1));
+      time = start.add(const Duration(seconds: 65));
+      await tester.pump(const Duration(seconds: 1));
+      isHostVisible = false;
+      controller.dispose();
+      controller = BugReportController(
+        recorder: recorder,
+        save: (content, {required fileName}) async {
+          contents.add(content);
+          return '$fileName.json';
+        },
+      );
+      return recorder;
+    }
+
+    Future<Finder> revealReplayRow(WidgetTester tester) async {
+      final row = find.byType(SwitchListTile);
+      await tester.scrollUntilVisible(
+        row,
+        100,
+        scrollable: find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await reveal(tester, row);
+      return row;
+    }
+
+    testWidgets('counts the replay frames and leaves them out on request', (
+      tester,
+    ) async {
+      final recorder = await recordTwoFrames(tester);
+      await openForm(tester, share: false, recordScreen: true);
+      await tester.enterText(whatHappened(), 'Broken');
+      final row = await revealReplayRow(tester);
+
+      expect(find.text(l10n.bugReportReplay(2, '1:05')), findsOneWidget);
+      expect(tester.widget<SwitchListTile>(row).value, isTrue);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(row).value, isFalse);
+      await tester.tap(sendButton());
+      await tester.pumpAndSettle();
+
+      expect(contents.single, isNot(contains('"frames"')));
+      expect(
+        const LogsJsonService().getReportFromJson(contents.single)!.frames,
+        isEmpty,
+      );
+      recorder.stop();
+    });
+
+    testWidgets('fits the replay row on a small screen with large text', (
+      tester,
+    ) async {
+      final recorder = await recordTwoFrames(tester);
+      await openForm(
+        tester,
+        share: false,
+        recordScreen: true,
+        size: const Size(360, 800),
+        textScale: 2,
+      );
+      final row = await revealReplayRow(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(l10n.bugReportReplay(2, '1:05')), findsOneWidget);
+      expect(tester.widget<SwitchListTile>(row).value, isTrue);
+      expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
+      recorder.stop();
+    });
+
     testWidgets('focuses the first of the labelled fields', (tester) async {
       await openForm(tester);
 

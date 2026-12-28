@@ -1945,6 +1945,11 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return 'إطارات إعادة العرض: $count، تغطي $time';
+  }
+
+  @override
   String get bugReportNoEntries => 'لا توجد سجلات في هذا النطاق الزمني.';
 
   @override

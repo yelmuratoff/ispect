@@ -561,6 +561,7 @@
     "bugReportIncluded": "O que está incluído",
     "bugReportRequestCount": "Requisições: {count}",
     "bugReportStepCount": "Passos: {count}",
+    "bugReportReplay": "Quadros da reprodução: {count}, abrangendo {time}",
     "bugReportNoEntries": "Não há registros neste intervalo.",
     "bugReportLongerWindow": "Usar um intervalo maior",
     "bugReportNoMetadata": "Nenhum dado do aparelho ou do app está configurado. Para adicionar, use:",

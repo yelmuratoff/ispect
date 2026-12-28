@@ -561,6 +561,7 @@
    "bugReportIncluded": "Contenu du rapport",
    "bugReportRequestCount": "Requêtes : {count}",
    "bugReportStepCount": "Étapes : {count}",
+   "bugReportReplay": "Images de la relecture : {count}, sur {time}",
    "bugReportNoEntries": "Aucun journal sur cette période.",
    "bugReportLongerWindow": "Utiliser une période plus longue",
    "bugReportNoMetadata": "Aucune information sur l’appareil ou l’application n’est configurée. Pour en ajouter, utilisez :",

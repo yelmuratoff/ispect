@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/observers/transition.dart';
+import 'package:ispect/src/features/replay/screen_recorder.dart';
 import 'package:ispect/src/features/screen_capture/ispect_mask.dart';
 import 'package:ispect/src/features/screen_capture/screen_capture.dart';
 import 'package:material_ui/material_ui.dart';
@@ -214,6 +215,26 @@ void main() {
 
     expect(await capture.take(pixelRatio: 1, maxBytes: 1024), isNull);
     expect(ISpectReportImage.tryParse(header), isNull);
+    expect(rootReads, 0);
+  }, skip: kISpectEnabled);
+
+  testWidgets('the screen is not recorded without the flag', (tester) async {
+    var rootReads = 0;
+    final recorder = ScreenRecorder(
+      capture: ScreenCapture(
+        root: () {
+          rootReads++;
+          return null;
+        },
+      ),
+      isHostVisible: () => true,
+      maxBytes: 1024,
+    )..start();
+
+    await tester.pump(const Duration(seconds: 5));
+
+    expect(recorder.isStarted, isFalse);
+    expect(recorder.framesBetween(null, DateTime(2100)), isEmpty);
     expect(rootReads, 0);
   }, skip: kISpectEnabled);
 

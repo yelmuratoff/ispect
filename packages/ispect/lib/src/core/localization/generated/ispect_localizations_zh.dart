@@ -1881,6 +1881,11 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return '回放帧数：$count，时长 $time';
+  }
+
+  @override
   String get bugReportNoEntries => '此时间范围内没有日志。';
 
   @override

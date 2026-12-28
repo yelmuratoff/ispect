@@ -1960,6 +1960,11 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return 'Quadros da reprodução: $count, abrangendo $time';
+  }
+
+  @override
   String get bugReportNoEntries => 'Não há registros neste intervalo.';
 
   @override

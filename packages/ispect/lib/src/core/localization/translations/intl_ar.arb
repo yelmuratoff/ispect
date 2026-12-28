@@ -561,6 +561,7 @@
    "bugReportIncluded": "محتويات التقرير",
    "bugReportRequestCount": "الطلبات: {count}",
    "bugReportStepCount": "الخطوات: {count}",
+   "bugReportReplay": "إطارات إعادة العرض: {count}، تغطي {time}",
    "bugReportNoEntries": "لا توجد سجلات في هذا النطاق الزمني.",
    "bugReportLongerWindow": "استخدام نطاق أطول",
    "bugReportNoMetadata": "لم يتم إعداد تفاصيل الجهاز أو التطبيق. لإضافتها استخدم:",

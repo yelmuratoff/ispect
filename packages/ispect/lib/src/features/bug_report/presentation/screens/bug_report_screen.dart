@@ -176,6 +176,7 @@ class _BugReportScreenState extends State<BugReportScreen> {
                         sliver: BugReportPreview(
                           controller: controller,
                           recordsTaps: options.recordUserActions,
+                          recordsScreen: options.recordScreen,
                           isStepsExpanded: _isStepsExpanded,
                           onToggleSteps: () => setState(
                             () => _isStepsExpanded = !_isStepsExpanded,

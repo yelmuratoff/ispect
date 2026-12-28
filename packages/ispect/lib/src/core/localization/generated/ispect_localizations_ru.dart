@@ -1964,6 +1964,11 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return 'Кадры повтора: $count, охватывают $time';
+  }
+
+  @override
   String get bugReportNoEntries => 'За этот период нет логов.';
 
   @override

@@ -14,6 +14,7 @@ class BugReportPreview extends StatelessWidget {
   const BugReportPreview({
     required this.controller,
     required this.recordsTaps,
+    required this.recordsScreen,
     required this.isStepsExpanded,
     required this.onToggleSteps,
     super.key,
@@ -21,6 +22,7 @@ class BugReportPreview extends StatelessWidget {
 
   final BugReportController controller;
   final bool recordsTaps;
+  final bool recordsScreen;
   final bool isStepsExpanded;
   final VoidCallback onToggleSteps;
 
@@ -69,6 +71,7 @@ class BugReportPreview extends StatelessWidget {
               Text(l10n.bugReportRequestCount(contents.requests), style: style),
               Text(l10n.errorCount(contents.errors), style: style),
             ],
+            if (recordsScreen) _replay(context),
             const Gap(8),
             ..._metadata(context),
             const Gap(8),
@@ -110,6 +113,32 @@ class BugReportPreview extends StatelessWidget {
                 StepTile(step: contents.steps[index], onTap: null),
           ),
       ],
+    );
+  }
+
+  Widget _replay(BuildContext context) {
+    final count = controller.replayFrames.length;
+    final duration = controller.contents.replayDuration;
+    final seconds = (duration.inSeconds % 60).toString().padLeft(2, '0');
+    return Semantics(
+      identifier: 'ispect-bug-report-replay',
+      child: Material(
+        type: MaterialType.transparency,
+        child: SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            context.ispectL10n.bugReportReplay(
+              count,
+              '${duration.inMinutes}:$seconds',
+            ),
+            style: TextStyle(color: context.appTheme.textColor),
+          ),
+          value: controller.includesReplay && count > 0,
+          onChanged: controller.isSending || count == 0
+              ? null
+              : (value) => controller.includesReplay = value,
+        ),
+      ),
     );
   }
 

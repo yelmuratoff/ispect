@@ -1978,6 +1978,11 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return 'Wiedergabebilder: $count, Zeitraum $time';
+  }
+
+  @override
   String get bugReportNoEntries => 'Keine Protokolle in diesem Zeitfenster.';
 
   @override

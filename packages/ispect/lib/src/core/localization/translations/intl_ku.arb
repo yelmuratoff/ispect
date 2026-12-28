@@ -589,6 +589,7 @@
     "bugReportIncluded": "چ تێدا هەیە",
     "bugReportRequestCount": "داخوازی: {count}",
     "bugReportStepCount": "پێنگاڤ: {count}",
+    "bugReportReplay": "چوارچۆڤێن دووبارە لێدانێ: {count}، ماوێ {time}",
     "bugReportNoEntries": "د ڤی ماوەی دا چ تومار نینن.",
     "bugReportLongerWindow": "ماوەیەکێ درێژتر بکار بینە",
     "bugReportNoMetadata": "پێزانینێن ئامیر و ئەپێ نەهاتینە ڕێکخستن. بۆ زێدەکرنێ ڤێ بکار بینە:",

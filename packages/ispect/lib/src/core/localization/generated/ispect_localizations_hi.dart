@@ -1945,6 +1945,11 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   }
 
   @override
+  String bugReportReplay(int count, String time) {
+    return 'रीप्ले फ़्रेम: $count, अवधि $time';
+  }
+
+  @override
   String get bugReportNoEntries => 'इस समय सीमा में कोई लॉग नहीं है।';
 
   @override

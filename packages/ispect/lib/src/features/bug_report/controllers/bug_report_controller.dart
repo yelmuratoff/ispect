@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/services/network_transaction_service.dart';
 import 'package:ispect/src/common/utils/resource_limits.dart';
+import 'package:ispect/src/features/replay/screen_recorder.dart';
 import 'package:ispect/src/features/screen_capture/screen_capture.dart';
 
 /// How far back from its opening a bug report reaches.
@@ -38,6 +39,8 @@ final class BugReportContents {
     this.requests = 0,
     this.errors = 0,
     this.from,
+    this.frames = const [],
+    this.replayDuration = Duration.zero,
   });
 
   final List<ISpectLogData> logs;
@@ -45,6 +48,10 @@ final class BugReportContents {
   final int requests;
   final int errors;
   final DateTime? from;
+  final List<ISpectReplayFrame> frames;
+
+  /// The time between the earliest and the latest of [frames].
+  final Duration replayDuration;
 }
 
 typedef BugReportShare =
@@ -65,7 +72,9 @@ class BugReportController extends ChangeNotifier {
     DateTime Function()? clock,
     bool isWeb = kIsWeb,
     ScreenCapture? capture,
+    ScreenRecorder? recorder,
   }) : _capture = capture,
+       _recorder = recorder,
        _share = share ?? _shareFile,
        _save = save ?? _saveFile,
        _clock = clock ?? DateTime.now,
@@ -91,7 +100,10 @@ class BugReportController extends ChangeNotifier {
   final DateTime Function() _clock;
   final bool _isWeb;
   final ScreenCapture? _capture;
+  final ScreenRecorder? _recorder;
 
+  List<ISpectReplayFrame> _frames = const [];
+  bool _includesReplay = true;
   int _opening = 0;
   Timer? _captureTimer;
   ScreenshotState _screenshotState = ScreenshotState.unavailable;
@@ -138,6 +150,18 @@ class BugReportController extends ChangeNotifier {
   bool get isTextMissing => _isTextMissing;
   String get savedPath => _savedPath;
   ScreenshotState get screenshotState => _screenshotState;
+
+  /// The replay frames of the chosen window.
+  List<ISpectReplayFrame> get replayFrames => _contents.frames;
+
+  /// Whether [replayFrames] go into the report.
+  bool get includesReplay => _includesReplay;
+
+  set includesReplay(bool value) {
+    if (!kISpectEnabled || _isSending || value == _includesReplay) return;
+    _includesReplay = value;
+    _notify();
+  }
 
   /// The picture of the screen that was open, held while the form is open.
   ISpectReportImage? get candidate => _candidate;
@@ -193,6 +217,9 @@ class BugReportController extends ChangeNotifier {
     _captureTimer?.cancel();
     _candidate = null;
     _screenshotState = ScreenshotState.unavailable;
+    if (_frames.isEmpty) return;
+    _frames = const [];
+    _contents = _contentsFor(_window);
   }
 
   set whatHappened(String value) {
@@ -202,14 +229,15 @@ class BugReportController extends ChangeNotifier {
     _notify();
   }
 
-  /// Fixes the list of logs, so that entries logged while the form is filled in
-  /// do not move the window.
+  /// Fixes the logs and replay frames, so that what happens while the form is
+  /// filled in does not move the window.
   void open({ISpectMetadataProvider? metadataProvider, double pixelRatio = 1}) {
     if (!kISpectEnabled) return;
     unawaited(_takeScreenshot(pixelRatio));
     if (_isSending) return;
     _openedAt = _clock();
     _logs = List.of(ISpect.loggerIfInitialized?.history ?? const []);
+    _frames = _recorder?.framesBetween(null, _openedAt) ?? const [];
     _hasFailed = false;
     _isTextMissing = false;
     _contents = _contentsFor(_window);
@@ -247,6 +275,9 @@ class BugReportController extends ChangeNotifier {
         from: contents.from,
         steps: contents.steps,
         screenshot: _screenshot,
+        frames: _includesReplay && (_recorder?.isStarted ?? false)
+            ? contents.frames
+            : const [],
       );
       const service = LogsJsonService();
       final content = await service.exportToJson(
@@ -282,6 +313,7 @@ class BugReportController extends ChangeNotifier {
     expected = '';
     _window = BugReportWindow.fiveMinutes;
     _screenshot = null;
+    _includesReplay = true;
     _isSending = false;
     _sentCount++;
     _notify();
@@ -345,7 +377,13 @@ class BugReportController extends ChangeNotifier {
               if (!log.time.isBefore(from)) log,
           ];
     final steps = SessionSteps.of(logs);
+    final frames = [
+      for (final frame in _frames)
+        if (from == null || !frame.time.isBefore(from)) frame,
+    ];
     return BugReportContents(
+      frames: List.unmodifiable(frames),
+      replayDuration: _durationOf(frames),
       logs: List.unmodifiable(logs),
       steps: List.unmodifiable(
         steps.length <= _maxSteps
@@ -359,6 +397,17 @@ class BugReportController extends ChangeNotifier {
       errors: logs.where((log) => log.isError).length,
       from: from,
     );
+  }
+
+  static Duration _durationOf(List<ISpectReplayFrame> frames) {
+    if (frames.isEmpty) return Duration.zero;
+    var first = frames.first.time;
+    var last = first;
+    for (final frame in frames) {
+      if (frame.time.isBefore(first)) first = frame.time;
+      if (frame.time.isAfter(last)) last = frame.time;
+    }
+    return last.difference(first);
   }
 
   Future<ISpectMetadata?> _loadMetadata(

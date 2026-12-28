@@ -1,9 +1,31 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
+import 'package:ispect/src/features/replay/screen_recorder.dart';
+import 'package:ispect/src/features/screen_capture/screen_capture.dart';
+
+final class _FakeCapture implements ScreenCapture {
+  int _taken = 0;
+
+  @override
+  Future<CapturedScreen?> take({
+    required double pixelRatio,
+    required int maxBytes,
+    bool requestFrame = true,
+  }) async => (
+    image: ISpectReportImage.tryParse(
+      Uint8List(33)
+        ..setAll(0, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+        ..setAll(8, [0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52])
+        ..setAll(16, [0, 0, 0, ++_taken, 0, 0, 0, 1]),
+    )!,
+    recordTime: Duration.zero,
+  );
+}
 
 void main() {
   final now = DateTime(2026, 3, 4, 12);
@@ -127,6 +149,67 @@ void main() {
       controller.open();
 
       expect(messages(), ['before', 'while typing']);
+    });
+
+    testWidgets('fixes the replay of the window when it is opened', (
+      tester,
+    ) async {
+      var time = now.subtract(const Duration(minutes: 7));
+      final capture = _FakeCapture();
+      final recorder = ScreenRecorder(
+        capture: capture,
+        isHostVisible: () => true,
+        maxBytes: 1024,
+        clock: () => time,
+      )..start();
+      final replaying = BugReportController(
+        clock: () => now,
+        recorder: recorder,
+        save: (content, {required fileName}) async {
+          contents.add(content);
+          return fileName;
+        },
+      );
+      addTearDown(replaying.dispose);
+      Future<void> record(Duration ago) async {
+        time = now.subtract(ago);
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      Future<int> sentFrames() async {
+        replaying.whatHappened = 'Broken';
+        final sending = replaying.send();
+        await tester.pump();
+        await sending;
+        return const LogsJsonService()
+            .getReportFromJson(contents.last)!
+            .frames
+            .length;
+      }
+
+      await record(const Duration(minutes: 7));
+      await record(const Duration(minutes: 3));
+      await record(const Duration(minutes: 2));
+      replaying.open();
+      await record(Duration.zero);
+
+      expect(replaying.replayFrames, hasLength(2));
+      expect(replaying.contents.replayDuration, const Duration(minutes: 1));
+      expect(replaying.includesReplay, isTrue);
+      replaying.selectWindow(BugReportWindow.session);
+      expect(replaying.replayFrames, hasLength(3));
+      expect(replaying.contents.replayDuration, const Duration(minutes: 5));
+
+      replaying.includesReplay = false;
+      expect(await sentFrames(), 0);
+      expect(replaying.includesReplay, isTrue);
+
+      replaying.open();
+      expect(await sentFrames(), 3);
+
+      replaying.open();
+      recorder.stop();
+      expect(await sentFrames(), 0);
     });
 
     test('asks for the text before it sends', () async {

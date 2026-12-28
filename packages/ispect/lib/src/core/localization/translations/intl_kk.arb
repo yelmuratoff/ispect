@@ -561,6 +561,7 @@
     "bugReportIncluded": "Не қосылады",
     "bugReportRequestCount": "Сұраулар: {count}",
     "bugReportStepCount": "Қадамдар: {count}",
+    "bugReportReplay": "Қайта ойнату кадрлары: {count}, қамтитын уақыт {time}",
     "bugReportNoEntries": "Бұл уақыт аралығында логтар жоқ.",
     "bugReportLongerWindow": "Ұзағырақ аралықты таңдау",
     "bugReportNoMetadata": "Құрылғы мен қолданба мәліметтері бапталмаған. Қосу үшін мынаны қолданыңыз:",

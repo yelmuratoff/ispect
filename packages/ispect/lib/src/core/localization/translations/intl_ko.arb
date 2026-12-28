@@ -561,6 +561,7 @@
     "bugReportIncluded": "포함되는 내용",
     "bugReportRequestCount": "요청: {count}",
     "bugReportStepCount": "단계: {count}",
+    "bugReportReplay": "리플레이 프레임: {count}, 기간 {time}",
     "bugReportNoEntries": "이 기간에는 로그가 없습니다.",
     "bugReportLongerWindow": "더 긴 기간 사용",
     "bugReportNoMetadata": "기기 및 앱 정보가 설정되어 있지 않습니다. 추가하려면 다음을 사용하세요:",

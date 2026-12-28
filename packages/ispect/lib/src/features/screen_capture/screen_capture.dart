@@ -21,7 +21,7 @@ typedef _Recording = ({
 });
 
 /// Takes masked pictures of the box returned by the root callback.
-final class ScreenCapture {
+class ScreenCapture {
   ScreenCapture({required RenderBox? Function() root}) : _root = root;
 
   static const _frameTimeout = Duration(seconds: 2);
@@ -34,12 +34,16 @@ final class ScreenCapture {
 
   /// Records the screen after the next frame and encodes it as a PNG of at most
   /// [maxBytes]. Returns null when there is no picture to give.
+  ///
+  /// Without [requestFrame] it waits, with no time limit, for a frame that the
+  /// app draws by itself.
   Future<CapturedScreen?> take({
     required double pixelRatio,
     required int maxBytes,
+    bool requestFrame = true,
   }) async {
     if (!kISpectEnabled) return null;
-    final recording = await _recordAfterFrame(pixelRatio);
+    final recording = await _recordAfterFrame(pixelRatio, requestFrame);
     if (recording == null) return null;
     try {
       final image = await encode(
@@ -82,16 +86,17 @@ final class ScreenCapture {
     return null;
   }
 
-  Future<_Recording?> _recordAfterFrame(double pixelRatio) {
+  Future<_Recording?> _recordAfterFrame(double pixelRatio, bool requestFrame) {
     final result = Completer<_Recording?>();
-    final timeout = Timer(_frameTimeout, () => result.complete(null));
-    SchedulerBinding.instance
-      ..addPostFrameCallback((_) {
-        if (result.isCompleted) return;
-        timeout.cancel();
-        result.complete(_record(pixelRatio));
-      })
-      ..scheduleFrame();
+    final timeout = requestFrame
+        ? Timer(_frameTimeout, () => result.complete(null))
+        : null;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (result.isCompleted) return;
+      timeout?.cancel();
+      result.complete(_record(pixelRatio));
+    });
+    if (requestFrame) SchedulerBinding.instance.scheduleFrame();
     return result.future;
   }
 

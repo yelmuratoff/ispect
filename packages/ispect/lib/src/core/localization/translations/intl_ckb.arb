@@ -589,6 +589,7 @@
    "bugReportIncluded": "چی لەخۆدەگرێت",
    "bugReportRequestCount": "داواکارییەکان: {count}",
    "bugReportStepCount": "هەنگاوەکان: {count}",
+   "bugReportReplay": "چوارچێوەکانی دووبارە لێدانەوە: {count}، ماوەی {time}",
    "bugReportNoEntries": "هیچ تۆمارێک لەم ماوەیەدا نییە.",
    "bugReportLongerWindow": "ماوەیەکی درێژتر بەکاربهێنە",
    "bugReportNoMetadata": "زانیاری ئامێر و ئەپ ڕێکنەخراوە. بۆ زیادکردنیان ئەمە بەکاربهێنە:",
