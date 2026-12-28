@@ -352,12 +352,12 @@ steps before working on screenshots.
    session JSON with an optional `report` block, passed to `onShare`. The web
    viewer opens on the report. Check that 7.2.0 also imports such a file; if it
    does not, say so in the release notes.
-5. **Screenshot.** Added per report, with drawing and hiding tools. Text and images
+5. [x] **Screenshot.** Added per report, with drawing and hiding tools. Text and images
    are masked by default. Sentry does the same and says custom painting needs
    separate care
    (<https://docs.sentry.io/platforms/dart/guides/flutter/session-replay/privacy/>).
    No release without tested masks for `CustomPaint` and platform views.
-6. **Visual replay.** Masked frames at a low rate, played in the web viewer next to
+6. [x] **Visual replay.** Masked frames at a low rate, played in the web viewer next to
    the steps. Starts only after the screenshot masks hold, and ships only if the
    frame-time benchmark stays within budget.
 

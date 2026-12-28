@@ -1,5 +1,16 @@
 # Changelog
 
+## 8.0.0-dev.12
+
+### Improvements
+
+- **Screenshots in bug reports:** "Report a bug" can add a picture of the screen that was open. Tap "Add screenshot" to include it, then look at it, edit it or remove it. Text, images and custom painting are masked before the picture exists.
+- **Editing a screenshot:** Draw on the picture or hide more of it. The marks are part of the exported pixels, and the file holds no original.
+- **Screen replay:** Set `ISpectOptions(recordScreen: true)` to send a short replay with a report. It is off by default, takes at most one masked frame per second while the app draws, and slows down or stops on a device where a frame is expensive. The form says how many frames are included and lets you leave them out.
+- **Masking regions:** `ISpectMask` covers a region completely. `ISpectMask(masked: false)` shows static content in screenshots and replays. Text fields, platform views and textures are always covered.
+- **Watching a report:** `ISpectSessionScreen`, the log viewer and the web viewer show the screenshot and play the replay next to the steps. Nothing plays by itself.
+- **Session files:** Pictures have their own size budget and never push the texts of a report out of the file. A damaged or oversized picture is left out and the report still opens. ISpect 7.2.0 imports a file with pictures but does not show them.
+
 ## 8.0.0-dev.11
 
 ### Improvements

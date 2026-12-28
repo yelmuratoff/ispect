@@ -79,6 +79,11 @@ Steps and bug reports, only if testers send reports:
   file is saved.
 - A string `ValueKey` or `Semantics.identifier` on important controls names them in the steps.
   Use fixed developer identifiers such as `checkout_button`, never user data.
+- `ISpectOptions.recordScreen: true` keeps a masked replay for bug reports. Ask before turning
+  it on. Screenshots work without it.
+- Wrap sensitive regions in `ISpectMask`; colors, icons and the size of covered areas stay
+  visible. Use `ISpectMask(masked: false)` only around static content. See
+  `docs/SECURITY.md`.
 
 State management - add the one the app uses:
 

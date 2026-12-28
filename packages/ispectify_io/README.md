@@ -60,9 +60,9 @@ Not supported on web, where `dart:io` is unavailable. Traffic of native clients,
 
 ```yaml
 dependencies:
-  ispect: ^8.0.0-dev.11
-  ispectify: ^8.0.0-dev.11
-  ispectify_io: ^8.0.0-dev.11
+  ispect: ^8.0.0-dev.12
+  ispectify: ^8.0.0-dev.12
+  ispectify_io: ^8.0.0-dev.12
 ```
 
 ## Quick start

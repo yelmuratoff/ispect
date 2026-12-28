@@ -263,7 +263,7 @@ final class ISpectOptions {
   final ISpectComposerFilePicker? onPickComposerFile;
 
   /// Records the host app's taps, long presses, moves to the background and
-  /// back, and memory pressure as log entries.
+  /// back to the foreground, and memory pressure as log entries.
   ///
   /// A tap entry names the widget type, the route and a string `ValueKey` or
   /// `Semantics.identifier` that looks written by a developer. Labels, entered
