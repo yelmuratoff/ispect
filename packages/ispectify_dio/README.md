@@ -35,9 +35,9 @@
 ```yaml
 dependencies:
   dio: ^5.8.0+1
-  ispect: ^8.0.0-dev.8
-  ispectify: ^8.0.0-dev.8
-  ispectify_dio: ^8.0.0-dev.8
+  ispect: ^8.0.0-dev.12
+  ispectify: ^8.0.0-dev.12
+  ispectify_dio: ^8.0.0-dev.12
   material_ui: ^1.11.0
 ```
 
@@ -66,6 +66,32 @@ void main() {
   );
 }
 ```
+
+## Network rules, trace context and SSE
+
+Rules change what the app gets; the logging interceptor only records it. Keep
+this order: trace context, logging, rules.
+
+```dart
+if (kISpectEnabled) {
+  dio.interceptors.addAll([
+    ISpectDioTraceContextInterceptor(
+      const TraceContextPolicy(hosts: ['api.example.com']),
+    ),
+    ISpectDioInterceptor(logger: logger),
+    ISpectDioRulesInterceptor(),
+  ]);
+}
+```
+
+With the rules interceptor added, "Network rules" appears in the ISpect panel.
+Rules live in memory and are gone after a restart.
+
+The trace context interceptor is optional. It adds `traceparent` only for the
+listed hosts, none by default.
+
+A `text/event-stream` response requested with `ResponseType.stream` is recorded
+event by event while your app reads it.
 
 ## Settings
 
@@ -186,6 +212,7 @@ ISpect is a modular monorepo. Pick the packages your project needs. Each one wor
 | [`ispectify`](https://pub.dev/packages/ispectify)                   | Pure-Dart logging core: typed log entries, filtering, tracing, observers.                       |
 | [`ispectify_dio`](https://pub.dev/packages/ispectify_dio)           | Dio HTTP interceptor with automatic redaction.                                                  |
 | [`ispectify_http`](https://pub.dev/packages/ispectify_http)         | `http` package interceptor with automatic redaction.                                            |
+| [`ispectify_io`](https://pub.dev/packages/ispectify_io)             | `dart:io` `HttpClient` capture with automatic redaction.                                        |
 | [`ispectify_ws`](https://pub.dev/packages/ispectify_ws)             | Provider-agnostic WebSocket capture (any client) with automatic redaction.                      |
 | [`ispectify_db`](https://pub.dev/packages/ispectify_db)             | Database operation tracing for SQL, ORMs, and KV stores.                                        |
 | [`ispectify_bloc`](https://pub.dev/packages/ispectify_bloc)         | BLoC event, state, transition, and error observer.                                              |
@@ -205,7 +232,8 @@ For a single package, use `dart run skills@ get -p <package_name>` (for example,
 `-p ispectify_dio`). The skills cover public integration APIs, compile-time
 gating, and safe capture settings. `ispect` and `ispectify` also ship
 `ispect-read-logs` and `ispectify-read-logs`, which let an agent read redacted
-logs from a running debug build through the `ext.ispect` VM service extensions.
+logs from a running debug build through the `ext.ispect` VM service extensions,
+or from an exported log file.
 Run the same `get` command after upgrading to refresh installed skills. See
 [Dart package skills](https://dart.dev/ai/package-skills) for installation and
 update options. These consumer skills are separate from

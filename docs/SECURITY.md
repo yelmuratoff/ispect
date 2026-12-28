@@ -100,6 +100,132 @@ Local `enableRedaction` flags can disable masking for one integration. Neither
 form disables output bounds, storage checks, the selected capture mode, or the
 compile-time `ISPECT_ENABLED` gate.
 
+## Network rules and trace headers
+
+Network rules live in memory and end with the launch. A mock made from a
+captured request holds its method, host, path pattern, GraphQL operation,
+status, response headers and body; masked headers are left out, and masked body
+values are listed for you to fill in. A paused request holds the real URL,
+headers and body, and the edit screen shows them unmasked. Those values are not
+written to the log except through the normal, redacted request entry. Every
+result ISpect caused is marked: with `network-rule` in the log entry metadata
+and the exported session, and with `_ispectNetworkRule` and a `comment` in a HAR
+export. Without `ISPECT_ENABLED` rules change nothing.
+
+`traceparent` is sent only to hosts you list in `TraceContextPolicy`, and the
+list is empty by default. It goes over `https`, or `http` to a loopback host,
+and a header the request already has is kept. A listed host receives the trace
+id, so list only services you trust with it.
+
+## Recorded actions and bug reports
+
+Taps are recorded only with `ISpectOptions(recordUserActions: true)`, which is
+off by default. The same option records background, foreground and memory
+pressure. A tap or a long press stores:
+
+- the widget type, from a fixed list of Material and Cupertino names, with
+  `InkWell`, `GestureDetector`, `PlatformView`, `ModalBarrier` or `EditableText`
+  as fallbacks;
+- a string `ValueKey`, otherwise a `Semantics.identifier`;
+- the route, when `ISpectNavigatorObserver` is registered;
+- the gesture and whether the control was enabled.
+
+It never stores a label, a hint, a tooltip, entered text or a coordinate. Taps
+on ISpect's own panel and screens are not recorded.
+
+An identifier is kept only when it looks like one a developer wrote: it starts
+with a Latin letter, holds at most 64 characters from `A-Z a-z 0-9 _ . : / -`,
+and every run of four or more digits becomes `{id}`. Anything with spaces, `@`
+or non-ASCII letters is dropped. An identifier that contains a person's name in
+plain letters passes this rule, so do not build keys from user data.
+
+A bug report is a session JSON with a `report` block. The text a tester types is
+sent as written, except values ISpect recognizes as sensitive, which are masked.
+Treat the file like any other exported session. The rule for taps does not cover
+the rest of the report: it includes the log entries from the chosen time window,
+and its steps can contain route names, request paths and the first line of an
+error message. These pass through redaction, which masks only the values it
+recognizes. ISpect sends nothing by itself: it hands the file to `onShare`, or
+saves it.
+
+Not recorded: clicks inside an `iframe` on web and activation by a hardware
+keyboard. A custom widget appears as `InkWell` or `GestureDetector` with its
+identifier.
+
+## Screenshots and replay
+
+A bug report can carry a picture of the screen and a short replay. The form takes
+the picture of the screen that was open and adds it only when the person taps
+"Add screenshot". Replay is recorded only with
+`ISpectOptions(recordScreen: true)`, which is off by default. The form says how
+many frames are included and lets the person leave them out.
+
+### What is covered
+
+Content is replaced while a frame is recorded, so an unmasked picture of the app
+never exists in memory. When masking fails, there is no picture.
+
+- Text, rich text and images, including SVG, are replaced with gray boxes.
+- Text fields, platform views and textures are always covered.
+- Custom painting and shader output are reduced to flat color or gray boxes.
+- The live screen does not change.
+
+These masks do not depend on `ISpectRedaction.enabled`, and no option turns them
+off for the whole app. Redaction does not read pictures: what the masks and the
+person leave visible is sent as it is.
+
+### What stays visible
+
+- Layout, background colors, icons and the state of controls such as a switch.
+- The size of a covered area, which hints at the length of the text.
+- The length of a bar built from plain boxes.
+- Up to two flat shapes of a custom painter, with their color and size. A painter
+  that draws more, or draws an image, becomes one gray box.
+- The same limit holds for everything one `Material` paints as ink, such as `Ink`
+  backgrounds and splashes. Beyond two shapes they become one gray box behind the
+  content, and their clips are ignored.
+
+A screen where any of these is sensitive needs `ISpectMask`.
+
+### `ISpectMask`
+
+```dart
+// The whole region is one gray box.
+ISpectMask(child: AccountCard(account: account))
+
+// Static content that may be shown as it is.
+ISpectMask(masked: false, child: const OnboardingIllustration())
+```
+
+`ISpectMask(masked: false)` shows text, images and custom painting below it. Use
+it for static content only. Text fields, platform views and textures stay covered
+there, and a masked `ISpectMask` inside it wins. Inside a covered region,
+`masked: false` shows nothing.
+
+A menu or dialog opened from inside `ISpectMask` is drawn elsewhere in the widget
+tree and gets only the default masking.
+
+### Before and after sending
+
+The person can draw on the screenshot and hide more of it. The marks are part of
+the exported pixels, and the file holds no original.
+
+Replay frames stay in memory and are not written to disk, the log history or a VM
+service response. They leave the app only inside a report that is sent or saved.
+At most one frame per second is taken at half scale, only when the app draws, and
+none while an ISpect screen or dialog covers the app or the app is in the
+background. Recording slows down, or stops until the next launch, on a device
+where a frame is expensive.
+
+### Known limits
+
+- Replay cost was not measured on a phone. The recorder limits its own cost, and
+  a check on your own devices is advised before relying on it.
+- Real platform views and the skwasm renderer were not tried.
+- Custom painting appears as described above unless you show it with
+  `ISpectMask(masked: false)`.
+- ISpect 7.2.0 imports a file with pictures but does not show them.
+
 ## Data minimization
 
 Defaults favor useful redacted diagnostics. Use the stricter presets when a

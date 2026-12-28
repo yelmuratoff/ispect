@@ -16,6 +16,9 @@ enum LogSortColumn { type, time, message }
 /// Direction for sorting desktop log table.
 enum LogSortDirection { ascending, descending }
 
+/// How the log viewer lays out its entries.
+enum LogsViewMode { list, timeline, steps }
+
 /// Search behavior mode.
 enum SearchMode {
   /// Highlights matching cards and scrolls to them, keeping all logs visible.
@@ -167,6 +170,18 @@ class ISpectViewController implements Listenable {
   @override
   void removeListener(VoidCallback listener) =>
       _merged.removeListener(listener);
+
+  // --- Current view ---
+
+  LogsViewMode _viewMode = LogsViewMode.list;
+
+  LogsViewMode get viewMode => _viewMode;
+
+  void setViewMode(LogsViewMode mode) {
+    if (_viewMode == mode) return;
+    _viewMode = mode;
+    _pipelineNotifier.notify();
+  }
 
   // --- Selection delegation ---
 

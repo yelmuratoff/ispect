@@ -47,6 +47,8 @@ jobs:
                       runtime: flutter
                     - package: ispectify_http
                       runtime: flutter
+                    - package: ispectify_io
+                      runtime: flutter
                     - package: ispectify_ws
                       runtime: flutter
 
@@ -185,6 +187,12 @@ jobs:
                     "ISpect WebSocket frame capture failed safely."
                     "bloc_event_ids"
                     "provider-name"
+                    "slow-network"
+                    "timeline-websocket-toggle"
+                    "caused by ISpect rule"
+                    "ispect-bug-report-what-happened"
+                    "ispect-bug-report-add-screenshot"
+                    "ispect-replay-play"
                   )
                   for sentinel in "${sentinels[@]}"; do
                     if grep -Fq "$sentinel" "$scratch/disabled-strings.txt"; then

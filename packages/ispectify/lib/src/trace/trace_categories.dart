@@ -99,6 +99,12 @@ final navigationCategory = ISpectTraceCategory(
   errorKey: ISpectLogType.route.key,
 );
 
+final userCategory = ISpectTraceCategory(
+  id: TraceCategoryIds.user,
+  successKey: ISpectLogType.userAction.key,
+  errorKey: ISpectLogType.userAction.key,
+);
+
 final grpcCategory = ISpectTraceCategory(
   id: TraceCategoryIds.grpc,
   successKey: ISpectLogType.grpcResponse.key,

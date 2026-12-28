@@ -45,6 +45,27 @@ void exerciseDiagnosticsApis() {
     ),
   );
 
+  logger
+    ..userAction(widget: 'FilledButton', elementId: 'release_probe')
+    ..appLifecycle(AppLifecycleChange.background);
+  SessionSteps.toMarkdown(SessionSteps.of(logger.history));
+
+  ISpectNetworkRules()
+    ..put(
+      const NetworkRule(
+        id: 'release-probe',
+        name: 'release-probe',
+        match: NetworkRuleMatch(),
+        action: NetworkDelayAction(Duration.zero),
+      ),
+    )
+    ..take(
+      NetworkRuleRequest(
+        method: 'GET',
+        uri: Uri.parse('https://example.invalid/release-probe'),
+      ),
+    );
+
   final options = RequestOptions(path: 'https://example.invalid/release-probe');
   ISpectDioInterceptor(logger: logger)
     ..onRequest(options, RequestInterceptorHandler())

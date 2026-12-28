@@ -334,18 +334,21 @@ class _DesktopLogRowState extends State<DesktopLogRow> {
                         const Gap(8),
                       ],
                       Expanded(
-                        child: MouseRegion(
-                          onEnter: _message.isNotEmpty
-                              ? (_) => _scheduleTooltip(_message)
-                              : null,
-                          onExit: (_) => _cancelTooltip(),
-                          child: Text(
-                            _message,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: onSurface.withValues(alpha: 0.75),
-                              fontSize: 12,
+                        child: NetworkRuleRowSlot(
+                          action: networkRuleActionOf(widget.data),
+                          child: MouseRegion(
+                            onEnter: _message.isNotEmpty
+                                ? (_) => _scheduleTooltip(_message)
+                                : null,
+                            onExit: (_) => _cancelTooltip(),
+                            child: Text(
+                              _message,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: onSurface.withValues(alpha: 0.75),
+                                fontSize: 12,
+                              ),
                             ),
                           ),
                         ),

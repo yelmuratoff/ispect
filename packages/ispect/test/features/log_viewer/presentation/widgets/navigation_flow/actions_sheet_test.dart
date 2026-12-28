@@ -216,7 +216,7 @@ void main() {
         arguments: null,
       );
 
-      for (final format in ExportFormat.values) {
+      for (final format in ExportFormat.logFormats) {
         final content = ISpectNavigationFlowActionsSheet.buildContent(
           transition: null,
           items: [item],
@@ -248,7 +248,7 @@ void main() {
         arguments: null,
       );
 
-      for (final format in ExportFormat.values) {
+      for (final format in ExportFormat.logFormats) {
         final content = ISpectNavigationFlowActionsSheet.buildContent(
           transition: null,
           items: [item],

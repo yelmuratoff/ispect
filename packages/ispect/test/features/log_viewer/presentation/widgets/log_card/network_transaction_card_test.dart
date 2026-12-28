@@ -566,6 +566,49 @@ void main() {
     },
   );
 
+  for (final width in const [400.0, 1200.0]) {
+    for (final (statusCode, outcome, status) in const [
+      (200, 'response', '200'),
+      (500, 'response', '500'),
+      (null, 'error', 'Failed'),
+      (null, 'pending', 'Pending'),
+    ]) {
+      testWidgets('a request at ${width.toInt()} px is announced as $status', (
+        tester,
+      ) async {
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = Size(width, 800);
+        addTearDown(tester.view.reset);
+        final semantics = tester.ensureSemantics();
+        const url = 'https://api.example.com/users';
+        final logs = httpLogs('1', url: url, statusCode: statusCode ?? 200);
+        final transaction = NetworkTransaction(
+          requestId: 'request-1',
+          request: logs.first,
+          response: statusCode != null && statusCode < 400 ? logs.last : null,
+          error: statusCode != null && statusCode >= 400
+              ? logs.last
+              : outcome == 'error'
+              ? ISpectLogData('offline', key: ISpectLogType.httpError.key)
+              : null,
+        );
+
+        await tester.pumpWidget(
+          appShell(
+            ISpectThemeScope(
+              child: NetworkTransactionCard(transaction: transaction),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.bySemanticsLabel('GET $url - $status'), findsOneWidget);
+        semantics.dispose();
+      });
+    }
+  }
+
   testWidgets('a grouped card opens its actions from a menu button', (
     tester,
   ) async {

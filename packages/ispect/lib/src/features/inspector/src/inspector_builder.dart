@@ -5,15 +5,26 @@ import 'package:flutter/scheduler.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/logger_settings.dart';
+import 'package:ispect/src/common/utils/resource_limits.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/error_boundary.dart';
 import 'package:ispect/src/common/widgets/ispect_modal_tracker.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/ispect_default_palette.dart';
+import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
+import 'package:ispect/src/features/bug_report/presentation/screens/bug_report_screen.dart';
 import 'package:ispect/src/features/http_composer/presentation/screens/http_composer_screen.dart';
+import 'package:ispect/src/features/inspector/src/layout_aware_traversal_policy.dart';
 import 'package:ispect/src/features/log_viewer/controllers/log_page_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
+import 'package:ispect/src/features/network_rules/controllers/network_rules_controller.dart';
+import 'package:ispect/src/features/network_rules/presentation/screens/network_rules_screen.dart';
+import 'package:ispect/src/features/network_rules/presentation/screens/paused_request_screen.dart';
 import 'package:ispect/src/features/performance/src/builder.dart';
+import 'package:ispect/src/features/replay/screen_recorder.dart';
+import 'package:ispect/src/features/screen_capture/screen_capture.dart';
+import 'package:ispect/src/features/steps/recorder/app_lifecycle_recorder.dart';
+import 'package:ispect/src/features/steps/recorder/user_action_recorder.dart';
 import 'package:ispect_layout/ispect_layout.dart' as pkg_inspector;
 import 'package:material_ui/material_ui.dart';
 
@@ -109,6 +120,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
   late ISpectScopeModel model;
   late final ISpectLogPageController _logPageController;
   late final DraggablePanelController _panelController;
+  late final NetworkRulesController _rulesController;
 
   /// Navigator that hosts ISpect's own screens, decoupled from the host router.
   late final GlobalKey<NavigatorState> _navigatorKey;
@@ -117,8 +129,14 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
   /// non-interactive so the app below stays usable while no ISpect route is open.
   late final ValueNotifier<bool> _hasOverlayRoute;
   late final _OverlayRouteObserver _overlayRouteObserver;
+  final _traversalPolicy = LayoutAwareTraversalPolicy();
   late final ISpectModalTracker _modalTracker;
   late final ValueNotifier<bool> _isPanelVisible;
+  late final AppLifecycleRecorder _lifecycleRecorder;
+  late final BugReportController _bugReportController;
+  late final ScreenRecorder _screenRecorder;
+  Route<void>? _bugReportRoute;
+  final GlobalKey _hostKey = GlobalKey(debugLabel: 'ISpect host');
   StreamSubscription<ISpectLogData>? _logSubscription;
   ISpectLogger? _subscribedLogger;
   bool _isInitialized = false;
@@ -131,6 +149,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
 
     model = ISpectScopeModel();
     _logPageController = ISpectLogPageController();
+    _rulesController = NetworkRulesController();
     _syncLogSubscription();
     _panelController =
         widget.controller ??
@@ -142,6 +161,19 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     _overlayRouteObserver = _OverlayRouteObserver(_hasOverlayRoute);
     _modalTracker = ISpectModalTracker()..addListener(_onModalsChanged);
     _isPanelVisible = ValueNotifier<bool>(true);
+    _lifecycleRecorder = AppLifecycleRecorder();
+    _screenRecorder = ScreenRecorder(
+      capture: ScreenCapture(
+        root: () => _screenRecorder.canRecord ? _hostBox() : null,
+      ),
+      isHostVisible: () =>
+          !_hasOverlayRoute.value && !_modalTracker.hasOpenModal,
+      maxBytes: ISpectResourceLimits.current.maxExportDocumentBytes ~/ 8,
+    );
+    _bugReportController = BugReportController(
+      capture: ScreenCapture(root: _hostBox),
+      recorder: _screenRecorder,
+    );
     _isInitialized = true;
 
     _syncPlugins();
@@ -156,7 +188,25 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     }
 
     _applyInitialSettings();
+    model
+      ..addListener(_syncLifecycleRecorder)
+      ..addListener(_syncScreenRecorder);
+    _syncLifecycleRecorder();
+    _syncScreenRecorder();
   }
+
+  RenderBox? _hostBox() {
+    final renderObject = _hostKey.currentContext?.findRenderObject();
+    return renderObject is RenderBox ? renderObject : null;
+  }
+
+  void _syncLifecycleRecorder() => model.options.recordUserActions
+      ? _lifecycleRecorder.attach()
+      : _lifecycleRecorder.detach();
+
+  void _syncScreenRecorder() => model.options.recordScreen
+      ? _screenRecorder.start()
+      : _screenRecorder.stop();
 
   @override
   void didUpdateWidget(covariant ISpectBuilder oldWidget) {
@@ -248,6 +298,9 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
 
     unawaited(_logSubscription?.cancel());
     _logPageController.dispose();
+    _rulesController
+      ..releaseAll()
+      ..dispose();
     if (widget.controller == null) {
       _panelController.dispose();
     }
@@ -256,7 +309,13 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
       ..removeListener(_onModalsChanged)
       ..dispose();
     _isPanelVisible.dispose();
-    model.dispose();
+    _lifecycleRecorder.detach();
+    _screenRecorder.stop();
+    _bugReportController.dispose();
+    model
+      ..removeListener(_syncLifecycleRecorder)
+      ..removeListener(_syncScreenRecorder)
+      ..dispose();
     super.dispose();
   }
 
@@ -280,7 +339,13 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
             navigatorKey: _navigatorKey,
             hasOverlayRoute: _hasOverlayRoute,
             routeObserver: _overlayRouteObserver,
-            child: currentChild,
+            child: RepaintBoundary(
+              key: _hostKey,
+              child: UserActionRecorder(
+                enabled: model.options.recordUserActions,
+                child: currentChild,
+              ),
+            ),
           ),
         );
 
@@ -300,7 +365,13 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
           child: currentChild,
         );
 
-        return ISpectScopeController(model: model, child: currentChild);
+        return ISpectScopeController(
+          model: model,
+          child: FocusTraversalGroup(
+            policy: _traversalPolicy,
+            child: currentChild,
+          ),
+        );
       },
     );
   }
@@ -320,6 +391,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
         controller.modeNotifier,
         _logPageController,
         _isPanelVisible,
+        _rulesController,
       ]),
       child: child,
       builder: (context, child) {
@@ -415,6 +487,32 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
                 onPressed: _launchComposer,
                 label: context.ispectL10n.composer,
                 tooltip: context.ispectL10n.composerTitle,
+              ),
+            if (_rulesController.hasClients)
+              PanelAction(
+                icon: Icons.rule_rounded,
+                badge: _rulesController.activeCount > 0
+                    ? PanelBadge(
+                        label: _rulesController.pausedCount > 0
+                            ? '${_rulesController.pausedCount}'
+                            : '${_rulesController.activeCount}',
+                        color: errorColor,
+                      )
+                    : null,
+                onPressed: _launchNetworkRules,
+                label: context.ispectL10n.networkRules,
+                tooltip: _rulesController.pausedCount > 0
+                    ? context.ispectL10n.pausedRequestsCount(
+                        _rulesController.pausedCount,
+                      )
+                    : context.ispectL10n.networkRules,
+              ),
+            if (settings.isLogPageEnabled)
+              PanelAction(
+                icon: Icons.bug_report_outlined,
+                onPressed: _launchBugReport,
+                label: context.ispectL10n.bugReport,
+                tooltip: context.ispectL10n.bugReport,
               ),
             ...options.panelItems,
             // Plugin-generated panel items
@@ -572,6 +670,39 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
 
     _panelController.collapse();
     await navigator.push(HttpComposerScreen.route(model: model));
+  }
+
+  Future<void> _launchNetworkRules() async {
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+
+    _panelController.collapse();
+    await navigator.push(
+      _rulesController.pausedCount > 0
+          ? PausedRequestScreen.route(model: model)
+          : NetworkRulesScreen.route(model: model),
+    );
+  }
+
+  Future<void> _launchBugReport() async {
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+
+    _panelController.collapse();
+    final previous = _bugReportRoute;
+    if (previous != null &&
+        previous.isActive &&
+        previous.navigator == navigator) {
+      if (previous.isCurrent) return;
+      navigator.removeRoute(previous);
+    }
+    final route = BugReportScreen.route(
+      model: model,
+      controller: _bugReportController,
+      pixelRatio: View.of(navigator.context).devicePixelRatio,
+    );
+    _bugReportRoute = route;
+    await navigator.push(route);
   }
 
   Future<void> _launchPluginScreen(

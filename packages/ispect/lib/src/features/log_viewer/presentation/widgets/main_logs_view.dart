@@ -1,7 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/services/network_timeline_service.dart';
 import 'package:ispect/src/common/services/repeated_logs_service.dart';
+import 'package:ispect/src/common/services/repeated_requests_service.dart';
+import 'package:ispect/src/common/services/session_steps_service.dart';
 import 'package:ispect/src/common/utils/screen_size.dart';
 import 'package:ispect/src/common/widgets/gap/sliver_gap.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
@@ -19,7 +22,11 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_v
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_scroll_indicators.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/repeated_logs_sheet.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/share_log_bottom_sheet.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/steps_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/time_gap_divider.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/network_timeline_view.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/repeated_requests_section.dart';
+import 'package:ispect/src/features/network_rules/presentation/widgets/active_changes_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
@@ -57,6 +64,21 @@ class _MainLogsViewState extends State<MainLogsView> {
   late final LogsViewPipeline _pipeline;
   late LogsViewState _state;
   late bool _hasCustomRows;
+  final _timelineService = NetworkTimelineService();
+  final _timelineListController = ListController();
+  NetworkTimeline? _timeline;
+  final _repeatedRequestsService = RepeatedRequestsService();
+  List<RepeatedRequestFinding> _findings = const [];
+  RepeatedRequestFinding? _narrowedTo;
+  List<ISpectLogData>? _searchMatches;
+  bool _showWebSocketLane = true;
+  bool _showDatabaseLane = true;
+  final _stepsService = SessionStepsService();
+  final _stepsListController = ListController();
+  SessionStepList? _steps;
+  bool _isTapsNoticeDismissed = false;
+
+  bool get _isList => widget.logsViewController.viewMode == LogsViewMode.list;
 
   void _focusSearchField() {
     if (!mounted) return;
@@ -93,6 +115,8 @@ class _MainLogsViewState extends State<MainLogsView> {
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_globalKeyHandler);
     _controller.dispose();
+    _timelineListController.dispose();
+    _stepsListController.dispose();
     super.dispose();
   }
 
@@ -103,7 +127,53 @@ class _MainLogsViewState extends State<MainLogsView> {
       hasCustomRows: _hasCustomRows,
     );
     _state = state;
-    final matches = state.searchMatches;
+    final viewMode = widget.logsViewController.viewMode;
+    NetworkTimeline? timeline;
+    var findings = const <RepeatedRequestFinding>[];
+    RepeatedRequestFinding? narrowedTo;
+    if (viewMode == LogsViewMode.timeline) {
+      final generation = widget.logsViewController.outputGeneration;
+      findings = _repeatedRequestsService.find(
+        state.filtered,
+        source: widget.logsData,
+        generation: generation,
+      );
+      if (_narrowedTo case final previous?) {
+        narrowedTo = _repeatedRequestsService.continuationOf(
+          previous,
+          findings,
+        );
+      }
+      timeline = _timelineService.build(
+        narrowedTo == null
+            ? state.filtered
+            : _repeatedRequestsService.logsOf(narrowedTo, state.filtered),
+        source: widget.logsData,
+        generation: generation,
+      );
+    }
+    _timeline = timeline;
+    _findings = findings;
+    _narrowedTo = narrowedTo;
+    final steps = viewMode == LogsViewMode.steps
+        ? _stepsService.build(
+            state.filtered,
+            source: widget.logsData,
+            generation: widget.logsViewController.outputGeneration,
+          )
+        : null;
+    _steps = steps;
+    var matches = state.searchMatches;
+    if (timeline != null && matches != null) {
+      matches = timeline.matchesInRowOrder(
+        widget.logsViewController.findSearchMatches(state.sorted),
+      );
+    } else if (steps != null && matches != null) {
+      matches = steps.matchesInRowOrder(
+        widget.logsViewController.findSearchMatches(state.sorted),
+      );
+    }
+    _searchMatches = matches;
     final matchesChanged =
         matches != null &&
         widget.logsViewController.needsSearchMatchUpdate(matches);
@@ -113,15 +183,14 @@ class _MainLogsViewState extends State<MainLogsView> {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final latest = _state;
-      if (latest.searchMatches case final latestMatches?) {
+      if (_searchMatches case final latestMatches?) {
         widget.logsViewController.updateSearchMatches(latestMatches);
       }
       _controller.checkForNewLogs(
         widget.logsData.lastOrNull?.id,
         isDesktop: context.screenSize.isDesktop,
         onMount: () {
-          if (mounted) _controller.scrollToNewest();
+          if (mounted && _isList) _controller.scrollToNewest();
         },
       );
     });
@@ -144,6 +213,18 @@ class _MainLogsViewState extends State<MainLogsView> {
     final focusedId = widget.logsViewController.focusedMatchId;
     if (focusedId == null) return;
 
+    if (_timeline case final timeline?) {
+      final row = timeline.rowOf(focusedId);
+      if (row != null) _scrollToViewRow(_timelineListController, row);
+      return;
+    }
+
+    if (_steps case final steps?) {
+      final row = steps.rowOf(focusedId);
+      if (row != null) _scrollToViewRow(_stepsListController, row);
+      return;
+    }
+
     final visualIndex = _pipeline.visualIndexOf(focusedId);
     if (visualIndex == null) return;
 
@@ -152,13 +233,67 @@ class _MainLogsViewState extends State<MainLogsView> {
       ..scrollToRow(visualIndex);
   }
 
+  void _scrollToViewRow(ListController listController, int row) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      listController.jumpToItem(
+        index: row,
+        scrollController: widget.logsScrollController,
+        alignment: 0.3,
+      );
+      return;
+    }
+    listController.animateToItem(
+      index: row,
+      scrollController: widget.logsScrollController,
+      alignment: 0.3,
+      duration: (_) => ISpectMotion.short,
+      curve: (_) => ISpectMotion.standardCurve,
+    );
+  }
+
+  static final _listOnlyKeys = {
+    LogicalKeyboardKey.arrowUp,
+    LogicalKeyboardKey.arrowDown,
+    LogicalKeyboardKey.keyE,
+  };
+
+  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    if (!_isList && _listOnlyKeys.contains(event.logicalKey)) {
+      return KeyEventResult.ignored;
+    }
+    return _controller.handleKeyEvent(node, event, _state, context);
+  }
+
+  void _narrowTo(RepeatedRequestFinding? finding) {
+    setState(() {
+      _narrowedTo = finding;
+      _refreshState();
+    });
+  }
+
+  void _toggleWebSocketLane() {
+    setState(() => _showWebSocketLane = !_showWebSocketLane);
+  }
+
+  void _toggleDatabaseLane() {
+    setState(() => _showDatabaseLane = !_showDatabaseLane);
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = _state;
+    final timeline = _timeline;
+    final steps = _steps;
+    final isList = timeline == null && steps == null;
+    final canJumpBetweenErrors = isList && state.canJumpBetweenErrors;
+    final background =
+        widget.iSpectTheme.theme.background?.resolve(context) ??
+        context.appTheme.scaffoldBackgroundColor;
     final options = ISpect.read(context).options;
     final isDesktop = context.screenSize.isDesktop;
     final viewController = widget.logsViewController;
     final bottomInset = isDesktop ? 0.0 : MediaQuery.paddingOf(context).bottom;
+    final navigatorInset = canJumpBetweenErrors ? ErrorNavigator.height : 0.0;
 
     // Sort column/direction as ints for the header
     final sortColumnIdx = viewController.sortColumn.index;
@@ -198,7 +333,12 @@ class _MainLogsViewState extends State<MainLogsView> {
                       warningCount: state.headerCounts.warnings,
                       onScrollToFocusedMatch: _scrollToFocusedMatch,
                     ),
-                    if (isDesktop)
+                    const PinnedHeaderSliver(child: ActiveChangesBar()),
+                    if (timeline != null)
+                      ..._buildTimeline(state, timeline, isDesktop, background),
+                    if (steps != null)
+                      ..._buildSteps(state, steps, isDesktop, background),
+                    if (isList && isDesktop)
                       SliverPersistentHeader(
                         pinned: true,
                         delegate: _StickyHeaderDelegate(
@@ -229,7 +369,7 @@ class _MainLogsViewState extends State<MainLogsView> {
                         ),
                       ),
                     if (!isDesktop) const SliverGap(4),
-                    if (state.sorted.isEmpty)
+                    if (isList && state.sorted.isEmpty)
                       SliverToBoxAdapter(
                         child:
                             state.isFiltered &&
@@ -243,19 +383,13 @@ class _MainLogsViewState extends State<MainLogsView> {
                                 reason: EmptyLogsReason.noLogs,
                               ),
                       ),
-                    _buildList(state, isDesktop, options),
-                    SliverGap(
-                      8 +
-                          bottomInset +
-                          (state.canJumpBetweenErrors
-                              ? ErrorNavigator.height
-                              : 0),
-                    ),
+                    if (isList) _buildList(state, isDesktop, options),
+                    SliverGap(8 + bottomInset + navigatorInset),
                   ],
                 ),
               ),
               // New logs indicator - near the newest-logs edge
-              if (isDesktop)
+              if (isDesktop && isList)
                 ValueListenableBuilder(
                   valueListenable: _controller.hasNewLogs,
                   builder: (context, hasNew, _) {
@@ -299,7 +433,7 @@ class _MainLogsViewState extends State<MainLogsView> {
                   ),
                 ),
               ),
-              if (state.canJumpBetweenErrors)
+              if (canJumpBetweenErrors)
                 ValueListenableBuilder(
                   valueListenable: _controller.scrollDirection,
                   builder: (context, direction, child) => AnimatedPositioned(
@@ -334,7 +468,7 @@ class _MainLogsViewState extends State<MainLogsView> {
               onToggleLiveTail: _controller.toggleLiveTailPause,
               useRelativeTime: viewController.useRelativeTime,
               onToggleTimestamp: viewController.toggleTimestampFormat,
-              canJumpBetweenErrors: state.canJumpBetweenErrors,
+              canJumpBetweenErrors: canJumpBetweenErrors,
             ),
           ),
       ],
@@ -345,13 +479,140 @@ class _MainLogsViewState extends State<MainLogsView> {
       body = Focus(
         focusNode: _controller.keyboardFocusNode,
         autofocus: true,
-        onKeyEvent: (node, event) =>
-            _controller.handleKeyEvent(node, event, _state, context),
+        onKeyEvent: _handleKeyEvent,
         child: body,
       );
     }
 
     return body;
+  }
+
+  List<Widget> _buildTimeline(
+    LogsViewState state,
+    NetworkTimeline timeline,
+    bool isDesktop,
+    Color background,
+  ) {
+    final viewController = widget.logsViewController;
+    final activeId = viewController.activeData?.id;
+    final selectedRow = activeId == null ? null : timeline.rowOf(activeId);
+    return [
+      PinnedHeaderSliver(
+        key: const ValueKey('timeline-header'),
+        child: NetworkTimelineHeader(
+          timeline: timeline,
+          showWebSocket: _showWebSocketLane,
+          showDatabase: _showDatabaseLane,
+          onToggleWebSocket: _toggleWebSocketLane,
+          onToggleDatabase: _toggleDatabaseLane,
+          backgroundColor: background,
+        ),
+      ),
+      if (_findings.isNotEmpty)
+        SliverToBoxAdapter(
+          key: const ValueKey('timeline-frequent-calls'),
+          child: RepeatedRequestsSection(
+            findings: _findings,
+            selected: _narrowedTo,
+            onSelect: _narrowTo,
+            onShowAll: () => _narrowTo(null),
+          ),
+        ),
+      if (timeline.requests.isEmpty)
+        SliverToBoxAdapter(
+          child: state.isFiltered && viewController.hasClearableFilters
+              ? EmptyLogsWidget(
+                  reason: EmptyLogsReason.noMatches,
+                  onClearFilters: viewController.clearSearchAndFilters,
+                )
+              : const EmptyLogsWidget(reason: EmptyLogsReason.noRequests),
+        ),
+      SuperSliverList.builder(
+        key: const ValueKey('timeline-rows'),
+        listController: _timelineListController,
+        itemCount: timeline.requests.length,
+        findChildIndexCallback: (key) =>
+            key is ValueKey<String> ? timeline.rowOf(key.value) : null,
+        itemBuilder: (context, index) {
+          final request = timeline.requests[index];
+          final transaction = request.transaction;
+          final match = viewController.matchStateForRow(transaction);
+          return NetworkTimelineRow(
+            key: ValueKey(transaction.request.id),
+            request: request,
+            timeline: timeline,
+            isSelected: selectedRow == index,
+            isMatch: match == SearchMatchState.match,
+            isFocusedMatch: match == SearchMatchState.focused,
+            onTap: () => _openTransactionLog(
+              transaction,
+              primaryLogOf(transaction) ?? transaction.request,
+              isDesktop: isDesktop,
+            ),
+          );
+        },
+      ),
+    ];
+  }
+
+  List<Widget> _buildSteps(
+    LogsViewState state,
+    SessionStepList steps,
+    bool isDesktop,
+    Color background,
+  ) {
+    final viewController = widget.logsViewController;
+    final recordsTaps = widget.iSpectTheme.options.recordUserActions;
+    final isFilteredOut =
+        steps.steps.isEmpty &&
+        state.isFiltered &&
+        viewController.hasClearableFilters;
+    return [
+      if (steps.steps.isNotEmpty) ...[
+        PinnedHeaderSliver(
+          key: const ValueKey('steps-actions'),
+          child: StepsActions(steps: steps.steps, backgroundColor: background),
+        ),
+        if (!recordsTaps && !_isTapsNoticeDismissed)
+          SliverToBoxAdapter(
+            key: const ValueKey('steps-notice'),
+            child: StepsTapsOffNotice(
+              onDismiss: () => setState(() => _isTapsNoticeDismissed = true),
+            ),
+          ),
+      ] else
+        SliverToBoxAdapter(
+          child: isFilteredOut
+              ? EmptyLogsWidget(
+                  reason: EmptyLogsReason.noMatches,
+                  onClearFilters: viewController.clearSearchAndFilters,
+                )
+              : recordsTaps
+              ? const EmptyLogsWidget(reason: EmptyLogsReason.noSteps)
+              : const EmptyLogsWidget(
+                  reason: EmptyLogsReason.tapsNotRecorded,
+                  action: StepsSetupLine(),
+                ),
+        ),
+      StepsList(
+        key: const ValueKey('steps-rows'),
+        steps: steps,
+        listController: _stepsListController,
+        viewController: viewController,
+        onOpen: (log) => _openStepLog(log, isDesktop: isDesktop),
+      ),
+    ];
+  }
+
+  void _openStepLog(ISpectLogData log, {required bool isDesktop}) {
+    if (isDesktop) {
+      widget.logsViewController.selectAndFollowDetail(log);
+      return;
+    }
+    LogDetailView(
+      activeData: log,
+      onShowRelated: widget.logsViewController.searchByCorrelationId,
+    ).push(context);
   }
 
   Widget _buildLogListItem({

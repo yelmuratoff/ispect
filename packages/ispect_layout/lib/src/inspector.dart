@@ -299,7 +299,11 @@ class InspectorState extends State<Inspector> {
         // TextFields or other interactive descendants. Shortcuts still fire
         // as long as the focus tree includes this node, which it always does
         // (the Focus sits above the whole app tree).
-        child: Focus(onKeyEvent: _handleKeyEvent, child: content),
+        child: Focus(
+          skipTraversal: true,
+          onKeyEvent: _handleKeyEvent,
+          child: content,
+        ),
       ),
     );
 

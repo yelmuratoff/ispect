@@ -860,6 +860,16 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get performanceErrorLogDesc => 'Performance instrumentation error';
 
   @override
+  String get userActionLogDesc => 'نقرة أو ضغطة مطوّلة على عنصر واجهة';
+
+  @override
+  String get appLifecycleLogDesc =>
+      'انتقل التطبيق إلى الخلفية أو عاد منها أو انخفضت الذاكرة';
+
+  @override
+  String get categoryUser => 'المستخدم';
+
+  @override
   String get transitionPush => 'دفع';
 
   @override
@@ -1498,6 +1508,10 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get exportFormatCsvHint => 'جدول لبرامج جداول البيانات';
 
   @override
+  String get exportFormatHarHint =>
+      'طلبات HTTP فقط، لأدوات DevTools في المتصفح وPostman';
+
+  @override
   String get noLogsYet => 'لا توجد سجلات بعد';
 
   @override
@@ -1624,4 +1638,503 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String timeGapDaysHours(int days, int hours) {
     return 'فاصل $days ي و$hours س';
   }
+
+  @override
+  String get networkRules => 'قواعد الشبكة';
+
+  @override
+  String get networkRuleOffline => 'غير متصل';
+
+  @override
+  String get networkRuleSlow => 'شبكة بطيئة';
+
+  @override
+  String networkRuleDelaySummary(String duration) {
+    return 'تأخير بمقدار $duration';
+  }
+
+  @override
+  String get networkRuleNoConnectionSummary => 'فشل: لا يوجد اتصال';
+
+  @override
+  String get networkRuleTimeoutSummary => 'فشل: انتهت المهلة';
+
+  @override
+  String networkRuleRespondSummary(int status) {
+    return 'يرد بالحالة $status';
+  }
+
+  @override
+  String networkRuleCalls(int count) {
+    return 'الطلبات المعدَّلة: $count';
+  }
+
+  @override
+  String get networkRuleRemove => 'إزالة القاعدة';
+
+  @override
+  String get networkRulesEmpty => 'لا توجد قواعد أخرى';
+
+  @override
+  String get networkRulesSetup =>
+      'لا يوجد عميل يطبق قواعد الشبكة بعد. أضف أحد هذين السطرين إلى إعداد العميل:';
+
+  @override
+  String get networkRuleMock => 'محاكاة هذا الطلب';
+
+  @override
+  String get networkRuleNew => 'قاعدة جديدة';
+
+  @override
+  String get networkRuleEdit => 'تعديل القاعدة';
+
+  @override
+  String get networkRuleSave => 'حفظ القاعدة';
+
+  @override
+  String get networkRuleName => 'الاسم';
+
+  @override
+  String get networkRuleHost => 'المضيف';
+
+  @override
+  String get networkRuleAnyHint => 'الفارغ يطابق الكل';
+
+  @override
+  String get networkRuleOperation => 'عملية GraphQL';
+
+  @override
+  String get networkRuleCallLimit => 'حد الاستدعاءات';
+
+  @override
+  String get networkRuleRespond => 'الرد';
+
+  @override
+  String get networkRuleDelay => 'التأخير';
+
+  @override
+  String get networkRuleFail => 'الإفشال';
+
+  @override
+  String get networkRuleStatus => 'رمز الحالة';
+
+  @override
+  String get networkRuleDelayMs => 'التأخير، مللي ثانية';
+
+  @override
+  String get networkRuleHeadersHint => 'الاسم: القيمة، واحد في كل سطر';
+
+  @override
+  String get networkRuleStatusError => 'أدخل حالة من 100 إلى 599';
+
+  @override
+  String get networkRuleDelayError => 'أدخل تأخيرًا من 0 إلى 60000 مللي ثانية';
+
+  @override
+  String get networkRuleCallLimitError => 'أدخل 1 أو أكثر، أو اتركه فارغًا';
+
+  @override
+  String get networkRuleHeadersError => 'اكتب كل رأس بصيغة الاسم: القيمة';
+
+  @override
+  String get networkRuleMaskedValues => 'قيم محجوبة يجب ملؤها';
+
+  @override
+  String get networkRuleMaskedError => 'املأ القيم المحجوبة أو أبقها كنص';
+
+  @override
+  String get networkRuleKeepMasked => 'إبقاؤها كنص';
+
+  @override
+  String get networkRuleDiscardTitle => 'تجاهل التغييرات غير المحفوظة؟';
+
+  @override
+  String get networkRuleDiscard => 'تجاهل';
+
+  @override
+  String get networkRuleKeepEditing => 'متابعة التعديل';
+
+  @override
+  String activeNetworkRules(String names) {
+    return 'القواعد النشطة: $names';
+  }
+
+  @override
+  String activeNetworkRulesMore(String names, int count) {
+    return 'القواعد النشطة: $names و$count أخرى';
+  }
+
+  @override
+  String get resetAll => 'إعادة ضبط الكل';
+
+  @override
+  String get networkRulePause => 'الإيقاف المؤقت';
+
+  @override
+  String get networkRulePauseSummary => 'يوقف الطلب مؤقتًا';
+
+  @override
+  String get pausedRequestTitle => 'طلب موقوف مؤقتًا';
+
+  @override
+  String pausedRequestsCount(int count) {
+    return 'الطلبات الموقوفة: $count';
+  }
+
+  @override
+  String get pausedRequestContinue => 'متابعة';
+
+  @override
+  String pausedRequestTimeLeft(int seconds) {
+    return 'يُتابَع دون تغيير خلال $seconds ث';
+  }
+
+  @override
+  String get pausedRequestLiveValues =>
+      'تُعرض القيم الحقيقية وتبقى في الذاكرة.';
+
+  @override
+  String get pausedRequestBodyLocked =>
+      'لا يمكن تعديل هذا المحتوى، ويُرسل دون تغيير.';
+
+  @override
+  String get pausedRequestReleased => 'لا يوجد طلب في الانتظار';
+
+  @override
+  String get pausedRequestUrlError =>
+      'أدخل عنوان URL كاملًا يبدأ بـ http أو https';
+
+  @override
+  String get pausedRequestMethodError => 'أدخل طريقة دون مسافات';
+
+  @override
+  String get mockedByIspect => 'استجابة وهمية من ISpect';
+
+  @override
+  String get failedByIspect => 'أفشله ISpect';
+
+  @override
+  String get delayedByIspect => 'أخّره ISpect';
+
+  @override
+  String get networkRuleAnyRequest => 'أي طلب';
+
+  @override
+  String get requestFailed => 'فشل';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => 'قاعدة البيانات';
+
+  @override
+  String get timelineSuccess => 'نجاح';
+
+  @override
+  String get timelineEmpty => 'لا توجد طلبات لعرضها';
+
+  @override
+  String get timelineEmptyHint =>
+      'تظهر طلبات HTTP هنا كأشرطة على محور زمني مشترك.';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane، الأحداث: $count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path، $status، يبدأ عند $offset، المدة $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return 'أوقات الخمول المطوية: $gaps';
+  }
+
+  @override
+  String get frequentCalls => 'استدعاءات متكررة';
+
+  @override
+  String frequentCallsCount(int count, String duration) {
+    return 'الاستدعاءات: $count خلال $duration';
+  }
+
+  @override
+  String frequentCallsScreen(String screen) {
+    return 'الشاشة: $screen';
+  }
+
+  @override
+  String get frequentCallsShowAll => 'عرض كل الطلبات';
+
+  @override
+  String get logsViewList => 'القائمة';
+
+  @override
+  String get logsViewTimeline => 'المخطط الزمني';
+
+  @override
+  String get logsViewSteps => 'الخطوات';
+
+  @override
+  String logsViewCurrent(String view) {
+    return 'العرض: $view';
+  }
+
+  @override
+  String get stepsCopyMarkdown => 'نسخ بصيغة Markdown';
+
+  @override
+  String get stepsTapsOff => 'لا يتم تسجيل النقرات';
+
+  @override
+  String get stepsTapsOffHint =>
+      'تظهر الشاشات وحالات الفشل هنا رغم ذلك. لتسجيل النقرات، أضف هذا إلى خيارات ISpect.';
+
+  @override
+  String get stepsEmpty => 'لا توجد خطوات بعد';
+
+  @override
+  String get stepsEmptyHint => 'تظهر الخطوات أثناء استخدام التطبيق.';
+
+  @override
+  String get bugReport => 'الإبلاغ عن خطأ';
+
+  @override
+  String get bugReportWhatHappened => 'ما الذي حدث خطأً؟';
+
+  @override
+  String get bugReportWhatHappenedRequired => 'صف ما حدث';
+
+  @override
+  String get bugReportExpected => 'ماذا كنت تتوقع؟';
+
+  @override
+  String get bugReportOptional => 'اختياري';
+
+  @override
+  String get bugReportWindow => 'النطاق الزمني';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count د';
+  }
+
+  @override
+  String get bugReportWindowSession => 'الجلسة كاملة';
+
+  @override
+  String get bugReportIncluded => 'محتويات التقرير';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return 'الطلبات: $count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return 'الخطوات: $count';
+  }
+
+  @override
+  String bugReportReplay(int count, String time) {
+    return 'إطارات إعادة العرض: $count، تغطي $time';
+  }
+
+  @override
+  String get bugReportNoEntries => 'لا توجد سجلات في هذا النطاق الزمني.';
+
+  @override
+  String get bugReportLongerWindow => 'استخدام نطاق أطول';
+
+  @override
+  String get bugReportNoMetadata =>
+      'لم يتم إعداد تفاصيل الجهاز أو التطبيق. لإضافتها استخدم:';
+
+  @override
+  String get bugReportMetadataFailed => 'تعذرت قراءة تفاصيل الجهاز والتطبيق.';
+
+  @override
+  String get bugReportMasked => 'يتم إخفاء القيم التي يعرف ISpect أنها حساسة.';
+
+  @override
+  String get bugReportTextAsWritten =>
+      'يُرسل نصك كما كتبته، باستثناء تلك القيم.';
+
+  @override
+  String get bugReportShareSetup =>
+      'لإرسال التقرير من هنا، أضف هذا إلى خيارات ISpect.';
+
+  @override
+  String get bugReportSave => 'حفظ الملف';
+
+  @override
+  String get bugReportSending => 'جارٍ تجهيز التقرير';
+
+  @override
+  String get bugReportFailed =>
+      'لم يتم تصدير التقرير. تم الاحتفاظ بنصك. حاول مرة أخرى أو اختر نطاقًا زمنيًا أقصر.';
+
+  @override
+  String get bugReportSent => 'تم إرسال التقرير';
+
+  @override
+  String bugReportSaved(String path) {
+    return 'تم حفظ التقرير: $path';
+  }
+
+  @override
+  String get sessionFile => 'ملف الجلسة';
+
+  @override
+  String get sessionReport => 'تقرير الخطأ';
+
+  @override
+  String get sessionContext => 'متى وأين';
+
+  @override
+  String get sessionOpenLogs => 'فتح كل السجلات';
+
+  @override
+  String get sessionLoading => 'جارٍ فتح الملف';
+
+  @override
+  String get sessionInvalid => 'تعذرت قراءة هذا الملف كجلسة.';
+
+  @override
+  String get sessionEmpty => 'لا تحتوي الجلسة على أي سجلات.';
+
+  @override
+  String sessionSkippedEntries(int count) {
+    return 'السجلات المتخطاة: $count';
+  }
+
+  @override
+  String get sessionTruncated => 'الملف غير مكتمل: حد الحجم اقتطع جزءًا منه.';
+
+  @override
+  String get bugReportAddScreenshot => 'إضافة لقطة شاشة';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'النصوص والصور مغطاة. تحقق من لقطة الشاشة قبل إرسالها.';
+
+  @override
+  String get bugReportCapturing => 'جارٍ التقاط الشاشة';
+
+  @override
+  String get bugReportScreenshotUnavailable => 'تعذر التقاط هذه الشاشة.';
+
+  @override
+  String get bugReportRemoveScreenshot => 'إزالة';
+
+  @override
+  String get bugReportUseCurrentScreen => 'استخدام الشاشة الحالية';
+
+  @override
+  String get bugReportEditScreenshot => 'تعديل';
+
+  @override
+  String get screenshotEditorTitle => 'تعديل لقطة الشاشة';
+
+  @override
+  String get screenshotEditorDraw => 'رسم';
+
+  @override
+  String get screenshotEditorHide => 'إخفاء';
+
+  @override
+  String get screenshotEditorUndo => 'تراجع';
+
+  @override
+  String get screenshotEditorDone => 'تم';
+
+  @override
+  String get screenshotEditorAddArea => 'إضافة منطقة مخفية';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return 'المنطقة المخفية $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => 'تحريك إلى اليسار';
+
+  @override
+  String get screenshotEditorMoveRight => 'تحريك إلى اليمين';
+
+  @override
+  String get screenshotEditorMoveUp => 'تحريك إلى الأعلى';
+
+  @override
+  String get screenshotEditorMoveDown => 'تحريك إلى الأسفل';
+
+  @override
+  String get screenshotEditorWider => 'توسيع';
+
+  @override
+  String get screenshotEditorNarrower => 'تضييق';
+
+  @override
+  String get screenshotEditorTaller => 'زيادة الارتفاع';
+
+  @override
+  String get screenshotEditorShorter => 'تقليل الارتفاع';
+
+  @override
+  String get screenshotEditorFailed => 'تعذر حفظ التغييرات.';
+
+  @override
+  String get screenshotEditorDiscardTitle => 'هل تريد تجاهل التغييرات؟';
+
+  @override
+  String get reportScreenshot =>'لقطة الشاشة';
+
+  @override
+  String get reportImageInvalid => 'تعذر عرض هذه الصورة.';
+
+  @override
+  String get reportImageZoomIn => 'تكبير';
+
+  @override
+  String get reportImageZoomOut => 'تصغير';
+
+  @override
+  String get replayTitle => 'إعادة العرض';
+
+  @override
+  String get replayPlay => 'تشغيل';
+
+  @override
+  String get replayPause => 'إيقاف مؤقت';
+
+  @override
+  String get replayPreviousStep => 'الخطوة السابقة';
+
+  @override
+  String get replayNextStep => 'الخطوة التالية';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time، الإطار $index من $count';
+  }
+
+  @override
+  String get replayShowMoment => 'عرض هذه اللحظة';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return 'الصور المستبعدة: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable => 'تعذرت قراءة تقرير الخطأ في هذا الملف.';
 }

@@ -1,21 +1,28 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:ispect/ispect.dart';
 
 import '../models/file_type_info.dart';
 
 const String _jsonMimeType = 'application/json';
 const int _backgroundInspectionThreshold = 512 * 1024;
 
+/// What an ISpect session file opens on.
+enum SessionFileKind { report, logs }
+
 /// A loaded file classified by type; JSON content is validated but not kept
 /// decoded, see [viewerContent].
 final class FileInspection {
-  const FileInspection({required this.type, this.jsonError});
+  const FileInspection({required this.type, this.jsonError, this.session});
 
   final FileTypeInfo type;
 
   /// Why the content does not parse when [type] is JSON.
   final FormatException? jsonError;
+
+  /// Set when the content is an ISpect session.
+  final SessionFileKind? session;
 
   /// Whether [type] is JSON.
   bool get isJson => type.mimeType == _jsonMimeType;
@@ -47,7 +54,8 @@ FileInspection inspectFileContent(
   final looksStructured =
       (trimmedContent.startsWith('{') && trimmedContent.endsWith('}')) ||
       (trimmedContent.startsWith('[') && trimmedContent.endsWith(']'));
-  final jsonError = looksStructured || isJsonFile ? _jsonError(content) : null;
+  final parsed = looksStructured || isJsonFile ? _parseJson(content) : null;
+  final jsonError = parsed?.error;
   final isJsonContent = looksStructured && jsonError == null;
 
   final FileTypeInfo type;
@@ -71,7 +79,11 @@ FileInspection inspectFileContent(
   if (type.mimeType != _jsonMimeType) {
     return FileInspection(type: type);
   }
-  return FileInspection(type: type, jsonError: jsonError);
+  return FileInspection(
+    type: type,
+    jsonError: jsonError,
+    session: parsed?.session,
+  );
 }
 
 /// Wraps [content] already known to be of [type], validating it when JSON.
@@ -79,7 +91,12 @@ FileInspection inspectAs(String content, FileTypeInfo type) {
   if (type.mimeType != _jsonMimeType) {
     return FileInspection(type: type);
   }
-  return FileInspection(type: type, jsonError: _jsonError(content));
+  final parsed = _parseJson(content);
+  return FileInspection(
+    type: type,
+    jsonError: parsed.error,
+    session: parsed.session,
+  );
 }
 
 /// The value the JSON viewer shows for [content]: decoded when [inspection]
@@ -131,11 +148,20 @@ FileInspection _inspectRequest(
 
 Object? _decodeJson(String content) => jsonDecode(content);
 
-FormatException? _jsonError(String content) {
+({FormatException? error, SessionFileKind? session}) _parseJson(
+  String content,
+) {
   try {
-    jsonDecode(content);
-    return null;
+    final decoded = jsonDecode(content);
+    return (error: null, session: _sessionKind(decoded));
   } on FormatException catch (error) {
-    return error;
+    return (error: error, session: null);
   }
+}
+
+SessionFileKind? _sessionKind(Object? decoded) {
+  if (!isISpectSession(decoded)) return null;
+  return (decoded! as Map)['report'] is Map
+      ? SessionFileKind.report
+      : SessionFileKind.logs;
 }

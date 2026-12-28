@@ -60,9 +60,30 @@ Network - add the adapter(s) the app uses:
 
 - Dio → `packages/ispectify_dio/` (README + `example/lib/main.dart`).
 - http (`http_interceptor`) → `packages/ispectify_http/` (README + `example/main.dart`).
+- `dart:io` `HttpClient` without an interceptor → `packages/ispectify_io/` (README);
+  `ISpectHttpOverrides.install`. Not on web.
+- Network rules, only if testers need offline, delays or mocks → `ISpectDioRulesInterceptor`
+  added after `ISpectDioInterceptor`, or `ISpectHttpRulesClient` as the inner client of
+  `InterceptedClient`. Gate both with `kISpectEnabled`.
+- `traceparent`, only if the backend reads it → `ISpectDioTraceContextInterceptor` /
+  `ISpectHttpTraceContextInterceptor` before the logging interceptor, with a
+  `TraceContextPolicy` naming the project's own hosts. Ask before choosing hosts.
 - WebSocket → `packages/ispectify_ws/` (README), then copy the adapter matching the WS
   client from `packages/ispectify_ws/example/lib/interceptors/`
   (`ws_interceptor.dart`, `web_socket_channel_interceptor.dart`, `socket_io_interceptor.dart`).
+
+Steps and bug reports, only if testers send reports:
+
+- `ISpectOptions.recordUserActions: true` records taps for the Steps view and "Report a bug".
+  Ask before turning it on. `onShare` is what sends the report; without it, and on web, the
+  file is saved.
+- A string `ValueKey` or `Semantics.identifier` on important controls names them in the steps.
+  Use fixed developer identifiers such as `checkout_button`, never user data.
+- `ISpectOptions.recordScreen: true` keeps a masked replay for bug reports. Ask before turning
+  it on. Screenshots work without it.
+- Wrap sensitive regions in `ISpectMask`; colors, icons and the size of covered areas stay
+  visible. Use `ISpectMask(masked: false)` only around static content. See
+  `docs/SECURITY.md`.
 
 State management - add the one the app uses:
 

@@ -874,6 +874,16 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get performanceErrorLogDesc => 'Ошибка телеметрии производительности';
 
   @override
+  String get userActionLogDesc => 'Нажатие или долгое нажатие на виджет';
+
+  @override
+  String get appLifecycleLogDesc =>
+      'Приложение ушло в фон, вернулось или столкнулось с нехваткой памяти';
+
+  @override
+  String get categoryUser => 'Пользователь';
+
+  @override
   String get transitionPush => 'Push';
 
   @override
@@ -1513,6 +1523,10 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get exportFormatCsvHint => 'Таблица для табличных редакторов';
 
   @override
+  String get exportFormatHarHint =>
+      'Только HTTP-запросы, для DevTools браузера и Postman';
+
+  @override
   String get noLogsYet => 'Логов пока нет';
 
   @override
@@ -1639,4 +1653,511 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String timeGapDaysHours(int days, int hours) {
     return 'Интервал $days д $hours ч';
   }
+
+  @override
+  String get networkRules => 'Сетевые правила';
+
+  @override
+  String get networkRuleOffline => 'Офлайн';
+
+  @override
+  String get networkRuleSlow => 'Медленная сеть';
+
+  @override
+  String networkRuleDelaySummary(String duration) {
+    return 'Задерживает на $duration';
+  }
+
+  @override
+  String get networkRuleNoConnectionSummary => 'Ошибка: нет соединения';
+
+  @override
+  String get networkRuleTimeoutSummary => 'Ошибка: тайм-аут';
+
+  @override
+  String networkRuleRespondSummary(int status) {
+    return 'Отвечает кодом $status';
+  }
+
+  @override
+  String networkRuleCalls(int count) {
+    return 'Изменено запросов: $count';
+  }
+
+  @override
+  String get networkRuleRemove => 'Удалить правило';
+
+  @override
+  String get networkRulesEmpty => 'Других правил нет';
+
+  @override
+  String get networkRulesSetup =>
+      'Пока ни один клиент не применяет сетевые правила. Добавьте одну из этих строк в настройку клиента:';
+
+  @override
+  String get networkRuleMock => 'Замокать этот запрос';
+
+  @override
+  String get networkRuleNew => 'Новое правило';
+
+  @override
+  String get networkRuleEdit => 'Изменить правило';
+
+  @override
+  String get networkRuleSave => 'Сохранить правило';
+
+  @override
+  String get networkRuleName => 'Название';
+
+  @override
+  String get networkRuleHost => 'Хост';
+
+  @override
+  String get networkRuleAnyHint => 'Пусто — подходит любой';
+
+  @override
+  String get networkRuleOperation => 'Операция GraphQL';
+
+  @override
+  String get networkRuleCallLimit => 'Лимит вызовов';
+
+  @override
+  String get networkRuleRespond => 'Ответить';
+
+  @override
+  String get networkRuleDelay => 'Задержать';
+
+  @override
+  String get networkRuleFail => 'Вернуть сбой';
+
+  @override
+  String get networkRuleStatus => 'Код статуса';
+
+  @override
+  String get networkRuleDelayMs => 'Задержка, мс';
+
+  @override
+  String get networkRuleHeadersHint => 'Имя: значение, по одному в строке';
+
+  @override
+  String get networkRuleStatusError => 'Введите статус от 100 до 599';
+
+  @override
+  String get networkRuleDelayError => 'Введите задержку от 0 до 60000 мс';
+
+  @override
+  String get networkRuleCallLimitError =>
+      'Введите 1 или больше либо оставьте пустым';
+
+  @override
+  String get networkRuleHeadersError =>
+      'Запишите каждый заголовок как Имя: значение';
+
+  @override
+  String get networkRuleMaskedValues =>
+      'Скрытые значения, которые нужно заполнить';
+
+  @override
+  String get networkRuleMaskedError =>
+      'Заполните скрытые значения или оставьте их как текст';
+
+  @override
+  String get networkRuleKeepMasked => 'Оставить как текст';
+
+  @override
+  String get networkRuleDiscardTitle => 'Отменить несохранённые изменения?';
+
+  @override
+  String get networkRuleDiscard => 'Не сохранять';
+
+  @override
+  String get networkRuleKeepEditing => 'Продолжить';
+
+  @override
+  String activeNetworkRules(String names) {
+    return 'Активные правила: $names';
+  }
+
+  @override
+  String activeNetworkRulesMore(String names, int count) {
+    return 'Активные правила: $names и ещё $count';
+  }
+
+  @override
+  String get resetAll => 'Сбросить всё';
+
+  @override
+  String get networkRulePause => 'Приостановить';
+
+  @override
+  String get networkRulePauseSummary => 'Приостанавливает запрос';
+
+  @override
+  String get pausedRequestTitle => 'Приостановленный запрос';
+
+  @override
+  String pausedRequestsCount(int count) {
+    return 'Приостановленные запросы: $count';
+  }
+
+  @override
+  String get pausedRequestContinue => 'Продолжить';
+
+  @override
+  String pausedRequestTimeLeft(int seconds) {
+    return 'Продолжится без изменений через $seconds с';
+  }
+
+  @override
+  String get pausedRequestLiveValues =>
+      'Показаны настоящие значения. Они остаются только в памяти.';
+
+  @override
+  String get pausedRequestBodyLocked =>
+      'Это тело нельзя изменить, оно отправится как есть.';
+
+  @override
+  String get pausedRequestReleased => 'Здесь нет ожидающего запроса';
+
+  @override
+  String get pausedRequestUrlError => 'Введите полный URL с http или https';
+
+  @override
+  String get pausedRequestMethodError => 'Введите метод без пробелов';
+
+  @override
+  String get mockedByIspect => 'Подменено ISpect';
+
+  @override
+  String get failedByIspect => 'Ошибка вызвана ISpect';
+
+  @override
+  String get delayedByIspect => 'Задержано ISpect';
+
+  @override
+  String get networkRuleAnyRequest => 'Любой запрос';
+
+  @override
+  String get requestFailed => 'Ошибка';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => 'База данных';
+
+  @override
+  String get timelineSuccess => 'Успешно';
+
+  @override
+  String get timelineEmpty => 'Нет запросов для показа';
+
+  @override
+  String get timelineEmptyHint =>
+      'HTTP-запросы отображаются здесь полосами на общей оси времени.';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane, событий: $count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path, $status, начало на $offset, длительность $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return 'Свёрнутое время простоя: $gaps';
+  }
+
+  @override
+  String get frequentCalls => 'Частые вызовы';
+
+  @override
+  String frequentCallsCount(int count, String duration) {
+    return 'Вызовов: $count за $duration';
+  }
+
+  @override
+  String frequentCallsScreen(String screen) {
+    return 'Экран: $screen';
+  }
+
+  @override
+  String get frequentCallsShowAll => 'Показать все запросы';
+
+  @override
+  String get logsViewList => 'Список';
+
+  @override
+  String get logsViewTimeline => 'Временная шкала';
+
+  @override
+  String get logsViewSteps => 'Шаги';
+
+  @override
+  String logsViewCurrent(String view) {
+    return 'Вид: $view';
+  }
+
+  @override
+  String get stepsCopyMarkdown => 'Скопировать как Markdown';
+
+  @override
+  String get stepsTapsOff => 'Нажатия не записываются';
+
+  @override
+  String get stepsTapsOffHint =>
+      'Экраны и сбои всё равно отображаются здесь. Чтобы записывать нажатия, добавьте это в параметры ISpect.';
+
+  @override
+  String get stepsEmpty => 'Шагов пока нет';
+
+  @override
+  String get stepsEmptyHint =>
+      'Шаги появляются по мере использования приложения.';
+
+  @override
+  String get bugReport => 'Сообщить об ошибке';
+
+  @override
+  String get bugReportWhatHappened => 'Что пошло не так?';
+
+  @override
+  String get bugReportWhatHappenedRequired => 'Опишите, что пошло не так';
+
+  @override
+  String get bugReportExpected => 'Чего вы ожидали?';
+
+  @override
+  String get bugReportOptional => 'Необязательно';
+
+  @override
+  String get bugReportWindow => 'Период';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count мин';
+  }
+
+  @override
+  String get bugReportWindowSession => 'Весь сеанс';
+
+  @override
+  String get bugReportIncluded => 'Что войдёт в отчёт';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return 'Запросы: $count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return 'Шаги: $count';
+  }
+
+  @override
+  String bugReportReplay(int count, String time) {
+    return 'Кадры повтора: $count, охватывают $time';
+  }
+
+  @override
+  String get bugReportNoEntries => 'За этот период нет логов.';
+
+  @override
+  String get bugReportLongerWindow => 'Взять период побольше';
+
+  @override
+  String get bugReportNoMetadata =>
+      'Сведения об устройстве и приложении не настроены. Чтобы добавить их, используйте:';
+
+  @override
+  String get bugReportMetadataFailed =>
+      'Не удалось прочитать сведения об устройстве и приложении.';
+
+  @override
+  String get bugReportMasked =>
+      'Значения, которые ISpect считает секретными, скрываются.';
+
+  @override
+  String get bugReportTextAsWritten =>
+      'Ваш текст отправляется как написан, кроме таких значений.';
+
+  @override
+  String get bugReportShareSetup =>
+      'Чтобы отправлять отчёт отсюда, добавьте это в настройки ISpect.';
+
+  @override
+  String get bugReportSave => 'Сохранить файл';
+
+  @override
+  String get bugReportSending => 'Готовим отчёт';
+
+  @override
+  String get bugReportFailed =>
+      'Отчёт не выгружен. Ваш текст сохранён. Повторите попытку или выберите период покороче.';
+
+  @override
+  String get bugReportSent => 'Отчёт отправлен';
+
+  @override
+  String bugReportSaved(String path) {
+    return 'Отчёт сохранён: $path';
+  }
+
+  @override
+  String get sessionFile => 'Файл сессии';
+
+  @override
+  String get sessionReport => 'Отчёт об ошибке';
+
+  @override
+  String get sessionContext => 'Когда и где';
+
+  @override
+  String get sessionOpenLogs => 'Открыть все логи';
+
+  @override
+  String get sessionLoading => 'Открытие файла';
+
+  @override
+  String get sessionInvalid => 'Не удалось прочитать этот файл как сессию.';
+
+  @override
+  String get sessionEmpty => 'В сессии нет логов.';
+
+  @override
+  String sessionSkippedEntries(int count) {
+    return 'Пропущено записей: $count';
+  }
+
+  @override
+  String get sessionTruncated =>
+      'Файл неполный: часть отрезана из-за ограничения размера.';
+
+  @override
+  String get bugReportAddScreenshot => 'Добавить скриншот';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'Текст и изображения закрыты. Проверьте скриншот перед отправкой.';
+
+  @override
+  String get bugReportCapturing => 'Снимаем экран';
+
+  @override
+  String get bugReportScreenshotUnavailable => 'Этот экран не удалось снять.';
+
+  @override
+  String get bugReportRemoveScreenshot => 'Убрать';
+
+  @override
+  String get bugReportUseCurrentScreen => 'Взять текущий экран';
+
+  @override
+  String get bugReportEditScreenshot => 'Изменить';
+
+  @override
+  String get screenshotEditorTitle => 'Редактирование скриншота';
+
+  @override
+  String get screenshotEditorDraw => 'Рисовать';
+
+  @override
+  String get screenshotEditorHide => 'Скрыть';
+
+  @override
+  String get screenshotEditorUndo => 'Отменить';
+
+  @override
+  String get screenshotEditorDone => 'Готово';
+
+  @override
+  String get screenshotEditorAddArea => 'Добавить скрытую область';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return 'Скрытая область $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => 'Сдвинуть влево';
+
+  @override
+  String get screenshotEditorMoveRight => 'Сдвинуть вправо';
+
+  @override
+  String get screenshotEditorMoveUp => 'Сдвинуть вверх';
+
+  @override
+  String get screenshotEditorMoveDown => 'Сдвинуть вниз';
+
+  @override
+  String get screenshotEditorWider => 'Сделать шире';
+
+  @override
+  String get screenshotEditorNarrower => 'Сделать уже';
+
+  @override
+  String get screenshotEditorTaller => 'Сделать выше';
+
+  @override
+  String get screenshotEditorShorter => 'Сделать ниже';
+
+  @override
+  String get screenshotEditorFailed => 'Не удалось сохранить изменения.';
+
+  @override
+  String get screenshotEditorDiscardTitle => 'Отменить изменения?';
+
+  @override
+  String get reportScreenshot =>'Скриншот';
+
+  @override
+  String get reportImageInvalid => 'Это изображение не удалось показать.';
+
+  @override
+  String get reportImageZoomIn => 'Увеличить';
+
+  @override
+  String get reportImageZoomOut => 'Уменьшить';
+
+  @override
+  String get replayTitle => 'Повтор';
+
+  @override
+  String get replayPlay => 'Воспроизвести';
+
+  @override
+  String get replayPause => 'Пауза';
+
+  @override
+  String get replayPreviousStep => 'Предыдущий шаг';
+
+  @override
+  String get replayNextStep => 'Следующий шаг';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time, кадр $index из $count';
+  }
+
+  @override
+  String get replayShowMoment => 'Показать этот момент';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return 'Пропущено изображений: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable =>
+      'Отчёт об ошибке в этом файле не удалось прочитать.';
 }

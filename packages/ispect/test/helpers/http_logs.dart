@@ -12,6 +12,7 @@ List<ISpectLogData> httpLogs(
   bool slow = false,
   DateTime? time,
   Object? body,
+  Map<String, Object?>? rule,
 }) {
   final start = time ?? DateTime(2026, 1, 1, 12);
   final isError = statusCode >= 400;
@@ -51,6 +52,7 @@ List<ISpectLogData> httpLogs(
           NetworkJsonKeys.statusCode: statusCode,
           if (body != null)
             NetworkJsonKeys.responseData: {NetworkJsonKeys.data: body},
+          if (rule != null) NetworkJsonKeys.networkRule: rule,
         },
       }),
     ),

@@ -1,0 +1,194 @@
+import 'dart:convert';
+
+import 'package:ispect/src/common/models/ispect_replay_frame.dart';
+import 'package:ispect/src/common/models/ispect_report_image.dart';
+import 'package:ispect/src/common/services/logs_json_service.dart';
+import 'package:ispect/src/common/utils/resource_limits.dart';
+import 'package:ispectify/ispectify.dart';
+import 'package:meta/meta.dart';
+
+/// What a person says went wrong, stored in the `report` block of a session.
+@immutable
+final class ISpectBugReport {
+  const ISpectBugReport({
+    required this.whatHappened,
+    required this.expected,
+    required this.createdAt,
+    this.from,
+    this.steps = const [],
+    this.screenshot,
+    this.frames = const [],
+  });
+
+  /// The session JSON field that holds the report.
+  static const exportKey = 'report';
+
+  /// The most replay frames the block stores.
+  @internal
+  static const maxFrames = 300;
+
+  static const _version = 1;
+  static const _maxTextLength = 4000;
+  static const _maxSteps = 200;
+
+  final String whatHappened;
+  final String expected;
+  final DateTime createdAt;
+
+  /// The start of the reported time window, or null for the whole session.
+  final DateTime? from;
+
+  /// The steps of the window, oldest first.
+  final List<SessionStep> steps;
+
+  /// The picture of the screen, or null when none was added.
+  final ISpectReportImage? screenshot;
+
+  /// The replay, oldest first.
+  final List<ISpectReplayFrame> frames;
+
+  /// Texts are cut at 4,000 characters, [steps] to the newest 200 and [frames]
+  /// to the newest 300.
+  Map<String, Object?> toJson() => {
+    ...toTextJson(),
+    if (screenshot case final image?) 'screenshot': screenshotJson(image),
+    if (frames.isNotEmpty)
+      'frames': [
+        for (final frame in _newest(frames, maxFrames)) frameJson(frame),
+      ],
+  };
+
+  /// [toJson] without the pictures.
+  @internal
+  Map<String, Object?> toTextJson() => {
+    'version': _version,
+    'createdAt': createdAt.toIso8601String(),
+    'from': from?.toIso8601String(),
+    'whatHappened': cutText(whatHappened),
+    'expected': cutText(expected),
+    'steps': [for (final step in _newest(steps, _maxSteps)) step.toJson()],
+  };
+
+  @internal
+  static Map<String, Object?> screenshotJson(ISpectReportImage image) => {
+    'png': base64Encode(image.png),
+  };
+
+  @internal
+  static Map<String, Object?> frameJson(ISpectReplayFrame frame) => {
+    'time': frame.time.toIso8601String(),
+    ...screenshotJson(frame.image),
+  };
+
+  /// Reads the output of [toJson]. Returns null for anything else, including a
+  /// newer version of the block. Steps and pictures that cannot be read are
+  /// left out.
+  static ISpectBugReport? tryParse(Object? json) => read(
+    json,
+    maxImageLength: LogsJsonService.maxReportImageBytes(
+      ISpectResourceLimits.current,
+    ),
+  ).report;
+
+  /// [tryParse] that also counts the pictures it left out. A picture whose
+  /// encoded text is longer than [maxImageLength] is not decoded.
+  @internal
+  static ({ISpectBugReport? report, int skippedImages}) read(
+    Object? json, {
+    required int maxImageLength,
+  }) {
+    const unreadable = (report: null, skippedImages: 0);
+    if (json is! Map || json['version'] != _version) return unreadable;
+    final createdAt = json['createdAt'];
+    final from = json['from'];
+    final whatHappened = json['whatHappened'];
+    final expected = json['expected'];
+    final steps = json['steps'];
+    if (createdAt is! String ||
+        from is! String? ||
+        whatHappened is! String ||
+        expected is! String ||
+        steps is! List) {
+      return unreadable;
+    }
+    final parsedCreatedAt = DateTime.tryParse(createdAt);
+    final parsedFrom = from == null ? null : DateTime.tryParse(from);
+    if (parsedCreatedAt == null || (from != null && parsedFrom == null)) {
+      return unreadable;
+    }
+
+    var skippedImages = 0;
+    final rawScreenshot = json['screenshot'];
+    final screenshot = _parseImage(rawScreenshot, maxImageLength);
+    if (rawScreenshot != null && screenshot == null) skippedImages++;
+
+    final rawFrames = json['frames'];
+    final frames = <ISpectReplayFrame>[];
+    if (rawFrames is List) {
+      final excess = rawFrames.length > maxFrames
+          ? rawFrames.length - maxFrames
+          : 0;
+      skippedImages += excess;
+      for (var index = excess; index < rawFrames.length; index++) {
+        final frame = _parseFrame(rawFrames[index], maxImageLength);
+        if (frame == null) {
+          skippedImages++;
+        } else {
+          frames.add(frame);
+        }
+      }
+    } else if (rawFrames != null) {
+      skippedImages++;
+    }
+
+    return (
+      report: ISpectBugReport(
+        whatHappened: cutText(whatHappened),
+        expected: cutText(expected),
+        createdAt: parsedCreatedAt,
+        from: parsedFrom,
+        steps: List.unmodifiable(
+          _newest([
+            for (final step in steps)
+              if (SessionStep.tryParse(step) case final parsed?) parsed,
+          ], _maxSteps),
+        ),
+        screenshot: screenshot,
+        frames: List.unmodifiable(frames),
+      ),
+      skippedImages: skippedImages,
+    );
+  }
+
+  /// Cuts a report text to the length the block stores.
+  @internal
+  static String cutText(String text) => text.length <= _maxTextLength
+      ? text
+      : String.fromCharCodes(text.runes.take(_maxTextLength));
+
+  static ISpectReplayFrame? _parseFrame(Object? json, int maxImageLength) {
+    if (json is! Map) return null;
+    final time = json['time'];
+    if (time is! String) return null;
+    final parsedTime = DateTime.tryParse(time);
+    if (parsedTime == null) return null;
+    final image = _parseImage(json, maxImageLength);
+    return image == null
+        ? null
+        : ISpectReplayFrame(time: parsedTime, image: image);
+  }
+
+  static ISpectReportImage? _parseImage(Object? json, int maxImageLength) {
+    if (json is! Map) return null;
+    final png = json['png'];
+    if (png is! String || png.length > maxImageLength) return null;
+    try {
+      return ISpectReportImage.tryParse(base64Decode(png));
+    } on FormatException {
+      return null;
+    }
+  }
+
+  static List<T> _newest<T>(List<T> items, int count) =>
+      items.length <= count ? items : items.sublist(items.length - count);
+}

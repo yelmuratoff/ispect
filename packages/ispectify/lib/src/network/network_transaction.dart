@@ -72,6 +72,14 @@ class NetworkTransaction {
     return errorCode is int ? errorCode : null;
   }
 
+  /// The ISpect rule that made or delayed the result, with its `id`, `name`
+  /// and `action`, or `null` when no rule did.
+  Map<String, Object?>? get networkRule {
+    final rule = _traceMeta(response)?[NetworkJsonKeys.networkRule] ??
+        _traceMeta(error)?[NetworkJsonKeys.networkRule];
+    return rule is Map<String, dynamic> ? rule : null;
+  }
+
   /// HTTP status reason phrase (e.g. `No Content`), if reported.
   String? get statusMessage =>
       _nonEmptyString(_responseField(NetworkJsonKeys.statusMessage)) ??

@@ -5,9 +5,13 @@ enum ExportFormat {
   json('JSON', 'json', Icons.data_object_rounded),
   text('Text', 'txt', Icons.text_snippet_outlined),
   markdown('Markdown', 'md', Icons.article_outlined),
-  csv('CSV', 'csv', Icons.table_chart_outlined);
+  csv('CSV', 'csv', Icons.table_chart_outlined),
+  har('HAR', 'har', Icons.http_rounded);
 
   const ExportFormat(this.label, this.extension, this.icon);
+
+  /// Formats that can hold any log. [har] holds HTTP requests only.
+  static const List<ExportFormat> logFormats = [json, text, markdown, csv];
 
   final String label;
   final String extension;

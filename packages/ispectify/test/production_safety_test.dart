@@ -18,6 +18,18 @@ final class _ProductionObserver extends ISpectObserver {
 
 void main() {
   test(
+    'omitted flag keeps trace context off for every host',
+    () {
+      const policy = TraceContextPolicy(hosts: ['api.example.com']);
+
+      expect(policy.allows(Uri.parse('https://api.example.com')), isFalse);
+    },
+    skip: kISpectEnabled
+        ? 'This regression exercises a build without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
     'direct logger remains disabled when ISPECT_ENABLED is omitted',
     () {
       expect(kISpectEnabled, isFalse);
@@ -145,6 +157,147 @@ void main() {
 
       expect(response.result, isNull);
       expect(response.errorDetail, contains('ISPECT_ENABLED'));
+
+      expect(
+        () => registerExtension(
+          ISpectServiceExtensions.getSteps,
+          (_, __) async => ServiceExtensionResponse.result('{}'),
+        ),
+        returnsNormally,
+      );
+      final steps = ServiceExtensionHandler.handle(
+        ISpectServiceExtensions.getSteps,
+        const {},
+        logger: logger,
+      );
+      expect(steps.result, isNull);
+      expect(steps.errorDetail, contains('ISPECT_ENABLED'));
+    },
+    skip: kISpectEnabled
+        ? 'This regression exercises a build without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
+    'server-sent events are not recorded when compiled out',
+    () {
+      final logger = ISpectLogger();
+      addTearDown(logger.dispose);
+      const source = Stream<List<int>>.empty();
+
+      expect(
+        identical(
+          recordSseStream(source, logger: logger, logSource: 'test'),
+          source,
+        ),
+        isTrue,
+      );
+    },
+    skip: kISpectEnabled
+        ? 'This regression exercises a build without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
+    'no request is registered as in flight when compiled out',
+    () {
+      final uri = Uri.parse('https://example.com');
+      InFlightRequests.begin('id', 'GET', uri);
+
+      expect(InFlightRequests.contains('GET', uri), isFalse);
+      expect(InFlightRequests.claim('GET', uri), isNull);
+    },
+    skip: kISpectEnabled
+        ? 'This regression exercises a build without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
+    'no action is recorded and no step is derived when compiled out',
+    () {
+      final logger = ISpectLogger();
+      addTearDown(logger.dispose);
+      logger
+        ..userAction(widget: 'FilledButton')
+        ..appLifecycle(AppLifecycleChange.background);
+
+      expect(logger.history, isEmpty);
+      expect(
+        SessionSteps.of([
+          ISpectLogData('Tapped FilledButton', key: 'user-action'),
+        ]),
+        isEmpty,
+      );
+    },
+    skip: kISpectEnabled
+        ? 'This regression exercises a build without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
+    'no mock rule is drafted when compiled out',
+    () {
+      final log = ISpectLogData(
+        'synthetic response',
+        additionalData: const {
+          TraceKeys.operation: 'GET',
+          TraceKeys.target: 'https://example.com',
+          TraceKeys.meta: {NetworkJsonKeys.statusCode: 200},
+        },
+      );
+
+      expect(
+        NetworkRuleDraft.fromTransaction(
+          NetworkTransaction(requestId: 'id', request: log, response: log),
+        ),
+        isNull,
+      );
+    },
+    skip: kISpectEnabled
+        ? 'This regression exercises a build without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
+    'network rules keep and change nothing when compiled out',
+    () async {
+      expect(kISpectEnabled, isFalse);
+
+      final rules = ISpectNetworkRules()
+        ..put(const NetworkRule.offline())
+        ..attach('synthetic-client');
+
+      expect(rules.rules, isEmpty);
+      expect(rules.clients, isEmpty);
+      expect(rules.isActive, isFalse);
+      expect(
+        rules.take(
+          NetworkRuleRequest(
+            method: 'GET',
+            uri: Uri.parse('https://example.com'),
+          ),
+        ),
+        isNull,
+      );
+      expect(await rules.changes.isEmpty, isTrue);
+      expect(
+        await rules.pause(
+          const NetworkRuleHit(
+            NetworkRule(
+              id: 'pause',
+              name: 'Pause',
+              match: NetworkRuleMatch(),
+              action: NetworkPauseAction(),
+            ),
+          ),
+          NetworkReplayRequest(
+            method: 'GET',
+            uri: Uri.parse('https://example.com'),
+          ),
+        ),
+        isA<ContinuePausedRequest>(),
+      );
+      expect(rules.paused, isEmpty);
     },
     skip: kISpectEnabled
         ? 'This regression exercises a build without ISPECT_ENABLED.'

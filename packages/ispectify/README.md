@@ -35,7 +35,7 @@
 
 ```yaml
 dependencies:
-  ispectify: ^8.0.0-dev.8
+  ispectify: ^8.0.0-dev.12
 ```
 
 ## Logger-only quick start
@@ -294,6 +294,50 @@ HTTP log entries expose `curlCommand`/`curlCommandWith()`. Generated commands
 redact URLs, headers, and bodies by default and use `--data-raw`. Pass
 `enableRedaction: false` only for isolated local debugging.
 
+## Network rules
+
+`ISpectNetworkRules.shared` holds the rules that the Dio and `http` rules
+adapters apply. The first enabled match wins. Rules live in memory, end with the
+launch and do nothing without `ISPECT_ENABLED`.
+
+```dart
+ISpectNetworkRules.shared.put(
+  const NetworkRule(
+    id: 'cart-fails',
+    name: 'Cart fails',
+    match: NetworkRuleMatch(method: 'GET', pathPattern: '/cart'),
+    action: NetworkRespondAction(statusCode: 500),
+  ),
+);
+ISpectNetworkRules.shared.reset();
+```
+
+`NetworkRule.offline()` and `NetworkRule.slowNetwork()` are ready-made. A rule
+alone changes nothing: the client needs `ISpectDioRulesInterceptor` from
+`ispectify_dio` or `ISpectHttpRulesClient` from `ispectify_http`.
+
+## Steps
+
+`SessionSteps.of` turns log entries into the steps of a session: screens, user
+actions, app state changes, failed requests and errors, ordered by time and
+redacted. `SessionSteps.toMarkdown` writes them as a numbered list.
+
+```dart
+logger.userAction(
+  widget: 'FilledButton',
+  elementId: 'checkout_button',
+  route: '/cart',
+);
+
+final steps = SessionSteps.of(logger.history);
+final markdown = SessionSteps.toMarkdown(steps);
+```
+
+`userAction` keeps `elementId` only when it looks like a developer's identifier:
+spaces, `@` and non-ASCII letters drop it, and a run of four or more digits
+becomes `{id}`. Never pass a label or entered text. In Flutter, `ispect` records
+taps for you with `ISpectOptions(recordUserActions: true)`.
+
 ## Background isolates
 
 A logger lives in one isolate, so logs written in `Isolate.run`, a background
@@ -367,6 +411,7 @@ ISpectServiceExtensions.register(() => logger);
 | `ext.ispect.getLogs`    | Compact entries filtered by `minLevel`, `keys`, and `query`, paged with `limit`, `afterId`, and `beforeId`. Pass `detail=full` for full records. |
 | `ext.ispect.getLog`     | One full record by `id`.                                                                                        |
 | `ext.ispect.getTrace`   | Up to 200 entries sharing a correlation or transaction ID, such as one call's request, response, and error.     |
+| `ext.ispect.getSteps`   | The newest steps of the session, oldest first: screens, taps, lifecycle changes, and failures, paged with `limit`. |
 
 Responses pass through the same redaction and size limits as a JSON Lines
 export. Release builds have no VM service, and builds without the flag compile
@@ -469,6 +514,7 @@ ISpect is a modular monorepo. Pick the packages your project needs. Each one wor
 | [`ispectify`](https://pub.dev/packages/ispectify)                   | Pure-Dart logging core: typed log entries, filtering, tracing, observers.                       |
 | [`ispectify_dio`](https://pub.dev/packages/ispectify_dio)           | Dio HTTP interceptor with automatic redaction.                                                  |
 | [`ispectify_http`](https://pub.dev/packages/ispectify_http)         | `http` package interceptor with automatic redaction.                                            |
+| [`ispectify_io`](https://pub.dev/packages/ispectify_io)             | `dart:io` `HttpClient` capture with automatic redaction.                                        |
 | [`ispectify_ws`](https://pub.dev/packages/ispectify_ws)             | Provider-agnostic WebSocket capture (any client) with automatic redaction.                      |
 | [`ispectify_db`](https://pub.dev/packages/ispectify_db)             | Database operation tracing for SQL, ORMs, and KV stores.                                        |
 | [`ispectify_bloc`](https://pub.dev/packages/ispectify_bloc)         | BLoC event, state, transition, and error observer.                                              |
@@ -488,7 +534,8 @@ For a single package, use `dart run skills@ get -p <package_name>` (for example,
 `-p ispectify_dio`). The skills cover public integration APIs, compile-time
 gating, and safe capture settings. `ispect` and `ispectify` also ship
 `ispect-read-logs` and `ispectify-read-logs`, which let an agent read redacted
-logs from a running debug build through the `ext.ispect` VM service extensions.
+logs from a running debug build through the `ext.ispect` VM service extensions,
+or from an exported log file.
 Run the same `get` command after upgrading to refresh installed skills. See
 [Dart package skills](https://dart.dev/ai/package-skills) for installation and
 update options. These consumer skills are separate from

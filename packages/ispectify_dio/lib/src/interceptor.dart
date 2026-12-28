@@ -67,12 +67,18 @@ class ISpectDioInterceptor extends Interceptor
 
   void _captureRequest(RequestOptions options) {
     if (!captureEnabled) return;
+    options.extra.remove(DioRequestData.ruleExtraKey);
+
+    final requestId = generateTraceId();
+    final uri = _uriOf(options);
+    if (uri != null) {
+      InFlightRequests.begin(requestId, options.method, uri);
+    }
 
     final logRequest =
         settings.logRequests && settings.shouldProcessRequest(options);
     if (!captureEnabled) return;
 
-    final requestId = generateTraceId();
     // RequestOptions copies carry extra, unlike Expando state.
     options.extra[NetworkJsonKeys.ispectRequestId] = requestId;
     options.extra[NetworkJsonKeys.ispectRequestStartedAt] =
@@ -122,11 +128,43 @@ class ISpectDioInterceptor extends Interceptor
     Response<dynamic> response,
     ResponseInterceptorHandler handler,
   ) {
-    super.onResponse(response, handler);
+    _endInFlight(response.requestOptions);
     guardDiagnostics(
       _logger,
       () => _captureResponse(response),
       what: 'Dio response capture',
+    );
+    super.onResponse(response, handler);
+  }
+
+  void _recordEvents(
+    Response<dynamic> response, {
+    required String url,
+    required String? requestId,
+    required bool redactionActive,
+  }) {
+    final body = response.data;
+    if (body is! ResponseBody ||
+        !SseEventParser.isEventStream(
+          response.headers[Headers.contentTypeHeader]?.firstOrNull,
+        )) {
+      return;
+    }
+    body.stream = recordSseStream(
+      body.stream,
+      logger: _logger,
+      logSource: 'dio',
+      url: url,
+      correlationId: requestId,
+      includeData: settings.printResponseData,
+      enableRedaction: redactionActive,
+      redactor: redactor,
+      resourceLimits: resourceLimits,
+      meta: _ruleMeta(
+        response.requestOptions,
+        redactionActive: redactionActive,
+      ),
+      isCapturing: () => _responseCaptureEnabled,
     );
   }
 
@@ -194,13 +232,21 @@ class ISpectDioInterceptor extends Interceptor
         if (requestId != null) NetworkJsonKeys.requestId: requestId,
         NetworkJsonKeys.statusCode: response.statusCode,
         NetworkJsonKeys.responseData: responseDataJson,
+        ..._ruleMeta(requestOptions, redactionActive: redactionActive),
         NetworkLogRenderer.renderHintsKey: settings.responseRenderHints,
       },
+    );
+    _recordEvents(
+      response,
+      url: url,
+      requestId: requestId,
+      redactionActive: redactionActive,
     );
   }
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
+    _endInFlight(err.requestOptions);
     super.onError(err, handler);
     guardDiagnostics(
       _logger,
@@ -290,6 +336,7 @@ class ISpectDioInterceptor extends Interceptor
         if (requestId != null) NetworkJsonKeys.requestId: requestId,
         NetworkJsonKeys.statusCode: err.response?.statusCode,
         NetworkJsonKeys.errorData: errorDataJson,
+        ..._ruleMeta(requestOptions, redactionActive: redactionActive),
         NetworkLogRenderer.renderHintsKey: settings.errorRenderHints,
       },
     );
@@ -321,6 +368,58 @@ class ISpectDioInterceptor extends Interceptor
       requestData: requestData,
       url: url,
     );
+  }
+
+  Map<String, Object?> _ruleMeta(
+    RequestOptions options, {
+    required bool redactionActive,
+  }) {
+    final hit = options.extra[DioRequestData.ruleExtraKey];
+    if (hit is! NetworkRuleHit) return const {};
+    final meta = hit.toMeta();
+    if (redactionActive) {
+      for (final key in const ['id', 'name']) {
+        meta[key] = NetworkMapRedactor.redactFreeTextValue(
+          meta[key]!,
+          redactor,
+          resourceLimits: resourceLimits,
+        );
+      }
+    }
+    return {NetworkJsonKeys.networkRule: meta};
+  }
+
+  Uri? _uriOf(RequestOptions options) {
+    try {
+      final snapshot = DioRequestData(
+        options,
+        resourceLimits: resourceLimits,
+      ).uriSnapshot;
+      final query = options.queryParameters;
+      if (!snapshot.isTrusted || !query.values.every(_isPlainQueryValue)) {
+        return null;
+      }
+      var url = snapshot.url;
+      final encoded = Transformer.urlEncodeQueryMap(query, options.listFormat);
+      if (encoded.isNotEmpty) {
+        url += '${url.contains('?') ? '&' : '?'}$encoded';
+      }
+      return Uri.parse(url).normalizePath();
+    } on Object {
+      return null;
+    }
+  }
+
+  static bool _isPlainQueryValue(Object? value) =>
+      value == null ||
+      value is String ||
+      value is num ||
+      value is bool ||
+      (value is List && value.every(_isPlainQueryValue));
+
+  void _endInFlight(RequestOptions options) {
+    final id = _requestIdOf(options);
+    if (id != null) InFlightRequests.end(id);
   }
 
   String? _requestIdOf(RequestOptions options) {

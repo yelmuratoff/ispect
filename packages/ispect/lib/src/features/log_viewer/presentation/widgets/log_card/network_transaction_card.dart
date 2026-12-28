@@ -72,6 +72,7 @@ class NetworkTransactionCard extends StatelessWidget {
       context: context,
       position: position,
       data: transaction.request,
+      correlatedData: transaction.error ?? transaction.response,
       onShareTap: () => shareTransaction(context, transaction),
       onOpenDetail: onOpenResponseDetail ?? onOpenRequestDetail,
       repeatCount: repeats?.count,
@@ -206,7 +207,7 @@ class _MobileTransactionCardState extends State<_MobileTransactionCard> {
               button: true,
               expanded: openDetail == null ? _expanded : null,
               label: [
-                '${tx.method ?? "HTTP"} $displayUrl - ${tx.statusCode ?? context.ispectL10n.pending}',
+                '${tx.method ?? "HTTP"} $displayUrl - ${transactionStatusLabel(tx, context.ispectL10n)}',
                 if (repeats != null)
                   context.ispectL10n.identicalRequestCount(repeats.count),
               ].join(', '),
@@ -365,6 +366,10 @@ class _MobileHeader extends StatelessWidget {
                 if (stackMetadata && badges.isNotEmpty) ...[
                   const Gap(4),
                   Wrap(spacing: 4, runSpacing: 4, children: badges),
+                ],
+                if (tx.networkRule?['action'] case final String action) ...[
+                  const Gap(4),
+                  NetworkRuleBadge(action: action),
                 ],
               ],
             ),

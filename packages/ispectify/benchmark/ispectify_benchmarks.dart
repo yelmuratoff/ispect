@@ -75,6 +75,8 @@ void main(List<String> arguments) {
       _logs(1000),
       enableRedaction: false,
     ).result(),
+    _NetworkRulesBenchmark('network_rules.inactive', 0).result(),
+    _NetworkRulesBenchmark('network_rules.20_rules', 20).result(),
   ];
 
   final report = <String, Object?>{
@@ -358,6 +360,50 @@ final class _ExportBenchmark extends BenchmarkBase {
   void teardown() {
     if (_result == null) {
       throw StateError('Export benchmark did not produce a result');
+    }
+  }
+}
+
+final class _NetworkRulesBenchmark extends BenchmarkBase {
+  _NetworkRulesBenchmark(super.name, this.count);
+
+  final int count;
+  final ISpectNetworkRules _rules = ISpectNetworkRules();
+  final NetworkRuleRequest _request = NetworkRuleRequest(
+    method: 'GET',
+    uri: Uri.parse('https://api.example.com/resource-19/1'),
+  );
+  NetworkRuleHit? _result;
+
+  @override
+  void setup() {
+    for (var index = 0; index < count; index++) {
+      _rules.put(
+        NetworkRule(
+          id: 'benchmark-$index',
+          name: 'Benchmark $index',
+          match: NetworkRuleMatch(
+            method: 'GET',
+            host: '*.example.com',
+            pathPattern: '/resource-$index/{id}',
+          ),
+          action: const NetworkDelayAction(Duration.zero),
+        ),
+      );
+    }
+  }
+
+  @override
+  void exercise() {
+    _result = _rules.take(_request);
+  }
+
+  _BenchmarkResult result() => _BenchmarkResult(name, super.measure());
+
+  @override
+  void teardown() {
+    if (_rules.isActive && _result == null) {
+      throw StateError('Network rules benchmark did not match a rule');
     }
   }
 }

@@ -36,6 +36,10 @@ final Map<String, Color> _kLightTypeColors = Map.unmodifiable({
   /// Flutter section
   ISpectLogType.route.key: const Color(0xFF8E24AA),
 
+  /// User
+  ISpectLogType.userAction.key: const Color(0xFF3949AB),
+  ISpectLogType.appLifecycle.key: const Color(0xFF546E7A),
+
   /// WebSocket
   ISpectLogType.wsSent.key: const Color.fromARGB(255, 162, 0, 190),
   ISpectLogType.wsReceived.key: const Color.fromARGB(255, 0, 158, 66),
@@ -123,6 +127,10 @@ final Map<String, Color> _kDarkTypeColors = Map.unmodifiable({
 
   /// Flutter section
   ISpectLogType.route.key: const Color(0xFFAF5FFF),
+
+  /// User
+  ISpectLogType.userAction.key: const Color(0xFF8C9EFF),
+  ISpectLogType.appLifecycle.key: const Color(0xFF90A4AE),
 
   /// WebSocket
   ISpectLogType.wsSent.key: const Color(0xFFF602C1),

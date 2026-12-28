@@ -29,6 +29,53 @@ Do not project credentials, tokens, email addresses, raw response bodies, or
 database rows. The default redactor is a safety net, not a reason to collect
 unnecessary data.
 
+## Network rules and trace headers
+
+The logging interceptors only observe. Changing behavior takes a separate
+adapter. For Dio, the order is trace context, logging, rules:
+
+```dart
+if (kISpectEnabled) {
+  dio.interceptors.addAll([
+    ISpectDioTraceContextInterceptor(
+      const TraceContextPolicy(hosts: ['api.example.com']),
+    ),
+    ISpectDioInterceptor(logger: ISpect.logger),
+    ISpectDioRulesInterceptor(),
+  ]);
+}
+```
+
+For `http`, the rules client is the inner client of the `InterceptedClient`:
+
+```dart
+final client = http_interceptor.InterceptedClient.build(
+  client: kISpectEnabled ? ISpectHttpRulesClient(http.Client()) : null,
+  interceptors: [
+    if (kISpectEnabled) ...[
+      ISpectHttpTraceContextInterceptor(
+        const TraceContextPolicy(hosts: ['api.example.com']),
+      ),
+      ISpectHttpInterceptor(logger: ISpect.logger),
+    ],
+  ],
+);
+```
+
+Both trace interceptors are optional. Rules do not survive a restart and do not
+reach WebSocket, gRPC or native clients.
+
+## `dart:io` `HttpClient`
+
+`ispectify_io` records clients that take no interceptor. Install it before those
+clients are created:
+
+```dart
+ISpectHttpOverrides.install(logger: ISpect.logger);
+```
+
+It is not available on web and does not see native clients.
+
 ## BLoC
 
 Install one observer where the application configures global BLoC state. The

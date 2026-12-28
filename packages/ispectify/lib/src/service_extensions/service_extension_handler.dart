@@ -10,6 +10,7 @@ abstract final class ServiceExtensionHandler {
     ISpectServiceExtensions.getLogs,
     ISpectServiceExtensions.getLog,
     ISpectServiceExtensions.getTrace,
+    ISpectServiceExtensions.getSteps,
   ];
 
   static developer.ServiceExtensionResponse handle(
@@ -49,6 +50,9 @@ abstract final class ServiceExtensionHandler {
         ISpectServiceExtensions.getTrace => query.trace(
             _required(parameters, 'id'),
             limit: ISpectServiceExtensions.maxLimit,
+          ),
+        ISpectServiceExtensions.getSteps => query.steps(
+            limit: _parseLimit(parameters['limit']),
           ),
         _ => throw InvalidLogQuery(
             'Unknown method $method; use one of ${methods.join(', ')}.',

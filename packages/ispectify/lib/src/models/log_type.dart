@@ -295,6 +295,16 @@ final class ISpectLogType {
     category: TraceCategoryIds.navigation,
   );
 
+  // ── User ───────────────────────────────────────────────────────────────────
+  static const userAction = ISpectLogType(
+    'user-action',
+    category: TraceCategoryIds.user,
+  );
+  static const appLifecycle = ISpectLogType(
+    'app-lifecycle',
+    category: TraceCategoryIds.user,
+  );
+
   // ── Performance ────────────────────────────────────────────────────────────
   static const performanceJank = ISpectLogType(
     'performance-jank',
@@ -365,6 +375,8 @@ final class ISpectLogType {
     graphqlResponse,
     graphqlError,
     route,
+    userAction,
+    appLifecycle,
     performanceJank,
     performanceError,
   ];
@@ -449,6 +461,8 @@ final class ISpectLogType {
     'ws-state': AnsiPen()..xterm(44),
     // navigation / misc
     'route': AnsiPen()..xterm(135),
+    'user-action': AnsiPen()..xterm(75),
+    'app-lifecycle': AnsiPen()..xterm(109),
     'good': AnsiPen()..green(),
     'analytics': AnsiPen()..yellow(),
     'provider': AnsiPen()..rgb(r: 0.2, g: 0.8, b: 0.9),

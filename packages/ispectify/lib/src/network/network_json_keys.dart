@@ -82,6 +82,9 @@ abstract final class NetworkJsonKeys {
   /// Serialized error blob.
   static const String errorData = 'error-data';
 
+  /// Marker of the network rule that changed the request.
+  static const String networkRule = 'network-rule';
+
   /// Machine-readable proof that capture-time redaction changed replayable
   /// request fields. Replay consumes this instead of guessing placeholder
   /// text, which also supports custom redaction placeholders.

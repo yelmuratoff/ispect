@@ -1,6 +1,7 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/controllers/logger_notifier.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/screen_size.dart';
 import 'package:ispect/src/common/widgets/adaptive_sheet.dart';
 import 'package:ispect/src/common/widgets/ispect_alert_dialog.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
@@ -9,6 +10,7 @@ import 'package:ispect/src/features/log_viewer/domain/models/file_processing_res
 import 'package:ispect/src/features/log_viewer/presentation/screens/daily_sessions.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/error_summary_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/navigation_flow.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_viewer_dialogs.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/logs_builder.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/logs_viewer_body.dart';
@@ -16,6 +18,7 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/onboarding_d
 import 'package:ispect/src/features/log_viewer/presentation/widgets/settings/settings_bottom_sheet.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/share_all_logs_sheet.dart';
 import 'package:ispect/src/features/log_viewer/services/file_processing_service.dart';
+import 'package:ispect/src/features/network_rules/presentation/screens/network_rules_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Screen for browsing, searching, and filtering application logs.
@@ -27,8 +30,11 @@ class LogsScreen extends StatefulWidget {
     this.controller,
     this.logs,
     this.onClearHistory,
+    this.initialLog,
   });
 
+  /// The entry to show when the screen opens.
+  final ISpectLogData? initialLog;
   final String? appBarTitle;
   final ISpectOptions options;
   final ISpectViewController? controller;
@@ -62,6 +68,24 @@ class _LogsScreenState extends State<LogsScreen> {
           onSettingsChanged: _handleSettingsChanged,
         );
     _logsViewController.addListener(_mirrorSettingsToScope);
+    if (widget.initialLog case final log?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showLog(log));
+    }
+  }
+
+  void _showLog(ISpectLogData log) {
+    if (!mounted) return;
+    final screenSize = context.screenSize;
+    if (screenSize.isDesktop) {
+      _logsViewController.selectAndFollowDetail(log);
+    } else if (!screenSize.isPhone) {
+      _logsViewController.activeData = log;
+    } else {
+      LogDetailView(
+        activeData: log,
+        onShowRelated: _logsViewController.searchByCorrelationId,
+      ).push(context);
+    }
   }
 
   @override
@@ -150,6 +174,7 @@ class _LogsScreenState extends State<LogsScreen> {
 
   List<ISpectActionItem> _buildSettingsActions(BuildContext context) => [
     _buildErrorSummaryAction(context),
+    _buildNetworkRulesAction(),
     _buildShareLogsAction(context),
     if (widget.options.observer case final ISpectNavigatorObserver observer)
       _buildNavigationFlowAction(observer),
@@ -234,6 +259,14 @@ class _LogsScreenState extends State<LogsScreen> {
         description: context.ispectL10n.errorSummaryDesc,
         onTap: (context) => ErrorSummaryScreen(logs: widget.logs).push(context),
       );
+
+  ISpectActionItem _buildNetworkRulesAction() => ISpectActionItem(
+    title: context.ispectL10n.networkRules,
+    icon: Icons.rule_rounded,
+    onTap: (context) => Navigator.of(
+      context,
+    ).push(NetworkRulesScreen.route(model: ISpect.read(this.context))),
+  );
 
   ISpectActionItem _buildDailySessionsAction() => ISpectActionItem(
     title: context.ispectL10n.dailySessions,
@@ -327,6 +360,8 @@ class _LogsScreenState extends State<LogsScreen> {
     }
 
     switch (result) {
+      case final FileProcessingSuccess success when success.isSession:
+        _openSession(success.content);
       case final FileProcessingSuccess success:
         JsonScreen(
           data: success.viewerData,
@@ -336,6 +371,19 @@ class _LogsScreenState extends State<LogsScreen> {
       case FileProcessingFailure(:final error):
         _showContentProcessingError(_localizedProcessingError(error));
     }
+  }
+
+  void _openSession(String content) {
+    final model = ISpect.read(context);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ISpectScopeController(
+          model: model,
+          child: ISpectSessionScreen(content: content, options: widget.options),
+        ),
+        settings: const RouteSettings(name: 'ISpect Session Screen'),
+      ),
+    );
   }
 
   String _localizedProcessingError(FileProcessingError error) =>

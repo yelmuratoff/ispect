@@ -116,6 +116,16 @@ List<LogDescription> _buildDefaultLogDescriptions(BuildContext context) {
       description: l10n.routeLogDesc,
     ),
     LogDescription(
+      key: ISpectLogType.userAction.key,
+      title: 'User Action',
+      description: l10n.userActionLogDesc,
+    ),
+    LogDescription(
+      key: ISpectLogType.appLifecycle.key,
+      title: 'App Lifecycle',
+      description: l10n.appLifecycleLogDesc,
+    ),
+    LogDescription(
       key: ISpectLogType.wsSent.key,
       title: 'WebSocket Sent',
       description: l10n.wsSentLogDesc,

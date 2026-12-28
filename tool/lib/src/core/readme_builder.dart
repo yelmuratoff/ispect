@@ -130,6 +130,11 @@ const List<ReadmeTarget> readmeTargets = [
     packageName: 'ispectify_http',
   ),
   ReadmeTarget(
+    sourceName: 'ispectify_io',
+    outputPath: 'packages/ispectify_io/README.md',
+    packageName: 'ispectify_io',
+  ),
+  ReadmeTarget(
     sourceName: 'ispectify_riverpod',
     outputPath: 'packages/ispectify_riverpod/README.md',
     packageName: 'ispectify_riverpod',

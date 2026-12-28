@@ -868,6 +868,16 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get performanceErrorLogDesc => 'خەلەتییا ئامرازێ کاراییێ';
 
   @override
+  String get userActionLogDesc => 'تەقە یان پەستانا درێژ ل سەر ویجێتەکێ';
+
+  @override
+  String get appLifecycleLogDesc =>
+      'ئەپ چوو پاشخانێ، ڤەگەریا، یان بیرگەها وێ کێم بوو';
+
+  @override
+  String get categoryUser => 'بکارهێنەر';
+
+  @override
   String get transitionPush => 'پوش';
 
   @override
@@ -1492,6 +1502,10 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get exportFormatCsvHint => 'خشتە بۆ بەرنامەیێن خشتەیان';
 
   @override
+  String get exportFormatHarHint =>
+      'بتنێ داخوازیێن HTTP، بۆ DevToolsێن وێبگەڕێ و Postman';
+
+  @override
   String get noLogsYet => 'هێشتا چ تومار نینن';
 
   @override
@@ -1617,4 +1631,508 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String timeGapDaysHours(int days, int hours) {
     return 'ناڤبەرا $days ڕۆژ و $hours کاتژمێران';
   }
+
+  @override
+  String get networkRules => 'یاساکانی تۆڕ';
+
+  @override
+  String get networkRuleOffline => 'دەرهێڵ';
+
+  @override
+  String get networkRuleSlow => 'تۆڕا هێدی';
+
+  @override
+  String networkRuleDelaySummary(String duration) {
+    return '$duration دواکەتن';
+  }
+
+  @override
+  String get networkRuleNoConnectionSummary => 'سەرنەکەتن: پەیوەندی نینە';
+
+  @override
+  String get networkRuleTimeoutSummary => 'سەرنەکەتن: دەم خلاس بوو';
+
+  @override
+  String networkRuleRespondSummary(int status) {
+    return 'ب $status بەرسڤ ددەت';
+  }
+
+  @override
+  String networkRuleCalls(int count) {
+    return 'داخوازیێن گۆهارتی: $count';
+  }
+
+  @override
+  String get networkRuleRemove => 'یاسایێ ژێببە';
+
+  @override
+  String get networkRulesEmpty => 'چ یاسایێن دی نینن';
+
+  @override
+  String get networkRulesSetup =>
+      'هێشتا چ کلاینت یاساکانی تۆڕ بکار ناهینیت. ئێک ژ ڤان ڕێزان ل ڕێکخستنا کلاینتێ خۆ زێدە بکە:';
+
+  @override
+  String get networkRuleMock => 'ڤێ داخازیێ لاسایی بکە';
+
+  @override
+  String get networkRuleNew => 'یاسایا نوی';
+
+  @override
+  String get networkRuleEdit => 'یاسایێ دەستکاری بکە';
+
+  @override
+  String get networkRuleSave => 'یاسایێ پاشکەفت بکە';
+
+  @override
+  String get networkRuleName => 'ناڤ';
+
+  @override
+  String get networkRuleHost => 'هۆست';
+
+  @override
+  String get networkRuleAnyHint => 'ڤالا دگەل هەمیان دگونجیت';
+
+  @override
+  String get networkRuleOperation => 'کریارا GraphQL';
+
+  @override
+  String get networkRuleCallLimit => 'سنوورێ بانگکرنێ';
+
+  @override
+  String get networkRuleRespond => 'بەرسڤ بدە';
+
+  @override
+  String get networkRuleDelay => 'گیرۆ بکە';
+
+  @override
+  String get networkRuleFail => 'سەرنەکەفتی بکە';
+
+  @override
+  String get networkRuleStatus => 'کۆدا رەوشێ';
+
+  @override
+  String get networkRuleDelayMs => 'گیرۆبوون، میلی چرکە';
+
+  @override
+  String get networkRuleHeadersHint => 'ناڤ: بها، ل هەر ڕێزەکێ ئێک';
+
+  @override
+  String get networkRuleStatusError => 'رەوشەکێ ژ 100 هەتا 599 بنڤیسە';
+
+  @override
+  String get networkRuleDelayError =>
+      'گیرۆبوونەکێ ژ 0 هەتا 60000 میلی چرکە بنڤیسە';
+
+  @override
+  String get networkRuleCallLimitError => '1 یان زێدەتر بنڤیسە، یان ڤالا بهێلە';
+
+  @override
+  String get networkRuleHeadersError => 'هەر سەرپەڕەکێ وەک ناڤ: بها بنڤیسە';
+
+  @override
+  String get networkRuleMaskedValues => 'بهایێن ڤەشارتی یێن دڤێت بهێنە تژیکرن';
+
+  @override
+  String get networkRuleMaskedError =>
+      'بهایێن ڤەشارتی تژی بکە یان وەک نڤیسار بهێلە';
+
+  @override
+  String get networkRuleKeepMasked => 'وەک نڤیسار بهێلە';
+
+  @override
+  String get networkRuleDiscardTitle => 'گوهۆڕینێن پاشکەفت نەکری بهێنە هاڤێتن؟';
+
+  @override
+  String get networkRuleDiscard => 'بهاڤێژە';
+
+  @override
+  String get networkRuleKeepEditing => 'دەستکاریێ بەردەوام بکە';
+
+  @override
+  String activeNetworkRules(String names) {
+    return 'یاسایێن چالاک: $names';
+  }
+
+  @override
+  String activeNetworkRulesMore(String names, int count) {
+    return 'یاسایێن چالاک: $names و $count یێن دی';
+  }
+
+  @override
+  String get resetAll => 'هەمییان ژنوو ڕێک بخە';
+
+  @override
+  String get networkRulePause => 'ڕاوەستاندن';
+
+  @override
+  String get networkRulePauseSummary => 'داخوازیێ ڕادوەستینیت';
+
+  @override
+  String get pausedRequestTitle => 'داخوازیا ڕاوەستاندی';
+
+  @override
+  String pausedRequestsCount(int count) {
+    return 'داخوازیێن ڕاوەستاندی: $count';
+  }
+
+  @override
+  String get pausedRequestContinue => 'بەردەوام بە';
+
+  @override
+  String pausedRequestTimeLeft(int seconds) {
+    return 'پشتی $seconds چرکەیان بێ گوهۆڕین بەردەوام دبیت';
+  }
+
+  @override
+  String get pausedRequestLiveValues =>
+      'بهایێن ڕاستەقینە دهێنە نیشاندان و بتنێ د بیرگەهێ دا دمینن.';
+
+  @override
+  String get pausedRequestBodyLocked =>
+      'ئەڤ ناڤەڕۆکە ناهێتە دەستکاریکرن و بێ گوهۆڕین دهێتە هنارتن.';
+
+  @override
+  String get pausedRequestReleased => 'چ داخوازی ل ڤێرێ چاڤەڕێ نینن';
+
+  @override
+  String get pausedRequestUrlError => 'URL ـەکا تەمام یا http یان https بنڤیسە';
+
+  @override
+  String get pausedRequestMethodError => 'میتۆدەکێ بێ ڤالاهی بنڤیسە';
+
+  @override
+  String get mockedByIspect => 'بەرسڤا ساختە ژ ISpect';
+
+  @override
+  String get failedByIspect => 'ISpect سەرنەئێخست';
+
+  @override
+  String get delayedByIspect => 'ISpect دواخست';
+
+  @override
+  String get networkRuleAnyRequest => 'هەر داخوازیەک';
+
+  @override
+  String get requestFailed => 'سەرنەکەت';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => 'بنکەدراو';
+
+  @override
+  String get timelineSuccess => 'سەرکەفتی';
+
+  @override
+  String get timelineEmpty => 'چ داخوازی نینن بۆ نیشاندانێ';
+
+  @override
+  String get timelineEmptyHint =>
+      'داخوازییێن HTTP ل ڤێرێ وەک شریت ل سەر تەوەرەکێ دەمی یێ هەڤپشک دیار دبن.';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane، ڕویدان: $count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path، $status، ل $offset دەستپێدکەت، ماوە $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return 'دەمێ بێکاریێ یێ کورتکری: $gaps';
+  }
+
+  @override
+  String get frequentCalls => 'بانگکرنێن زێدە';
+
+  @override
+  String frequentCallsCount(int count, String duration) {
+    return 'بانگکرن: $count د ناڤا $duration';
+  }
+
+  @override
+  String frequentCallsScreen(String screen) {
+    return 'شاشە: $screen';
+  }
+
+  @override
+  String get frequentCallsShowAll => 'هەمی داخوازییان نیشان بدە';
+
+  @override
+  String get logsViewList => 'لیست';
+
+  @override
+  String get logsViewTimeline => 'هێڵا دەمی';
+
+  @override
+  String get logsViewSteps => 'پێنگاڤ';
+
+  @override
+  String logsViewCurrent(String view) {
+    return 'نیشاندان: $view';
+  }
+
+  @override
+  String get stepsCopyMarkdown => 'وەک Markdown کۆپی بکە';
+
+  @override
+  String get stepsTapsOff => 'کرتە ناهێنە تۆمارکرن';
+
+  @override
+  String get stepsTapsOffHint =>
+      'شاشە و شکەستن هێشتا ل ڤێرێ دیار دبن. بۆ تۆمارکرنا کرتان، ڤێ ل هەلبژارتنێن ISpect زێدە بکە.';
+
+  @override
+  String get stepsEmpty => 'هێشتا چ پێنگاڤ نینن';
+
+  @override
+  String get stepsEmptyHint => 'پێنگاڤ دگەل بکارئینانا ئەپێ دیار دبن.';
+
+  @override
+  String get bugReport => 'ڕاپۆرتکرنا خەلەتیێ';
+
+  @override
+  String get bugReportWhatHappened => 'چ خەلەت چێبوو؟';
+
+  @override
+  String get bugReportWhatHappenedRequired => 'بێژە کا چ خەلەت چێبوو';
+
+  @override
+  String get bugReportExpected => 'تە چ چاڤەڕێ دکر؟';
+
+  @override
+  String get bugReportOptional => 'ئارەزوومەندانە';
+
+  @override
+  String get bugReportWindow => 'ماوێ دەمی';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count خولەک';
+  }
+
+  @override
+  String get bugReportWindowSession => 'هەمی دانیشتن';
+
+  @override
+  String get bugReportIncluded => 'چ تێدا هەیە';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return 'داخوازی: $count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return 'پێنگاڤ: $count';
+  }
+
+  @override
+  String bugReportReplay(int count, String time) {
+    return 'چوارچۆڤێن دووبارە لێدانێ: $count، ماوێ $time';
+  }
+
+  @override
+  String get bugReportNoEntries => 'د ڤی ماوەی دا چ تومار نینن.';
+
+  @override
+  String get bugReportLongerWindow => 'ماوەیەکێ درێژتر بکار بینە';
+
+  @override
+  String get bugReportNoMetadata =>
+      'پێزانینێن ئامیر و ئەپێ نەهاتینە ڕێکخستن. بۆ زێدەکرنێ ڤێ بکار بینە:';
+
+  @override
+  String get bugReportMetadataFailed =>
+      'پێزانینێن ئامیر و ئەپێ نەهاتنە خواندن.';
+
+  @override
+  String get bugReportMasked =>
+      'ئەو بهایێن ISpect وەک هەستیار دنیاسیت دهێنە ڤەشارتن.';
+
+  @override
+  String get bugReportTextAsWritten =>
+      'نڤیسینا تە وەک خۆ دهێتە هنارتن، ژبلی ڤان بهایان.';
+
+  @override
+  String get bugReportShareSetup =>
+      'بۆ هنارتنا ڕاپۆرتێ ژ ڤێرێ، ڤێ ل هەلبژارتنێن ISpect زێدە بکە.';
+
+  @override
+  String get bugReportSave => 'فایلێ پاشەکەوت بکە';
+
+  @override
+  String get bugReportSending => 'ڕاپۆرت دهێتە ئامادەکرن';
+
+  @override
+  String get bugReportFailed =>
+      'ڕاپۆرت نەهاتە دەرئێخستن. نڤیسینا تە پاراستیە. دووبارە هەول بدە یان ماوەیەکێ کورتتر هەلبژێرە.';
+
+  @override
+  String get bugReportSent => 'ڕاپۆرت هاتە هنارتن';
+
+  @override
+  String bugReportSaved(String path) {
+    return 'ڕاپۆرت هاتە پاشەکەوتکرن: $path';
+  }
+
+  @override
+  String get sessionFile => 'پەڕگەی دانیشتنێ';
+
+  @override
+  String get sessionReport => 'ڕاپۆرتا خەلەتیێ';
+
+  @override
+  String get sessionContext => 'کەنگی و ل کیڤە';
+
+  @override
+  String get sessionOpenLogs => 'هەمی تومارا ڤەکە';
+
+  @override
+  String get sessionLoading => 'پەڕگە دهێتە ڤەکرن';
+
+  @override
+  String get sessionInvalid => 'ئەڤ پەڕگە وەک دانیشتن نەهاتە خواندن.';
+
+  @override
+  String get sessionEmpty => 'دانیشتنێ چ تومار نینن.';
+
+  @override
+  String sessionSkippedEntries(int count) {
+    return 'تومارێن دەربازکری: $count';
+  }
+
+  @override
+  String get sessionTruncated => 'پەڕگە نەتمامە: سنۆرێ قەبارەی پشکەک ژێ بڕیە.';
+
+  @override
+  String get bugReportAddScreenshot => 'وێنەیێ شاشەیێ زێدە بکە';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'نڤیسار و وێنە هاتینە نخافتن. بەری فرێکرنێ وێنەیێ شاشەیێ بپشکنە.';
+
+  @override
+  String get bugReportCapturing => 'وێنەیێ شاشەیێ دهێتە گرتن';
+
+  @override
+  String get bugReportScreenshotUnavailable =>
+      'وێنەیێ ڤێ شاشەیێ نەهاتە گرتن.';
+
+  @override
+  String get bugReportRemoveScreenshot => 'راکرن';
+
+  @override
+  String get bugReportUseCurrentScreen => 'شاشەیا نوکە بکاربینە';
+
+  @override
+  String get bugReportEditScreenshot => 'دەستکاری';
+
+  @override
+  String get screenshotEditorTitle => 'دەستکاریکرنا وێنەیێ شاشەیێ';
+
+  @override
+  String get screenshotEditorDraw => 'نیگارکێشان';
+
+  @override
+  String get screenshotEditorHide => 'ڤەشارتن';
+
+  @override
+  String get screenshotEditorUndo => 'ڤەگەڕاندن';
+
+  @override
+  String get screenshotEditorDone => 'تەمام';
+
+  @override
+  String get screenshotEditorAddArea => 'دەڤەرەکا ڤەشارتی زێدە بکە';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return 'دەڤەرا ڤەشارتی $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => 'ببە لایێ چەپێ';
+
+  @override
+  String get screenshotEditorMoveRight => 'ببە لایێ ڕاستێ';
+
+  @override
+  String get screenshotEditorMoveUp => 'ببە سەری';
+
+  @override
+  String get screenshotEditorMoveDown => 'ببە خوارێ';
+
+  @override
+  String get screenshotEditorWider => 'بەرفرەهتر بکە';
+
+  @override
+  String get screenshotEditorNarrower => 'تەنگتر بکە';
+
+  @override
+  String get screenshotEditorTaller => 'بلندتر بکە';
+
+  @override
+  String get screenshotEditorShorter => 'کورتتر بکە';
+
+  @override
+  String get screenshotEditorFailed => 'گوهۆڕین نەهاتنە پاراستن.';
+
+  @override
+  String get screenshotEditorDiscardTitle => 'دەست ژ گوهۆڕینان بەردەی؟';
+
+  @override
+  String get reportScreenshot =>'وێنەیێ شاشەیێ';
+
+  @override
+  String get reportImageInvalid => 'ئەڤ وێنە نەهاتە نیشاندان.';
+
+  @override
+  String get reportImageZoomIn => 'مەزنکرن';
+
+  @override
+  String get reportImageZoomOut => 'بچویککرن';
+
+  @override
+  String get replayTitle => 'دووبارە لێدان';
+
+  @override
+  String get replayPlay => 'لێدان';
+
+  @override
+  String get replayPause => 'راوەستاندنا دەمکی';
+
+  @override
+  String get replayPreviousStep => 'پێنگاڤا بەری';
+
+  @override
+  String get replayNextStep => 'پێنگاڤا دویڤدا';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time، چوارچۆڤێ $index ژ $count';
+  }
+
+  @override
+  String get replayShowMoment => 'ڤێ دەمێ نیشان بدە';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return 'وێنەیێن دەرئێخستی: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable =>
+      'ڕاپۆرتا خەلەتیێ یا ڤێ پەڕگەیێ نەهاتە خواندن.';
 }

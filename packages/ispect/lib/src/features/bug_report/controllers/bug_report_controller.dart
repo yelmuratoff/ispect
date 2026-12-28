@@ -1,0 +1,478 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:ispect/ispect.dart';
+import 'package:ispect/src/common/services/network_transaction_service.dart';
+import 'package:ispect/src/common/utils/resource_limits.dart';
+import 'package:ispect/src/features/replay/screen_recorder.dart';
+import 'package:ispect/src/features/screen_capture/screen_capture.dart';
+
+/// How far back from its opening a bug report reaches.
+enum BugReportWindow {
+  oneMinute(Duration(minutes: 1)),
+  fiveMinutes(Duration(minutes: 5)),
+  fifteenMinutes(Duration(minutes: 15)),
+  session(null);
+
+  const BugReportWindow(this.duration);
+
+  final Duration? duration;
+
+  BugReportWindow? get longer =>
+      index + 1 < values.length ? values[index + 1] : null;
+}
+
+enum BugReportOutcome { busy, missingText, failed, shared, saved }
+
+enum BugReportMetadataState { notConfigured, loading, ready, failed }
+
+/// Whether the screen that was open has a picture to add.
+enum ScreenshotState { capturing, available, unavailable }
+
+/// What a report would hold for the chosen window.
+@immutable
+final class BugReportContents {
+  const BugReportContents({
+    this.logs = const [],
+    this.steps = const [],
+    this.requests = 0,
+    this.errors = 0,
+    this.from,
+    this.frames = const [],
+    this.replayDuration = Duration.zero,
+  });
+
+  final List<ISpectLogData> logs;
+  final List<SessionStep> steps;
+  final int requests;
+  final int errors;
+  final DateTime? from;
+  final List<ISpectReplayFrame> frames;
+
+  /// The time between the earliest and the latest of [frames].
+  final Duration replayDuration;
+}
+
+typedef BugReportShare =
+    Future<void> Function(
+      String content, {
+      required String fileName,
+      required ISpectShareCallback onShare,
+    });
+
+typedef BugReportSave =
+    Future<String> Function(String content, {required String fileName});
+
+/// Keeps the draft of a bug report and turns it into a session file.
+class BugReportController extends ChangeNotifier {
+  BugReportController({
+    BugReportShare? share,
+    BugReportSave? save,
+    DateTime Function()? clock,
+    bool isWeb = kIsWeb,
+    ScreenCapture? capture,
+    ScreenRecorder? recorder,
+  }) : _capture = capture,
+       _recorder = recorder,
+       _share = share ?? _shareFile,
+       _save = save ?? _saveFile,
+       _clock = clock ?? DateTime.now,
+       _isWeb = isWeb;
+
+  static const _maxSteps = 200;
+  static const _maxSubjectLength = 80;
+  static const _fallbackSubject = 'ISpect bug report';
+  static const _metadataTimeout = Duration(seconds: 10);
+  static const _captureTimeout = Duration(seconds: 10);
+  static const _screenshotBudgetShare = 8;
+  static const _exportFields = {
+    'exportedAt',
+    'version',
+    'totalLogs',
+    'exportedLogs',
+    'truncated',
+    'platform',
+  };
+
+  final BugReportShare _share;
+  final BugReportSave _save;
+  final DateTime Function() _clock;
+  final bool _isWeb;
+  final ScreenCapture? _capture;
+  final ScreenRecorder? _recorder;
+
+  List<ISpectReplayFrame> _frames = const [];
+  bool _includesReplay = true;
+  int _opening = 0;
+  Timer? _captureTimer;
+  ScreenshotState _screenshotState = ScreenshotState.unavailable;
+  ISpectReportImage? _candidate;
+  ISpectReportImage? _screenshot;
+  int _screenshotOpening = 0;
+
+  /// The optional second text of the draft.
+  String expected = '';
+
+  String _whatHappened = '';
+  BugReportWindow _window = BugReportWindow.fiveMinutes;
+  List<ISpectLogData> _logs = const [];
+  late DateTime _openedAt = _clock();
+  BugReportContents _contents = const BugReportContents();
+  Map<String, Object?> _metadataFields = const {};
+  BugReportMetadataState _metadataState = BugReportMetadataState.notConfigured;
+  Future<ISpectMetadata?> _metadata = Future.value();
+  int _metadataGeneration = 0;
+  bool _isSending = false;
+  bool _hasFailed = false;
+  bool _isTextMissing = false;
+  bool _isDisposed = false;
+  String _savedPath = '';
+  int _sentCount = 0;
+
+  /// Grows each time a report leaves the form and the draft is cleared.
+  int get sentCount => _sentCount;
+
+  /// A browser can only download the file, so [onShare] is not used there.
+  bool sharesThrough(ISpectShareCallback? onShare) =>
+      !_isWeb && onShare != null;
+
+  bool needsShareSetup(ISpectShareCallback? onShare) =>
+      !_isWeb && onShare == null;
+
+  String get whatHappened => _whatHappened;
+  BugReportWindow get window => _window;
+  BugReportContents get contents => _contents;
+  Map<String, Object?> get metadataFields => _metadataFields;
+  BugReportMetadataState get metadataState => _metadataState;
+  bool get isSending => _isSending;
+  bool get hasFailed => _hasFailed;
+  bool get isTextMissing => _isTextMissing;
+  String get savedPath => _savedPath;
+  ScreenshotState get screenshotState => _screenshotState;
+
+  /// The replay frames of the chosen window.
+  List<ISpectReplayFrame> get replayFrames => _contents.frames;
+
+  /// Whether [replayFrames] go into the report.
+  bool get includesReplay => _includesReplay;
+
+  set includesReplay(bool value) {
+    if (!kISpectEnabled || _isSending || value == _includesReplay) return;
+    _includesReplay = value;
+    _notify();
+  }
+
+  /// The picture of the screen that was open, held while the form is open.
+  ISpectReportImage? get candidate => _candidate;
+
+  /// The picture added to the draft.
+  ISpectReportImage? get screenshot => _screenshot;
+
+  /// Identifies the latest opening of the form, for [close].
+  int get opening => _opening;
+
+  /// Whether the draft holds a picture of another screen than the one that was
+  /// open this time.
+  bool get canUseCurrentScreen {
+    final candidate = _candidate;
+    final screenshot = _screenshot;
+    return candidate != null &&
+        screenshot != null &&
+        _screenshotOpening != _opening &&
+        !listEquals(candidate.png, screenshot.png);
+  }
+
+  void attachScreenshot() {
+    final candidate = _candidate;
+    if (!kISpectEnabled || _isSending || candidate == null) return;
+    _screenshot = candidate;
+    _screenshotOpening = _opening;
+    _notify();
+  }
+
+  /// The most bytes a screenshot of the draft may take.
+  int get screenshotMaxBytes =>
+      ISpectResourceLimits.current.maxExportDocumentBytes ~/
+      _screenshotBudgetShare;
+
+  void replaceScreenshot(ISpectReportImage image) {
+    if (!kISpectEnabled || _isSending) return;
+    if (identical(_candidate, _screenshot)) _candidate = image;
+    _screenshot = image;
+    _notify();
+  }
+
+  void removeScreenshot() {
+    if (!kISpectEnabled || _isSending || _screenshot == null) return;
+    _screenshot = null;
+    _notify();
+  }
+
+  /// Drops what only the open form holds. Does nothing for an [opening] that a
+  /// later one replaced.
+  void close(int opening) {
+    if (opening != _opening) return;
+    _opening++;
+    _captureTimer?.cancel();
+    _candidate = null;
+    _screenshotState = ScreenshotState.unavailable;
+    if (_frames.isEmpty) return;
+    _frames = const [];
+    _contents = _contentsFor(_window);
+  }
+
+  set whatHappened(String value) {
+    _whatHappened = value;
+    if (!_isTextMissing || value.trim().isEmpty) return;
+    _isTextMissing = false;
+    _notify();
+  }
+
+  /// Fixes the logs and replay frames, so that what happens while the form is
+  /// filled in does not move the window.
+  void open({ISpectMetadataProvider? metadataProvider, double pixelRatio = 1}) {
+    if (!kISpectEnabled) return;
+    unawaited(_takeScreenshot(pixelRatio));
+    if (_isSending) return;
+    _openedAt = _clock();
+    _logs = List.of(ISpect.loggerIfInitialized?.history ?? const []);
+    _frames = _recorder?.framesBetween(null, _openedAt) ?? const [];
+    _hasFailed = false;
+    _isTextMissing = false;
+    _contents = _contentsFor(_window);
+    _metadata = _loadMetadata(metadataProvider);
+    _notify();
+  }
+
+  void selectWindow(BugReportWindow window) {
+    if (_isSending || window == _window) return;
+    _window = window;
+    _contents = _contentsFor(window);
+    _notify();
+  }
+
+  /// Shares the report through [onShare], or saves it to a file without one and
+  /// on the web.
+  Future<BugReportOutcome> send({ISpectShareCallback? onShare}) async {
+    if (!kISpectEnabled || _isSending) return BugReportOutcome.busy;
+    if (_whatHappened.trim().isEmpty) {
+      _isTextMissing = true;
+      _notify();
+      return BugReportOutcome.missingText;
+    }
+    _isSending = true;
+    _hasFailed = false;
+    _notify();
+
+    final BugReportOutcome outcome;
+    try {
+      final contents = _contents;
+      final report = ISpectBugReport(
+        whatHappened: _whatHappened,
+        expected: expected,
+        createdAt: _openedAt,
+        from: contents.from,
+        steps: contents.steps,
+        screenshot: _screenshot,
+        frames: _includesReplay && (_recorder?.isStarted ?? false)
+            ? contents.frames
+            : const [],
+      );
+      const service = LogsJsonService();
+      final content = await service.exportToJson(
+        contents.logs,
+        metadata: await _metadata,
+        report: report,
+      );
+      final date = _openedAt.toIso8601String().substring(0, 10);
+      final fileName = 'ispect-report-$date';
+      if (onShare == null || _isWeb) {
+        _savedPath = await _save(content, fileName: fileName);
+        outcome = BugReportOutcome.saved;
+      } else {
+        final subject = await _subjectOf(report);
+        await _share(
+          content,
+          fileName: fileName,
+          onShare: (request) => onShare(request.copyWith(subject: subject)),
+        );
+        outcome = BugReportOutcome.shared;
+      }
+    } on Object catch (error) {
+      ISpect.loggerIfInitialized?.error(
+        'Bug report export failed: ${error.runtimeType}',
+      );
+      _isSending = false;
+      _hasFailed = true;
+      _notify();
+      return BugReportOutcome.failed;
+    }
+
+    _whatHappened = '';
+    expected = '';
+    _window = BugReportWindow.fiveMinutes;
+    _screenshot = null;
+    _includesReplay = true;
+    _isSending = false;
+    _sentCount++;
+    _notify();
+    return outcome;
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    _captureTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _takeScreenshot(double pixelRatio) async {
+    final opening = ++_opening;
+    _captureTimer?.cancel();
+    _candidate = null;
+    final capture = _capture;
+    if (capture == null) {
+      _screenshotState = ScreenshotState.unavailable;
+      return;
+    }
+    _screenshotState = ScreenshotState.capturing;
+    _captureTimer = Timer(_captureTimeout, () => _finishCapture(opening, null));
+    ISpectReportImage? image;
+    try {
+      final captured = await capture.take(
+        pixelRatio: pixelRatio,
+        maxBytes: screenshotMaxBytes,
+      );
+      image = captured?.image;
+    } on Object {
+      image = null;
+    }
+    _finishCapture(opening, image);
+  }
+
+  void _finishCapture(int opening, ISpectReportImage? image) {
+    if (opening != _opening || _screenshotState != ScreenshotState.capturing) {
+      return;
+    }
+    _captureTimer?.cancel();
+    _candidate = image;
+    _screenshotState = image == null
+        ? ScreenshotState.unavailable
+        : ScreenshotState.available;
+    _notify();
+  }
+
+  void _notify() {
+    if (!_isDisposed) notifyListeners();
+  }
+
+  BugReportContents _contentsFor(BugReportWindow window) {
+    final duration = window.duration;
+    final from = duration == null ? null : _openedAt.subtract(duration);
+    final logs = from == null
+        ? _logs
+        : [
+            for (final log in _logs)
+              if (!log.time.isBefore(from)) log,
+          ];
+    final steps = SessionSteps.of(logs);
+    final frames = [
+      for (final frame in _frames)
+        if (from == null || !frame.time.isBefore(from)) frame,
+    ];
+    return BugReportContents(
+      frames: List.unmodifiable(frames),
+      replayDuration: _durationOf(frames),
+      logs: List.unmodifiable(logs),
+      steps: List.unmodifiable(
+        steps.length <= _maxSteps
+            ? steps
+            : steps.sublist(steps.length - _maxSteps),
+      ),
+      requests: NetworkTransactionService()
+          .getGroupedEntries(logs, 0)
+          .transactions
+          .length,
+      errors: logs.where((log) => log.isError).length,
+      from: from,
+    );
+  }
+
+  static Duration _durationOf(List<ISpectReplayFrame> frames) {
+    if (frames.isEmpty) return Duration.zero;
+    var first = frames.first.time;
+    var last = first;
+    for (final frame in frames) {
+      if (frame.time.isBefore(first)) first = frame.time;
+      if (frame.time.isAfter(last)) last = frame.time;
+    }
+    return last.difference(first);
+  }
+
+  Future<ISpectMetadata?> _loadMetadata(
+    ISpectMetadataProvider? provider,
+  ) async {
+    final generation = ++_metadataGeneration;
+    _metadataFields = const {};
+    if (provider == null) {
+      _metadataState = BugReportMetadataState.notConfigured;
+      return null;
+    }
+    _metadataState = BugReportMetadataState.loading;
+    ISpectMetadata? metadata;
+    var fields = const <String, Object?>{};
+    var state = BugReportMetadataState.failed;
+    try {
+      final provided = provider();
+      metadata = provided is Future<ISpectMetadata>
+          ? await provided.timeout(_metadataTimeout)
+          : provided;
+      const service = LogsJsonService();
+      final json = await service.exportToJson(const [], metadata: metadata);
+      fields = {
+        for (final MapEntry(:key, :value)
+            in (service.getMetadataFromJson(json) ?? const {}).entries)
+          if (!_exportFields.contains(key)) key: value as Object?,
+      };
+      state = BugReportMetadataState.ready;
+    } on Object {
+      metadata = null;
+    }
+    if (generation == _metadataGeneration) {
+      _metadataFields = fields;
+      _metadataState = state;
+      _notify();
+    }
+    return metadata;
+  }
+
+  Future<String> _subjectOf(ISpectBugReport report) async {
+    const service = LogsJsonService();
+    final json = await service.exportToJson(
+      const [],
+      includeMetadata: false,
+      report: ISpectBugReport(
+        whatHappened: report.whatHappened,
+        expected: report.expected,
+        createdAt: report.createdAt,
+        from: report.from,
+        steps: report.steps,
+      ),
+    );
+    final text = service.getReportFromJson(json)?.whatHappened.trim() ?? '';
+    if (text.isEmpty) return _fallbackSubject;
+    final line = const LineSplitter().convert(text).first.trim();
+    return String.fromCharCodes(line.runes.take(_maxSubjectLength));
+  }
+
+  static Future<void> _shareFile(
+    String content, {
+    required String fileName,
+    required ISpectShareCallback onShare,
+  }) =>
+      LogsFileFactory.shareFile(content, fileName: fileName, onShare: onShare);
+
+  static Future<String> _saveFile(String content, {required String fileName}) =>
+      LogsFileFactory.saveToDevice(content, fileName: fileName);
+}

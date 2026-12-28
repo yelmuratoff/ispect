@@ -264,6 +264,9 @@
    "graphqlErrorLogDesc": "GraphQL operation failed",
    "performanceJankLogDesc": "Frame exceeded the target budget",
    "performanceErrorLogDesc": "Performance instrumentation error",
+   "userActionLogDesc": "A tap or long press on a widget",
+   "appLifecycleLogDesc": "The app moved to the background, returned, or was low on memory",
+   "categoryUser": "User",
    "transitionPush": "Push",
    "transitionPop": "Pop",
    "transitionReplace": "Replace",
@@ -595,6 +598,7 @@
    "exportFormatTextHint": "Plain text for reading and chats",
    "exportFormatMarkdownHint": "Formatted for issues and pull requests",
    "exportFormatCsvHint": "A table for spreadsheets",
+   "exportFormatHarHint": "HTTP requests only, for browser DevTools and Postman",
    "noLogsYet": "No logs yet",
    "noLogsYetHint": "Logs appear here while the app runs",
    "noMatchingLogs": "No matching logs",
@@ -708,5 +712,335 @@
             "type": "int"
          }
       }
-   }
+   },
+   "networkRules": "Network rules",
+   "networkRuleOffline": "Offline",
+   "networkRuleSlow": "Slow network",
+   "networkRuleDelaySummary": "Delays by {duration}",
+   "@networkRuleDelaySummary": {
+      "placeholders": {
+         "duration": {
+            "type": "String"
+         }
+      }
+   },
+   "networkRuleNoConnectionSummary": "Fails: no connection",
+   "networkRuleTimeoutSummary": "Fails: timeout",
+   "networkRuleRespondSummary": "Responds with {status}",
+   "@networkRuleRespondSummary": {
+      "placeholders": {
+         "status": {
+            "type": "int"
+         }
+      }
+   },
+   "networkRuleCalls": "Changed calls: {count}",
+   "@networkRuleCalls": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "networkRuleRemove": "Remove rule",
+   "networkRulesEmpty": "No other rules",
+   "networkRulesSetup": "No client applies network rules yet. Add one of these lines to your client setup:",
+   "networkRuleMock": "Mock this request",
+   "networkRuleNew": "New rule",
+   "networkRuleEdit": "Edit rule",
+   "networkRuleSave": "Save rule",
+   "networkRuleName": "Name",
+   "networkRuleHost": "Host",
+   "networkRuleAnyHint": "Empty matches any",
+   "networkRuleOperation": "GraphQL operation",
+   "networkRuleCallLimit": "Call limit",
+   "networkRuleRespond": "Respond",
+   "networkRuleDelay": "Delay",
+   "networkRuleFail": "Fail",
+   "networkRuleStatus": "Status code",
+   "networkRuleDelayMs": "Delay, ms",
+   "networkRuleHeadersHint": "Name: value, one per line",
+   "networkRuleStatusError": "Enter a status from 100 to 599",
+   "networkRuleDelayError": "Enter a delay from 0 to 60000 ms",
+   "networkRuleCallLimitError": "Enter 1 or more, or leave empty",
+   "networkRuleHeadersError": "Write each header as Name: value",
+   "networkRuleMaskedValues": "Masked values to fill in",
+   "networkRuleMaskedError": "Fill in the masked values or keep them as text",
+   "networkRuleKeepMasked": "Keep as text",
+   "networkRuleDiscardTitle": "Discard unsaved changes?",
+   "networkRuleDiscard": "Discard",
+   "networkRuleKeepEditing": "Keep editing",
+   "activeNetworkRules": "Active rules: {names}",
+   "@activeNetworkRules": {
+      "placeholders": {
+         "names": {
+            "type": "String"
+         }
+      }
+   },
+   "activeNetworkRulesMore": "Active rules: {names} and {count} more",
+   "@activeNetworkRulesMore": {
+      "placeholders": {
+         "names": {
+            "type": "String"
+         },
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "resetAll": "Reset all",
+   "networkRulePause": "Pause",
+   "networkRulePauseSummary": "Pauses the request",
+   "pausedRequestTitle": "Paused request",
+   "pausedRequestsCount": "Paused requests: {count}",
+   "@pausedRequestsCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "pausedRequestContinue": "Continue",
+   "pausedRequestTimeLeft": "Continues unchanged in {seconds} s",
+   "@pausedRequestTimeLeft": {
+      "placeholders": {
+         "seconds": {
+            "type": "int"
+         }
+      }
+   },
+   "pausedRequestLiveValues": "Real values are shown. They stay in memory.",
+   "pausedRequestBodyLocked": "This body can't be edited and is sent unchanged.",
+   "pausedRequestReleased": "No request is waiting here",
+   "pausedRequestUrlError": "Enter a full http or https URL",
+   "pausedRequestMethodError": "Enter a method without spaces",
+   "mockedByIspect": "Mocked by ISpect",
+   "failedByIspect": "Failed by ISpect",
+   "delayedByIspect": "Delayed by ISpect",
+   "networkRuleAnyRequest": "Any request",
+   "requestFailed": "Failed",
+   "timelineWebSocket": "WebSocket",
+   "timelineDatabase": "Database",
+   "timelineSuccess": "Success",
+   "timelineEmpty": "No requests to show",
+   "timelineEmptyHint": "HTTP requests appear here as bars on a shared time axis.",
+   "timelineLaneEvents": "{lane}, events: {count}",
+   "@timelineLaneEvents": {
+      "placeholders": {
+         "lane": {
+            "type": "String"
+         },
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "timelineRowSemantics": "{method} {path}, {status}, starts at {offset}, duration {duration}",
+   "@timelineRowSemantics": {
+      "placeholders": {
+         "method": {
+            "type": "String"
+         },
+         "path": {
+            "type": "String"
+         },
+         "status": {
+            "type": "String"
+         },
+         "offset": {
+            "type": "String"
+         },
+         "duration": {
+            "type": "String"
+         }
+      }
+   },
+   "timelineIdleGaps": "Idle time collapsed: {gaps}",
+   "@timelineIdleGaps": {
+      "placeholders": {
+         "gaps": {
+            "type": "String"
+         }
+      }
+   },
+   "frequentCalls": "Frequent calls",
+   "frequentCallsCount": "Calls: {count} within {duration}",
+   "@frequentCallsCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         },
+         "duration": {
+            "type": "String"
+         }
+      }
+   },
+   "frequentCallsScreen": "Screen: {screen}",
+   "@frequentCallsScreen": {
+      "placeholders": {
+         "screen": {
+            "type": "String"
+         }
+      }
+   },
+   "frequentCallsShowAll": "Show all requests",
+   "logsViewList": "List",
+   "logsViewTimeline": "Timeline",
+   "logsViewSteps": "Steps",
+   "logsViewCurrent": "View: {view}",
+   "@logsViewCurrent": {
+      "placeholders": {
+         "view": {
+            "type": "String"
+         }
+      }
+   },
+   "stepsCopyMarkdown": "Copy as Markdown",
+   "stepsTapsOff": "Taps are not recorded",
+   "stepsTapsOffHint": "Screens and failures still show here. To record taps, add this to your ISpect options.",
+   "stepsEmpty": "No steps yet",
+   "stepsEmptyHint": "Steps appear as the app is used.",
+   "bugReport": "Report a bug",
+   "bugReportWhatHappened": "What went wrong?",
+   "bugReportWhatHappenedRequired": "Describe what went wrong",
+   "bugReportExpected": "What did you expect?",
+   "bugReportOptional": "Optional",
+   "bugReportWindow": "Time window",
+   "bugReportWindowMinutes": "{count} min",
+   "@bugReportWindowMinutes": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "bugReportWindowSession": "Whole session",
+   "bugReportIncluded": "What is included",
+   "bugReportRequestCount": "Requests: {count}",
+   "@bugReportRequestCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "bugReportStepCount": "Steps: {count}",
+   "@bugReportStepCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "bugReportReplay": "Replay frames: {count}, covering {time}",
+   "@bugReportReplay": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         },
+         "time": {
+            "type": "String"
+         }
+      }
+   },
+   "bugReportNoEntries": "No log entries in this time window.",
+   "bugReportLongerWindow": "Use a longer window",
+   "bugReportNoMetadata": "No device or app details are set up. To add them, use:",
+   "bugReportMetadataFailed": "Device and app details could not be read.",
+   "bugReportMasked": "Values ISpect knows as sensitive are masked.",
+   "bugReportTextAsWritten": "Your text is sent as written, except such values.",
+   "bugReportShareSetup": "To send the report from here, add this to your ISpect options.",
+   "bugReportSave": "Save file",
+   "bugReportSending": "Preparing the report",
+   "bugReportFailed": "The report was not exported. Your text is kept. Try again or choose a shorter time window.",
+   "bugReportSent": "Report sent",
+   "bugReportSaved": "Report saved: {path}",
+   "@bugReportSaved": {
+      "placeholders": {
+         "path": {
+            "type": "String"
+         }
+      }
+   },
+   "sessionFile": "Session file",
+   "sessionReport": "Bug report",
+   "sessionContext": "When and where",
+   "sessionOpenLogs": "Open all logs",
+   "sessionLoading": "Opening the file",
+   "sessionInvalid": "This file could not be read as a session.",
+   "sessionEmpty": "The session has no log entries.",
+   "sessionSkippedEntries": "Entries skipped: {count}",
+   "@sessionSkippedEntries": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "sessionTruncated": "The file is incomplete: a size limit cut part of it.",
+   "bugReportAddScreenshot": "Add screenshot",
+   "bugReportScreenshotCovered": "Text and pictures are covered. Check the screenshot before you send it.",
+   "bugReportCapturing": "Capturing the screen",
+   "bugReportScreenshotUnavailable": "This screen could not be captured.",
+   "bugReportRemoveScreenshot": "Remove",
+   "bugReportUseCurrentScreen": "Use current screen",
+   "bugReportEditScreenshot": "Edit",
+   "screenshotEditorTitle": "Edit screenshot",
+   "screenshotEditorDraw": "Draw",
+   "screenshotEditorHide": "Hide",
+   "screenshotEditorUndo": "Undo",
+   "screenshotEditorDone": "Done",
+   "screenshotEditorAddArea": "Add hidden area",
+   "screenshotEditorArea": "Hidden area {number}",
+   "@screenshotEditorArea": {
+      "placeholders": {
+         "number": {
+            "type": "int"
+         }
+      }
+   },
+   "screenshotEditorMoveLeft": "Move left",
+   "screenshotEditorMoveRight": "Move right",
+   "screenshotEditorMoveUp": "Move up",
+   "screenshotEditorMoveDown": "Move down",
+   "screenshotEditorWider": "Make wider",
+   "screenshotEditorNarrower": "Make narrower",
+   "screenshotEditorTaller": "Make taller",
+   "screenshotEditorShorter": "Make shorter",
+   "screenshotEditorFailed": "The changes could not be saved.",
+   "screenshotEditorDiscardTitle": "Discard the changes?",
+   "reportScreenshot": "Screenshot",
+   "reportImageInvalid": "This picture could not be shown.",
+   "reportImageZoomIn": "Zoom in",
+   "reportImageZoomOut": "Zoom out",
+   "replayTitle": "Replay",
+   "replayPlay": "Play",
+   "replayPause": "Pause",
+   "replayPreviousStep": "Previous step",
+   "replayNextStep": "Next step",
+   "replayFrameValue": "{time}, frame {index} of {count}",
+   "@replayFrameValue": {
+      "placeholders": {
+         "time": {
+            "type": "String"
+         },
+         "index": {
+            "type": "int"
+         },
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "replayShowMoment": "Show this moment",
+   "sessionSkippedImages": "Pictures left out: {count}",
+   "@sessionSkippedImages": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "sessionReportUnreadable": "The bug report in this file could not be read."
 }

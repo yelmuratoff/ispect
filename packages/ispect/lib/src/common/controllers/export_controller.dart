@@ -209,6 +209,11 @@ class ExportController extends ChangeNotifier {
       ExportFormat.markdown =>
         '````text\n${LogExportOutput.truncatedMarker}\n````\n',
       ExportFormat.text => LogExportOutput.truncatedMarker,
+      ExportFormat.har =>
+        '{"log":{"version":"1.2",'
+            '"creator":{"name":"ISpect","version":"8"},'
+            '"entries":[],'
+            '"comment":"${LogExportOutput.truncatedMarker}"}}',
     };
   }
 }

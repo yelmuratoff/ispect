@@ -28,6 +28,7 @@ final class FileProcessingSuccess extends FileProcessingResult {
     required this.processingPolicy,
     this.decodedJson,
     this.hasDecodedJson = false,
+    this.isSession = false,
   }) {
     resourceLimits.validate();
     processingPolicy.validate();
@@ -42,6 +43,9 @@ final class FileProcessingSuccess extends FileProcessingResult {
   final Object? decodedJson;
 
   final bool hasDecodedJson;
+
+  /// Whether [content] is an ISpect session.
+  final bool isSession;
 
   final DiagnosticResourceLimits resourceLimits;
 

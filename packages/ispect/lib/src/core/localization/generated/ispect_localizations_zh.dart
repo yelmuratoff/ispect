@@ -853,6 +853,15 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get performanceErrorLogDesc => 'Performance instrumentation error';
 
   @override
+  String get userActionLogDesc => '点按或长按某个组件';
+
+  @override
+  String get appLifecycleLogDesc => '应用进入后台、返回前台或内存不足';
+
+  @override
+  String get categoryUser => '用户';
+
+  @override
   String get transitionPush => '推入';
 
   @override
@@ -1449,6 +1458,9 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get exportFormatCsvHint => '适用于电子表格的表格';
 
   @override
+  String get exportFormatHarHint => '仅包含 HTTP 请求，适用于浏览器 DevTools 和 Postman';
+
+  @override
   String get noLogsYet => '暂无日志';
 
   @override
@@ -1568,4 +1580,492 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String timeGapDaysHours(int days, int hours) {
     return '间隔 $days 天 $hours 小时';
   }
+
+  @override
+  String get networkRules => '网络规则';
+
+  @override
+  String get networkRuleOffline => '离线';
+
+  @override
+  String get networkRuleSlow => '慢速网络';
+
+  @override
+  String networkRuleDelaySummary(String duration) {
+    return '延迟 $duration';
+  }
+
+  @override
+  String get networkRuleNoConnectionSummary => '失败：无网络连接';
+
+  @override
+  String get networkRuleTimeoutSummary => '失败：超时';
+
+  @override
+  String networkRuleRespondSummary(int status) {
+    return '返回 $status';
+  }
+
+  @override
+  String networkRuleCalls(int count) {
+    return '已更改的请求：$count';
+  }
+
+  @override
+  String get networkRuleRemove => '删除规则';
+
+  @override
+  String get networkRulesEmpty => '没有其他规则';
+
+  @override
+  String get networkRulesSetup => '尚无客户端应用网络规则。请将以下其中一行添加到客户端设置中：';
+
+  @override
+  String get networkRuleMock => '模拟此请求';
+
+  @override
+  String get networkRuleNew => '新建规则';
+
+  @override
+  String get networkRuleEdit => '编辑规则';
+
+  @override
+  String get networkRuleSave => '保存规则';
+
+  @override
+  String get networkRuleName => '名称';
+
+  @override
+  String get networkRuleHost => '主机';
+
+  @override
+  String get networkRuleAnyHint => '留空则匹配任意值';
+
+  @override
+  String get networkRuleOperation => 'GraphQL 操作';
+
+  @override
+  String get networkRuleCallLimit => '调用次数上限';
+
+  @override
+  String get networkRuleRespond => '返回响应';
+
+  @override
+  String get networkRuleDelay => '延迟';
+
+  @override
+  String get networkRuleFail => '使其失败';
+
+  @override
+  String get networkRuleStatus => '状态码';
+
+  @override
+  String get networkRuleDelayMs => '延迟（毫秒）';
+
+  @override
+  String get networkRuleHeadersHint => '名称: 值，每行一个';
+
+  @override
+  String get networkRuleStatusError => '请输入 100 到 599 之间的状态码';
+
+  @override
+  String get networkRuleDelayError => '请输入 0 到 60000 毫秒之间的延迟';
+
+  @override
+  String get networkRuleCallLimitError => '请输入 1 或更大的数，或留空';
+
+  @override
+  String get networkRuleHeadersError => '请按“名称: 值”填写每个请求头';
+
+  @override
+  String get networkRuleMaskedValues => '需要填写的已掩码值';
+
+  @override
+  String get networkRuleMaskedError => '请填写已掩码的值，或将其保留为文本';
+
+  @override
+  String get networkRuleKeepMasked => '保留为文本';
+
+  @override
+  String get networkRuleDiscardTitle => '放弃未保存的更改？';
+
+  @override
+  String get networkRuleDiscard => '放弃';
+
+  @override
+  String get networkRuleKeepEditing => '继续编辑';
+
+  @override
+  String activeNetworkRules(String names) {
+    return '已启用的规则：$names';
+  }
+
+  @override
+  String activeNetworkRulesMore(String names, int count) {
+    return '已启用的规则：$names 及另外 $count 条';
+  }
+
+  @override
+  String get resetAll => '全部重置';
+
+  @override
+  String get networkRulePause => '暂停';
+
+  @override
+  String get networkRulePauseSummary => '暂停请求';
+
+  @override
+  String get pausedRequestTitle => '已暂停的请求';
+
+  @override
+  String pausedRequestsCount(int count) {
+    return '已暂停的请求：$count';
+  }
+
+  @override
+  String get pausedRequestContinue => '继续';
+
+  @override
+  String pausedRequestTimeLeft(int seconds) {
+    return '$seconds 秒后按原样继续';
+  }
+
+  @override
+  String get pausedRequestLiveValues => '此处显示真实值，这些值仅保存在内存中。';
+
+  @override
+  String get pausedRequestBodyLocked => '此请求体无法编辑，将按原样发送。';
+
+  @override
+  String get pausedRequestReleased => '此处没有等待中的请求';
+
+  @override
+  String get pausedRequestUrlError => '请输入完整的 http 或 https URL';
+
+  @override
+  String get pausedRequestMethodError => '请输入不含空格的方法';
+
+  @override
+  String get mockedByIspect => '由 ISpect 模拟';
+
+  @override
+  String get failedByIspect => '由 ISpect 使其失败';
+
+  @override
+  String get delayedByIspect => '由 ISpect 延迟';
+
+  @override
+  String get networkRuleAnyRequest => '任意请求';
+
+  @override
+  String get requestFailed => '失败';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => '数据库';
+
+  @override
+  String get timelineSuccess => '成功';
+
+  @override
+  String get timelineEmpty => '没有可显示的请求';
+
+  @override
+  String get timelineEmptyHint => 'HTTP 请求将以条形显示在此处的同一时间轴上。';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane，事件：$count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path，$status，开始于 $offset，耗时 $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return '已折叠的空闲时间：$gaps';
+  }
+
+  @override
+  String get frequentCalls => '频繁调用';
+
+  @override
+  String frequentCallsCount(int count, String duration) {
+    return '调用：$duration内 $count 次';
+  }
+
+  @override
+  String frequentCallsScreen(String screen) {
+    return '页面：$screen';
+  }
+
+  @override
+  String get frequentCallsShowAll => '显示所有请求';
+
+  @override
+  String get logsViewList => '列表';
+
+  @override
+  String get logsViewTimeline => '时间线';
+
+  @override
+  String get logsViewSteps => '步骤';
+
+  @override
+  String logsViewCurrent(String view) {
+    return '视图：$view';
+  }
+
+  @override
+  String get stepsCopyMarkdown => '复制为 Markdown';
+
+  @override
+  String get stepsTapsOff => '未记录点击操作';
+
+  @override
+  String get stepsTapsOffHint => '页面和失败仍会显示在这里。要记录点击，请将此行添加到 ISpect 选项中。';
+
+  @override
+  String get stepsEmpty => '暂无步骤';
+
+  @override
+  String get stepsEmptyHint => '使用应用时，步骤会显示在这里。';
+
+  @override
+  String get bugReport => '报告问题';
+
+  @override
+  String get bugReportWhatHappened => '出了什么问题？';
+
+  @override
+  String get bugReportWhatHappenedRequired => '请描述出现的问题';
+
+  @override
+  String get bugReportExpected => '您期望的结果是什么？';
+
+  @override
+  String get bugReportOptional => '选填';
+
+  @override
+  String get bugReportWindow => '时间范围';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count 分钟';
+  }
+
+  @override
+  String get bugReportWindowSession => '整个会话';
+
+  @override
+  String get bugReportIncluded => '报告包含的内容';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return '请求：$count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return '步骤：$count';
+  }
+
+  @override
+  String bugReportReplay(int count, String time) {
+    return '回放帧数：$count，时长 $time';
+  }
+
+  @override
+  String get bugReportNoEntries => '此时间范围内没有日志。';
+
+  @override
+  String get bugReportLongerWindow => '使用更长的时间范围';
+
+  @override
+  String get bugReportNoMetadata => '尚未设置设备和应用信息。如需添加，请使用：';
+
+  @override
+  String get bugReportMetadataFailed => '无法读取设备和应用信息。';
+
+  @override
+  String get bugReportMasked => 'ISpect 识别为敏感的值会被遮盖。';
+
+  @override
+  String get bugReportTextAsWritten => '除这些值外，您输入的文字将原样发送。';
+
+  @override
+  String get bugReportShareSetup => '要从这里发送报告，请将以下内容添加到 ISpect 选项中。';
+
+  @override
+  String get bugReportSave => '保存文件';
+
+  @override
+  String get bugReportSending => '正在准备报告';
+
+  @override
+  String get bugReportFailed => '报告未导出。您输入的文字已保留。请重试或选择更短的时间范围。';
+
+  @override
+  String get bugReportSent => '报告已发送';
+
+  @override
+  String bugReportSaved(String path) {
+    return '报告已保存：$path';
+  }
+
+  @override
+  String get sessionFile => '会话文件';
+
+  @override
+  String get sessionReport => '问题报告';
+
+  @override
+  String get sessionContext => '时间与环境';
+
+  @override
+  String get sessionOpenLogs => '打开全部日志';
+
+  @override
+  String get sessionLoading => '正在打开文件';
+
+  @override
+  String get sessionInvalid => '无法将此文件作为会话读取。';
+
+  @override
+  String get sessionEmpty => '该会话没有日志。';
+
+  @override
+  String sessionSkippedEntries(int count) {
+    return '跳过的条目：$count';
+  }
+
+  @override
+  String get sessionTruncated => '文件不完整：大小限制截掉了部分内容。';
+
+  @override
+  String get bugReportAddScreenshot => '添加截图';
+
+  @override
+  String get bugReportScreenshotCovered => '文字和图片已遮盖。发送前请检查截图。';
+
+  @override
+  String get bugReportCapturing => '正在截取屏幕';
+
+  @override
+  String get bugReportScreenshotUnavailable => '无法截取此屏幕。';
+
+  @override
+  String get bugReportRemoveScreenshot => '移除';
+
+  @override
+  String get bugReportUseCurrentScreen => '使用当前屏幕';
+
+  @override
+  String get bugReportEditScreenshot => '编辑';
+
+  @override
+  String get screenshotEditorTitle => '编辑截图';
+
+  @override
+  String get screenshotEditorDraw => '画线';
+
+  @override
+  String get screenshotEditorHide => '遮盖';
+
+  @override
+  String get screenshotEditorUndo => '撤销';
+
+  @override
+  String get screenshotEditorDone => '完成';
+
+  @override
+  String get screenshotEditorAddArea => '添加遮盖区域';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return '遮盖区域 $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => '左移';
+
+  @override
+  String get screenshotEditorMoveRight => '右移';
+
+  @override
+  String get screenshotEditorMoveUp => '上移';
+
+  @override
+  String get screenshotEditorMoveDown => '下移';
+
+  @override
+  String get screenshotEditorWider => '加宽';
+
+  @override
+  String get screenshotEditorNarrower => '缩窄';
+
+  @override
+  String get screenshotEditorTaller => '加高';
+
+  @override
+  String get screenshotEditorShorter => '降低';
+
+  @override
+  String get screenshotEditorFailed => '无法保存更改。';
+
+  @override
+  String get screenshotEditorDiscardTitle => '放弃更改？';
+
+  @override
+  String get reportScreenshot =>'截图';
+
+  @override
+  String get reportImageInvalid => '无法显示此图片。';
+
+  @override
+  String get reportImageZoomIn => '放大';
+
+  @override
+  String get reportImageZoomOut => '缩小';
+
+  @override
+  String get replayTitle => '回放';
+
+  @override
+  String get replayPlay => '播放';
+
+  @override
+  String get replayPause => '暂停';
+
+  @override
+  String get replayPreviousStep => '上一步';
+
+  @override
+  String get replayNextStep => '下一步';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time，第 $index 帧，共 $count 帧';
+  }
+
+  @override
+  String get replayShowMoment => '显示此刻';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return '略去的图片：$count';
+  }
+
+  @override
+  String get sessionReportUnreadable => '无法读取此文件中的错误报告。';
 }

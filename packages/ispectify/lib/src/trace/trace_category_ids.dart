@@ -23,6 +23,7 @@ abstract final class TraceCategoryIds {
 
   // ── UI ─────────────────────────────────────────────────────────────────
   static const navigation = 'navigation';
+  static const user = 'user';
 
   // ── Runtime ────────────────────────────────────────────────────────────
   static const performance = 'performance';
@@ -45,6 +46,7 @@ abstract final class TraceCategoryIds {
     analytics,
     payment,
     navigation,
+    user,
     performance,
   };
 }

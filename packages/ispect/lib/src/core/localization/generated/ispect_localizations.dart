@@ -1709,6 +1709,24 @@ abstract class ISpectGeneratedLocalization {
   /// **'Performance instrumentation error'**
   String get performanceErrorLogDesc;
 
+  /// No description provided for @userActionLogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A tap or long press on a widget'**
+  String get userActionLogDesc;
+
+  /// No description provided for @appLifecycleLogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The app moved to the background, returned, or was low on memory'**
+  String get appLifecycleLogDesc;
+
+  /// No description provided for @categoryUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get categoryUser;
+
   /// No description provided for @transitionPush.
   ///
   /// In en, this message translates to:
@@ -2753,6 +2771,12 @@ abstract class ISpectGeneratedLocalization {
   /// **'A table for spreadsheets'**
   String get exportFormatCsvHint;
 
+  /// No description provided for @exportFormatHarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP requests only, for browser DevTools and Postman'**
+  String get exportFormatHarHint;
+
   /// No description provided for @noLogsYet.
   ///
   /// In en, this message translates to:
@@ -2944,6 +2968,888 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'{days} d {hours} h gap'**
   String timeGapDaysHours(int days, int hours);
+
+  /// No description provided for @networkRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Network rules'**
+  String get networkRules;
+
+  /// No description provided for @networkRuleOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get networkRuleOffline;
+
+  /// No description provided for @networkRuleSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow network'**
+  String get networkRuleSlow;
+
+  /// No description provided for @networkRuleDelaySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Delays by {duration}'**
+  String networkRuleDelaySummary(String duration);
+
+  /// No description provided for @networkRuleNoConnectionSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Fails: no connection'**
+  String get networkRuleNoConnectionSummary;
+
+  /// No description provided for @networkRuleTimeoutSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Fails: timeout'**
+  String get networkRuleTimeoutSummary;
+
+  /// No description provided for @networkRuleRespondSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Responds with {status}'**
+  String networkRuleRespondSummary(int status);
+
+  /// No description provided for @networkRuleCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed calls: {count}'**
+  String networkRuleCalls(int count);
+
+  /// No description provided for @networkRuleRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove rule'**
+  String get networkRuleRemove;
+
+  /// No description provided for @networkRulesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No other rules'**
+  String get networkRulesEmpty;
+
+  /// No description provided for @networkRulesSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'No client applies network rules yet. Add one of these lines to your client setup:'**
+  String get networkRulesSetup;
+
+  /// No description provided for @networkRuleMock.
+  ///
+  /// In en, this message translates to:
+  /// **'Mock this request'**
+  String get networkRuleMock;
+
+  /// No description provided for @networkRuleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule'**
+  String get networkRuleNew;
+
+  /// No description provided for @networkRuleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit rule'**
+  String get networkRuleEdit;
+
+  /// No description provided for @networkRuleSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save rule'**
+  String get networkRuleSave;
+
+  /// No description provided for @networkRuleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get networkRuleName;
+
+  /// No description provided for @networkRuleHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get networkRuleHost;
+
+  /// No description provided for @networkRuleAnyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty matches any'**
+  String get networkRuleAnyHint;
+
+  /// No description provided for @networkRuleOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'GraphQL operation'**
+  String get networkRuleOperation;
+
+  /// No description provided for @networkRuleCallLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Call limit'**
+  String get networkRuleCallLimit;
+
+  /// No description provided for @networkRuleRespond.
+  ///
+  /// In en, this message translates to:
+  /// **'Respond'**
+  String get networkRuleRespond;
+
+  /// No description provided for @networkRuleDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay'**
+  String get networkRuleDelay;
+
+  /// No description provided for @networkRuleFail.
+  ///
+  /// In en, this message translates to:
+  /// **'Fail'**
+  String get networkRuleFail;
+
+  /// No description provided for @networkRuleStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status code'**
+  String get networkRuleStatus;
+
+  /// No description provided for @networkRuleDelayMs.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay, ms'**
+  String get networkRuleDelayMs;
+
+  /// No description provided for @networkRuleHeadersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name: value, one per line'**
+  String get networkRuleHeadersHint;
+
+  /// No description provided for @networkRuleStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a status from 100 to 599'**
+  String get networkRuleStatusError;
+
+  /// No description provided for @networkRuleDelayError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a delay from 0 to 60000 ms'**
+  String get networkRuleDelayError;
+
+  /// No description provided for @networkRuleCallLimitError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 or more, or leave empty'**
+  String get networkRuleCallLimitError;
+
+  /// No description provided for @networkRuleHeadersError.
+  ///
+  /// In en, this message translates to:
+  /// **'Write each header as Name: value'**
+  String get networkRuleHeadersError;
+
+  /// No description provided for @networkRuleMaskedValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Masked values to fill in'**
+  String get networkRuleMaskedValues;
+
+  /// No description provided for @networkRuleMaskedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the masked values or keep them as text'**
+  String get networkRuleMaskedError;
+
+  /// No description provided for @networkRuleKeepMasked.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as text'**
+  String get networkRuleKeepMasked;
+
+  /// No description provided for @networkRuleDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard unsaved changes?'**
+  String get networkRuleDiscardTitle;
+
+  /// No description provided for @networkRuleDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get networkRuleDiscard;
+
+  /// No description provided for @networkRuleKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get networkRuleKeepEditing;
+
+  /// No description provided for @activeNetworkRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Active rules: {names}'**
+  String activeNetworkRules(String names);
+
+  /// No description provided for @activeNetworkRulesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Active rules: {names} and {count} more'**
+  String activeNetworkRulesMore(String names, int count);
+
+  /// No description provided for @resetAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all'**
+  String get resetAll;
+
+  /// No description provided for @networkRulePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get networkRulePause;
+
+  /// No description provided for @networkRulePauseSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Pauses the request'**
+  String get networkRulePauseSummary;
+
+  /// No description provided for @pausedRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused request'**
+  String get pausedRequestTitle;
+
+  /// No description provided for @pausedRequestsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused requests: {count}'**
+  String pausedRequestsCount(int count);
+
+  /// No description provided for @pausedRequestContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get pausedRequestContinue;
+
+  /// No description provided for @pausedRequestTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Continues unchanged in {seconds} s'**
+  String pausedRequestTimeLeft(int seconds);
+
+  /// No description provided for @pausedRequestLiveValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Real values are shown. They stay in memory.'**
+  String get pausedRequestLiveValues;
+
+  /// No description provided for @pausedRequestBodyLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This body can\'t be edited and is sent unchanged.'**
+  String get pausedRequestBodyLocked;
+
+  /// No description provided for @pausedRequestReleased.
+  ///
+  /// In en, this message translates to:
+  /// **'No request is waiting here'**
+  String get pausedRequestReleased;
+
+  /// No description provided for @pausedRequestUrlError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a full http or https URL'**
+  String get pausedRequestUrlError;
+
+  /// No description provided for @pausedRequestMethodError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a method without spaces'**
+  String get pausedRequestMethodError;
+
+  /// No description provided for @mockedByIspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Mocked by ISpect'**
+  String get mockedByIspect;
+
+  /// No description provided for @failedByIspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed by ISpect'**
+  String get failedByIspect;
+
+  /// No description provided for @delayedByIspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Delayed by ISpect'**
+  String get delayedByIspect;
+
+  /// No description provided for @networkRuleAnyRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Any request'**
+  String get networkRuleAnyRequest;
+
+  /// No description provided for @requestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get requestFailed;
+
+  /// No description provided for @timelineWebSocket.
+  ///
+  /// In en, this message translates to:
+  /// **'WebSocket'**
+  String get timelineWebSocket;
+
+  /// No description provided for @timelineDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Database'**
+  String get timelineDatabase;
+
+  /// No description provided for @timelineSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Success'**
+  String get timelineSuccess;
+
+  /// No description provided for @timelineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests to show'**
+  String get timelineEmpty;
+
+  /// No description provided for @timelineEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP requests appear here as bars on a shared time axis.'**
+  String get timelineEmptyHint;
+
+  /// No description provided for @timelineLaneEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'{lane}, events: {count}'**
+  String timelineLaneEvents(String lane, int count);
+
+  /// No description provided for @timelineRowSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{method} {path}, {status}, starts at {offset}, duration {duration}'**
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  );
+
+  /// No description provided for @timelineIdleGaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle time collapsed: {gaps}'**
+  String timelineIdleGaps(String gaps);
+
+  /// No description provided for @frequentCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequent calls'**
+  String get frequentCalls;
+
+  /// No description provided for @frequentCallsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls: {count} within {duration}'**
+  String frequentCallsCount(int count, String duration);
+
+  /// No description provided for @frequentCallsScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen: {screen}'**
+  String frequentCallsScreen(String screen);
+
+  /// No description provided for @frequentCallsShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all requests'**
+  String get frequentCallsShowAll;
+
+  /// No description provided for @logsViewList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get logsViewList;
+
+  /// No description provided for @logsViewTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get logsViewTimeline;
+
+  /// No description provided for @logsViewSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get logsViewSteps;
+
+  /// No description provided for @logsViewCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'View: {view}'**
+  String logsViewCurrent(String view);
+
+  /// No description provided for @stepsCopyMarkdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as Markdown'**
+  String get stepsCopyMarkdown;
+
+  /// No description provided for @stepsTapsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Taps are not recorded'**
+  String get stepsTapsOff;
+
+  /// No description provided for @stepsTapsOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Screens and failures still show here. To record taps, add this to your ISpect options.'**
+  String get stepsTapsOffHint;
+
+  /// No description provided for @stepsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No steps yet'**
+  String get stepsEmpty;
+
+  /// No description provided for @stepsEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps appear as the app is used.'**
+  String get stepsEmptyHint;
+
+  /// No description provided for @bugReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a bug'**
+  String get bugReport;
+
+  /// No description provided for @bugReportWhatHappened.
+  ///
+  /// In en, this message translates to:
+  /// **'What went wrong?'**
+  String get bugReportWhatHappened;
+
+  /// No description provided for @bugReportWhatHappenedRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what went wrong'**
+  String get bugReportWhatHappenedRequired;
+
+  /// No description provided for @bugReportExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you expect?'**
+  String get bugReportExpected;
+
+  /// No description provided for @bugReportOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get bugReportOptional;
+
+  /// No description provided for @bugReportWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Time window'**
+  String get bugReportWindow;
+
+  /// No description provided for @bugReportWindowMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String bugReportWindowMinutes(int count);
+
+  /// No description provided for @bugReportWindowSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole session'**
+  String get bugReportWindowSession;
+
+  /// No description provided for @bugReportIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'What is included'**
+  String get bugReportIncluded;
+
+  /// No description provided for @bugReportRequestCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests: {count}'**
+  String bugReportRequestCount(int count);
+
+  /// No description provided for @bugReportStepCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps: {count}'**
+  String bugReportStepCount(int count);
+
+  /// No description provided for @bugReportReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay frames: {count}, covering {time}'**
+  String bugReportReplay(int count, String time);
+
+  /// No description provided for @bugReportNoEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No log entries in this time window.'**
+  String get bugReportNoEntries;
+
+  /// No description provided for @bugReportLongerWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a longer window'**
+  String get bugReportLongerWindow;
+
+  /// No description provided for @bugReportNoMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'No device or app details are set up. To add them, use:'**
+  String get bugReportNoMetadata;
+
+  /// No description provided for @bugReportMetadataFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Device and app details could not be read.'**
+  String get bugReportMetadataFailed;
+
+  /// No description provided for @bugReportMasked.
+  ///
+  /// In en, this message translates to:
+  /// **'Values ISpect knows as sensitive are masked.'**
+  String get bugReportMasked;
+
+  /// No description provided for @bugReportTextAsWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Your text is sent as written, except such values.'**
+  String get bugReportTextAsWritten;
+
+  /// No description provided for @bugReportShareSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'To send the report from here, add this to your ISpect options.'**
+  String get bugReportShareSetup;
+
+  /// No description provided for @bugReportSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save file'**
+  String get bugReportSave;
+
+  /// No description provided for @bugReportSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the report'**
+  String get bugReportSending;
+
+  /// No description provided for @bugReportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The report was not exported. Your text is kept. Try again or choose a shorter time window.'**
+  String get bugReportFailed;
+
+  /// No description provided for @bugReportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent'**
+  String get bugReportSent;
+
+  /// No description provided for @bugReportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Report saved: {path}'**
+  String bugReportSaved(String path);
+
+  /// No description provided for @sessionFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Session file'**
+  String get sessionFile;
+
+  /// No description provided for @sessionReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug report'**
+  String get sessionReport;
+
+  /// No description provided for @sessionContext.
+  ///
+  /// In en, this message translates to:
+  /// **'When and where'**
+  String get sessionContext;
+
+  /// No description provided for @sessionOpenLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open all logs'**
+  String get sessionOpenLogs;
+
+  /// No description provided for @sessionLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the file'**
+  String get sessionLoading;
+
+  /// No description provided for @sessionInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be read as a session.'**
+  String get sessionInvalid;
+
+  /// No description provided for @sessionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The session has no log entries.'**
+  String get sessionEmpty;
+
+  /// No description provided for @sessionSkippedEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries skipped: {count}'**
+  String sessionSkippedEntries(int count);
+
+  /// No description provided for @sessionTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is incomplete: a size limit cut part of it.'**
+  String get sessionTruncated;
+
+  /// No description provided for @bugReportAddScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Add screenshot'**
+  String get bugReportAddScreenshot;
+
+  /// No description provided for @bugReportScreenshotCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Text and pictures are covered. Check the screenshot before you send it.'**
+  String get bugReportScreenshotCovered;
+
+  /// No description provided for @bugReportCapturing.
+  ///
+  /// In en, this message translates to:
+  /// **'Capturing the screen'**
+  String get bugReportCapturing;
+
+  /// No description provided for @bugReportScreenshotUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen could not be captured.'**
+  String get bugReportScreenshotUnavailable;
+
+  /// No description provided for @bugReportRemoveScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get bugReportRemoveScreenshot;
+
+  /// No description provided for @bugReportUseCurrentScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Use current screen'**
+  String get bugReportUseCurrentScreen;
+
+  /// No description provided for @bugReportEditScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get bugReportEditScreenshot;
+
+  /// No description provided for @screenshotEditorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit screenshot'**
+  String get screenshotEditorTitle;
+
+  /// No description provided for @screenshotEditorDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get screenshotEditorDraw;
+
+  /// No description provided for @screenshotEditorHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get screenshotEditorHide;
+
+  /// No description provided for @screenshotEditorUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get screenshotEditorUndo;
+
+  /// No description provided for @screenshotEditorDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get screenshotEditorDone;
+
+  /// No description provided for @screenshotEditorAddArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Add hidden area'**
+  String get screenshotEditorAddArea;
+
+  /// No description provided for @screenshotEditorArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden area {number}'**
+  String screenshotEditorArea(int number);
+
+  /// No description provided for @screenshotEditorMoveLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Move left'**
+  String get screenshotEditorMoveLeft;
+
+  /// No description provided for @screenshotEditorMoveRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Move right'**
+  String get screenshotEditorMoveRight;
+
+  /// No description provided for @screenshotEditorMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get screenshotEditorMoveUp;
+
+  /// No description provided for @screenshotEditorMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get screenshotEditorMoveDown;
+
+  /// No description provided for @screenshotEditorWider.
+  ///
+  /// In en, this message translates to:
+  /// **'Make wider'**
+  String get screenshotEditorWider;
+
+  /// No description provided for @screenshotEditorNarrower.
+  ///
+  /// In en, this message translates to:
+  /// **'Make narrower'**
+  String get screenshotEditorNarrower;
+
+  /// No description provided for @screenshotEditorTaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Make taller'**
+  String get screenshotEditorTaller;
+
+  /// No description provided for @screenshotEditorShorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Make shorter'**
+  String get screenshotEditorShorter;
+
+  /// No description provided for @screenshotEditorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The changes could not be saved.'**
+  String get screenshotEditorFailed;
+
+  /// No description provided for @screenshotEditorDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the changes?'**
+  String get screenshotEditorDiscardTitle;
+
+  /// No description provided for @reportScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot'**
+  String get reportScreenshot;
+
+  /// No description provided for @reportImageInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture could not be shown.'**
+  String get reportImageInvalid;
+
+  /// No description provided for @reportImageZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get reportImageZoomIn;
+
+  /// No description provided for @reportImageZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get reportImageZoomOut;
+
+  /// No description provided for @replayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get replayTitle;
+
+  /// No description provided for @replayPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get replayPlay;
+
+  /// No description provided for @replayPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get replayPause;
+
+  /// No description provided for @replayPreviousStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous step'**
+  String get replayPreviousStep;
+
+  /// No description provided for @replayNextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Next step'**
+  String get replayNextStep;
+
+  /// No description provided for @replayFrameValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}, frame {index} of {count}'**
+  String replayFrameValue(String time, int index, int count);
+
+  /// No description provided for @replayShowMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this moment'**
+  String get replayShowMoment;
+
+  /// No description provided for @sessionSkippedImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures left out: {count}'**
+  String sessionSkippedImages(int count);
+
+  /// No description provided for @sessionReportUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The bug report in this file could not be read.'**
+  String get sessionReportUnreadable;
 }
 
 class _ISpectGeneratedLocalizationDelegate

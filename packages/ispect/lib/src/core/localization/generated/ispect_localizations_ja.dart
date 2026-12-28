@@ -853,6 +853,15 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get performanceErrorLogDesc => 'Performance instrumentation error';
 
   @override
+  String get userActionLogDesc => 'ウィジェットのタップまたは長押し';
+
+  @override
+  String get appLifecycleLogDesc => 'アプリがバックグラウンドに移行、復帰、またはメモリ不足';
+
+  @override
+  String get categoryUser => 'ユーザー';
+
+  @override
   String get transitionPush => 'プッシュ';
 
   @override
@@ -1449,6 +1458,9 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get exportFormatCsvHint => '表計算ソフト向けの表';
 
   @override
+  String get exportFormatHarHint => 'HTTP リクエストのみ（ブラウザの DevTools や Postman 向け）';
+
+  @override
   String get noLogsYet => 'まだログがありません';
 
   @override
@@ -1569,4 +1581,496 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String timeGapDaysHours(int days, int hours) {
     return '$days日$hours時間の間隔';
   }
+
+  @override
+  String get networkRules => 'ネットワークルール';
+
+  @override
+  String get networkRuleOffline => 'オフライン';
+
+  @override
+  String get networkRuleSlow => '低速ネットワーク';
+
+  @override
+  String networkRuleDelaySummary(String duration) {
+    return '$duration遅延させます';
+  }
+
+  @override
+  String get networkRuleNoConnectionSummary => '失敗: 接続なし';
+
+  @override
+  String get networkRuleTimeoutSummary => '失敗: タイムアウト';
+
+  @override
+  String networkRuleRespondSummary(int status) {
+    return '$statusを返します';
+  }
+
+  @override
+  String networkRuleCalls(int count) {
+    return '変更した呼び出し: $count';
+  }
+
+  @override
+  String get networkRuleRemove => 'ルールを削除';
+
+  @override
+  String get networkRulesEmpty => '他のルールはありません';
+
+  @override
+  String get networkRulesSetup =>
+      'ネットワークルールを適用するクライアントがまだありません。次のいずれかの行をクライアント設定に追加してください:';
+
+  @override
+  String get networkRuleMock => 'このリクエストをモックする';
+
+  @override
+  String get networkRuleNew => '新しいルール';
+
+  @override
+  String get networkRuleEdit => 'ルールを編集';
+
+  @override
+  String get networkRuleSave => 'ルールを保存';
+
+  @override
+  String get networkRuleName => '名前';
+
+  @override
+  String get networkRuleHost => 'ホスト';
+
+  @override
+  String get networkRuleAnyHint => '空欄はすべてに一致';
+
+  @override
+  String get networkRuleOperation => 'GraphQL オペレーション';
+
+  @override
+  String get networkRuleCallLimit => '呼び出し回数の上限';
+
+  @override
+  String get networkRuleRespond => '応答する';
+
+  @override
+  String get networkRuleDelay => '遅延させる';
+
+  @override
+  String get networkRuleFail => '失敗させる';
+
+  @override
+  String get networkRuleStatus => 'ステータスコード';
+
+  @override
+  String get networkRuleDelayMs => '遅延、ms';
+
+  @override
+  String get networkRuleHeadersHint => '名前: 値（1行に1つ）';
+
+  @override
+  String get networkRuleStatusError => '100～599のステータスを入力してください';
+
+  @override
+  String get networkRuleDelayError => '0～60000 msの遅延を入力してください';
+
+  @override
+  String get networkRuleCallLimitError => '1以上を入力するか、空欄にしてください';
+
+  @override
+  String get networkRuleHeadersError => '各ヘッダーは「名前: 値」の形式で入力してください';
+
+  @override
+  String get networkRuleMaskedValues => '入力が必要なマスクされた値';
+
+  @override
+  String get networkRuleMaskedError => 'マスクされた値を入力するか、テキストのまま残してください';
+
+  @override
+  String get networkRuleKeepMasked => 'テキストのまま残す';
+
+  @override
+  String get networkRuleDiscardTitle => '保存していない変更を破棄しますか？';
+
+  @override
+  String get networkRuleDiscard => '破棄';
+
+  @override
+  String get networkRuleKeepEditing => '編集を続ける';
+
+  @override
+  String activeNetworkRules(String names) {
+    return '有効なルール: $names';
+  }
+
+  @override
+  String activeNetworkRulesMore(String names, int count) {
+    return '有効なルール: $names ほか$count件';
+  }
+
+  @override
+  String get resetAll => 'すべてリセット';
+
+  @override
+  String get networkRulePause => '一時停止';
+
+  @override
+  String get networkRulePauseSummary => 'リクエストを一時停止';
+
+  @override
+  String get pausedRequestTitle => '一時停止中のリクエスト';
+
+  @override
+  String pausedRequestsCount(int count) {
+    return '一時停止中のリクエスト: $count';
+  }
+
+  @override
+  String get pausedRequestContinue => '続行';
+
+  @override
+  String pausedRequestTimeLeft(int seconds) {
+    return '$seconds秒後に変更せず続行します';
+  }
+
+  @override
+  String get pausedRequestLiveValues => '実際の値を表示しています。値はメモリ内にのみ保持されます。';
+
+  @override
+  String get pausedRequestBodyLocked => 'このボディは編集できないため、変更せず送信されます。';
+
+  @override
+  String get pausedRequestReleased => '待機中のリクエストはありません';
+
+  @override
+  String get pausedRequestUrlError => 'http または https の完全なURLを入力してください';
+
+  @override
+  String get pausedRequestMethodError => '空白のないメソッドを入力してください';
+
+  @override
+  String get mockedByIspect => 'ISpectがモック';
+
+  @override
+  String get failedByIspect => 'ISpectが失敗させました';
+
+  @override
+  String get delayedByIspect => 'ISpectが遅延させました';
+
+  @override
+  String get networkRuleAnyRequest => 'すべてのリクエスト';
+
+  @override
+  String get requestFailed => '失敗';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => 'データベース';
+
+  @override
+  String get timelineSuccess => '成功';
+
+  @override
+  String get timelineEmpty => '表示するリクエストはありません';
+
+  @override
+  String get timelineEmptyHint => 'HTTPリクエストは、共通の時間軸上のバーとしてここに表示されます。';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane、イベント: $count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path、$status、開始 $offset、所要時間 $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return '省略した待機時間: $gaps';
+  }
+
+  @override
+  String get frequentCalls => '頻繁な呼び出し';
+
+  @override
+  String frequentCallsCount(int count, String duration) {
+    return '呼び出し: $duration以内に$count回';
+  }
+
+  @override
+  String frequentCallsScreen(String screen) {
+    return '画面: $screen';
+  }
+
+  @override
+  String get frequentCallsShowAll => 'すべてのリクエストを表示';
+
+  @override
+  String get logsViewList => '一覧';
+
+  @override
+  String get logsViewTimeline => 'タイムライン';
+
+  @override
+  String get logsViewSteps => '手順';
+
+  @override
+  String logsViewCurrent(String view) {
+    return '表示: $view';
+  }
+
+  @override
+  String get stepsCopyMarkdown => 'Markdownとしてコピー';
+
+  @override
+  String get stepsTapsOff => 'タップは記録されていません';
+
+  @override
+  String get stepsTapsOffHint =>
+      '画面と失敗はここに表示されます。タップを記録するには、ISpectのオプションに次の行を追加してください。';
+
+  @override
+  String get stepsEmpty => '手順はまだありません';
+
+  @override
+  String get stepsEmptyHint => 'アプリを操作すると手順が表示されます。';
+
+  @override
+  String get bugReport => '不具合を報告';
+
+  @override
+  String get bugReportWhatHappened => '何が起きましたか？';
+
+  @override
+  String get bugReportWhatHappenedRequired => '起きた問題を入力してください';
+
+  @override
+  String get bugReportExpected => 'どうなることを期待していましたか？';
+
+  @override
+  String get bugReportOptional => '任意';
+
+  @override
+  String get bugReportWindow => '対象期間';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count分';
+  }
+
+  @override
+  String get bugReportWindowSession => 'セッション全体';
+
+  @override
+  String get bugReportIncluded => '含まれる内容';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return 'リクエスト: $count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return '手順: $count';
+  }
+
+  @override
+  String bugReportReplay(int count, String time) {
+    return 'リプレイのフレーム: $count、対象時間 $time';
+  }
+
+  @override
+  String get bugReportNoEntries => 'この期間のログはありません。';
+
+  @override
+  String get bugReportLongerWindow => '期間を長くする';
+
+  @override
+  String get bugReportNoMetadata => '端末やアプリの情報が設定されていません。追加するには次を使用します:';
+
+  @override
+  String get bugReportMetadataFailed => '端末とアプリの情報を読み取れませんでした。';
+
+  @override
+  String get bugReportMasked => 'ISpectが機密と判断する値はマスクされます。';
+
+  @override
+  String get bugReportTextAsWritten => '入力した文章は、そうした値を除いてそのまま送信されます。';
+
+  @override
+  String get bugReportShareSetup => 'ここからレポートを送信するには、ISpectのオプションに次を追加してください。';
+
+  @override
+  String get bugReportSave => 'ファイルを保存';
+
+  @override
+  String get bugReportSending => 'レポートを準備しています';
+
+  @override
+  String get bugReportFailed =>
+      'レポートを書き出せませんでした。入力内容は保持されています。再試行するか、期間を短くしてください。';
+
+  @override
+  String get bugReportSent => 'レポートを送信しました';
+
+  @override
+  String bugReportSaved(String path) {
+    return 'レポートを保存しました: $path';
+  }
+
+  @override
+  String get sessionFile => 'セッションファイル';
+
+  @override
+  String get sessionReport => '不具合レポート';
+
+  @override
+  String get sessionContext => '日時と環境';
+
+  @override
+  String get sessionOpenLogs => 'すべてのログを開く';
+
+  @override
+  String get sessionLoading => 'ファイルを開いています';
+
+  @override
+  String get sessionInvalid => 'このファイルをセッションとして読み込めませんでした。';
+
+  @override
+  String get sessionEmpty => 'このセッションにはログがありません。';
+
+  @override
+  String sessionSkippedEntries(int count) {
+    return 'スキップされたエントリ: $count';
+  }
+
+  @override
+  String get sessionTruncated => 'ファイルは不完全です。サイズ制限により一部が削られています。';
+
+  @override
+  String get bugReportAddScreenshot => 'スクリーンショットを追加';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'テキストと画像は隠されています。送信前にスクリーンショットを確認してください。';
+
+  @override
+  String get bugReportCapturing => '画面を取得しています';
+
+  @override
+  String get bugReportScreenshotUnavailable => 'この画面は取得できませんでした。';
+
+  @override
+  String get bugReportRemoveScreenshot => '削除';
+
+  @override
+  String get bugReportUseCurrentScreen => '現在の画面を使用';
+
+  @override
+  String get bugReportEditScreenshot => '編集';
+
+  @override
+  String get screenshotEditorTitle => 'スクリーンショットを編集';
+
+  @override
+  String get screenshotEditorDraw => '描画';
+
+  @override
+  String get screenshotEditorHide => '隠す';
+
+  @override
+  String get screenshotEditorUndo => '元に戻す';
+
+  @override
+  String get screenshotEditorDone => '完了';
+
+  @override
+  String get screenshotEditorAddArea => '非表示の範囲を追加';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return '非表示の範囲 $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => '左へ移動';
+
+  @override
+  String get screenshotEditorMoveRight => '右へ移動';
+
+  @override
+  String get screenshotEditorMoveUp => '上へ移動';
+
+  @override
+  String get screenshotEditorMoveDown => '下へ移動';
+
+  @override
+  String get screenshotEditorWider => '幅を広げる';
+
+  @override
+  String get screenshotEditorNarrower => '幅を狭める';
+
+  @override
+  String get screenshotEditorTaller => '高くする';
+
+  @override
+  String get screenshotEditorShorter => '低くする';
+
+  @override
+  String get screenshotEditorFailed => '変更を保存できませんでした。';
+
+  @override
+  String get screenshotEditorDiscardTitle => '変更を破棄しますか？';
+
+  @override
+  String get reportScreenshot =>'スクリーンショット';
+
+  @override
+  String get reportImageInvalid => 'この画像は表示できませんでした。';
+
+  @override
+  String get reportImageZoomIn => '拡大';
+
+  @override
+  String get reportImageZoomOut => '縮小';
+
+  @override
+  String get replayTitle => 'リプレイ';
+
+  @override
+  String get replayPlay => '再生';
+
+  @override
+  String get replayPause => '一時停止';
+
+  @override
+  String get replayPreviousStep => '前の手順';
+
+  @override
+  String get replayNextStep => '次の手順';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time、フレーム $index/$count';
+  }
+
+  @override
+  String get replayShowMoment => 'この時点を表示';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return '除外された画像: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable => 'このファイルのバグレポートは読み取れませんでした。';
 }

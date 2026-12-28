@@ -2,6 +2,7 @@ import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/controllers/export_controller.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/models/export_format.dart';
+import 'package:ispect/src/common/services/network_transaction_service.dart';
 import 'package:ispect/src/common/utils/resource_limits.dart';
 import 'package:ispect/src/common/widgets/export_sheet.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,11 +20,11 @@ class ISpectShareAllLogsBottomSheet {
 
   Future<void> show(BuildContext context) {
     final options = context.iSpect.options;
+    final snapshot = logs ?? ISpect.logger.history;
     final controller = ExportController(
-      availableFormats: ExportFormat.values,
+      availableFormats: exportFormatsFor(snapshot),
       onShare: onShare ?? options.onShare,
     );
-    final snapshot = logs ?? ISpect.logger.history;
 
     return ISpectExportSheet.show(
       context,
@@ -42,6 +43,15 @@ class ISpectShareAllLogsBottomSheet {
     ).whenComplete(controller.dispose);
   }
 }
+
+/// Formats that can represent [logs]: HAR needs at least one HTTP request.
+List<ExportFormat> exportFormatsFor(List<ISpectLogData> logs) => [
+  ...ExportFormat.logFormats,
+  if (logs.any(
+    (log) => httpTransactionMatcher.extractCorrelationId(log) != null,
+  ))
+    ExportFormat.har,
+];
 
 /// Encodes the supplied log snapshot for the shared export sheet.
 Future<String> buildLogsExportContent(
@@ -89,6 +99,15 @@ Future<String> buildLogsExportContent(
     ),
     ExportFormat.csv => LogExporter.toCsvAsync(
       logs,
+      redactionService: effectiveRedactor,
+      resourceLimits: limits,
+    ),
+    ExportFormat.har => HarExporter.export(
+      NetworkTransactionService()
+          .getGroupedEntries(logs, 0)
+          .transactions
+          .values
+          .toList(),
       redactionService: effectiveRedactor,
       resourceLimits: limits,
     ),

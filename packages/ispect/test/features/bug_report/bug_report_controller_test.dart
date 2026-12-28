@@ -1,0 +1,335 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ispect/ispect.dart';
+import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
+import 'package:ispect/src/features/replay/screen_recorder.dart';
+import 'package:ispect/src/features/screen_capture/screen_capture.dart';
+
+final class _FakeCapture implements ScreenCapture {
+  int _taken = 0;
+
+  @override
+  Future<CapturedScreen?> take({
+    required double pixelRatio,
+    required int maxBytes,
+    bool requestFrame = true,
+  }) async => (
+    image: ISpectReportImage.tryParse(
+      Uint8List(33)
+        ..setAll(0, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+        ..setAll(8, [0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52])
+        ..setAll(16, [0, 0, 0, ++_taken, 0, 0, 0, 1]),
+    )!,
+    recordTime: Duration.zero,
+  );
+}
+
+void main() {
+  final now = DateTime(2026, 3, 4, 12);
+  late ISpectLogger logger;
+  late List<String> contents;
+  late List<String> fileNames;
+  late List<ISpectShareRequest> requests;
+  late Completer<void>? gate;
+  late bool fails;
+  late BugReportController controller;
+
+  Future<void> onShare(ISpectShareRequest request) async =>
+      requests.add(request);
+
+  setUp(() {
+    logger = ISpectLogger(options: ISpectLoggerOptions(useConsoleLogs: false));
+    ISpect.initialize(logger);
+    logger.clearHistory();
+    contents = [];
+    fileNames = [];
+    requests = [];
+    gate = null;
+    fails = false;
+    controller = BugReportController(
+      clock: () => now,
+      share: (content, {required fileName, required onShare}) async {
+        await gate?.future;
+        if (fails) throw StateError('no share');
+        contents.add(content);
+        fileNames.add(fileName);
+        await onShare(
+          const ISpectShareRequest(filePaths: ['report.json'], subject: 'x'),
+        );
+      },
+      save: (content, {required fileName}) async {
+        contents.add(content);
+        fileNames.add(fileName);
+        return '/logs/$fileName.json';
+      },
+    );
+  });
+
+  tearDown(() async {
+    controller.dispose();
+    await ISpect.dispose();
+  });
+
+  void log(String text, {Duration ago = Duration.zero, bool error = false}) =>
+      logger.logData(
+        ISpectLogData(
+          text,
+          time: now.subtract(ago),
+          key: error ? ISpectLogType.error.key : ISpectLogType.info.key,
+          logLevel: error ? LogLevel.error : LogLevel.info,
+        ),
+      );
+
+  List<String?> messages() => [
+    for (final entry in controller.contents.logs) entry.message,
+  ];
+
+  group('BugReportController', skip: !kISpectEnabled, () {
+    test('takes the last five minutes by default', () {
+      log('old', ago: const Duration(minutes: 6));
+      log('recent', ago: const Duration(minutes: 4));
+      log('failure', error: true);
+
+      controller.open();
+
+      expect(controller.window, BugReportWindow.fiveMinutes);
+      expect(messages(), ['recent', 'failure']);
+      expect(controller.contents.errors, 1);
+      expect(controller.contents.requests, 0);
+      expect(controller.contents.steps.map((step) => step.text), ['failure']);
+    });
+
+    test('changes the list with the window', () {
+      log('old', ago: const Duration(minutes: 20));
+      log('minute', ago: const Duration(seconds: 30));
+      controller
+        ..open()
+        ..selectWindow(BugReportWindow.oneMinute);
+      expect(messages(), ['minute']);
+
+      controller.selectWindow(BugReportWindow.session);
+
+      expect(messages(), ['old', 'minute']);
+      expect(controller.contents.from, isNull);
+    });
+
+    test('counts a request once', () {
+      for (final type in [
+        ISpectLogType.httpRequest,
+        ISpectLogType.httpResponse,
+      ]) {
+        logger.logData(
+          ISpectLogData(
+            type.key,
+            time: now,
+            key: type.key,
+            additionalData: const <String, dynamic>{
+              TraceKeys.category: TraceCategoryIds.network,
+              TraceKeys.meta: <String, dynamic>{'requestId': 'one'},
+            },
+          ),
+        );
+      }
+
+      controller.open();
+
+      expect(controller.contents.requests, 1);
+    });
+
+    test('keeps the list it took when it was opened', () {
+      log('before');
+      controller.open();
+      log('while typing');
+
+      expect(messages(), ['before']);
+
+      controller.open();
+
+      expect(messages(), ['before', 'while typing']);
+    });
+
+    testWidgets('fixes the replay of the window when it is opened', (
+      tester,
+    ) async {
+      var time = now.subtract(const Duration(minutes: 7));
+      final capture = _FakeCapture();
+      final recorder = ScreenRecorder(
+        capture: capture,
+        isHostVisible: () => true,
+        maxBytes: 1024,
+        clock: () => time,
+      )..start();
+      final replaying = BugReportController(
+        clock: () => now,
+        recorder: recorder,
+        save: (content, {required fileName}) async {
+          contents.add(content);
+          return fileName;
+        },
+      );
+      addTearDown(replaying.dispose);
+      Future<void> record(Duration ago) async {
+        time = now.subtract(ago);
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      Future<int> sentFrames() async {
+        replaying.whatHappened = 'Broken';
+        final sending = replaying.send();
+        await tester.pump();
+        await sending;
+        return const LogsJsonService()
+            .getReportFromJson(contents.last)!
+            .frames
+            .length;
+      }
+
+      await record(const Duration(minutes: 7));
+      await record(const Duration(minutes: 3));
+      await record(const Duration(minutes: 2));
+      replaying.open();
+      await record(Duration.zero);
+
+      expect(replaying.replayFrames, hasLength(2));
+      expect(replaying.contents.replayDuration, const Duration(minutes: 1));
+      expect(replaying.includesReplay, isTrue);
+      replaying.selectWindow(BugReportWindow.session);
+      expect(replaying.replayFrames, hasLength(3));
+      expect(replaying.contents.replayDuration, const Duration(minutes: 5));
+
+      replaying.includesReplay = false;
+      expect(await sentFrames(), 0);
+      expect(replaying.includesReplay, isTrue);
+
+      replaying.open();
+      expect(await sentFrames(), 3);
+
+      replaying.open();
+      recorder.stop();
+      expect(await sentFrames(), 0);
+    });
+
+    test('asks for the text before it sends', () async {
+      controller
+        ..open()
+        ..whatHappened = '  \n ';
+
+      final outcome = await controller.send(onShare: onShare);
+
+      expect(outcome, BugReportOutcome.missingText);
+      expect(controller.isTextMissing, isTrue);
+      expect(contents, isEmpty);
+    });
+
+    test('shares the report, then clears the draft', () async {
+      log('recent');
+      controller
+        ..open()
+        ..whatHappened = 'Payment "failed"\nsecond line 🙂'
+        ..expected = 'A receipt'
+        ..selectWindow(BugReportWindow.oneMinute);
+
+      final outcome = await controller.send(onShare: onShare);
+
+      expect(outcome, BugReportOutcome.shared);
+      final report = const LogsJsonService().getReportFromJson(
+        contents.single,
+      )!;
+      expect(report.whatHappened, 'Payment "failed"\nsecond line 🙂');
+      expect(report.expected, 'A receipt');
+      expect(report.from, now.subtract(const Duration(minutes: 1)));
+      expect(fileNames.single, 'ispect-report-2026-03-04');
+      expect(requests.single.subject, 'Payment "failed"');
+      expect(requests.single.filePaths, ['report.json']);
+      expect(controller.whatHappened, isEmpty);
+      expect(controller.expected, isEmpty);
+      expect(controller.window, BugReportWindow.fiveMinutes);
+    });
+
+    test('saves the file without a share callback', () async {
+      controller
+        ..open()
+        ..whatHappened = 'Broken';
+
+      final outcome = await controller.send();
+
+      expect(outcome, BugReportOutcome.saved);
+      expect(controller.savedPath, '/logs/ispect-report-2026-03-04.json');
+      expect(jsonDecode(contents.single), containsPair('logs', isEmpty));
+    });
+
+    test('cuts the subject and masks what is sensitive in it', () async {
+      controller
+        ..open()
+        ..whatHappened = 'password=hunter2secret ${'long ' * 40}';
+
+      await controller.send(onShare: onShare);
+
+      final subject = requests.single.subject!;
+      expect(subject, isNot(contains('hunter2secret')));
+      expect(subject.runes.length, lessThanOrEqualTo(80));
+      expect(contents.single, isNot(contains('hunter2secret')));
+    });
+
+    test('does not start twice', () async {
+      gate = Completer<void>();
+      controller
+        ..open()
+        ..whatHappened = 'Broken';
+
+      final first = controller.send(onShare: onShare);
+      expect(controller.isSending, isTrue);
+      expect(await controller.send(onShare: onShare), BugReportOutcome.busy);
+
+      gate!.complete();
+      expect(await first, BugReportOutcome.shared);
+      expect(contents, hasLength(1));
+    });
+
+    test('keeps the draft when sharing fails', () async {
+      fails = true;
+      controller
+        ..open()
+        ..whatHappened = 'Broken';
+
+      final outcome = await controller.send(onShare: onShare);
+
+      expect(outcome, BugReportOutcome.failed);
+      expect(controller.hasFailed, isTrue);
+      expect(controller.isSending, isFalse);
+      expect(controller.whatHappened, 'Broken');
+    });
+
+    test('shows the metadata as it will be sent', () async {
+      controller.open(
+        metadataProvider: () async =>
+            const ISpectMetadata(appName: 'Shop', device: 'Pixel 8'),
+      );
+      expect(controller.metadataState, BugReportMetadataState.loading);
+
+      controller.whatHappened = 'Broken';
+      await controller.send(onShare: onShare);
+
+      expect(controller.metadataState, BugReportMetadataState.ready);
+      expect(controller.metadataFields, {
+        'appName': 'Shop',
+        'device': 'Pixel 8',
+      });
+      expect(contents.single, contains('Pixel 8'));
+    });
+
+    test('sends without metadata when the provider fails', () async {
+      controller
+        ..open(metadataProvider: () => throw StateError('no metadata'))
+        ..whatHappened = 'Broken';
+
+      final outcome = await controller.send(onShare: onShare);
+
+      expect(outcome, BugReportOutcome.shared);
+      expect(controller.metadataState, BugReportMetadataState.failed);
+    });
+  });
+}

@@ -22,7 +22,7 @@ class ISpectShareLogBottomSheet {
     final shareCallback = options.onShare;
     final metadataProvider = options.metadataProvider;
     final controller = ExportController(
-      availableFormats: ExportFormat.values,
+      availableFormats: ExportFormat.logFormats,
       onShare: shareCallback,
     );
 
@@ -205,6 +205,8 @@ class ISpectShareLogBottomSheet {
         return _formatMarkdown(prettyJson, resourceLimits);
       case ExportFormat.csv:
         return _formatCsv(logData, resourceLimits);
+      case ExportFormat.har:
+        throw UnsupportedError('A single log has no HAR form');
     }
   }
 

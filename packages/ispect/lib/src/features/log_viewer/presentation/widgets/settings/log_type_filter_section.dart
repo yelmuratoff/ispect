@@ -157,6 +157,7 @@ class LogTypeFilterSection extends StatelessWidget {
       TraceCategoryIds.sse => l10n.categorySse,
       TraceCategoryIds.grpc => l10n.categoryGrpc,
       TraceCategoryIds.graphql => l10n.categoryGraphql,
+      TraceCategoryIds.user => l10n.categoryUser,
       _ => l10n.groupGeneral,
     };
   }

@@ -48,6 +48,7 @@ const List<String> publishOrder = [
   'ispectify_bloc',
   'ispectify_dio',
   'ispectify_http',
+  'ispectify_io',
   'ispectify_ws',
   'ispectify_riverpod',
   'ispectify_db',

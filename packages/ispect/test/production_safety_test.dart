@@ -5,6 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/observers/transition.dart';
+import 'package:ispect/src/features/replay/screen_recorder.dart';
+import 'package:ispect/src/features/screen_capture/ispect_mask.dart';
+import 'package:ispect/src/features/screen_capture/screen_capture.dart';
 import 'package:material_ui/material_ui.dart';
 
 final class _ProductionSafetyPlugin extends InspectorPlugin {
@@ -152,6 +155,125 @@ void main() {
     },
     skip: kISpectEnabled,
   );
+
+  testWidgets('recording user actions records nothing without the flag', (
+    tester,
+  ) async {
+    addTearDown(ISpect.dispose);
+    var taps = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ISpectBuilder.wrap(
+          options: const ISpectOptions(recordUserActions: true),
+          child: Scaffold(
+            body: FilledButton(
+              onPressed: () => taps++,
+              child: const Text('target'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('target'));
+    [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    tester.binding.handleMemoryPressure();
+
+    expect(taps, 1);
+    expect(ISpect.logger.history, isEmpty);
+  }, skip: kISpectEnabled);
+
+  testWidgets('a mask adds nothing to the tree without the flag', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const ISpectMask(child: SizedBox(width: 10, height: 10)),
+    );
+
+    expect(tester.allRenderObjects.whereType<RenderISpectMask>(), isEmpty);
+  }, skip: kISpectEnabled);
+
+  testWidgets('no screen picture is taken or read without the flag', (
+    tester,
+  ) async {
+    var rootReads = 0;
+    final capture = ScreenCapture(
+      root: () {
+        rootReads++;
+        return null;
+      },
+    );
+    final header = Uint8List(33)
+      ..setAll(0, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+      ..setAll(8, [0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52])
+      ..setAll(16, [0, 0, 0, 1, 0, 0, 0, 1]);
+
+    expect(await capture.take(pixelRatio: 1, maxBytes: 1024), isNull);
+    expect(ISpectReportImage.tryParse(header), isNull);
+    expect(rootReads, 0);
+  }, skip: kISpectEnabled);
+
+  testWidgets('the screen is not recorded without the flag', (tester) async {
+    var rootReads = 0;
+    final recorder = ScreenRecorder(
+      capture: ScreenCapture(
+        root: () {
+          rootReads++;
+          return null;
+        },
+      ),
+      isHostVisible: () => true,
+      maxBytes: 1024,
+    )..start();
+
+    await tester.pump(const Duration(seconds: 5));
+
+    expect(recorder.isStarted, isFalse);
+    expect(recorder.framesBetween(null, DateTime(2100)), isEmpty);
+    expect(rootReads, 0);
+  }, skip: kISpectEnabled);
+
+  test('a bug report is neither written nor read without the flag', () async {
+    const service = LogsJsonService();
+    final report = ISpectBugReport(
+      whatHappened: 'synthetic report',
+      expected: '',
+      createdAt: DateTime(2026),
+    );
+
+    final exported = await service.exportToJson(const [], report: report);
+
+    expect(exported, isNot(contains('synthetic report')));
+    expect(
+      service.getReportFromJson(
+        '{"logs":[],"report":{"version":1,'
+        '"createdAt":"2026-01-01T00:00:00.000","from":null,'
+        '"whatHappened":"a","expected":"b","steps":[]}}',
+      ),
+      isNull,
+    );
+  }, skip: kISpectEnabled);
+
+  testWidgets('a session screen shows nothing without the flag', (
+    tester,
+  ) async {
+    const content = '{"logs":[],"metadata":{"platform":"ispect"}}';
+
+    await tester.pumpWidget(const ISpectSessionScreen(content: content));
+    await tester.pump();
+
+    expect(find.byType(Text), findsNothing);
+    expect(
+      isISpectSession({'logs': <Object?>[], 'report': <String, Object?>{}}),
+      isFalse,
+    );
+    expect(tester.takeException(), isNull);
+  }, skip: kISpectEnabled);
 
   test(
     'disabled initialization creates no native share-cleanup state',

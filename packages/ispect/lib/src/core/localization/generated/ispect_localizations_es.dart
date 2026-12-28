@@ -881,6 +881,16 @@ class ISpectGeneratedLocalizationEs extends ISpectGeneratedLocalization {
   String get performanceErrorLogDesc => 'Performance instrumentation error';
 
   @override
+  String get userActionLogDesc => 'Toque o pulsación larga en un widget';
+
+  @override
+  String get appLifecycleLogDesc =>
+      'La app pasó a segundo plano, volvió o tenía poca memoria';
+
+  @override
+  String get categoryUser => 'Usuario';
+
+  @override
   String get transitionPush => 'Push';
 
   @override
@@ -1512,6 +1522,10 @@ class ISpectGeneratedLocalizationEs extends ISpectGeneratedLocalization {
   String get exportFormatCsvHint => 'Tabla para hojas de cálculo';
 
   @override
+  String get exportFormatHarHint =>
+      'Solo solicitudes HTTP, para las DevTools del navegador y Postman';
+
+  @override
   String get noLogsYet => 'Aún no hay registros';
 
   @override
@@ -1638,4 +1652,509 @@ class ISpectGeneratedLocalizationEs extends ISpectGeneratedLocalization {
   String timeGapDaysHours(int days, int hours) {
     return 'Intervalo de $days d $hours h';
   }
+
+  @override
+  String get networkRules => 'Reglas de red';
+
+  @override
+  String get networkRuleOffline => 'Sin conexión';
+
+  @override
+  String get networkRuleSlow => 'Red lenta';
+
+  @override
+  String networkRuleDelaySummary(String duration) {
+    return 'Retrasa $duration';
+  }
+
+  @override
+  String get networkRuleNoConnectionSummary => 'Falla: sin conexión';
+
+  @override
+  String get networkRuleTimeoutSummary => 'Falla: tiempo agotado';
+
+  @override
+  String networkRuleRespondSummary(int status) {
+    return 'Responde con $status';
+  }
+
+  @override
+  String networkRuleCalls(int count) {
+    return 'Llamadas modificadas: $count';
+  }
+
+  @override
+  String get networkRuleRemove => 'Eliminar regla';
+
+  @override
+  String get networkRulesEmpty => 'No hay otras reglas';
+
+  @override
+  String get networkRulesSetup =>
+      'Ningún cliente aplica reglas de red todavía. Añade una de estas líneas a la configuración de tu cliente:';
+
+  @override
+  String get networkRuleMock => 'Simular esta solicitud';
+
+  @override
+  String get networkRuleNew => 'Nueva regla';
+
+  @override
+  String get networkRuleEdit => 'Editar regla';
+
+  @override
+  String get networkRuleSave => 'Guardar regla';
+
+  @override
+  String get networkRuleName => 'Nombre';
+
+  @override
+  String get networkRuleHost => 'Host';
+
+  @override
+  String get networkRuleAnyHint => 'Vacío coincide con todo';
+
+  @override
+  String get networkRuleOperation => 'Operación GraphQL';
+
+  @override
+  String get networkRuleCallLimit => 'Límite de llamadas';
+
+  @override
+  String get networkRuleRespond => 'Responder';
+
+  @override
+  String get networkRuleDelay => 'Retrasar';
+
+  @override
+  String get networkRuleFail => 'Fallar';
+
+  @override
+  String get networkRuleStatus => 'Código de estado';
+
+  @override
+  String get networkRuleDelayMs => 'Retraso, ms';
+
+  @override
+  String get networkRuleHeadersHint => 'Nombre: valor, uno por línea';
+
+  @override
+  String get networkRuleStatusError => 'Introduce un estado de 100 a 599';
+
+  @override
+  String get networkRuleDelayError => 'Introduce un retraso de 0 a 60000 ms';
+
+  @override
+  String get networkRuleCallLimitError => 'Introduce 1 o más, o déjalo vacío';
+
+  @override
+  String get networkRuleHeadersError =>
+      'Escribe cada encabezado como Nombre: valor';
+
+  @override
+  String get networkRuleMaskedValues => 'Valores ocultos por completar';
+
+  @override
+  String get networkRuleMaskedError =>
+      'Completa los valores ocultos o consérvalos como texto';
+
+  @override
+  String get networkRuleKeepMasked => 'Conservar como texto';
+
+  @override
+  String get networkRuleDiscardTitle => '¿Descartar los cambios sin guardar?';
+
+  @override
+  String get networkRuleDiscard => 'Descartar';
+
+  @override
+  String get networkRuleKeepEditing => 'Seguir editando';
+
+  @override
+  String activeNetworkRules(String names) {
+    return 'Reglas activas: $names';
+  }
+
+  @override
+  String activeNetworkRulesMore(String names, int count) {
+    return 'Reglas activas: $names y $count más';
+  }
+
+  @override
+  String get resetAll => 'Restablecer todo';
+
+  @override
+  String get networkRulePause => 'Pausar';
+
+  @override
+  String get networkRulePauseSummary => 'Pausa la solicitud';
+
+  @override
+  String get pausedRequestTitle => 'Solicitud en pausa';
+
+  @override
+  String pausedRequestsCount(int count) {
+    return 'Solicitudes en pausa: $count';
+  }
+
+  @override
+  String get pausedRequestContinue => 'Continuar';
+
+  @override
+  String pausedRequestTimeLeft(int seconds) {
+    return 'Continúa sin cambios en $seconds s';
+  }
+
+  @override
+  String get pausedRequestLiveValues =>
+      'Se muestran los valores reales. Permanecen en memoria.';
+
+  @override
+  String get pausedRequestBodyLocked =>
+      'Este cuerpo no se puede editar y se envía sin cambios.';
+
+  @override
+  String get pausedRequestReleased => 'No hay ninguna solicitud en espera';
+
+  @override
+  String get pausedRequestUrlError => 'Introduce una URL http o https completa';
+
+  @override
+  String get pausedRequestMethodError => 'Introduce un método sin espacios';
+
+  @override
+  String get mockedByIspect => 'Simulado por ISpect';
+
+  @override
+  String get failedByIspect => 'Fallo provocado por ISpect';
+
+  @override
+  String get delayedByIspect => 'Retrasado por ISpect';
+
+  @override
+  String get networkRuleAnyRequest => 'Cualquier solicitud';
+
+  @override
+  String get requestFailed => 'Fallida';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => 'Base de datos';
+
+  @override
+  String get timelineSuccess => 'Correcto';
+
+  @override
+  String get timelineEmpty => 'No hay solicitudes que mostrar';
+
+  @override
+  String get timelineEmptyHint =>
+      'Las solicitudes HTTP aparecen aquí como barras sobre un eje de tiempo común.';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane, eventos: $count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path, $status, comienza en $offset, duración $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return 'Tiempo inactivo contraído: $gaps';
+  }
+
+  @override
+  String get frequentCalls => 'Llamadas frecuentes';
+
+  @override
+  String frequentCallsCount(int count, String duration) {
+    return 'Llamadas: $count en $duration';
+  }
+
+  @override
+  String frequentCallsScreen(String screen) {
+    return 'Pantalla: $screen';
+  }
+
+  @override
+  String get frequentCallsShowAll => 'Ver todas las solicitudes';
+
+  @override
+  String get logsViewList => 'Lista';
+
+  @override
+  String get logsViewTimeline => 'Cronología';
+
+  @override
+  String get logsViewSteps => 'Pasos';
+
+  @override
+  String logsViewCurrent(String view) {
+    return 'Vista: $view';
+  }
+
+  @override
+  String get stepsCopyMarkdown => 'Copiar como Markdown';
+
+  @override
+  String get stepsTapsOff => 'Los toques no se registran';
+
+  @override
+  String get stepsTapsOffHint =>
+      'Las pantallas y los fallos se siguen mostrando aquí. Para registrar los toques, añade esto a las opciones de ISpect.';
+
+  @override
+  String get stepsEmpty => 'Aún no hay pasos';
+
+  @override
+  String get stepsEmptyHint => 'Los pasos aparecen a medida que se usa la app.';
+
+  @override
+  String get bugReport => 'Informar de un error';
+
+  @override
+  String get bugReportWhatHappened => '¿Qué salió mal?';
+
+  @override
+  String get bugReportWhatHappenedRequired => 'Describe qué salió mal';
+
+  @override
+  String get bugReportExpected => '¿Qué esperabas?';
+
+  @override
+  String get bugReportOptional => 'Opcional';
+
+  @override
+  String get bugReportWindow => 'Intervalo de tiempo';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get bugReportWindowSession => 'Toda la sesión';
+
+  @override
+  String get bugReportIncluded => 'Qué se incluye';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return 'Solicitudes: $count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return 'Pasos: $count';
+  }
+
+  @override
+  String bugReportReplay(int count, String time) {
+    return 'Fotogramas de la repetición: $count, abarcan $time';
+  }
+
+  @override
+  String get bugReportNoEntries => 'No hay registros en este intervalo.';
+
+  @override
+  String get bugReportLongerWindow => 'Usar un intervalo más largo';
+
+  @override
+  String get bugReportNoMetadata =>
+      'No hay datos del dispositivo ni de la app configurados. Para añadirlos, usa:';
+
+  @override
+  String get bugReportMetadataFailed =>
+      'No se pudieron leer los datos del dispositivo y de la app.';
+
+  @override
+  String get bugReportMasked =>
+      'Los valores que ISpect reconoce como sensibles se ocultan.';
+
+  @override
+  String get bugReportTextAsWritten =>
+      'Tu texto se envía tal como está escrito, salvo esos valores.';
+
+  @override
+  String get bugReportShareSetup =>
+      'Para enviar el informe desde aquí, añade esto a las opciones de ISpect.';
+
+  @override
+  String get bugReportSave => 'Guardar archivo';
+
+  @override
+  String get bugReportSending => 'Preparando el informe';
+
+  @override
+  String get bugReportFailed =>
+      'El informe no se exportó. Tu texto se conserva. Inténtalo de nuevo o elige un intervalo más corto.';
+
+  @override
+  String get bugReportSent => 'Informe enviado';
+
+  @override
+  String bugReportSaved(String path) {
+    return 'Informe guardado: $path';
+  }
+
+  @override
+  String get sessionFile => 'Archivo de sesión';
+
+  @override
+  String get sessionReport => 'Informe de error';
+
+  @override
+  String get sessionContext => 'Cuándo y dónde';
+
+  @override
+  String get sessionOpenLogs => 'Abrir todos los registros';
+
+  @override
+  String get sessionLoading => 'Abriendo el archivo';
+
+  @override
+  String get sessionInvalid => 'Este archivo no se pudo leer como una sesión.';
+
+  @override
+  String get sessionEmpty => 'La sesión no tiene registros.';
+
+  @override
+  String sessionSkippedEntries(int count) {
+    return 'Entradas omitidas: $count';
+  }
+
+  @override
+  String get sessionTruncated =>
+      'El archivo está incompleto: un límite de tamaño recortó una parte.';
+
+  @override
+  String get bugReportAddScreenshot => 'Añadir captura de pantalla';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'El texto y las imágenes están cubiertos. Revisa la captura antes de enviarla.';
+
+  @override
+  String get bugReportCapturing => 'Capturando la pantalla';
+
+  @override
+  String get bugReportScreenshotUnavailable =>
+      'No se pudo capturar esta pantalla.';
+
+  @override
+  String get bugReportRemoveScreenshot => 'Quitar';
+
+  @override
+  String get bugReportUseCurrentScreen => 'Usar la pantalla actual';
+
+  @override
+  String get bugReportEditScreenshot => 'Editar';
+
+  @override
+  String get screenshotEditorTitle => 'Editar captura de pantalla';
+
+  @override
+  String get screenshotEditorDraw => 'Dibujar';
+
+  @override
+  String get screenshotEditorHide => 'Ocultar';
+
+  @override
+  String get screenshotEditorUndo => 'Deshacer';
+
+  @override
+  String get screenshotEditorDone => 'Listo';
+
+  @override
+  String get screenshotEditorAddArea => 'Añadir zona oculta';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return 'Zona oculta $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => 'Mover a la izquierda';
+
+  @override
+  String get screenshotEditorMoveRight => 'Mover a la derecha';
+
+  @override
+  String get screenshotEditorMoveUp => 'Mover arriba';
+
+  @override
+  String get screenshotEditorMoveDown => 'Mover abajo';
+
+  @override
+  String get screenshotEditorWider => 'Ensanchar';
+
+  @override
+  String get screenshotEditorNarrower => 'Estrechar';
+
+  @override
+  String get screenshotEditorTaller => 'Hacer más alta';
+
+  @override
+  String get screenshotEditorShorter => 'Hacer más baja';
+
+  @override
+  String get screenshotEditorFailed => 'No se pudieron guardar los cambios.';
+
+  @override
+  String get screenshotEditorDiscardTitle => '¿Descartar los cambios?';
+
+  @override
+  String get reportScreenshot =>'Captura de pantalla';
+
+  @override
+  String get reportImageInvalid => 'No se pudo mostrar esta imagen.';
+
+  @override
+  String get reportImageZoomIn => 'Acercar';
+
+  @override
+  String get reportImageZoomOut => 'Alejar';
+
+  @override
+  String get replayTitle => 'Repetición';
+
+  @override
+  String get replayPlay => 'Reproducir';
+
+  @override
+  String get replayPause => 'Pausar';
+
+  @override
+  String get replayPreviousStep => 'Paso anterior';
+
+  @override
+  String get replayNextStep => 'Paso siguiente';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time, fotograma $index de $count';
+  }
+
+  @override
+  String get replayShowMoment => 'Mostrar este momento';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return 'Imágenes omitidas: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable =>
+      'No se pudo leer el informe de error de este archivo.';
 }

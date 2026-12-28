@@ -1,11 +1,11 @@
 import 'dart:convert';
 
+import 'package:ispectify/src/export/export_record.dart';
 import 'package:ispectify/src/history/serialization.dart';
 import 'package:ispectify/src/models/data.dart';
 import 'package:ispectify/src/models/diagnostic_resource_limits.dart';
 import 'package:ispectify/src/models/metadata.dart';
 import 'package:ispectify/src/redaction/constants/placeholders.dart';
-import 'package:ispectify/src/redaction/egress_provenance.dart';
 import 'package:ispectify/src/redaction/redaction_service.dart';
 import 'package:ispectify/src/redaction/redaction_toggle.dart';
 import 'package:ispectify/src/trace/trace_keys.dart';
@@ -478,24 +478,14 @@ abstract final class LogExporter {
     required DiagnosticResourceLimits resourceLimits,
   }) {
     try {
-      final redactionActive = enableRedaction && ISpectRedaction.enabled;
-      final reuseCaptureRedaction = redactionActive &&
-          redactionService != null &&
-          isExportRedacted(
-            log,
-            service: redactionService,
-            resourceLimits: resourceLimits,
-          );
       final encoded = jsonEncode(
-        reuseCaptureRedaction
-            ? log.toExportJson(redactionActive: false)
-            : _prepareValue(
-                log.toExportJson(redactionActive: redactionActive),
-                redactionService: redactionService,
-                enableRedaction: enableRedaction,
-                resourceLimits: resourceLimits,
-                rootValueKeys: const {'key'},
-              ),
+        prepareExportRecord(
+          log,
+          redactor: enableRedaction && ISpectRedaction.enabled
+              ? _redactor(null, redactionService)
+              : null,
+          resourceLimits: resourceLimits,
+        ),
       );
       if (LogExportOutput.utf8Length(
             encoded,
@@ -530,7 +520,6 @@ abstract final class LogExporter {
     required RedactionService? redactionService,
     required bool enableRedaction,
     required DiagnosticResourceLimits resourceLimits,
-    Set<String>? rootValueKeys,
   }) {
     final redactionActive = enableRedaction && ISpectRedaction.enabled;
     if (!redactionActive) {
@@ -539,17 +528,10 @@ abstract final class LogExporter {
         resourceLimits: resourceLimits,
       );
     }
-    final redactor = _redactor(null, redactionService);
-    return rootValueKeys == null || rootValueKeys.isEmpty
-        ? redactor.redactForExport(
-            value,
-            resourceLimits: resourceLimits,
-          )
-        : redactor.redactEnvelopeForExport(
-            value,
-            rootValueKeys: rootValueKeys,
-            resourceLimits: resourceLimits,
-          );
+    return _redactor(null, redactionService).redactForExport(
+      value,
+      resourceLimits: resourceLimits,
+    );
   }
 
   static String _redactText(

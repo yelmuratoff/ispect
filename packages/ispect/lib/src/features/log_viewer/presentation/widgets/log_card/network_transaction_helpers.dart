@@ -106,6 +106,14 @@ bool transactionHasInlineDetails(NetworkTransaction tx) =>
 
 String transactionDisplayUrl(NetworkTransaction tx) => tx.url ?? '';
 
+/// The outcome of [tx] as a screen reader announces it.
+String transactionStatusLabel(
+  NetworkTransaction tx,
+  ISpectGeneratedLocalization l10n,
+) =>
+    tx.statusCode?.toString() ??
+    (tx.isError ? l10n.requestFailed : l10n.pending);
+
 /// URL to render in a collapsed transaction row.
 ///
 /// With [compact] true, strips the scheme and authority (host:port) so a

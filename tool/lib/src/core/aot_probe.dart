@@ -18,6 +18,8 @@ const List<String> aotProbeSentinels = [
   'ISpect WebSocket frame capture failed safely.',
   'bloc_event_ids',
   'provider-name',
+  'slow-network',
+  'caused by ISpect rule',
 ];
 
 /// Repository-relative package that holds the probe program.

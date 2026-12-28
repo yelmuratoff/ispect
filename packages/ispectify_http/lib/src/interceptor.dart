@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:http_interceptor/http_interceptor.dart';
 import 'package:ispectify/ispectify.dart';
 import 'package:ispectify_http/src/data/_data.dart';
+import 'package:ispectify_http/src/rule_hits.dart';
 import 'package:ispectify_http/src/settings.dart';
 
 /// HTTP client interceptor that logs requests/responses via the trace API.
@@ -90,13 +91,25 @@ class ISpectHttpInterceptor
   void _captureRequest(BaseRequest request) {
     if (!captureEnabled) return;
 
+    final requestId = generateTraceId();
+    InFlightRequests.begin(requestId, request.method, request.url);
+    inFlightIds[request] = requestId;
+
     final logRequest =
         settings.logRequests && settings.shouldProcessRequest(request);
     if (!captureEnabled) return;
 
-    final requestId = generateTraceId();
     _requestIds[request] = requestId;
     _stopwatches[request] = Stopwatch()..start();
+    ruleHits[request] = null;
+    ruleFailureReporters[request] = (hit, message) {
+      InFlightRequests.end(requestId);
+      guardDiagnostics(
+        _logger,
+        () => _captureRuleFailure(request, requestId, hit, message),
+        what: 'http rule failure capture',
+      );
+    };
 
     if (!logRequest || !_requestCaptureEnabled) return;
 
@@ -146,22 +159,157 @@ class ISpectHttpInterceptor
     );
   }
 
+  void _captureRuleFailure(
+    BaseRequest request,
+    String requestId,
+    NetworkRuleHit hit,
+    String message,
+  ) {
+    if (!captureEnabled) return;
+
+    final stopwatch = _stopwatches[request]?..stop();
+    final redactionActive = settings.isRedactionActive;
+    final operation = redactDiagnosticText(
+      request.method,
+      useRedaction: redactionActive,
+    );
+    if (!captureEnabled) return;
+
+    final (:url, path: _) = redactUrlAndPath(
+      request.url,
+      useRedaction: redactionActive,
+    );
+    if (!captureEnabled) return;
+
+    final requestDataJson = HttpRequestData(
+      request,
+      resourceLimits: resourceLimits,
+    ).toJson(
+      includeData: settings.printRequestData,
+      includeHeaders: settings.printRequestHeaders,
+      redactionActive: redactionActive,
+      captureMode: settings.captureMode,
+    );
+    if (!captureEnabled) return;
+    if (redactionActive) {
+      HttpRequestData.redact(
+        requestDataJson,
+        redactor,
+        resourceLimits: resourceLimits,
+      );
+    }
+
+    String? error;
+    if (settings.printErrorMessage) {
+      error = redactionActive
+          ? NetworkMapRedactor.redactFreeTextValue(
+              message,
+              redactor,
+              resourceLimits: resourceLimits,
+            )
+          : message;
+    }
+
+    if (!captureEnabled) return;
+    _logger.httpError(
+      source: 'http',
+      operation: operation,
+      target: url,
+      error: error,
+      correlationId: requestId,
+      duration: stopwatch?.elapsed,
+      config: capturedTraceConfig,
+      meta: {
+        NetworkJsonKeys.requestId: requestId,
+        NetworkJsonKeys.errorData: <String, Object?>{
+          NetworkJsonKeys.method: operation,
+          NetworkJsonKeys.url: url,
+          if (error != null) NetworkJsonKeys.message: error,
+          NetworkJsonKeys.request: requestDataJson,
+        },
+        ..._ruleMeta(hit, redactionActive: redactionActive),
+        NetworkLogRenderer.renderHintsKey: settings.errorRenderHints,
+      },
+    );
+  }
+
+  Map<String, Object?> _ruleMeta(
+    NetworkRuleHit? hit, {
+    required bool redactionActive,
+  }) {
+    if (hit == null) return const {};
+    final meta = hit.toMeta();
+    if (redactionActive) {
+      for (final key in const ['id', 'name']) {
+        meta[key] = NetworkMapRedactor.redactFreeTextValue(
+          meta[key]!,
+          redactor,
+          resourceLimits: resourceLimits,
+        );
+      }
+    }
+    return {NetworkJsonKeys.networkRule: meta};
+  }
+
   @override
   Future<BaseResponse> interceptResponse({
     required BaseResponse response,
   }) async {
     if (!kISpectEnabled) return response;
+    final sent = response.request;
+    final sentId = sent != null ? _requestIds[sent] : null;
+    if (sentId != null) InFlightRequests.end(sentId);
+    final hit = ruleHitOf(response.request);
+    if (response is StreamedResponse &&
+        SseEventParser.isEventStream(response.headers['content-type'])) {
+      return _recordEvents(response, hit);
+    }
     if (_shouldTeeBody(response) && response is StreamedResponse) {
       final request = response.request;
       if (request != null) _stopwatches[request]?.stop();
-      return _teeBody(response);
+      return _teeBody(response, hit);
     }
     guardDiagnostics(
       _logger,
-      () => _captureResponse(response),
+      () => _captureResponse(response, hit: hit),
       what: 'http response capture',
     );
     return response;
+  }
+
+  StreamedResponse _recordEvents(
+    StreamedResponse response,
+    NetworkRuleHit? hit,
+  ) {
+    var result = response;
+    guardDiagnostics(
+      _logger,
+      () {
+        final prepared = _captureResponse(response, hit: hit);
+        if (prepared == null) return;
+        final isErrorResponse = _isErrorStatus(response.statusCode);
+        final redactionActive = settings.isRedactionActive;
+        final events = recordSseStream(
+          response.stream,
+          logger: _logger,
+          logSource: 'http',
+          url: prepared.target,
+          correlationId: prepared.requestId,
+          includeData: isErrorResponse
+              ? settings.printErrorData
+              : settings.printResponseData,
+          enableRedaction: redactionActive,
+          redactor: redactor,
+          resourceLimits: resourceLimits,
+          meta: _ruleMeta(hit, redactionActive: redactionActive),
+          isCapturing: () => _captureResponseEnabled(isErrorResponse),
+        );
+        if (identical(events, response.stream)) return;
+        result = _TeedStreamedResponse(response, events);
+      },
+      what: 'http response capture',
+    );
+    return result;
   }
 
   // http_interceptor 3 hands response interceptors the unread StreamedResponse.
@@ -173,7 +321,7 @@ class ISpectHttpInterceptor
         _bodyCaptureEnabled(response);
   }
 
-  StreamedResponse _teeBody(StreamedResponse response) {
+  StreamedResponse _teeBody(StreamedResponse response, NetworkRuleHit? hit) {
     final budget = resourceLimits.maxNetworkBodyBytes;
     final received = BytesBuilder();
     var overflowed = false;
@@ -187,6 +335,7 @@ class ISpectHttpInterceptor
         _logger,
         () => _captureResponse(
           response,
+          hit: hit,
           body: complete && !overflowed
               ? Response.bytes(
                   bytes,
@@ -269,39 +418,46 @@ class ISpectHttpInterceptor
     };
   }
 
-  void _captureResponse(BaseResponse response, {Response? body}) {
-    if (!captureEnabled) return;
+  _PreparedResponse? _captureResponse(
+    BaseResponse response, {
+    required NetworkRuleHit? hit,
+    Response? body,
+  }) {
+    if (!captureEnabled) return null;
 
     final isErrorResponse = _isErrorStatus(response.statusCode);
 
     if (!isErrorResponse &&
         (!settings.logResponses || !settings.shouldProcessResponse(response))) {
-      return;
+      return null;
     }
     if (isErrorResponse && !settings.shouldProcessError(response)) {
-      return;
+      return null;
     }
-    if (!_captureResponseEnabled(isErrorResponse)) return;
+    if (!_captureResponseEnabled(isErrorResponse)) return null;
 
     final prepared = _prepareResponse(
       response,
       body: response is Response ? response : body,
       isErrorResponse: isErrorResponse,
+      hit: hit,
     );
-    if (prepared == null) return;
+    if (prepared == null) return null;
 
-    if (!_captureResponseEnabled(isErrorResponse)) return;
+    if (!_captureResponseEnabled(isErrorResponse)) return null;
     if (isErrorResponse) {
       _logErrorResponse(prepared);
     } else {
       _logSuccessResponse(prepared);
     }
+    return prepared;
   }
 
   _PreparedResponse? _prepareResponse(
     BaseResponse response, {
     required Response? body,
     required bool isErrorResponse,
+    required NetworkRuleHit? hit,
   }) {
     final request = response.request;
     final requestId = request != null ? _requestIds[request] : null;
@@ -380,6 +536,7 @@ class ISpectHttpInterceptor
           NetworkJsonKeys.errorData: responseDataJson
         else
           NetworkJsonKeys.responseData: responseDataJson,
+        ..._ruleMeta(hit, redactionActive: redactionActive),
       },
     );
   }

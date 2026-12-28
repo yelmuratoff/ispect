@@ -271,6 +271,50 @@ HTTP log entries expose `curlCommand`/`curlCommandWith()`. Generated commands
 redact URLs, headers, and bodies by default and use `--data-raw`. Pass
 `enableRedaction: false` only for isolated local debugging.
 
+## Network rules
+
+`ISpectNetworkRules.shared` holds the rules that the Dio and `http` rules
+adapters apply. The first enabled match wins. Rules live in memory, end with the
+launch and do nothing without `ISPECT_ENABLED`.
+
+```dart
+ISpectNetworkRules.shared.put(
+  const NetworkRule(
+    id: 'cart-fails',
+    name: 'Cart fails',
+    match: NetworkRuleMatch(method: 'GET', pathPattern: '/cart'),
+    action: NetworkRespondAction(statusCode: 500),
+  ),
+);
+ISpectNetworkRules.shared.reset();
+```
+
+`NetworkRule.offline()` and `NetworkRule.slowNetwork()` are ready-made. A rule
+alone changes nothing: the client needs `ISpectDioRulesInterceptor` from
+`ispectify_dio` or `ISpectHttpRulesClient` from `ispectify_http`.
+
+## Steps
+
+`SessionSteps.of` turns log entries into the steps of a session: screens, user
+actions, app state changes, failed requests and errors, ordered by time and
+redacted. `SessionSteps.toMarkdown` writes them as a numbered list.
+
+```dart
+logger.userAction(
+  widget: 'FilledButton',
+  elementId: 'checkout_button',
+  route: '/cart',
+);
+
+final steps = SessionSteps.of(logger.history);
+final markdown = SessionSteps.toMarkdown(steps);
+```
+
+`userAction` keeps `elementId` only when it looks like a developer's identifier:
+spaces, `@` and non-ASCII letters drop it, and a run of four or more digits
+becomes `{id}`. Never pass a label or entered text. In Flutter, `ispect` records
+taps for you with `ISpectOptions(recordUserActions: true)`.
+
 ## Background isolates
 
 A logger lives in one isolate, so logs written in `Isolate.run`, a background

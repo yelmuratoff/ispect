@@ -871,6 +871,16 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get performanceErrorLogDesc => 'Performance instrumentation error';
 
   @override
+  String get userActionLogDesc => 'Виджетті түрту немесе ұзақ басу';
+
+  @override
+  String get appLifecycleLogDesc =>
+      'Қолданба фонға кетті, қайта оралды немесе жады аз болды';
+
+  @override
+  String get categoryUser => 'Пайдаланушы';
+
+  @override
   String get transitionPush => 'Push';
 
   @override
@@ -1500,6 +1510,10 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get exportFormatCsvHint => 'Кестелік редакторларға арналған кесте';
 
   @override
+  String get exportFormatHarHint =>
+      'Тек HTTP сұраулары, браузердің DevTools құралы мен Postman үшін';
+
+  @override
   String get noLogsYet => 'Әзірге логтар жоқ';
 
   @override
@@ -1626,4 +1640,513 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String timeGapDaysHours(int days, int hours) {
     return '$days күн $hours сағ аралық';
   }
+
+  @override
+  String get networkRules => 'Желі ережелері';
+
+  @override
+  String get networkRuleOffline => 'Офлайн';
+
+  @override
+  String get networkRuleSlow => 'Баяу желі';
+
+  @override
+  String networkRuleDelaySummary(String duration) {
+    return '$duration кідіртеді';
+  }
+
+  @override
+  String get networkRuleNoConnectionSummary => 'Қате: байланыс жоқ';
+
+  @override
+  String get networkRuleTimeoutSummary => 'Қате: күту уақыты бітті';
+
+  @override
+  String networkRuleRespondSummary(int status) {
+    return '$status жауабын қайтарады';
+  }
+
+  @override
+  String networkRuleCalls(int count) {
+    return 'Өзгертілген сұраулар: $count';
+  }
+
+  @override
+  String get networkRuleRemove => 'Ережені жою';
+
+  @override
+  String get networkRulesEmpty => 'Басқа ереже жоқ';
+
+  @override
+  String get networkRulesSetup =>
+      'Желі ережелерін қолданатын клиент әлі жоқ. Клиент баптауына мына жолдардың бірін қосыңыз:';
+
+  @override
+  String get networkRuleMock => 'Бұл сұрауды имитациялау';
+
+  @override
+  String get networkRuleNew => 'Жаңа ереже';
+
+  @override
+  String get networkRuleEdit => 'Ережені өңдеу';
+
+  @override
+  String get networkRuleSave => 'Ережені сақтау';
+
+  @override
+  String get networkRuleName => 'Атауы';
+
+  @override
+  String get networkRuleHost => 'Хост';
+
+  @override
+  String get networkRuleAnyHint => 'Бос болса, бәріне сәйкес';
+
+  @override
+  String get networkRuleOperation => 'GraphQL операциясы';
+
+  @override
+  String get networkRuleCallLimit => 'Шақыру шегі';
+
+  @override
+  String get networkRuleRespond => 'Жауап беру';
+
+  @override
+  String get networkRuleDelay => 'Кідірту';
+
+  @override
+  String get networkRuleFail => 'Қате қайтару';
+
+  @override
+  String get networkRuleStatus => 'Күй коды';
+
+  @override
+  String get networkRuleDelayMs => 'Кідіріс, мс';
+
+  @override
+  String get networkRuleHeadersHint => 'Атауы: мәні, әр жолға біреуден';
+
+  @override
+  String get networkRuleStatusError =>
+      '100 мен 599 аралығындағы күйді енгізіңіз';
+
+  @override
+  String get networkRuleDelayError =>
+      '0 мен 60000 мс аралығындағы кідірісті енгізіңіз';
+
+  @override
+  String get networkRuleCallLimitError =>
+      '1 немесе одан көп енгізіңіз не бос қалдырыңыз';
+
+  @override
+  String get networkRuleHeadersError =>
+      'Әр тақырыпты «Атауы: мәні» түрінде жазыңыз';
+
+  @override
+  String get networkRuleMaskedValues => 'Толтырылатын жасырылған мәндер';
+
+  @override
+  String get networkRuleMaskedError =>
+      'Жасырылған мәндерді толтырыңыз немесе мәтін ретінде қалдырыңыз';
+
+  @override
+  String get networkRuleKeepMasked => 'Мәтін ретінде қалдыру';
+
+  @override
+  String get networkRuleDiscardTitle =>
+      'Сақталмаған өзгерістерден бас тартасыз ба?';
+
+  @override
+  String get networkRuleDiscard => 'Бас тарту';
+
+  @override
+  String get networkRuleKeepEditing => 'Өңдеуді жалғастыру';
+
+  @override
+  String activeNetworkRules(String names) {
+    return 'Белсенді ережелер: $names';
+  }
+
+  @override
+  String activeNetworkRulesMore(String names, int count) {
+    return 'Белсенді ережелер: $names және тағы $count';
+  }
+
+  @override
+  String get resetAll => 'Барлығын ысыру';
+
+  @override
+  String get networkRulePause => 'Кідірту';
+
+  @override
+  String get networkRulePauseSummary => 'Сұрауды кідіртеді';
+
+  @override
+  String get pausedRequestTitle => 'Кідіртілген сұрау';
+
+  @override
+  String pausedRequestsCount(int count) {
+    return 'Кідіртілген сұраулар: $count';
+  }
+
+  @override
+  String get pausedRequestContinue => 'Жалғастыру';
+
+  @override
+  String pausedRequestTimeLeft(int seconds) {
+    return '$seconds с кейін өзгеріссіз жалғасады';
+  }
+
+  @override
+  String get pausedRequestLiveValues =>
+      'Нақты мәндер көрсетілген. Олар тек жадта сақталады.';
+
+  @override
+  String get pausedRequestBodyLocked =>
+      'Бұл денені өңдеу мүмкін емес, ол өзгеріссіз жіберіледі.';
+
+  @override
+  String get pausedRequestReleased => 'Күтіп тұрған сұрау жоқ';
+
+  @override
+  String get pausedRequestUrlError => 'Толық http немесе https URL енгізіңіз';
+
+  @override
+  String get pausedRequestMethodError => 'Бос орынсыз әдіс енгізіңіз';
+
+  @override
+  String get mockedByIspect => 'ISpect жалған жауап берді';
+
+  @override
+  String get failedByIspect => 'ISpect қатемен аяқтады';
+
+  @override
+  String get delayedByIspect => 'ISpect кідіртті';
+
+  @override
+  String get networkRuleAnyRequest => 'Кез келген сұрау';
+
+  @override
+  String get requestFailed => 'Сәтсіз';
+
+  @override
+  String get timelineWebSocket => 'WebSocket';
+
+  @override
+  String get timelineDatabase => 'Дерекқор';
+
+  @override
+  String get timelineSuccess => 'Сәтті';
+
+  @override
+  String get timelineEmpty => 'Көрсететін сұраулар жоқ';
+
+  @override
+  String get timelineEmptyHint =>
+      'HTTP сұраулары мұнда ортақ уақыт осіндегі жолақтар түрінде көрсетіледі.';
+
+  @override
+  String timelineLaneEvents(String lane, int count) {
+    return '$lane, оқиғалар: $count';
+  }
+
+  @override
+  String timelineRowSemantics(
+    String method,
+    String path,
+    String status,
+    String offset,
+    String duration,
+  ) {
+    return '$method $path, $status, басталуы $offset, ұзақтығы $duration';
+  }
+
+  @override
+  String timelineIdleGaps(String gaps) {
+    return 'Жиырылған бос уақыт: $gaps';
+  }
+
+  @override
+  String get frequentCalls => 'Жиі шақырулар';
+
+  @override
+  String frequentCallsCount(int count, String duration) {
+    return 'Шақырулар: $duration ішінде $count';
+  }
+
+  @override
+  String frequentCallsScreen(String screen) {
+    return 'Экран: $screen';
+  }
+
+  @override
+  String get frequentCallsShowAll => 'Барлық сұрауларды көрсету';
+
+  @override
+  String get logsViewList => 'Тізім';
+
+  @override
+  String get logsViewTimeline => 'Уақыт шкаласы';
+
+  @override
+  String get logsViewSteps => 'Қадамдар';
+
+  @override
+  String logsViewCurrent(String view) {
+    return 'Көрініс: $view';
+  }
+
+  @override
+  String get stepsCopyMarkdown => 'Markdown ретінде көшіру';
+
+  @override
+  String get stepsTapsOff => 'Түртулер жазылмайды';
+
+  @override
+  String get stepsTapsOffHint =>
+      'Экрандар мен қателер мұнда бәрібір көрсетіледі. Түртулерді жазу үшін мұны ISpect параметрлеріне қосыңыз.';
+
+  @override
+  String get stepsEmpty => 'Әзірге қадамдар жоқ';
+
+  @override
+  String get stepsEmptyHint =>
+      'Қадамдар қолданбаны пайдаланған кезде пайда болады.';
+
+  @override
+  String get bugReport => 'Қате туралы хабарлау';
+
+  @override
+  String get bugReportWhatHappened => 'Не дұрыс болмады?';
+
+  @override
+  String get bugReportWhatHappenedRequired => 'Не дұрыс болмағанын сипаттаңыз';
+
+  @override
+  String get bugReportExpected => 'Не болады деп күттіңіз?';
+
+  @override
+  String get bugReportOptional => 'Міндетті емес';
+
+  @override
+  String get bugReportWindow => 'Уақыт аралығы';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count мин';
+  }
+
+  @override
+  String get bugReportWindowSession => 'Бүкіл сеанс';
+
+  @override
+  String get bugReportIncluded => 'Не қосылады';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return 'Сұраулар: $count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return 'Қадамдар: $count';
+  }
+
+  @override
+  String bugReportReplay(int count, String time) {
+    return 'Қайта ойнату кадрлары: $count, қамтитын уақыт $time';
+  }
+
+  @override
+  String get bugReportNoEntries => 'Бұл уақыт аралығында логтар жоқ.';
+
+  @override
+  String get bugReportLongerWindow => 'Ұзағырақ аралықты таңдау';
+
+  @override
+  String get bugReportNoMetadata =>
+      'Құрылғы мен қолданба мәліметтері бапталмаған. Қосу үшін мынаны қолданыңыз:';
+
+  @override
+  String get bugReportMetadataFailed =>
+      'Құрылғы мен қолданба мәліметтерін оқу мүмкін болмады.';
+
+  @override
+  String get bugReportMasked => 'ISpect құпия деп танитын мәндер жасырылады.';
+
+  @override
+  String get bugReportTextAsWritten =>
+      'Мәтініңіз осындай мәндерден басқасы жазылғандай жіберіледі.';
+
+  @override
+  String get bugReportShareSetup =>
+      'Есепті осы жерден жіберу үшін мынаны ISpect параметрлеріне қосыңыз.';
+
+  @override
+  String get bugReportSave => 'Файлды сақтау';
+
+  @override
+  String get bugReportSending => 'Есеп дайындалып жатыр';
+
+  @override
+  String get bugReportFailed =>
+      'Есеп экспортталмады. Мәтініңіз сақталды. Қайталап көріңіз немесе қысқарақ аралықты таңдаңыз.';
+
+  @override
+  String get bugReportSent => 'Есеп жіберілді';
+
+  @override
+  String bugReportSaved(String path) {
+    return 'Есеп сақталды: $path';
+  }
+
+  @override
+  String get sessionFile => 'Сессия файлы';
+
+  @override
+  String get sessionReport => 'Қате туралы есеп';
+
+  @override
+  String get sessionContext => 'Қашан және қайда';
+
+  @override
+  String get sessionOpenLogs => 'Барлық логтарды ашу';
+
+  @override
+  String get sessionLoading => 'Файл ашылуда';
+
+  @override
+  String get sessionInvalid => 'Бұл файлды сессия ретінде оқу мүмкін болмады.';
+
+  @override
+  String get sessionEmpty => 'Сессияда лог жоқ.';
+
+  @override
+  String sessionSkippedEntries(int count) {
+    return 'Өткізілген жазбалар: $count';
+  }
+
+  @override
+  String get sessionTruncated =>
+      'Файл толық емес: өлшем шегі оның бір бөлігін қиып тастаған.';
+
+  @override
+  String get bugReportAddScreenshot => 'Скриншот қосу';
+
+  @override
+  String get bugReportScreenshotCovered =>
+      'Мәтін мен суреттер жабылған. Жібермес бұрын скриншотты тексеріңіз.';
+
+  @override
+  String get bugReportCapturing => 'Экран түсірілуде';
+
+  @override
+  String get bugReportScreenshotUnavailable =>
+      'Бұл экранды түсіру мүмкін болмады.';
+
+  @override
+  String get bugReportRemoveScreenshot => 'Алып тастау';
+
+  @override
+  String get bugReportUseCurrentScreen => 'Ағымдағы экранды пайдалану';
+
+  @override
+  String get bugReportEditScreenshot => 'Өңдеу';
+
+  @override
+  String get screenshotEditorTitle => 'Скриншотты өңдеу';
+
+  @override
+  String get screenshotEditorDraw => 'Сызу';
+
+  @override
+  String get screenshotEditorHide => 'Жасыру';
+
+  @override
+  String get screenshotEditorUndo => 'Болдырмау';
+
+  @override
+  String get screenshotEditorDone => 'Дайын';
+
+  @override
+  String get screenshotEditorAddArea => 'Жасырын аймақ қосу';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return '$number-жасырын аймақ';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => 'Солға жылжыту';
+
+  @override
+  String get screenshotEditorMoveRight => 'Оңға жылжыту';
+
+  @override
+  String get screenshotEditorMoveUp => 'Жоғары жылжыту';
+
+  @override
+  String get screenshotEditorMoveDown => 'Төмен жылжыту';
+
+  @override
+  String get screenshotEditorWider => 'Кеңейту';
+
+  @override
+  String get screenshotEditorNarrower => 'Тарылту';
+
+  @override
+  String get screenshotEditorTaller => 'Биіктету';
+
+  @override
+  String get screenshotEditorShorter => 'Аласарту';
+
+  @override
+  String get screenshotEditorFailed => 'Өзгерістерді сақтау мүмкін болмады.';
+
+  @override
+  String get screenshotEditorDiscardTitle => 'Өзгерістерден бас тартасыз ба?';
+
+  @override
+  String get reportScreenshot =>'Скриншот';
+
+  @override
+  String get reportImageInvalid => 'Бұл суретті көрсету мүмкін болмады.';
+
+  @override
+  String get reportImageZoomIn => 'Үлкейту';
+
+  @override
+  String get reportImageZoomOut => 'Кішірейту';
+
+  @override
+  String get replayTitle => 'Қайта ойнату';
+
+  @override
+  String get replayPlay => 'Ойнату';
+
+  @override
+  String get replayPause => 'Кідірту';
+
+  @override
+  String get replayPreviousStep => 'Алдыңғы қадам';
+
+  @override
+  String get replayNextStep => 'Келесі қадам';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time, кадр $index / $count';
+  }
+
+  @override
+  String get replayShowMoment => 'Осы сәтті көрсету';
+
+  @override
+  String sessionSkippedImages(int count) {
+    return 'Қалдырылған суреттер: $count';
+  }
+
+  @override
+  String get sessionReportUnreadable =>
+      'Бұл файлдағы қате туралы есепті оқу мүмкін болмады.';
 }

@@ -1,6 +1,7 @@
 // ignore_for_file: avoid_annotating_with_dynamic
 
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/models/export_format.dart';
@@ -64,6 +65,11 @@ class LogsJsonService {
   /// Balanced default number of imported log entries.
   static const int maxLogEntries = 100000;
 
+  /// The most encoded text the pictures of a report may take in a session
+  /// written under [limits].
+  static int maxReportImageBytes(DiagnosticResourceLimits limits) =>
+      limits.maxExportDocumentBytes ~/ 4;
+
   /// Exports logs to JSON format with metadata.
   ///
   /// Export-time redaction is enabled by default as a defense-in-depth pass.
@@ -74,9 +80,17 @@ class LogsJsonService {
   /// When the cap is reached, only complete leading records that fit are
   /// emitted. Metadata reports `totalLogs`, `exportedLogs`, and `truncated`.
   ///
+  /// A [report] is written as the `report` field, redacted and bounded like a
+  /// log record. Room for it is reserved first, and when the cap is reached the
+  /// newest records are kept instead of the leading ones. `truncated` is also
+  /// true when the size limits removed report content.
+  ///
+  /// The pictures of a report are not redacted. They share a budget of
+  /// [maxReportImageBytes]: the screenshot comes first, then the newest frames.
+  ///
   /// - Parameters: logs (list of entries), includeMetadata (flag for metadata),
   ///   redactionService (optional policy override),
-  ///   enableRedaction (default: true)
+  ///   enableRedaction (default: true), report (optional bug report)
   /// - Return: JSON string ready for file export
   /// - Usage example: `final jsonString = await service.exportToJson(logs);`
   /// - Edge case notes: Processes in chunks to prevent memory issues, handles large datasets
@@ -86,6 +100,7 @@ class LogsJsonService {
     RedactionService? redactionService,
     bool enableRedaction = true,
     ISpectMetadata? metadata,
+    ISpectBugReport? report,
   }) => _withCurrentRedaction(
     () => _exportToJson(
       logs,
@@ -93,6 +108,7 @@ class LogsJsonService {
       redactionService: redactionService,
       enableRedaction: enableRedaction,
       metadata: metadata,
+      report: kISpectEnabled ? report : null,
     ),
   );
 
@@ -109,6 +125,7 @@ class LogsJsonService {
     required RedactionService? redactionService,
     required bool enableRedaction,
     required ISpectMetadata? metadata,
+    required ISpectBugReport? report,
   }) async {
     final limits = _resourceLimits;
     final scheduling = _processingPolicy;
@@ -134,11 +151,15 @@ class LogsJsonService {
           : null,
       redactor: effectiveRedactor,
       resourceLimits: limits,
+      report: report == null
+          ? null
+          : _prepareReport(report, effectiveRedactor, limits),
     );
     final slice = EventLoopSlice();
     var processed = 0;
+    final ordered = report == null ? logs : logs.reversed.toList();
     exportLoop:
-    for (final chunk in Chunking.chunks(logs, scheduling.exportChunkSize)) {
+    for (final chunk in Chunking.chunks(ordered, scheduling.exportChunkSize)) {
       for (final log in chunk) {
         if (slice.isSpent) await slice.renew();
         if (!encoder.addLog(log)) break exportLoop;
@@ -206,7 +227,48 @@ class LogsJsonService {
     ),
   );
 
+  /// The logs, report and metadata of a session, read from one decoding.
+  @internal
+  Future<
+    ({
+      LogsImportResult logs,
+      ISpectBugReport? report,
+      int skippedImages,
+      bool isReportUnreadable,
+      Map<String, dynamic>? metadata,
+    })
+  >
+  importSession(String jsonString) => _withCurrentRedaction(() async {
+    final imported = await _importDocument(
+      jsonString,
+      redactionService: null,
+      enableRedaction: true,
+    );
+    final document = imported.document;
+    final report = _readReport(document);
+    return (
+      logs: imported.logs,
+      report: report.report,
+      skippedImages: report.skippedImages,
+      isReportUnreadable:
+          report.report == null &&
+          document is Map<String, dynamic> &&
+          document[ISpectBugReport.exportKey] != null,
+      metadata: _extractMetadata(document),
+    );
+  });
+
   Future<LogsImportResult> _importFromJsonWithReport(
+    String jsonString, {
+    required RedactionService? redactionService,
+    required bool enableRedaction,
+  }) async => (await _importDocument(
+    jsonString,
+    redactionService: redactionService,
+    enableRedaction: enableRedaction,
+  )).logs;
+
+  Future<({Object? document, LogsImportResult logs})> _importDocument(
     String jsonString, {
     required RedactionService? redactionService,
     required bool enableRedaction,
@@ -214,18 +276,19 @@ class LogsJsonService {
     final limits = _resourceLimits;
     final scheduling = _processingPolicy;
     try {
-      final dynamic jsonData = _decodeJson(jsonString, resourceLimits: limits);
+      final jsonData = _decodeJson(jsonString, resourceLimits: limits);
 
       final logsJson = _extractLogsFromJsonData(jsonData);
 
       _validateLogCount(logsJson);
 
-      return await _processImportedLogsInChunks(
+      final logs = await _processImportedLogsInChunks(
         logsJson,
         _effectiveRedactor(enableRedaction, redactionService),
         resourceLimits: limits,
         processingPolicy: scheduling,
       );
+      return (document: jsonData, logs: logs);
     } catch (e) {
       if (e is FormatException) rethrow;
       throw FormatException('Failed to import logs from JSON: $e');
@@ -365,6 +428,7 @@ class LogsJsonService {
           resourceLimits: _resourceLimits,
         );
       case ExportFormat.json:
+      case ExportFormat.har:
       case null:
         final limits = _resourceLimits;
         final encoder = _JsonExportEncoder(
@@ -420,6 +484,54 @@ class LogsJsonService {
         ? bounded
         : const {'message': JsonValueNormalizer.unprintableValue};
   }
+
+  static _PreparedReport _prepareReport(
+    ISpectBugReport report,
+    RedactionService? redactor,
+    DiagnosticResourceLimits resourceLimits,
+  ) {
+    final json = report.toTextJson();
+    final excessFrames = report.frames.length - ISpectBugReport.maxFrames;
+    var cut = excessFrames > 0;
+    Map<String, Object?> prepare(Map<String, Object?> source) {
+      final prepared = _prepareJsonLog(source, redactor, resourceLimits);
+      cut = cut || _addsTruncationMarker(source, prepared);
+      return prepared;
+    }
+
+    String text(String name, String uncut) {
+      final value = prepare({name: uncut})[name];
+      return value is String
+          ? ISpectBugReport.cutText(value)
+          : LogExportOutput.truncatedMarker;
+    }
+
+    final header = <String, Object?>{
+      ...json,
+      'whatHappened': text('whatHappened', report.whatHappened),
+      'expected': text('expected', report.expected),
+    }..remove('steps');
+    final steps = [
+      for (final step in json['steps']! as List<Object?>)
+        prepare(step! as Map<String, Object?>),
+    ];
+    return (
+      header: header,
+      steps: steps,
+      screenshot: report.screenshot,
+      frames: excessFrames > 0
+          ? report.frames.sublist(excessFrames)
+          : report.frames,
+      cut: cut,
+    );
+  }
+
+  static bool _addsTruncationMarker(
+    Map<String, Object?> source,
+    Map<String, Object?> prepared,
+  ) =>
+      jsonEncode(prepared).contains(LogExportOutput.truncatedMarker) &&
+      !jsonEncode(source).contains(LogExportOutput.truncatedMarker);
 
   static Object? _prepareJsonValue(
     Object? source,
@@ -532,6 +644,27 @@ class LogsJsonService {
     return jsonData is List<dynamic>;
   }
 
+  /// The bug report of a session, or null when the document has none that can
+  /// be read.
+  ISpectBugReport? getReportFromJson(String jsonString) {
+    if (!kISpectEnabled) return null;
+    try {
+      return _readReport(_decodeJson(jsonString)).report;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  ({ISpectBugReport? report, int skippedImages}) _readReport(Object? document) {
+    if (!kISpectEnabled || document is! Map<String, dynamic>) {
+      return (report: null, skippedImages: 0);
+    }
+    return ISpectBugReport.read(
+      document[ISpectBugReport.exportKey],
+      maxImageLength: maxReportImageBytes(_resourceLimits),
+    );
+  }
+
   /// Gets metadata from JSON export if available
   ///
   /// - Parameters: jsonString (JSON content to extract metadata from)
@@ -572,6 +705,14 @@ class LogsJsonService {
   }
 }
 
+typedef _PreparedReport = ({
+  Map<String, Object?> header,
+  List<Map<String, Object?>> steps,
+  ISpectReportImage? screenshot,
+  List<ISpectReplayFrame> frames,
+  bool cut,
+});
+
 final class _JsonExportEncoder {
   _JsonExportEncoder({
     required bool includeMetadata,
@@ -580,7 +721,10 @@ final class _JsonExportEncoder {
     required Object? metadata,
     required this.redactor,
     required this.resourceLimits,
-  }) : _output = _JsonDocumentBuffer(resourceLimits.maxExportDocumentBytes) {
+    _PreparedReport? report,
+  }) : _keepsNewest = report != null,
+       _reportCut = report?.cut ?? false,
+       _output = _JsonDocumentBuffer(resourceLimits.maxExportDocumentBytes) {
     resourceLimits.validate();
     String? encodedMetadata;
     if (includeMetadata) {
@@ -607,13 +751,26 @@ final class _JsonExportEncoder {
       _metadata = effectiveMetadata;
       _approximateNodes += 1 + metadataStats.nodeContribution;
     }
-    _metadataSuffixBytes = encodedMetadata == null
+    final metadataSuffixBytes = encodedMetadata == null
         ? 2
         : LogExportOutput.utf8Length(
             '],"${ISpectMetadata.exportKey}":$encodedMetadata}',
           );
-    _output.writeAll(const ['{"logs":['], reservedBytes: _metadataSuffixBytes);
+    _reportSuffix = report == null
+        ? ''
+        : _reserveReport(
+            report,
+            resourceLimits.maxExportDocumentBytes -
+                _opening.length -
+                metadataSuffixBytes,
+          );
+    _suffixBytes =
+        metadataSuffixBytes + LogExportOutput.utf8Length(_reportSuffix);
+    _output.writeAll(const [_opening], reservedBytes: _suffixBytes);
   }
+
+  static const _opening = '{"logs":[';
+  static const _reportField = ',"${ISpectBugReport.exportKey}":';
 
   final int totalLogCount;
   final int sourceLogCount;
@@ -621,10 +778,14 @@ final class _JsonExportEncoder {
   final DiagnosticResourceLimits resourceLimits;
   final _JsonDocumentBuffer _output;
   Map<String, Object?>? _metadata;
-  late final int _metadataSuffixBytes;
+  late final String _reportSuffix;
+  late final int _suffixBytes;
+  final bool _keepsNewest;
+  bool _reportCut;
+  final List<String> _held = [];
+  int _heldBytes = 0;
   int _approximateNodes = 5;
   int _exportedLogs = 0;
-  bool _hasLogs = false;
   bool _finished = false;
 
   bool addLog(ISpectLogData log) {
@@ -641,28 +802,38 @@ final class _JsonExportEncoder {
       encoded = _fallbackLog(capturedTime);
       stats = _JsonStructureStats.scan(encoded);
     }
-    final prefix = _hasLogs ? ',' : '';
-    final additionalNodes = stats.nodeContribution + (_hasLogs ? 1 : 0);
+    final hasLogs = _exportedLogs > 0;
+    final prefix = hasLogs ? ',' : '';
+    final additionalNodes = stats.nodeContribution + (hasLogs ? 1 : 0);
     if (_approximateNodes + additionalNodes > resourceLimits.maxExportNodes) {
       return false;
     }
-    if (!_output.writeAll([
+    if (_keepsNewest) {
+      final bytes = prefix.length + LogExportOutput.utf8Length(encoded);
+      if (_heldBytes + bytes + _suffixBytes > _output.remainingBytes) {
+        return false;
+      }
+      _held.add(encoded);
+      _heldBytes += bytes;
+    } else if (!_output.writeAll([
       prefix,
       encoded,
-    ], reservedBytes: _metadataSuffixBytes)) {
+    ], reservedBytes: _suffixBytes)) {
       return false;
     }
     _approximateNodes += additionalNodes;
-    _hasLogs = true;
     _exportedLogs++;
     return true;
   }
 
   String finish() {
     if (!_finished) {
+      for (var index = _held.length - 1; index >= 0; index--) {
+        _output.writeAll([if (index < _held.length - 1) ',', _held[index]]);
+      }
       final metadata = _metadata;
       if (metadata == null) {
-        _output.writeAll(const [']}']);
+        _output.writeAll([']', _reportSuffix, '}']);
       } else {
         final encodedMetadata = _encodePreparedValue(
           _metadataWithStats(metadata, exportedLogs: _exportedLogs),
@@ -670,12 +841,124 @@ final class _JsonExportEncoder {
         _output.writeAll([
           '],"${ISpectMetadata.exportKey}":',
           encodedMetadata,
+          _reportSuffix,
           '}',
         ]);
       }
       _finished = true;
     }
     return _output.toString();
+  }
+
+  String _reserveReport(_PreparedReport report, int room) {
+    var block = _fitReport(report.header, report.steps, room);
+    if (block == null) {
+      _reportCut = true;
+      block = _fitReport(
+        {
+          ...report.header,
+          'whatHappened': LogExportOutput.truncatedMarker,
+          'expected': LogExportOutput.truncatedMarker,
+        },
+        const [],
+        room,
+      );
+    }
+    if (block == null) return '';
+    final pictures = _fitPictures(
+      report,
+      room - _reportField.length - LogExportOutput.utf8Length(block),
+    );
+    return '$_reportField${block.substring(0, block.length - 1)}$pictures}';
+  }
+
+  String _fitPictures(_PreparedReport report, int room) {
+    var remaining = math.min(
+      room,
+      LogsJsonService.maxReportImageBytes(resourceLimits),
+    );
+    bool take(int bytes, int nodes) {
+      if (bytes > remaining ||
+          _approximateNodes + nodes > resourceLimits.maxExportNodes) {
+        return false;
+      }
+      remaining -= bytes;
+      _approximateNodes += nodes;
+      return true;
+    }
+
+    final pictures = StringBuffer();
+    if (report.screenshot case final image?) {
+      final field =
+          ',"screenshot":${jsonEncode(ISpectBugReport.screenshotJson(image))}';
+      if (resourceLimits.maxTraversalDepth >= 3 && take(field.length, 3)) {
+        pictures.write(field);
+      } else {
+        _reportCut = true;
+      }
+    }
+
+    const opening = ',"frames":[';
+    final kept = <String>[];
+    if (resourceLimits.maxTraversalDepth >= 4) {
+      for (final frame in report.frames.reversed) {
+        final encoded = jsonEncode(ISpectBugReport.frameJson(frame));
+        final isFirst = kept.isEmpty;
+        final added = encoded.length + (isFirst ? opening.length + 1 : 1);
+        if (!take(added, isFirst ? 6 : 4)) break;
+        kept.add(encoded);
+      }
+    }
+    if (kept.length < report.frames.length) _reportCut = true;
+    if (kept.isNotEmpty) {
+      pictures
+        ..write(opening)
+        ..writeAll(kept.reversed, ',')
+        ..write(']');
+    }
+    return pictures.toString();
+  }
+
+  String? _fitReport(
+    Map<String, Object?> header,
+    List<Map<String, Object?>> steps,
+    int room,
+  ) {
+    String encode(List<Map<String, Object?>> kept) =>
+        jsonEncode({...header, 'steps': kept});
+    bool fits(int bytes, int nodes) =>
+        bytes <= resourceLimits.maxLogRecordBytes &&
+        _reportField.length + bytes <= room &&
+        _approximateNodes + nodes <= resourceLimits.maxExportNodes;
+
+    final empty = encode(const []);
+    final emptyStats = _JsonStructureStats.scan(empty);
+    var bytes = LogExportOutput.utf8Length(empty);
+    var nodes = 1 + emptyStats.nodeContribution;
+    if (emptyStats.maxDepth > resourceLimits.maxTraversalDepth - 1 ||
+        !fits(bytes, nodes)) {
+      return null;
+    }
+    var first = steps.length;
+    while (first > 0) {
+      final step = jsonEncode(steps[first - 1]);
+      final stats = _JsonStructureStats.scan(step);
+      final nextBytes =
+          bytes +
+          LogExportOutput.utf8Length(step) +
+          (first < steps.length ? 1 : 0);
+      final nextNodes = nodes + stats.nodeContribution + 1;
+      if (stats.maxDepth > resourceLimits.maxTraversalDepth - 3 ||
+          !fits(nextBytes, nextNodes)) {
+        break;
+      }
+      bytes = nextBytes;
+      nodes = nextNodes;
+      first--;
+    }
+    _approximateNodes += nodes;
+    if (first > 0) _reportCut = true;
+    return encode(steps.sublist(first));
   }
 
   Map<String, Object?> _metadataWithStats(
@@ -685,7 +968,7 @@ final class _JsonExportEncoder {
     ...metadata,
     'totalLogs': totalLogCount,
     'exportedLogs': exportedLogs,
-    'truncated': exportedLogs < sourceLogCount,
+    'truncated': _reportCut || exportedLogs < sourceLogCount,
   };
 
   String _encodePreparedValue(Object? value) {
@@ -792,6 +1075,8 @@ final class _JsonDocumentBuffer {
   final int maxBytes;
   final StringBuffer _buffer = StringBuffer();
   int _bytes = 0;
+
+  int get remainingBytes => maxBytes - _bytes;
 
   bool writeAll(List<String> values, {int reservedBytes = 0}) {
     var additionalBytes = 0;

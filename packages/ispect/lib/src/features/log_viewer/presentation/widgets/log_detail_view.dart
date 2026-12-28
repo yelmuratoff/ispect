@@ -8,7 +8,9 @@ import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/features/http_composer/presentation/screens/http_composer_screen.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_badges.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
+import 'package:ispect/src/features/network_rules/presentation/screens/network_rule_editor_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Detail view widget for displaying selected log data.
@@ -132,6 +134,7 @@ class _LogDetailViewState extends State<LogDetailView> {
     );
     _isViewingRequest = activeData.key == ISpectLogType.httpRequest.key;
     final log = widget.activeData;
+    final mock = NetworkRuleEditorScreen.draftFromLog(log, correlatedLog);
     _jsonScreen = JsonScreen(
       key: UniqueKey(),
       data: _viewerSnapshot(),
@@ -140,6 +143,7 @@ class _LogDetailViewState extends State<LogDetailView> {
       actions: [
         if (HttpComposerScreen.canOpenFromLog(log))
           _EditAndResendAction(log: log),
+        if (mock != null) _MockRequestAction(rule: mock.rule),
       ],
     );
   }
@@ -229,6 +233,20 @@ class _LogDetailViewState extends State<LogDetailView> {
             onShowRelated: widget.onShowRelated,
           ),
         Expanded(child: RepaintBoundary(child: _jsonScreen)),
+        if (networkRuleActionOf(widget.activeData) case final action?)
+          Material(
+            type: MaterialType.transparency,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: NetworkRuleBadge(action: action),
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -245,6 +263,20 @@ class _EditAndResendAction extends StatelessWidget {
     icon: Icons.api_rounded,
     tooltip: context.ispectL10n.composerEditAndResend,
     onPressed: () => HttpComposerScreen.openFromLog(context, log),
+  );
+}
+
+class _MockRequestAction extends StatelessWidget {
+  const _MockRequestAction({required this.rule});
+
+  final NetworkRule rule;
+
+  @override
+  Widget build(BuildContext context) => ISpectAppBarIconButton(
+    key: const ValueKey('log-detail-mock-request'),
+    icon: Icons.theater_comedy_rounded,
+    tooltip: context.ispectL10n.networkRuleMock,
+    onPressed: () => NetworkRuleEditorScreen.open(context, rule: rule),
   );
 }
 

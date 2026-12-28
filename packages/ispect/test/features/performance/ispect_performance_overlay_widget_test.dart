@@ -132,6 +132,62 @@ void main() {
       expect(overlaySize.height, lessThan(detailedDefault));
     });
 
+    testWidgets('keeps the state of the child when toggled', (tester) async {
+      Widget build({required bool enabled}) => wrap(
+        ISpectPerformanceOverlay(
+          enabled: enabled,
+          child: StatefulBuilder(
+            key: childKey,
+            builder: (_, _) => const Text(childText),
+          ),
+        ),
+      );
+      await tester.pumpWidget(build(enabled: false));
+      final state = tester.state(find.byKey(childKey));
+
+      await tester.pumpWidget(build(enabled: true));
+      expect(tester.state(find.byKey(childKey)), same(state));
+
+      await tester.pumpWidget(build(enabled: false));
+      expect(tester.state(find.byKey(childKey)), same(state));
+      expect(find.bySemanticsLabel(overlayLabel), findsNothing);
+    });
+
+    for (final enabled in [false, true]) {
+      testWidgets(
+        'passes its constraints to the child when enabled is $enabled',
+        (tester) async {
+          BoxConstraints? childConstraints;
+          const constraints = BoxConstraints(
+            minWidth: 120,
+            maxWidth: 300,
+            minHeight: 80,
+            maxHeight: 200,
+          );
+          await tester.pumpWidget(
+            wrap(
+              Center(
+                child: ConstrainedBox(
+                  constraints: constraints,
+                  child: ISpectPerformanceOverlay(
+                    enabled: enabled,
+                    child: LayoutBuilder(
+                      builder: (_, value) {
+                        childConstraints = value;
+                        return const SizedBox.shrink();
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+
+          expect(childConstraints, constraints);
+        },
+      );
+    }
+
     testWidgets('lets taps fall through to the underlying child', (
       tester,
     ) async {

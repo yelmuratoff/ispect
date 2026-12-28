@@ -14,6 +14,7 @@ import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controlle
 import 'package:ispect/src/features/log_viewer/presentation/screens/navigation_flow.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/log_context_menu.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_payload_preview.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_badges.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/repeats_footer.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,6 +88,14 @@ class LogCard extends StatelessWidget {
                 repeatCount: repeats?.count,
                 onShowRepeats: onShowRepeats,
               ),
+              if (networkRuleActionOf(data) case final action?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: NetworkRuleBadge(action: action),
+                  ),
+                ),
               AnimatedSize(
                 duration: ISpectMotion.short,
                 curve: ISpectMotion.standardCurve,

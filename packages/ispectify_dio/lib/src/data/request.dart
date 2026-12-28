@@ -10,6 +10,9 @@ class DioRequestData {
     resourceLimits.validate();
   }
 
+  /// Key of [RequestOptions.extra] that carries the applied network rule.
+  static const String ruleExtraKey = '_ispect_rule';
+
   final RequestOptions requestOptions;
   final DiagnosticResourceLimits resourceLimits;
 
@@ -47,7 +50,9 @@ class DioRequestData {
       requestOptions.extra,
       captureMode: captureMode,
       resourceLimits: resourceLimits,
-    )..remove(NetworkJsonKeys.ispectRequestStartedAt);
+    )
+      ..remove(NetworkJsonKeys.ispectRequestStartedAt)
+      ..remove(ruleExtraKey);
     final normalizedData = includeData
         ? _normalizeBody(
             requestOptions.data,
