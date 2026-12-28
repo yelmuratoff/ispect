@@ -853,6 +853,15 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get performanceErrorLogDesc => 'Performance instrumentation error';
 
   @override
+  String get userActionLogDesc => '点按或长按某个组件';
+
+  @override
+  String get appLifecycleLogDesc => '应用进入后台、返回前台或内存不足';
+
+  @override
+  String get categoryUser => '用户';
+
+  @override
   String get transitionPush => '推入';
 
   @override

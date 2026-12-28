@@ -853,6 +853,15 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get performanceErrorLogDesc => 'Performance instrumentation error';
 
   @override
+  String get userActionLogDesc => 'ウィジェットのタップまたは長押し';
+
+  @override
+  String get appLifecycleLogDesc => 'アプリがバックグラウンドに移行、復帰、またはメモリ不足';
+
+  @override
+  String get categoryUser => 'ユーザー';
+
+  @override
   String get transitionPush => 'プッシュ';
 
   @override

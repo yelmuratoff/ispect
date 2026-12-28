@@ -890,6 +890,16 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
   String get performanceErrorLogDesc => 'Performance instrumentation error';
 
   @override
+  String get userActionLogDesc => 'Appui court ou long sur un widget';
+
+  @override
+  String get appLifecycleLogDesc =>
+      'L\'application est passée en arrière-plan, est revenue ou manquait de mémoire';
+
+  @override
+  String get categoryUser => 'Utilisateur';
+
+  @override
   String get transitionPush => 'Push';
 
   @override
@@ -1694,7 +1704,7 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
 
   @override
   String get networkRulesSetup =>
-      "Aucun client n'applique encore les règles réseau. Ajoutez l'une de ces lignes à la configuration de votre client :";
+      'Aucun client n\'applique encore les règles réseau. Ajoutez l\'une de ces lignes à la configuration de votre client :';
 
   @override
   String get networkRuleMock => 'Simuler cette requête';

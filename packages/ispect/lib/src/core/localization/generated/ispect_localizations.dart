@@ -1709,6 +1709,24 @@ abstract class ISpectGeneratedLocalization {
   /// **'Performance instrumentation error'**
   String get performanceErrorLogDesc;
 
+  /// No description provided for @userActionLogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A tap or long press on a widget'**
+  String get userActionLogDesc;
+
+  /// No description provided for @appLifecycleLogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The app moved to the background, returned, or was low on memory'**
+  String get appLifecycleLogDesc;
+
+  /// No description provided for @categoryUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get categoryUser;
+
   /// No description provided for @transitionPush.
   ///
   /// In en, this message translates to:

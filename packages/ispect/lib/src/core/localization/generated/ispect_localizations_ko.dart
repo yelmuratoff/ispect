@@ -853,6 +853,15 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get performanceErrorLogDesc => 'Performance instrumentation error';
 
   @override
+  String get userActionLogDesc => '위젯 탭 또는 길게 누르기';
+
+  @override
+  String get appLifecycleLogDesc => '앱이 백그라운드로 전환되었거나 복귀했거나 메모리가 부족함';
+
+  @override
+  String get categoryUser => '사용자';
+
+  @override
   String get transitionPush => '푸시';
 
   @override

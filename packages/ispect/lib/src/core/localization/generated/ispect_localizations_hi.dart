@@ -873,6 +873,16 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get performanceErrorLogDesc => 'Performance instrumentation error';
 
   @override
+  String get userActionLogDesc => 'किसी विजेट पर टैप या देर तक दबाना';
+
+  @override
+  String get appLifecycleLogDesc =>
+      'ऐप बैकग्राउंड में गया, वापस आया या मेमोरी कम थी';
+
+  @override
+  String get categoryUser => 'उपयोगकर्ता';
+
+  @override
   String get transitionPush => 'पुश';
 
   @override

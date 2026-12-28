@@ -882,6 +882,16 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   String get performanceErrorLogDesc => 'Performance instrumentation error';
 
   @override
+  String get userActionLogDesc => 'Toque ou toque longo em um widget';
+
+  @override
+  String get appLifecycleLogDesc =>
+      'O app foi para segundo plano, voltou ou estava com pouca memória';
+
+  @override
+  String get categoryUser => 'Usuário';
+
+  @override
   String get transitionPush => 'Push';
 
   @override

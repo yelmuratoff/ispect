@@ -874,6 +874,16 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get performanceErrorLogDesc => 'Ошибка телеметрии производительности';
 
   @override
+  String get userActionLogDesc => 'Нажатие или долгое нажатие на виджет';
+
+  @override
+  String get appLifecycleLogDesc =>
+      'Приложение ушло в фон, вернулось или столкнулось с нехваткой памяти';
+
+  @override
+  String get categoryUser => 'Пользователь';
+
+  @override
   String get transitionPush => 'Push';
 
   @override

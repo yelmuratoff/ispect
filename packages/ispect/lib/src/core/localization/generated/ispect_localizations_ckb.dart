@@ -869,6 +869,16 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String get performanceErrorLogDesc => 'هەڵەی ئامێری کارایی';
 
   @override
+  String get userActionLogDesc => 'کرتە یان پەستانی درێژ لەسەر ویجێتێک';
+
+  @override
+  String get appLifecycleLogDesc =>
+      'ئەپەکە چووە پاشبنەما، گەڕایەوە، یان بیرگەی کەم بوو';
+
+  @override
+  String get categoryUser => 'بەکارهێنەر';
+
+  @override
   String get transitionPush => 'پاڵنەر';
 
   @override

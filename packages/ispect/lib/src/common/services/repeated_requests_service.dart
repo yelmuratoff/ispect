@@ -1,5 +1,4 @@
 import 'package:collection/collection.dart';
-import 'package:ispect/src/common/observers/transition.dart';
 import 'package:ispect/src/common/services/network_timeline_service.dart';
 import 'package:ispect/src/common/services/network_transaction_service.dart';
 import 'package:ispectify/ispectify.dart';
@@ -47,17 +46,6 @@ class RepeatedRequestsService {
   static const window = Duration(seconds: 3);
 
   static final _queryStart = RegExp('[?#]');
-  static final _routeTypeSuffix = RegExp(
-    r' \((?:Page|Popup|Modal|Other|Null)\)$',
-  );
-  static final _destinationTitles = [
-    for (final type in const [
-      TransitionType.push,
-      TransitionType.pop,
-      TransitionType.replace,
-    ])
-      '${type.title} | ',
-  ];
 
   final _operations = Expando<(String?,)>();
 
@@ -223,13 +211,9 @@ class RepeatedRequestsService {
   static List<_Screen> _screensOf(List<ISpectLogData> source) {
     final screens = <_Screen>[];
     for (final log in source) {
-      if (log.key != ISpectLogType.route.key) continue;
-      final line = log.messageText.split('\n').first;
-      if (!_destinationTitles.any(line.startsWith)) continue;
-      final arrow = line.lastIndexOf(' → ');
-      if (arrow < 0) continue;
-      final name = line.substring(arrow + 3).replaceFirst(_routeTypeSuffix, '');
-      screens.add((time: log.time, name: name == 'Unknown' ? null : name));
+      final entry = routeEntryOf(log);
+      if (entry == null) continue;
+      screens.add((time: log.time, name: entry.to));
     }
     mergeSort<_Screen>(screens, compare: (a, b) => a.time.compareTo(b.time));
     return screens;

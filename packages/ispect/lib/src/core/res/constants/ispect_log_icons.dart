@@ -36,6 +36,10 @@ final Map<String, IconData> _kTypeIcons = Map.unmodifiable({
   /// Flutter section
   ISpectLogType.route.key: Icons.route_rounded,
 
+  /// User
+  ISpectLogType.userAction.key: Icons.touch_app_rounded,
+  ISpectLogType.appLifecycle.key: Icons.app_settings_alt_rounded,
+
   /// WebSocket
   ISpectLogType.wsSent.key: Icons.call_made_rounded,
   ISpectLogType.wsReceived.key: Icons.call_received_rounded,

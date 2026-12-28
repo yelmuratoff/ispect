@@ -871,6 +871,16 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get performanceErrorLogDesc => 'Performance instrumentation error';
 
   @override
+  String get userActionLogDesc => 'Виджетті түрту немесе ұзақ басу';
+
+  @override
+  String get appLifecycleLogDesc =>
+      'Қолданба фонға кетті, қайта оралды немесе жады аз болды';
+
+  @override
+  String get categoryUser => 'Пайдаланушы';
+
+  @override
   String get transitionPush => 'Push';
 
   @override

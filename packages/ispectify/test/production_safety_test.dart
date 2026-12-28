@@ -198,6 +198,28 @@ void main() {
   );
 
   test(
+    'no action is recorded and no step is derived when compiled out',
+    () {
+      final logger = ISpectLogger();
+      addTearDown(logger.dispose);
+      logger
+        ..userAction(widget: 'FilledButton')
+        ..appLifecycle(AppLifecycleChange.background);
+
+      expect(logger.history, isEmpty);
+      expect(
+        SessionSteps.of([
+          ISpectLogData('Tapped FilledButton', key: 'user-action'),
+        ]),
+        isEmpty,
+      );
+    },
+    skip: kISpectEnabled
+        ? 'This regression exercises a build without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
     'no mock rule is drafted when compiled out',
     () {
       final log = ISpectLogData(

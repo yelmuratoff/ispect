@@ -860,6 +860,16 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get performanceErrorLogDesc => 'Performance instrumentation error';
 
   @override
+  String get userActionLogDesc => 'نقرة أو ضغطة مطوّلة على عنصر واجهة';
+
+  @override
+  String get appLifecycleLogDesc =>
+      'انتقل التطبيق إلى الخلفية أو عاد منها أو انخفضت الذاكرة';
+
+  @override
+  String get categoryUser => 'المستخدم';
+
+  @override
   String get transitionPush => 'دفع';
 
   @override
