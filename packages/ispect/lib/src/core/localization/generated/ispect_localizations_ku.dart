@@ -2105,6 +2105,29 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get reportImageZoomOut => 'بچویککرن';
 
   @override
+  String get replayTitle => 'دووبارە لێدان';
+
+  @override
+  String get replayPlay => 'لێدان';
+
+  @override
+  String get replayPause => 'راوەستاندنا دەمکی';
+
+  @override
+  String get replayPreviousStep => 'پێنگاڤا بەری';
+
+  @override
+  String get replayNextStep => 'پێنگاڤا دویڤدا';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time، چوارچۆڤێ $index ژ $count';
+  }
+
+  @override
+  String get replayShowMoment => 'ڤێ دەمێ نیشان بدە';
+
+  @override
   String sessionSkippedImages(int count) {
     return 'وێنەیێن دەرئێخستی: $count';
   }

@@ -611,6 +611,13 @@
    "reportImageInvalid": "Dieses Bild konnte nicht angezeigt werden.",
    "reportImageZoomIn": "Vergrößern",
    "reportImageZoomOut": "Verkleinern",
+   "replayTitle": "Wiedergabe",
+   "replayPlay": "Abspielen",
+   "replayPause": "Pause",
+   "replayPreviousStep": "Vorheriger Schritt",
+   "replayNextStep": "Nächster Schritt",
+   "replayFrameValue": "{time}, Bild {index} von {count}",
+   "replayShowMoment": "Diesen Moment zeigen",
    "sessionSkippedImages": "Ausgelassene Bilder: {count}",
    "sessionReportUnreadable": "Der Fehlerbericht in dieser Datei konnte nicht gelesen werden."
 }

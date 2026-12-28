@@ -10,6 +10,7 @@ import 'package:ispect/src/features/bug_report/controllers/bug_report_controller
 import 'package:ispect/src/features/bug_report/presentation/screens/bug_report_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/steps_view.dart';
+import 'package:ispect/src/features/replay/replay_player.dart';
 import 'package:ispect/src/features/replay/screen_recorder.dart';
 import 'package:ispect/src/features/screen_capture/screen_capture.dart';
 import 'package:material_ui/material_ui.dart';
@@ -233,6 +234,24 @@ void main() {
         const LogsJsonService().getReportFromJson(contents.single)!.frames,
         isEmpty,
       );
+      recorder.stop();
+    });
+
+    testWidgets('plays the frames of the draft', (tester) async {
+      final recorder = await recordTwoFrames(tester);
+      logger.error('payment failed');
+      await openForm(tester, share: false, recordScreen: true);
+      await revealReplayRow(tester);
+      final play = find.text(l10n.replayPlay);
+      await reveal(tester, play);
+
+      await tester.tap(play);
+      await tester.pumpAndSettle();
+
+      final layout = tester.widget<ReplayLayout>(find.byType(ReplayLayout));
+      expect(layout.frames, hasLength(2));
+      expect(layout.steps, controller.contents.steps);
+      expect(tester.takeException(), isNull);
       recorder.stop();
     });
 

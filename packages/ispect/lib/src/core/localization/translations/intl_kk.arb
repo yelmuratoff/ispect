@@ -611,6 +611,13 @@
     "reportImageInvalid": "Бұл суретті көрсету мүмкін болмады.",
     "reportImageZoomIn": "Үлкейту",
     "reportImageZoomOut": "Кішірейту",
+    "replayTitle": "Қайта ойнату",
+    "replayPlay": "Ойнату",
+    "replayPause": "Кідірту",
+    "replayPreviousStep": "Алдыңғы қадам",
+    "replayNextStep": "Келесі қадам",
+    "replayFrameValue": "{time}, кадр {index} / {count}",
+    "replayShowMoment": "Осы сәтті көрсету",
     "sessionSkippedImages": "Қалдырылған суреттер: {count}",
     "sessionReportUnreadable": "Бұл файлдағы қате туралы есепті оқу мүмкін болмады."
 }

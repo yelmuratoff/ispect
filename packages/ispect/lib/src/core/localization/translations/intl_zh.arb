@@ -611,6 +611,13 @@
     "reportImageInvalid": "无法显示此图片。",
     "reportImageZoomIn": "放大",
     "reportImageZoomOut": "缩小",
+    "replayTitle": "回放",
+    "replayPlay": "播放",
+    "replayPause": "暂停",
+    "replayPreviousStep": "上一步",
+    "replayNextStep": "下一步",
+    "replayFrameValue": "{time}，第 {index} 帧，共 {count} 帧",
+    "replayShowMoment": "显示此刻",
     "sessionSkippedImages": "略去的图片：{count}",
     "sessionReportUnreadable": "无法读取此文件中的错误报告。"
 }

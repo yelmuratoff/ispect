@@ -8,6 +8,7 @@ import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/session_report_view.dart';
 import 'package:ispect/src/features/bug_report/services/session_file_loader.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/session_logs_screen.dart';
+import 'package:ispect/src/features/replay/replay_player.dart';
 import 'package:material_ui/material_ui.dart';
 
 const double _kContentMaxWidth = 720;
@@ -139,6 +140,9 @@ class _ISpectSessionScreenState extends State<ISpectSessionScreen> {
       return _buildScaffold(
         context,
         title: l10n.sessionReport,
+        maxWidth: report.frames.isEmpty
+            ? _kContentMaxWidth
+            : replayContentMaxWidth,
         body: SessionReportView(
           file: file,
           report: report,
@@ -219,6 +223,7 @@ class _ISpectSessionScreenState extends State<ISpectSessionScreen> {
     required String title,
     required Widget body,
     Widget? bottom,
+    double maxWidth = _kContentMaxWidth,
   }) => Scaffold(
     backgroundColor: context.ispectThemeBackground,
     appBar: ISpectFlatAppBar(
@@ -231,7 +236,7 @@ class _ISpectSessionScreenState extends State<ISpectSessionScreen> {
       child: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _kContentMaxWidth),
+          constraints: BoxConstraints(maxWidth: maxWidth),
           child: Column(
             children: [
               Expanded(child: body),

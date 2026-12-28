@@ -2119,6 +2119,29 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get reportImageZoomOut => 'Кішірейту';
 
   @override
+  String get replayTitle => 'Қайта ойнату';
+
+  @override
+  String get replayPlay => 'Ойнату';
+
+  @override
+  String get replayPause => 'Кідірту';
+
+  @override
+  String get replayPreviousStep => 'Алдыңғы қадам';
+
+  @override
+  String get replayNextStep => 'Келесі қадам';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time, кадр $index / $count';
+  }
+
+  @override
+  String get replayShowMoment => 'Осы сәтті көрсету';
+
+  @override
   String sessionSkippedImages(int count) {
     return 'Қалдырылған суреттер: $count';
   }

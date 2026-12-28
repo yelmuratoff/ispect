@@ -611,6 +611,13 @@
     "reportImageInvalid": "Não foi possível exibir esta imagem.",
     "reportImageZoomIn": "Ampliar",
     "reportImageZoomOut": "Reduzir",
+    "replayTitle": "Reprodução",
+    "replayPlay": "Reproduzir",
+    "replayPause": "Pausar",
+    "replayPreviousStep": "Passo anterior",
+    "replayNextStep": "Próximo passo",
+    "replayFrameValue": "{time}, quadro {index} de {count}",
+    "replayShowMoment": "Mostrar este momento",
     "sessionSkippedImages": "Imagens omitidas: {count}",
     "sessionReportUnreadable": "Não foi possível ler o relatório de bug deste arquivo."
 }

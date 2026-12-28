@@ -11,6 +11,7 @@ class StepTile extends StatelessWidget {
     this.isSelected = false,
     this.isMatch = false,
     this.isFocusedMatch = false,
+    this.onShowMoment,
     super.key,
   });
 
@@ -19,6 +20,9 @@ class StepTile extends StatelessWidget {
   final bool isSelected;
   final bool isMatch;
   final bool isFocusedMatch;
+
+  /// Adds a trailing button that shows the replay at this step.
+  final VoidCallback? onShowMoment;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +53,7 @@ class StepTile extends StatelessWidget {
         ? primary.withValues(alpha: 0.07)
         : Colors.transparent;
 
-    return Semantics(
+    final row = Semantics(
       identifier: 'ispect-step',
       container: true,
       button: onTap != null,
@@ -58,7 +62,7 @@ class StepTile extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
-        color: highlight,
+        color: onShowMoment == null ? highlight : Colors.transparent,
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
@@ -111,6 +115,34 @@ class StepTile extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+    if (onShowMoment == null) return row;
+
+    return Material(
+      color: highlight,
+      child: Row(
+        children: [
+          Expanded(child: row),
+          Semantics(
+            identifier: 'ispect-step-show-moment',
+            child: IconButton(
+              style: IconButton.styleFrom(
+                minimumSize: const Size.square(kMinInteractiveDimension),
+                tapTargetSize: MaterialTapTargetSize.padded,
+                visualDensity: VisualDensity.standard,
+                foregroundColor: textColor,
+              ),
+              onPressed: onShowMoment,
+              tooltip: context.ispectL10n.replayShowMoment,
+              icon: Icon(
+                isSelected
+                    ? Icons.play_circle_filled_rounded
+                    : Icons.play_circle_outline_rounded,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -611,6 +611,13 @@
     "reportImageInvalid": "이 이미지를 표시할 수 없습니다.",
     "reportImageZoomIn": "확대",
     "reportImageZoomOut": "축소",
+    "replayTitle": "리플레이",
+    "replayPlay": "재생",
+    "replayPause": "일시정지",
+    "replayPreviousStep": "이전 단계",
+    "replayNextStep": "다음 단계",
+    "replayFrameValue": "{time}, 프레임 {index}/{count}",
+    "replayShowMoment": "이 순간 보기",
     "sessionSkippedImages": "제외된 이미지: {count}",
     "sessionReportUnreadable": "이 파일의 버그 보고서를 읽을 수 없습니다."
 }

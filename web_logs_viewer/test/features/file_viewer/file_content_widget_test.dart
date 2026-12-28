@@ -31,6 +31,13 @@ void main() {
         '"whatHappened":"<script>x</script> [a](https://example.com)",'
         '"expected":"","steps":[]}}';
     const session = '{"logs":[],"metadata":{"platform":"ispect"}}';
+    const replayReport =
+        '{"logs":[],"report":{"version":1,'
+        '"createdAt":"2026-01-01T00:00:00.000","from":null,'
+        '"whatHappened":"Broken","expected":"","steps":[],'
+        '"frames":[{"time":"2026-01-01T00:00:00.000","png":'
+        '"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwAD'
+        'hgGAWjR9awAAAABJRU5ErkJggg=="}]}}';
 
     Future<void> pumpContent(
       WidgetTester tester,
@@ -76,6 +83,18 @@ void main() {
             find.text('<script>x</script> [a](https://example.com)'),
             findsOneWidget,
           );
+        });
+
+        testWidgets('opens a report with frames on the player', (tester) async {
+          await pumpContent(tester, replayReport, size);
+
+          await tester.tap(find.widgetWithText(FilledButton, 'Open report'));
+          await tester.pumpAndSettle();
+
+          expect(find.byType(ISpectSessionScreen), findsOneWidget);
+          expect(find.byTooltip('Play'), findsOneWidget);
+          expect(find.byType(Slider), findsOneWidget);
+          expect(tester.takeException(), isNull);
         });
 
         testWidgets('offers to open a session without a report', (

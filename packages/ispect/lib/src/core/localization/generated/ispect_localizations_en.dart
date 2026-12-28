@@ -2104,6 +2104,29 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   String get reportImageZoomOut => 'Zoom out';
 
   @override
+  String get replayTitle => 'Replay';
+
+  @override
+  String get replayPlay => 'Play';
+
+  @override
+  String get replayPause => 'Pause';
+
+  @override
+  String get replayPreviousStep => 'Previous step';
+
+  @override
+  String get replayNextStep => 'Next step';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time, frame $index of $count';
+  }
+
+  @override
+  String get replayShowMoment => 'Show this moment';
+
+  @override
   String sessionSkippedImages(int count) {
     return 'Pictures left out: $count';
   }

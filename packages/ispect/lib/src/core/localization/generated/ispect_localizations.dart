@@ -3797,6 +3797,48 @@ abstract class ISpectGeneratedLocalization {
   /// **'Zoom out'**
   String get reportImageZoomOut;
 
+  /// No description provided for @replayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get replayTitle;
+
+  /// No description provided for @replayPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get replayPlay;
+
+  /// No description provided for @replayPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get replayPause;
+
+  /// No description provided for @replayPreviousStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous step'**
+  String get replayPreviousStep;
+
+  /// No description provided for @replayNextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Next step'**
+  String get replayNextStep;
+
+  /// No description provided for @replayFrameValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}, frame {index} of {count}'**
+  String replayFrameValue(String time, int index, int count);
+
+  /// No description provided for @replayShowMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this moment'**
+  String get replayShowMoment;
+
   /// No description provided for @sessionSkippedImages.
   ///
   /// In en, this message translates to:

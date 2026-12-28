@@ -1014,6 +1014,26 @@
    "reportImageInvalid": "This picture could not be shown.",
    "reportImageZoomIn": "Zoom in",
    "reportImageZoomOut": "Zoom out",
+   "replayTitle": "Replay",
+   "replayPlay": "Play",
+   "replayPause": "Pause",
+   "replayPreviousStep": "Previous step",
+   "replayNextStep": "Next step",
+   "replayFrameValue": "{time}, frame {index} of {count}",
+   "@replayFrameValue": {
+      "placeholders": {
+         "time": {
+            "type": "String"
+         },
+         "index": {
+            "type": "int"
+         },
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "replayShowMoment": "Show this moment",
    "sessionSkippedImages": "Pictures left out: {count}",
    "@sessionSkippedImages": {
       "placeholders": {

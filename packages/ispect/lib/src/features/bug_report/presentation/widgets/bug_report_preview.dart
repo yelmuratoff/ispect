@@ -1,9 +1,13 @@
+import 'dart:async';
+
+import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_setup_line.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/steps_view.dart';
+import 'package:ispect/src/features/replay/replay_player.dart';
 import 'package:material_ui/material_ui.dart';
 
 const bugReportMetadataSetupLine =
@@ -72,6 +76,22 @@ class BugReportPreview extends StatelessWidget {
               Text(l10n.errorCount(contents.errors), style: style),
             ],
             if (recordsScreen) _replay(context),
+            if (recordsScreen && controller.replayFrames.isNotEmpty)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Semantics(
+                  identifier: 'ispect-bug-report-replay-play',
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size.square(kMinInteractiveDimension),
+                      foregroundColor: color,
+                    ),
+                    onPressed: () => _play(context),
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: Text(l10n.replayPlay),
+                  ),
+                ),
+              ),
             const Gap(8),
             ..._metadata(context),
             const Gap(8),
@@ -113,6 +133,23 @@ class BugReportPreview extends StatelessWidget {
                 StepTile(step: contents.steps[index], onTap: null),
           ),
       ],
+    );
+  }
+
+  void _play(BuildContext context) {
+    final model = ISpect.read(context);
+    final frames = controller.replayFrames;
+    final steps = controller.contents.steps;
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ISpectScopeController(
+            model: model,
+            child: ReplayScreen(frames: frames, steps: steps),
+          ),
+          settings: const RouteSettings(name: 'ISpect Replay'),
+        ),
+      ),
     );
   }
 

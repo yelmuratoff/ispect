@@ -611,6 +611,13 @@
    "reportImageInvalid": "تعذر عرض هذه الصورة.",
    "reportImageZoomIn": "تكبير",
    "reportImageZoomOut": "تصغير",
+   "replayTitle": "إعادة العرض",
+   "replayPlay": "تشغيل",
+   "replayPause": "إيقاف مؤقت",
+   "replayPreviousStep": "الخطوة السابقة",
+   "replayNextStep": "الخطوة التالية",
+   "replayFrameValue": "{time}، الإطار {index} من {count}",
+   "replayShowMoment": "عرض هذه اللحظة",
    "sessionSkippedImages": "الصور المستبعدة: {count}",
    "sessionReportUnreadable": "تعذرت قراءة تقرير الخطأ في هذا الملف."
 }

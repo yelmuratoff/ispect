@@ -2039,6 +2039,29 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get reportImageZoomOut => '缩小';
 
   @override
+  String get replayTitle => '回放';
+
+  @override
+  String get replayPlay => '播放';
+
+  @override
+  String get replayPause => '暂停';
+
+  @override
+  String get replayPreviousStep => '上一步';
+
+  @override
+  String get replayNextStep => '下一步';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time，第 $index 帧，共 $count 帧';
+  }
+
+  @override
+  String get replayShowMoment => '显示此刻';
+
+  @override
   String sessionSkippedImages(int count) {
     return '略去的图片：$count';
   }

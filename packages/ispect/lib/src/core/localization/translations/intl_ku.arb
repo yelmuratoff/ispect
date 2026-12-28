@@ -639,6 +639,13 @@
     "reportImageInvalid": "ئەڤ وێنە نەهاتە نیشاندان.",
     "reportImageZoomIn": "مەزنکرن",
     "reportImageZoomOut": "بچویککرن",
+    "replayTitle": "دووبارە لێدان",
+    "replayPlay": "لێدان",
+    "replayPause": "راوەستاندنا دەمکی",
+    "replayPreviousStep": "پێنگاڤا بەری",
+    "replayNextStep": "پێنگاڤا دویڤدا",
+    "replayFrameValue": "{time}، چوارچۆڤێ {index} ژ {count}",
+    "replayShowMoment": "ڤێ دەمێ نیشان بدە",
     "sessionSkippedImages": "وێنەیێن دەرئێخستی: {count}",
     "sessionReportUnreadable": "ڕاپۆرتا خەلەتیێ یا ڤێ پەڕگەیێ نەهاتە خواندن."
 }

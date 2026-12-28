@@ -639,6 +639,13 @@
    "reportImageInvalid": "نەتوانرا ئەم وێنەیە پیشان بدرێت.",
    "reportImageZoomIn": "گەورەکردن",
    "reportImageZoomOut": "بچووککردنەوە",
+   "replayTitle": "دووبارە لێدانەوە",
+   "replayPlay": "لێدان",
+   "replayPause": "وەستاندنی کاتی",
+   "replayPreviousStep": "هەنگاوی پێشوو",
+   "replayNextStep": "هەنگاوی داهاتوو",
+   "replayFrameValue": "{time}، چوارچێوەی {index} لە {count}",
+   "replayShowMoment": "ئەم ساتە پیشان بدە",
    "sessionSkippedImages": "وێنە دەرهێنراوەکان: {count}",
    "sessionReportUnreadable": "نەتوانرا ڕاپۆرتی هەڵەی ناو ئەم فایلە بخوێندرێتەوە."
 }

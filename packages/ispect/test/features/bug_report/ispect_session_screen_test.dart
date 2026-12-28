@@ -8,6 +8,7 @@ import 'package:ispect/src/features/bug_report/services/session_file_loader.dart
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
+import 'package:ispect/src/features/replay/replay_player.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _phone = Size(360, 800);
@@ -236,6 +237,41 @@ void main() {
       find.text(l10n.sessionContext),
     ].map((finder) => top(tester, finder)).toList();
     expect(order, [...order]..sort());
+  });
+
+  for (final size in [_phone, _desktop]) {
+    testWidgets('plays the replay at ${size.width.toInt()} px', (tester) async {
+      final image = ISpectReportImage.tryParse(
+        base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwAD'
+          'hgGAWjR9awAAAABJRU5ErkJggg==',
+        ),
+      )!;
+      final content = await tester.runAsync(
+        () => const LogsJsonService().exportToJson(
+          const [],
+          report: ISpectBugReport(
+            whatHappened: _whatHappened,
+            expected: _expected,
+            createdAt: t0,
+            frames: [ISpectReplayFrame(time: t0, image: image)],
+          ),
+        ),
+      );
+
+      await pumpSession(tester, content!, size: size);
+
+      expect(find.byType(ReplayPlayer), findsOneWidget);
+      expect(find.text(_whatHappened), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('has no player without frames', (tester) async {
+    await pumpSession(tester, await sessionJson(tester));
+
+    expect(find.byType(ReplayPlayer), findsNothing);
+    expect(find.byTooltip(l10n.replayShowMoment), findsNothing);
   });
 
   testWidgets('notes a picture that was left out', (tester) async {

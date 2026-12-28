@@ -2044,6 +2044,29 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get reportImageZoomOut => '축소';
 
   @override
+  String get replayTitle => '리플레이';
+
+  @override
+  String get replayPlay => '재생';
+
+  @override
+  String get replayPause => '일시정지';
+
+  @override
+  String get replayPreviousStep => '이전 단계';
+
+  @override
+  String get replayNextStep => '다음 단계';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time, 프레임 $index/$count';
+  }
+
+  @override
+  String get replayShowMoment => '이 순간 보기';
+
+  @override
   String sessionSkippedImages(int count) {
     return '제외된 이미지: $count';
   }

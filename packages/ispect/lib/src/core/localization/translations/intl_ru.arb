@@ -611,6 +611,13 @@
     "reportImageInvalid": "Это изображение не удалось показать.",
     "reportImageZoomIn": "Увеличить",
     "reportImageZoomOut": "Уменьшить",
+    "replayTitle": "Повтор",
+    "replayPlay": "Воспроизвести",
+    "replayPause": "Пауза",
+    "replayPreviousStep": "Предыдущий шаг",
+    "replayNextStep": "Следующий шаг",
+    "replayFrameValue": "{time}, кадр {index} из {count}",
+    "replayShowMoment": "Показать этот момент",
     "sessionSkippedImages": "Пропущено изображений: {count}",
     "sessionReportUnreadable": "Отчёт об ошибке в этом файле не удалось прочитать."
 }

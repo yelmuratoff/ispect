@@ -611,6 +611,13 @@
    "reportImageInvalid": "この画像は表示できませんでした。",
    "reportImageZoomIn": "拡大",
    "reportImageZoomOut": "縮小",
+   "replayTitle": "リプレイ",
+   "replayPlay": "再生",
+   "replayPause": "一時停止",
+   "replayPreviousStep": "前の手順",
+   "replayNextStep": "次の手順",
+   "replayFrameValue": "{time}、フレーム {index}/{count}",
+   "replayShowMoment": "この時点を表示",
    "sessionSkippedImages": "除外された画像: {count}",
    "sessionReportUnreadable": "このファイルのバグレポートは読み取れませんでした。"
 }

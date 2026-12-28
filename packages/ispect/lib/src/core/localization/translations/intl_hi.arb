@@ -611,6 +611,13 @@
    "reportImageInvalid": "यह चित्र दिखाया नहीं जा सका।",
    "reportImageZoomIn": "ज़ूम इन करें",
    "reportImageZoomOut": "ज़ूम आउट करें",
+   "replayTitle": "रीप्ले",
+   "replayPlay": "चलाएँ",
+   "replayPause": "रोकें",
+   "replayPreviousStep": "पिछला चरण",
+   "replayNextStep": "अगला चरण",
+   "replayFrameValue": "{time}, फ़्रेम {index} / {count}",
+   "replayShowMoment": "यह क्षण दिखाएँ",
    "sessionSkippedImages": "छोड़े गए चित्र: {count}",
    "sessionReportUnreadable": "इस फ़ाइल की बग रिपोर्ट पढ़ी नहीं जा सकी।"
 }

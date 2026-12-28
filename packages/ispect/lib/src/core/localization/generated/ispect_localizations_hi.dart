@@ -2112,6 +2112,29 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get reportImageZoomOut => 'ज़ूम आउट करें';
 
   @override
+  String get replayTitle => 'रीप्ले';
+
+  @override
+  String get replayPlay => 'चलाएँ';
+
+  @override
+  String get replayPause => 'रोकें';
+
+  @override
+  String get replayPreviousStep => 'पिछला चरण';
+
+  @override
+  String get replayNextStep => 'अगला चरण';
+
+  @override
+  String replayFrameValue(String time, int index, int count) {
+    return '$time, फ़्रेम $index / $count';
+  }
+
+  @override
+  String get replayShowMoment => 'यह क्षण दिखाएँ';
+
+  @override
   String sessionSkippedImages(int count) {
     return 'छोड़े गए चित्र: $count';
   }
