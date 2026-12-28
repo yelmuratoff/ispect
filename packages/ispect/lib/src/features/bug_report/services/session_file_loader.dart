@@ -10,6 +10,7 @@ final class SessionFile {
     required this.report,
     required this.metadata,
     required this.skippedEntries,
+    this.skippedImages = 0,
   });
 
   static const _exportFields = {
@@ -25,6 +26,9 @@ final class SessionFile {
   final ISpectBugReport? report;
   final Map<String, dynamic> metadata;
   final int skippedEntries;
+
+  /// Pictures of the report that could not be read.
+  final int skippedImages;
 
   bool get isTruncated => metadata['truncated'] == true;
 
@@ -83,11 +87,12 @@ Future<SessionFile> _decode(_SessionInput input) async {
     resourceLimits: input.resourceLimits,
     processingPolicy: input.processingPolicy,
   );
-  final result = await service.importFromJsonWithReport(input.content);
+  final session = await service.importSession(input.content);
   return SessionFile(
-    logs: result.logs,
-    report: service.getReportFromJson(input.content),
-    metadata: service.getMetadataFromJson(input.content) ?? const {},
-    skippedEntries: result.skippedEntries,
+    logs: session.logs.logs,
+    report: session.report,
+    metadata: session.metadata ?? const {},
+    skippedEntries: session.logs.skippedEntries,
+    skippedImages: session.skippedImages,
   );
 }
