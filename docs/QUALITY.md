@@ -55,6 +55,30 @@ dart run tool/bin/ispect_tool.dart deps
 | Production-safety API matrix                    | Yes      | Calls every package's public diagnostics entry points with `ISPECT_ENABLED` omitted. |
 | Production-safety AOT check                     | Yes      | Requires exact implementation sentinels to be absent when disabled and present in an enabled control build. |
 
+## Production safety
+
+CI verifies both behavior and release reachability:
+
+- The disabled API matrix calls public entry points directly in `ispectify`,
+  `ispectify_db`, `ispectify_riverpod`, `ispect`, `ispect_layout`,
+  `ispectify_bloc`, `ispectify_dio`, `ispectify_http`, and `ispectify_ws`
+  without defining `ISPECT_ENABLED`.
+- The release job builds the same arm64 probe twice: once with the flag omitted
+  and once with it enabled as a positive control. The probe calls the UI, layout,
+  database, Dio, HTTP, WebSocket, BLoC, and Riverpod APIs without an outer flag
+  branch.
+- Exact implementation sentinels must be absent from disabled extracted AOT and
+  present in the enabled control: `ISpect Log Screen`,
+  `ISpectScopeNotFoundError`, `[ISpect] Console logging failed safely.`,
+  `Select a widget first, then press Compare.`, `statementDigest`,
+  `_ispect_started_at`, `ispect_sw`,
+  `ISpect WebSocket frame capture failed safely.`, `bloc_event_ids`, and
+  `provider-name`.
+
+Raw occurrences of the package name are reported only as diagnostic context;
+they are not used as a security threshold because compiler and dependency
+metadata can change independently of reachable diagnostics implementations.
+
 ## Coverage policy
 
 Coverage is reported to Codecov per package flag. It does not gate merges: the project and patch statuses in `codecov.yml` are informational, and it defines no `ispectify_riverpod` flag yet.

@@ -95,7 +95,7 @@ direct settings construction and every network settings builder;
 `ISpectWSInterceptorDefaults` owns the WebSocket-only state and error-header
 defaults.
 
-<!-- partial:redaction -->
+<!-- partial:redaction_short -->
 
 <!-- partial:install_matrix -->
 

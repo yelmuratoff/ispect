@@ -5,7 +5,7 @@
 - Request, response, and error capture with headers, body, status, and duration.
 - Per-call redaction of auth headers, tokens, PII, and credit-card data. On by default.
 - Builder and factory presets for development, staging, and production setups.
-- Works with any `Dio` instance. Attach the interceptor and the rest is automatic.
+- Works with any `Dio` instance. Attach one interceptor.
 
 ## Install
 
@@ -26,20 +26,22 @@ import 'package:ispect/ispect.dart';
 import 'package:ispectify_dio/ispectify_dio.dart';
 import 'package:material_ui/material_ui.dart';
 
-final logger = ISpectFlutter.init();
-final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com'));
+void main() {
+  final logger = ISpectFlutter.init();
+  final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com'));
 
-ISpect.run(
-  () => runApp(const MyApp()),
-  logger: logger,
-  onInit: () {
-    dio.interceptors.add(
-      ISpectDioInterceptor(
-        logger: logger,
-      ),
-    );
-  },
-);
+  ISpect.run(
+    () => runApp(const MyApp()),
+    logger: logger,
+    onInit: () {
+      dio.interceptors.add(
+        ISpectDioInterceptor(
+          logger: logger,
+        ),
+      );
+    },
+  );
+}
 ```
 
 ## Settings
@@ -111,7 +113,7 @@ budget. An attached Dio interceptor can update the same shared fields at
 runtime with `configure(...)`, including `enabled`, retention, capture mode,
 resource limits, and individual payload fields.
 
-<!-- partial:redaction -->
+<!-- partial:redaction_short -->
 
 Disable redaction on a single interceptor instance (only for deterministic replay in test environments):
 

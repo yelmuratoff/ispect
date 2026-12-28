@@ -305,6 +305,9 @@ Open a receiver on the main isolate and hand its port to the background
 isolate. There, attach a forwarder to the logger:
 
 ```dart
+import 'dart:isolate';
+
+import 'package:ispectify/ispectify.dart';
 import 'package:ispectify/ispectify_isolate.dart';
 
 final receiver = ISpectIsolateLogReceiver.open(logger);
@@ -329,6 +332,8 @@ previous, closed port. Call `receiver.close()` when the app no longer needs
 background logs.
 
 ```dart
+import 'dart:ui';
+
 if (receiver != null) {
   IsolateNameServer.removePortNameMapping('ispect-logs');
   IsolateNameServer.registerPortWithName(receiver.sendPort, 'ispect-logs');

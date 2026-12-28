@@ -2,7 +2,7 @@
 
 `ispectify_db` adds passive database observability to the [ISpect toolkit](#the-ispect-toolkit). It traces SQL statements, ORM operations, and KV-store calls through a single `dbTrace` extension with timing, row counts, slow-query detection, and redaction.
 
-- Works with any driver. sqflite, drift, Isar, ObjectBox, shared_preferences, hive, and the rest. Wrap the call and the tracing is automatic.
+- Works with any driver, such as sqflite, drift, Isar, ObjectBox, shared_preferences or hive. You wrap the call yourself.
 - Argument redaction by configured keys.
 - A slow-query threshold flags perf outliers on the trace entry so they stand out.
 - Optional stack trace capture on errors, paid for only when an error happens.
@@ -39,6 +39,7 @@ Then wrap each storage call with `dbTrace`:
 
 ```dart
 import 'package:ispect/ispect.dart';
+import 'package:ispectify_db/ispectify_db.dart';
 import 'package:sqflite/sqflite.dart';
 
 final rows = await ISpect.logger.dbTrace<List<Map<String, Object?>>>(
@@ -80,7 +81,7 @@ If a copied config already has local limits, use
 `dbConfig.copyWith(inheritResourceLimits: true)` to clear that override and
 resume following the logger policy.
 
-<!-- partial:redaction -->
+<!-- partial:redaction_short -->
 
 <!-- partial:install_matrix -->
 

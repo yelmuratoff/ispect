@@ -17,6 +17,7 @@ CI runs against the Flutter SDK that `.fvmrc` pins as the required signal, and a
 | ---------------- | -------------------------------------------- | --------------------------------------------------------------------------- |
 | `ispect`         | Flutter                                      | UI overlay, log viewer, navigator observer, exports, layout integration.    |
 | `ispect_layout`  | Flutter                                      | Visual layout inspector and color picker.                                   |
+| `ispect_devtools` | Flutter DevTools                            | DevTools tab for debug and profile builds. A dev dependency with no Dart API. |
 | `ispectify`      | Dart                                         | Logging, tracing, filters, observers, redaction, history, export.           |
 | `ispectify_dio`  | Dart / Flutter apps using Dio                | Dio interceptor with redaction.                                             |
 | `ispectify_http` | Dart / Flutter apps using `http_interceptor` | HTTP interceptor with redaction.                                            |

@@ -19,6 +19,7 @@ packages/
   ispectify_riverpod/ # Riverpod provider lifecycle observer.
   ispect/             # Flutter UI: inspector panel, log viewer, widgets.
   ispect_layout/      # Visual layout inspector and color picker.
+  ispect_devtools/    # Flutter DevTools tab, built from ispect_devtools_extension/.
 ```
 
 Only `ispect` and `ispect_layout` depend on Flutter. Every `ispectify*` package is pure Dart.
@@ -70,6 +71,18 @@ cd packages/ispectify && dart test --run-skipped test/production_safety_test.dar
 cd packages/ispect && flutter test --run-skipped test/production_safety_test.dart
 ```
 
+## Documentation
+
+READMEs are generated. Edit `docs/readme/<package>.md` or a shared fragment in
+`docs/readme/_partials/`, then regenerate:
+
+```bash
+dart run tool/bin/ispect_tool.dart readme
+```
+
+CI fails when a README does not match its source. The logo, colors and wording
+are described in [docs/BRAND.md](docs/BRAND.md).
+
 ## Version management
 
 `version.config` is the single source of truth. Never edit package `pubspec.yaml` versions by hand.
@@ -88,7 +101,7 @@ See [docs/VERSION_MANAGEMENT.md](docs/VERSION_MANAGEMENT.md) for the full refere
 
 ## Automation scripts
 
-Build and release tooling is the Dart CLI in `tool/`. See [tool/README.md](tool/README.md) for the command table; run `cd tool && dart pub get` once after a fresh clone. `bash/` keeps only the two benchmark scripts, which stay shell because they are fixed command sequences.
+Build and release tooling is the Dart CLI in `tool/`. See [tool/README.md](tool/README.md) for the command table; run `cd tool && dart pub get` once after a fresh clone. `bash/` keeps the two benchmark scripts and `render_brand.sh`, which renders the icons.
 
 ## Pull request requirements
 
