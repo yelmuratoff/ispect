@@ -3659,6 +3659,114 @@ abstract class ISpectGeneratedLocalization {
   /// **'Use current screen'**
   String get bugReportUseCurrentScreen;
 
+  /// No description provided for @bugReportEditScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get bugReportEditScreenshot;
+
+  /// No description provided for @screenshotEditorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit screenshot'**
+  String get screenshotEditorTitle;
+
+  /// No description provided for @screenshotEditorDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get screenshotEditorDraw;
+
+  /// No description provided for @screenshotEditorHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get screenshotEditorHide;
+
+  /// No description provided for @screenshotEditorUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get screenshotEditorUndo;
+
+  /// No description provided for @screenshotEditorDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get screenshotEditorDone;
+
+  /// No description provided for @screenshotEditorAddArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Add hidden area'**
+  String get screenshotEditorAddArea;
+
+  /// No description provided for @screenshotEditorArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden area {number}'**
+  String screenshotEditorArea(int number);
+
+  /// No description provided for @screenshotEditorMoveLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Move left'**
+  String get screenshotEditorMoveLeft;
+
+  /// No description provided for @screenshotEditorMoveRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Move right'**
+  String get screenshotEditorMoveRight;
+
+  /// No description provided for @screenshotEditorMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get screenshotEditorMoveUp;
+
+  /// No description provided for @screenshotEditorMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get screenshotEditorMoveDown;
+
+  /// No description provided for @screenshotEditorWider.
+  ///
+  /// In en, this message translates to:
+  /// **'Make wider'**
+  String get screenshotEditorWider;
+
+  /// No description provided for @screenshotEditorNarrower.
+  ///
+  /// In en, this message translates to:
+  /// **'Make narrower'**
+  String get screenshotEditorNarrower;
+
+  /// No description provided for @screenshotEditorTaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Make taller'**
+  String get screenshotEditorTaller;
+
+  /// No description provided for @screenshotEditorShorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Make shorter'**
+  String get screenshotEditorShorter;
+
+  /// No description provided for @screenshotEditorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The changes could not be saved.'**
+  String get screenshotEditorFailed;
+
+  /// No description provided for @screenshotEditorDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the changes?'**
+  String get screenshotEditorDiscardTitle;
+
   /// No description provided for @reportScreenshot.
   ///
   /// In en, this message translates to:

@@ -1971,7 +1971,63 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get bugReportUseCurrentScreen => '현재 화면 사용';
 
   @override
-  String get reportScreenshot => '스크린샷';
+  String get bugReportEditScreenshot => '편집';
+
+  @override
+  String get screenshotEditorTitle => '스크린샷 편집';
+
+  @override
+  String get screenshotEditorDraw => '그리기';
+
+  @override
+  String get screenshotEditorHide => '가리기';
+
+  @override
+  String get screenshotEditorUndo => '실행 취소';
+
+  @override
+  String get screenshotEditorDone => '완료';
+
+  @override
+  String get screenshotEditorAddArea => '가림 영역 추가';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return '가림 영역 $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => '왼쪽으로 이동';
+
+  @override
+  String get screenshotEditorMoveRight => '오른쪽으로 이동';
+
+  @override
+  String get screenshotEditorMoveUp => '위로 이동';
+
+  @override
+  String get screenshotEditorMoveDown => '아래로 이동';
+
+  @override
+  String get screenshotEditorWider => '넓히기';
+
+  @override
+  String get screenshotEditorNarrower => '좁히기';
+
+  @override
+  String get screenshotEditorTaller => '높이기';
+
+  @override
+  String get screenshotEditorShorter => '낮추기';
+
+  @override
+  String get screenshotEditorFailed => '변경 사항을 저장할 수 없습니다.';
+
+  @override
+  String get screenshotEditorDiscardTitle => '변경 사항을 버릴까요?';
+
+  @override
+  String get reportScreenshot =>'스크린샷';
 
   @override
   String get reportImageInvalid => '이 이미지를 표시할 수 없습니다.';

@@ -2039,7 +2039,63 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get bugReportUseCurrentScreen => 'मौजूदा स्क्रीन उपयोग करें';
 
   @override
-  String get reportScreenshot => 'स्क्रीनशॉट';
+  String get bugReportEditScreenshot => 'संपादित करें';
+
+  @override
+  String get screenshotEditorTitle => 'स्क्रीनशॉट संपादित करें';
+
+  @override
+  String get screenshotEditorDraw => 'रेखा खींचें';
+
+  @override
+  String get screenshotEditorHide => 'छिपाएँ';
+
+  @override
+  String get screenshotEditorUndo => 'पूर्ववत करें';
+
+  @override
+  String get screenshotEditorDone => 'हो गया';
+
+  @override
+  String get screenshotEditorAddArea => 'छिपा क्षेत्र जोड़ें';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return 'छिपा क्षेत्र $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => 'बाएँ ले जाएँ';
+
+  @override
+  String get screenshotEditorMoveRight => 'दाएँ ले जाएँ';
+
+  @override
+  String get screenshotEditorMoveUp => 'ऊपर ले जाएँ';
+
+  @override
+  String get screenshotEditorMoveDown => 'नीचे ले जाएँ';
+
+  @override
+  String get screenshotEditorWider => 'चौड़ा करें';
+
+  @override
+  String get screenshotEditorNarrower => 'सँकरा करें';
+
+  @override
+  String get screenshotEditorTaller => 'ऊँचा करें';
+
+  @override
+  String get screenshotEditorShorter => 'छोटा करें';
+
+  @override
+  String get screenshotEditorFailed => 'बदलाव सहेजे नहीं जा सके।';
+
+  @override
+  String get screenshotEditorDiscardTitle => 'बदलाव छोड़ दें?';
+
+  @override
+  String get reportScreenshot =>'स्क्रीनशॉट';
 
   @override
   String get reportImageInvalid => 'यह चित्र दिखाया नहीं जा सका।';

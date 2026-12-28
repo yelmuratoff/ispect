@@ -221,6 +221,32 @@ void main() {
       expect(controller.screenshot, isNull);
     });
 
+    testWidgets('sends only the edited picture', (tester) async {
+      await pumpHost(tester);
+      await openForm(tester);
+      await press(tester, l10n.bugReportAddScreenshot);
+      final original = controller.screenshot!.png;
+
+      await press(tester, l10n.bugReportEditScreenshot);
+      await press(tester, l10n.screenshotEditorHide);
+      await press(tester, l10n.screenshotEditorAddArea);
+      await tester.tap(find.text(l10n.screenshotEditorDone));
+      await waitFor(
+        tester,
+        () => find.text(l10n.screenshotEditorDone).evaluate().isEmpty,
+      );
+      await tester.pumpAndSettle();
+      final edited = controller.screenshot!.png;
+      expect(edited, isNot(original));
+
+      await press(tester, l10n.bugReportRemoveScreenshot);
+      await press(tester, l10n.bugReportAddScreenshot);
+      final report = await sendReport(tester);
+
+      expect((report['screenshot'] as Map)['png'], base64Encode(edited));
+      expect(contents.single, isNot(contains(base64Encode(original))));
+    });
+
     testWidgets('leaves the picture out unless it was added', (tester) async {
       await pumpHost(tester);
       await openForm(tester);

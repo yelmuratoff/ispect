@@ -2035,7 +2035,63 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get bugReportUseCurrentScreen => 'استخدام الشاشة الحالية';
 
   @override
-  String get reportScreenshot => 'لقطة الشاشة';
+  String get bugReportEditScreenshot => 'تعديل';
+
+  @override
+  String get screenshotEditorTitle => 'تعديل لقطة الشاشة';
+
+  @override
+  String get screenshotEditorDraw => 'رسم';
+
+  @override
+  String get screenshotEditorHide => 'إخفاء';
+
+  @override
+  String get screenshotEditorUndo => 'تراجع';
+
+  @override
+  String get screenshotEditorDone => 'تم';
+
+  @override
+  String get screenshotEditorAddArea => 'إضافة منطقة مخفية';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return 'المنطقة المخفية $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => 'تحريك إلى اليسار';
+
+  @override
+  String get screenshotEditorMoveRight => 'تحريك إلى اليمين';
+
+  @override
+  String get screenshotEditorMoveUp => 'تحريك إلى الأعلى';
+
+  @override
+  String get screenshotEditorMoveDown => 'تحريك إلى الأسفل';
+
+  @override
+  String get screenshotEditorWider => 'توسيع';
+
+  @override
+  String get screenshotEditorNarrower => 'تضييق';
+
+  @override
+  String get screenshotEditorTaller => 'زيادة الارتفاع';
+
+  @override
+  String get screenshotEditorShorter => 'تقليل الارتفاع';
+
+  @override
+  String get screenshotEditorFailed => 'تعذر حفظ التغييرات.';
+
+  @override
+  String get screenshotEditorDiscardTitle => 'هل تريد تجاهل التغييرات؟';
+
+  @override
+  String get reportScreenshot =>'لقطة الشاشة';
 
   @override
   String get reportImageInvalid => 'تعذر عرض هذه الصورة.';

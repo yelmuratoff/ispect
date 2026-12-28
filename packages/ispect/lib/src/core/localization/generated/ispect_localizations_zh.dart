@@ -1966,7 +1966,63 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get bugReportUseCurrentScreen => '使用当前屏幕';
 
   @override
-  String get reportScreenshot => '截图';
+  String get bugReportEditScreenshot => '编辑';
+
+  @override
+  String get screenshotEditorTitle => '编辑截图';
+
+  @override
+  String get screenshotEditorDraw => '画线';
+
+  @override
+  String get screenshotEditorHide => '遮盖';
+
+  @override
+  String get screenshotEditorUndo => '撤销';
+
+  @override
+  String get screenshotEditorDone => '完成';
+
+  @override
+  String get screenshotEditorAddArea => '添加遮盖区域';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return '遮盖区域 $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => '左移';
+
+  @override
+  String get screenshotEditorMoveRight => '右移';
+
+  @override
+  String get screenshotEditorMoveUp => '上移';
+
+  @override
+  String get screenshotEditorMoveDown => '下移';
+
+  @override
+  String get screenshotEditorWider => '加宽';
+
+  @override
+  String get screenshotEditorNarrower => '缩窄';
+
+  @override
+  String get screenshotEditorTaller => '加高';
+
+  @override
+  String get screenshotEditorShorter => '降低';
+
+  @override
+  String get screenshotEditorFailed => '无法保存更改。';
+
+  @override
+  String get screenshotEditorDiscardTitle => '放弃更改？';
+
+  @override
+  String get reportScreenshot =>'截图';
 
   @override
   String get reportImageInvalid => '无法显示此图片。';

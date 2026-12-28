@@ -167,8 +167,14 @@ class BugReportController extends ChangeNotifier {
     _notify();
   }
 
+  /// The most bytes a screenshot of the draft may take.
+  int get screenshotMaxBytes =>
+      ISpectResourceLimits.current.maxExportDocumentBytes ~/
+      _screenshotBudgetShare;
+
   void replaceScreenshot(ISpectReportImage image) {
     if (!kISpectEnabled || _isSending) return;
+    if (identical(_candidate, _screenshot)) _candidate = image;
     _screenshot = image;
     _notify();
   }
@@ -304,9 +310,7 @@ class BugReportController extends ChangeNotifier {
     try {
       final captured = await capture.take(
         pixelRatio: pixelRatio,
-        maxBytes:
-            ISpectResourceLimits.current.maxExportDocumentBytes ~/
-            _screenshotBudgetShare,
+        maxBytes: screenshotMaxBytes,
       );
       image = captured?.image;
     } on Object {

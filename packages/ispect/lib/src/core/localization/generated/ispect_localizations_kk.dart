@@ -2046,7 +2046,63 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get bugReportUseCurrentScreen => 'Ағымдағы экранды пайдалану';
 
   @override
-  String get reportScreenshot => 'Скриншот';
+  String get bugReportEditScreenshot => 'Өңдеу';
+
+  @override
+  String get screenshotEditorTitle => 'Скриншотты өңдеу';
+
+  @override
+  String get screenshotEditorDraw => 'Сызу';
+
+  @override
+  String get screenshotEditorHide => 'Жасыру';
+
+  @override
+  String get screenshotEditorUndo => 'Болдырмау';
+
+  @override
+  String get screenshotEditorDone => 'Дайын';
+
+  @override
+  String get screenshotEditorAddArea => 'Жасырын аймақ қосу';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return '$number-жасырын аймақ';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => 'Солға жылжыту';
+
+  @override
+  String get screenshotEditorMoveRight => 'Оңға жылжыту';
+
+  @override
+  String get screenshotEditorMoveUp => 'Жоғары жылжыту';
+
+  @override
+  String get screenshotEditorMoveDown => 'Төмен жылжыту';
+
+  @override
+  String get screenshotEditorWider => 'Кеңейту';
+
+  @override
+  String get screenshotEditorNarrower => 'Тарылту';
+
+  @override
+  String get screenshotEditorTaller => 'Биіктету';
+
+  @override
+  String get screenshotEditorShorter => 'Аласарту';
+
+  @override
+  String get screenshotEditorFailed => 'Өзгерістерді сақтау мүмкін болмады.';
+
+  @override
+  String get screenshotEditorDiscardTitle => 'Өзгерістерден бас тартасыз ба?';
+
+  @override
+  String get reportScreenshot =>'Скриншот';
 
   @override
   String get reportImageInvalid => 'Бұл суретті көрсету мүмкін болмады.';

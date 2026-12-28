@@ -974,6 +974,31 @@
    "bugReportScreenshotUnavailable": "This screen could not be captured.",
    "bugReportRemoveScreenshot": "Remove",
    "bugReportUseCurrentScreen": "Use current screen",
+   "bugReportEditScreenshot": "Edit",
+   "screenshotEditorTitle": "Edit screenshot",
+   "screenshotEditorDraw": "Draw",
+   "screenshotEditorHide": "Hide",
+   "screenshotEditorUndo": "Undo",
+   "screenshotEditorDone": "Done",
+   "screenshotEditorAddArea": "Add hidden area",
+   "screenshotEditorArea": "Hidden area {number}",
+   "@screenshotEditorArea": {
+      "placeholders": {
+         "number": {
+            "type": "int"
+         }
+      }
+   },
+   "screenshotEditorMoveLeft": "Move left",
+   "screenshotEditorMoveRight": "Move right",
+   "screenshotEditorMoveUp": "Move up",
+   "screenshotEditorMoveDown": "Move down",
+   "screenshotEditorWider": "Make wider",
+   "screenshotEditorNarrower": "Make narrower",
+   "screenshotEditorTaller": "Make taller",
+   "screenshotEditorShorter": "Make shorter",
+   "screenshotEditorFailed": "The changes could not be saved.",
+   "screenshotEditorDiscardTitle": "Discard the changes?",
    "reportScreenshot": "Screenshot",
    "reportImageInvalid": "This picture could not be shown.",
    "reportImageZoomIn": "Zoom in",

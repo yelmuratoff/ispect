@@ -2054,7 +2054,63 @@ class ISpectGeneratedLocalizationEs extends ISpectGeneratedLocalization {
   String get bugReportUseCurrentScreen => 'Usar la pantalla actual';
 
   @override
-  String get reportScreenshot => 'Captura de pantalla';
+  String get bugReportEditScreenshot => 'Editar';
+
+  @override
+  String get screenshotEditorTitle => 'Editar captura de pantalla';
+
+  @override
+  String get screenshotEditorDraw => 'Dibujar';
+
+  @override
+  String get screenshotEditorHide => 'Ocultar';
+
+  @override
+  String get screenshotEditorUndo => 'Deshacer';
+
+  @override
+  String get screenshotEditorDone => 'Listo';
+
+  @override
+  String get screenshotEditorAddArea => 'Añadir zona oculta';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return 'Zona oculta $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => 'Mover a la izquierda';
+
+  @override
+  String get screenshotEditorMoveRight => 'Mover a la derecha';
+
+  @override
+  String get screenshotEditorMoveUp => 'Mover arriba';
+
+  @override
+  String get screenshotEditorMoveDown => 'Mover abajo';
+
+  @override
+  String get screenshotEditorWider => 'Ensanchar';
+
+  @override
+  String get screenshotEditorNarrower => 'Estrechar';
+
+  @override
+  String get screenshotEditorTaller => 'Hacer más alta';
+
+  @override
+  String get screenshotEditorShorter => 'Hacer más baja';
+
+  @override
+  String get screenshotEditorFailed => 'No se pudieron guardar los cambios.';
+
+  @override
+  String get screenshotEditorDiscardTitle => '¿Descartar los cambios?';
+
+  @override
+  String get reportScreenshot =>'Captura de pantalla';
 
   @override
   String get reportImageInvalid => 'No se pudo mostrar esta imagen.';

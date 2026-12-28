@@ -1,6 +1,10 @@
+import 'dart:async';
+
+import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
+import 'package:ispect/src/features/bug_report/presentation/screens/screenshot_editor_screen.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/report_image_view.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,6 +33,14 @@ class BugReportScreenshot extends StatelessWidget {
         Wrap(
           spacing: 8,
           children: [
+            _action(
+              identifier: 'ispect-bug-report-edit-screenshot',
+              icon: Icons.edit_outlined,
+              label: l10n.bugReportEditScreenshot,
+              onPressed: isSending
+                  ? null
+                  : () => unawaited(_edit(context, screenshot)),
+            ),
             _action(
               identifier: 'ispect-bug-report-remove-screenshot',
               icon: Icons.delete_outline_rounded,
@@ -96,6 +108,17 @@ class BugReportScreenshot extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: children,
     );
+  }
+
+  Future<void> _edit(BuildContext context, ISpectReportImage image) async {
+    final edited = await Navigator.of(context).push(
+      ScreenshotEditorScreen.route(
+        model: ISpect.read(context),
+        image: image,
+        maxBytes: controller.screenshotMaxBytes,
+      ),
+    );
+    if (edited != null) controller.replaceScreenshot(edited);
   }
 
   Widget _action({

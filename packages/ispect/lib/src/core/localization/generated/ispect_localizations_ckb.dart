@@ -2039,7 +2039,63 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String get bugReportUseCurrentScreen => 'شاشەی ئێستا بەکاربهێنە';
 
   @override
-  String get reportScreenshot => 'وێنەی شاشە';
+  String get bugReportEditScreenshot => 'دەستکاری';
+
+  @override
+  String get screenshotEditorTitle => 'دەستکاریکردنی وێنەی شاشە';
+
+  @override
+  String get screenshotEditorDraw => 'کێشان';
+
+  @override
+  String get screenshotEditorHide => 'شاردنەوە';
+
+  @override
+  String get screenshotEditorUndo => 'پووچەڵکردنەوە';
+
+  @override
+  String get screenshotEditorDone => 'تەواو';
+
+  @override
+  String get screenshotEditorAddArea => 'زیادکردنی ناوچەی شاراوە';
+
+  @override
+  String screenshotEditorArea(int number) {
+    return 'ناوچەی شاراوە $number';
+  }
+
+  @override
+  String get screenshotEditorMoveLeft => 'بردن بۆ چەپ';
+
+  @override
+  String get screenshotEditorMoveRight => 'بردن بۆ ڕاست';
+
+  @override
+  String get screenshotEditorMoveUp => 'بردن بۆ سەرەوە';
+
+  @override
+  String get screenshotEditorMoveDown => 'بردن بۆ خوارەوە';
+
+  @override
+  String get screenshotEditorWider => 'پانترکردن';
+
+  @override
+  String get screenshotEditorNarrower => 'تەسکترکردن';
+
+  @override
+  String get screenshotEditorTaller => 'بەرزترکردن';
+
+  @override
+  String get screenshotEditorShorter => 'کورتترکردن';
+
+  @override
+  String get screenshotEditorFailed => 'نەتوانرا گۆڕانکارییەکان پاشەکەوت بکرێن.';
+
+  @override
+  String get screenshotEditorDiscardTitle => 'گۆڕانکارییەکان فڕێ بدرێن؟';
+
+  @override
+  String get reportScreenshot =>'وێنەی شاشە';
 
   @override
   String get reportImageInvalid => 'نەتوانرا ئەم وێنەیە پیشان بدرێت.';
