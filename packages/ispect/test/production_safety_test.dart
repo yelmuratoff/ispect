@@ -185,6 +185,27 @@ void main() {
     expect(ISpect.logger.history, isEmpty);
   }, skip: kISpectEnabled);
 
+  test('a bug report is neither written nor read without the flag', () async {
+    const service = LogsJsonService();
+    final report = ISpectBugReport(
+      whatHappened: 'synthetic report',
+      expected: '',
+      createdAt: DateTime(2026),
+    );
+
+    final exported = await service.exportToJson(const [], report: report);
+
+    expect(exported, isNot(contains('synthetic report')));
+    expect(
+      service.getReportFromJson(
+        '{"logs":[],"report":{"version":1,'
+        '"createdAt":"2026-01-01T00:00:00.000","from":null,'
+        '"whatHappened":"a","expected":"b","steps":[]}}',
+      ),
+      isNull,
+    );
+  }, skip: kISpectEnabled);
+
   test(
     'disabled initialization creates no native share-cleanup state',
     () async {
