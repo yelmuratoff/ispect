@@ -1823,12 +1823,6 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get requestFailed => 'विफल';
 
   @override
-  String get timelineShow => 'टाइमलाइन दिखाएँ';
-
-  @override
-  String get timelineShowList => 'सूची दिखाएँ';
-
-  @override
   String get timelineWebSocket => 'WebSocket';
 
   @override
@@ -1961,7 +1955,8 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
       'डिवाइस या ऐप का विवरण सेट नहीं है। जोड़ने के लिए इसका उपयोग करें:';
 
   @override
-  String get bugReportMetadataFailed => 'डिवाइस और ऐप का विवरण पढ़ा नहीं जा सका।';
+  String get bugReportMetadataFailed =>
+      'डिवाइस और ऐप का विवरण पढ़ा नहीं जा सका।';
 
   @override
   String get bugReportMasked =>

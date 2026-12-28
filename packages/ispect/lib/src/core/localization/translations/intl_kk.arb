@@ -529,8 +529,6 @@
     "delayedByIspect": "ISpect кідіртті",
     "networkRuleAnyRequest": "Кез келген сұрау",
     "requestFailed": "Сәтсіз",
-    "timelineShow": "Уақыт шкаласын көрсету",
-    "timelineShowList": "Тізімді көрсету",
     "timelineWebSocket": "WebSocket",
     "timelineDatabase": "Дерекқор",
     "timelineSuccess": "Сәтті",

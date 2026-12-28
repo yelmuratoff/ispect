@@ -557,8 +557,6 @@
     "delayedByIspect": "ISpect دواخست",
     "networkRuleAnyRequest": "هەر داخوازیەک",
     "requestFailed": "سەرنەکەت",
-    "timelineShow": "هێڵا دەمی نیشان بدە",
-    "timelineShowList": "لیستێ نیشان بدە",
     "timelineWebSocket": "WebSocket",
     "timelineDatabase": "بنکەدراو",
     "timelineSuccess": "سەرکەفتی",

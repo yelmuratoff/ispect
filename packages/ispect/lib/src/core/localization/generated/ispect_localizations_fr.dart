@@ -1758,7 +1758,8 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
   String get networkRuleDelayError => 'Saisissez un délai de 0 à 60000 ms';
 
   @override
-  String get networkRuleCallLimitError => 'Saisissez 1 ou plus, ou laissez vide';
+  String get networkRuleCallLimitError =>
+      'Saisissez 1 ou plus, ou laissez vide';
 
   @override
   String get networkRuleHeadersError =>
@@ -1831,7 +1832,8 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
   String get pausedRequestReleased => 'Aucune requête n’attend ici';
 
   @override
-  String get pausedRequestUrlError => 'Saisissez une URL http ou https complète';
+  String get pausedRequestUrlError =>
+      'Saisissez une URL http ou https complète';
 
   @override
   String get pausedRequestMethodError => 'Saisissez une méthode sans espaces';
@@ -1850,12 +1852,6 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
 
   @override
   String get requestFailed => 'Échec';
-
-  @override
-  String get timelineShow => 'Afficher la chronologie';
-
-  @override
-  String get timelineShowList => 'Afficher la liste';
 
   @override
   String get timelineWebSocket => 'WebSocket';
@@ -2041,7 +2037,8 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
   String get sessionLoading => 'Ouverture du fichier';
 
   @override
-  String get sessionInvalid => 'Impossible de lire ce fichier comme une session.';
+  String get sessionInvalid =>
+      'Impossible de lire ce fichier comme une session.';
 
   @override
   String get sessionEmpty => 'La session ne contient aucun journal.';

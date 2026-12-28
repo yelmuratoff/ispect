@@ -1731,8 +1731,7 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get networkRuleHeadersError => 'هەر سەرپەڕەکێ وەک ناڤ: بها بنڤیسە';
 
   @override
-  String get networkRuleMaskedValues =>
-      'بهایێن ڤەشارتی یێن دڤێت بهێنە تژیکرن';
+  String get networkRuleMaskedValues => 'بهایێن ڤەشارتی یێن دڤێت بهێنە تژیکرن';
 
   @override
   String get networkRuleMaskedError =>
@@ -1742,8 +1741,7 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get networkRuleKeepMasked => 'وەک نڤیسار بهێلە';
 
   @override
-  String get networkRuleDiscardTitle =>
-      'گوهۆڕینێن پاشکەفت نەکری بهێنە هاڤێتن؟';
+  String get networkRuleDiscardTitle => 'گوهۆڕینێن پاشکەفت نەکری بهێنە هاڤێتن؟';
 
   @override
   String get networkRuleDiscard => 'بهاڤێژە';
@@ -1817,12 +1815,6 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
 
   @override
   String get requestFailed => 'سەرنەکەت';
-
-  @override
-  String get timelineShow => 'هێڵا دەمی نیشان بدە';
-
-  @override
-  String get timelineShowList => 'لیستێ نیشان بدە';
 
   @override
   String get timelineWebSocket => 'WebSocket';
@@ -1957,7 +1949,8 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
       'پێزانینێن ئامیر و ئەپێ نەهاتینە ڕێکخستن. بۆ زێدەکرنێ ڤێ بکار بینە:';
 
   @override
-  String get bugReportMetadataFailed => 'پێزانینێن ئامیر و ئەپێ نەهاتنە خواندن.';
+  String get bugReportMetadataFailed =>
+      'پێزانینێن ئامیر و ئەپێ نەهاتنە خواندن.';
 
   @override
   String get bugReportMasked =>
@@ -2016,6 +2009,5 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   }
 
   @override
-  String get sessionTruncated =>
-      'پەڕگە نەتمامە: سنۆرێ قەبارەی پشکەک ژێ بڕیە.';
+  String get sessionTruncated => 'پەڕگە نەتمامە: سنۆرێ قەبارەی پشکەک ژێ بڕیە.';
 }

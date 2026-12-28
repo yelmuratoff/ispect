@@ -529,8 +529,6 @@
    "delayedByIspect": "أخّره ISpect",
    "networkRuleAnyRequest": "أي طلب",
    "requestFailed": "فشل",
-   "timelineShow": "عرض المخطط الزمني",
-   "timelineShowList": "عرض القائمة",
    "timelineWebSocket": "WebSocket",
    "timelineDatabase": "قاعدة البيانات",
    "timelineSuccess": "نجاح",

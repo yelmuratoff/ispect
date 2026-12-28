@@ -1823,12 +1823,6 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String get requestFailed => 'شکستی هێنا';
 
   @override
-  String get timelineShow => 'پیشاندانی هێڵی کات';
-
-  @override
-  String get timelineShowList => 'پیشاندانی لیست';
-
-  @override
   String get timelineWebSocket => 'WebSocket';
 
   @override

@@ -1823,12 +1823,6 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get requestFailed => 'فشل';
 
   @override
-  String get timelineShow => 'عرض المخطط الزمني';
-
-  @override
-  String get timelineShowList => 'عرض القائمة';
-
-  @override
   String get timelineWebSocket => 'WebSocket';
 
   @override

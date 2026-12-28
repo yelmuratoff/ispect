@@ -1838,12 +1838,6 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   String get requestFailed => 'Falhou';
 
   @override
-  String get timelineShow => 'Mostrar linha do tempo';
-
-  @override
-  String get timelineShowList => 'Mostrar lista';
-
-  @override
   String get timelineWebSocket => 'WebSocket';
 
   @override

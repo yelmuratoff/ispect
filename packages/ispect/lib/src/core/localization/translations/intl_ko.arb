@@ -529,8 +529,6 @@
     "delayedByIspect": "ISpect가 지연시킴",
     "networkRuleAnyRequest": "모든 요청",
     "requestFailed": "실패",
-    "timelineShow": "타임라인 보기",
-    "timelineShowList": "목록 보기",
     "timelineWebSocket": "WebSocket",
     "timelineDatabase": "데이터베이스",
     "timelineSuccess": "성공",

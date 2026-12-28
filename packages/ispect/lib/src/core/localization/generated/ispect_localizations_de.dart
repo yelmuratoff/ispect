@@ -1681,8 +1681,7 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
   }
 
   @override
-  String get networkRuleNoConnectionSummary =>
-      'Schlägt fehl: keine Verbindung';
+  String get networkRuleNoConnectionSummary => 'Schlägt fehl: keine Verbindung';
 
   @override
   String get networkRuleTimeoutSummary => 'Schlägt fehl: Zeitüberschreitung';
@@ -1836,7 +1835,8 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
       'Gib eine vollständige http- oder https-URL ein';
 
   @override
-  String get pausedRequestMethodError => 'Gib eine Methode ohne Leerzeichen ein';
+  String get pausedRequestMethodError =>
+      'Gib eine Methode ohne Leerzeichen ein';
 
   @override
   String get mockedByIspect => 'Von ISpect simuliert';
@@ -1852,12 +1852,6 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
 
   @override
   String get requestFailed => 'Fehlgeschlagen';
-
-  @override
-  String get timelineShow => 'Zeitachse anzeigen';
-
-  @override
-  String get timelineShowList => 'Liste anzeigen';
 
   @override
   String get timelineWebSocket => 'WebSocket';

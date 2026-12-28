@@ -529,8 +529,6 @@
    "delayedByIspect": "Retardé par ISpect",
    "networkRuleAnyRequest": "Toute requête",
    "requestFailed": "Échec",
-   "timelineShow": "Afficher la chronologie",
-   "timelineShowList": "Afficher la liste",
    "timelineWebSocket": "WebSocket",
    "timelineDatabase": "Base de données",
    "timelineSuccess": "Réussite",

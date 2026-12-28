@@ -3299,18 +3299,6 @@ abstract class ISpectGeneratedLocalization {
   /// **'Failed'**
   String get requestFailed;
 
-  /// No description provided for @timelineShow.
-  ///
-  /// In en, this message translates to:
-  /// **'Show timeline'**
-  String get timelineShow;
-
-  /// No description provided for @timelineShowList.
-  ///
-  /// In en, this message translates to:
-  /// **'Show list'**
-  String get timelineShowList;
-
   /// No description provided for @timelineWebSocket.
   ///
   /// In en, this message translates to:

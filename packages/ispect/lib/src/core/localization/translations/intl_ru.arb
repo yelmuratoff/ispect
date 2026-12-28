@@ -529,8 +529,6 @@
     "delayedByIspect": "Задержано ISpect",
     "networkRuleAnyRequest": "Любой запрос",
     "requestFailed": "Ошибка",
-    "timelineShow": "Показать временную шкалу",
-    "timelineShowList": "Показать список",
     "timelineWebSocket": "WebSocket",
     "timelineDatabase": "База данных",
     "timelineSuccess": "Успешно",

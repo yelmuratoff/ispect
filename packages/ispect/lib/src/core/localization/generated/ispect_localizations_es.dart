@@ -1838,12 +1838,6 @@ class ISpectGeneratedLocalizationEs extends ISpectGeneratedLocalization {
   String get requestFailed => 'Fallida';
 
   @override
-  String get timelineShow => 'Ver cronología';
-
-  @override
-  String get timelineShowList => 'Ver lista';
-
-  @override
   String get timelineWebSocket => 'WebSocket';
 
   @override

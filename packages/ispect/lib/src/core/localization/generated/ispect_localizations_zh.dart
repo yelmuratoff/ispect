@@ -1761,12 +1761,6 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get requestFailed => '失败';
 
   @override
-  String get timelineShow => '显示时间线';
-
-  @override
-  String get timelineShowList => '显示列表';
-
-  @override
   String get timelineWebSocket => 'WebSocket';
 
   @override

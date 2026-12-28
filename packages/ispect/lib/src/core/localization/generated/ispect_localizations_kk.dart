@@ -1830,12 +1830,6 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get requestFailed => 'Сәтсіз';
 
   @override
-  String get timelineShow => 'Уақыт шкаласын көрсету';
-
-  @override
-  String get timelineShowList => 'Тізімді көрсету';
-
-  @override
   String get timelineWebSocket => 'WebSocket';
 
   @override

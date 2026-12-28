@@ -1763,12 +1763,6 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get requestFailed => '실패';
 
   @override
-  String get timelineShow => '타임라인 보기';
-
-  @override
-  String get timelineShowList => '목록 보기';
-
-  @override
   String get timelineWebSocket => 'WebSocket';
 
   @override

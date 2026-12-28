@@ -529,8 +529,6 @@
    "delayedByIspect": "ISpectが遅延させました",
    "networkRuleAnyRequest": "すべてのリクエスト",
    "requestFailed": "失敗",
-   "timelineShow": "タイムラインを表示",
-   "timelineShowList": "一覧を表示",
    "timelineWebSocket": "WebSocket",
    "timelineDatabase": "データベース",
    "timelineSuccess": "成功",

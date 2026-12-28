@@ -1841,12 +1841,6 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get requestFailed => 'Ошибка';
 
   @override
-  String get timelineShow => 'Показать временную шкалу';
-
-  @override
-  String get timelineShowList => 'Показать список';
-
-  @override
   String get timelineWebSocket => 'WebSocket';
 
   @override

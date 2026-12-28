@@ -820,8 +820,6 @@
    "delayedByIspect": "Delayed by ISpect",
    "networkRuleAnyRequest": "Any request",
    "requestFailed": "Failed",
-   "timelineShow": "Show timeline",
-   "timelineShowList": "Show list",
    "timelineWebSocket": "WebSocket",
    "timelineDatabase": "Database",
    "timelineSuccess": "Success",
