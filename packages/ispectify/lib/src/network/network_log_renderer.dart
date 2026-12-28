@@ -21,7 +21,7 @@ abstract final class NetworkLogRenderer {
   );
 
   /// Private additionalData key carrying per-entry render preferences set by
-  /// the interceptor: a Map<String, bool> with keys [hintPrintBody],
+  /// the interceptor: a `Map<String, bool>` with keys [hintPrintBody],
   /// [hintPrintHeaders], [hintPrintMessage]. Kept out of the public
   /// [NetworkJsonKeys] namespace since this is presentation metadata, not a
   /// structural field. The leading underscore marks it as private convention;

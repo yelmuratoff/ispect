@@ -146,7 +146,7 @@ mixin NetworkRedactionMixin {
 
   /// Processes and redacts a map, ensuring string keys.
   ///
-  /// Applies redaction if enabled, then converts to Map<String, dynamic>.
+  /// Applies redaction if enabled, then converts to `Map<String, dynamic>`.
   ///
   /// Fails closed: if processing throws, returns a placeholder map instead of
   /// the original (unredacted) data, mirroring [safeRedact].
