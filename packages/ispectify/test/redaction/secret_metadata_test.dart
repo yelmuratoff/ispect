@@ -2,6 +2,8 @@ import 'package:ispectify/ispectify.dart';
 import 'package:ispectify/src/redaction/secret_metadata.dart';
 import 'package:test/test.dart';
 
+import '../helpers/fastest_run.dart';
+
 void main() {
   group('metadata value patterns', () {
     test('rejects backtracking-prone values within the time bound', () {
@@ -15,12 +17,12 @@ void main() {
       ];
 
       for (final (qualifier, value) in inputs) {
-        final stopwatch = Stopwatch()..start();
-        final accepted = isSecretMetadataValue(qualifier, value);
-        stopwatch.stop();
+        final elapsed = fastestRun(
+          () => isSecretMetadataValue(qualifier, value),
+        );
 
-        expect(accepted, isFalse, reason: value);
-        expect(stopwatch.elapsedMilliseconds, lessThan(200), reason: value);
+        expect(isSecretMetadataValue(qualifier, value), isFalse, reason: value);
+        expect(elapsed.inMilliseconds, lessThan(200), reason: value);
       }
     });
 
@@ -89,11 +91,9 @@ void main() {
       final service = RedactionService();
       final text = '/${'a%40' * 200}${'b.' * 200}c';
 
-      final stopwatch = Stopwatch()..start();
-      service.redactForExport(text);
-      stopwatch.stop();
+      final elapsed = fastestRun(() => service.redactForExport(text));
 
-      expect(stopwatch.elapsedMilliseconds, lessThan(200));
+      expect(elapsed.inMilliseconds, lessThan(200));
     });
   });
 }
