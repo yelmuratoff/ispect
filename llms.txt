@@ -2,7 +2,7 @@
 
 # ISpect
 
-> In-app observability and QA diagnostics toolkit for Flutter, with logs, network tracing, layout inspection, exports, and redaction.
+> See logs, network calls and layout inside your Flutter app, and hand a bug over as one file. Compiled out of release builds.
 
 ISpect is a Flutter/Dart monorepo of focused diagnostics packages. This index points AI
 agents and tooling at the canonical, always-current sources so they can read what they
@@ -18,7 +18,7 @@ need on demand instead of working from memorized API. Treat each package's expor
 
 ## Packages
 
-- [ispect](packages/ispect/README.md): In-app observability and QA diagnostics toolkit for Flutter, with logs, network tracing, layout inspection, exports, and redaction.
+- [ispect](packages/ispect/README.md): See logs, network calls and layout inside your Flutter app, and hand a bug over as one file. Compiled out of release builds.
 - [ispect_devtools](packages/ispect_devtools/README.md): Flutter DevTools tab for ISpect that shows the running app's logs, network calls, and traces in ISpect's log viewer.
 - [ispect_layout](packages/ispect_layout/README.md): Visual layout inspector for Flutter - inspect sizes, paddings, decorations, transforms, text styles, and compare widgets side-by-side at runtime.
 - [ispectify](packages/ispectify/README.md): Pure-Dart structured logging, tracing, filtering, history, observers, export, and redaction core for the ISpect toolkit.
