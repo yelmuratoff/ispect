@@ -4,7 +4,7 @@
 
 - Events, transitions, errors, and create/close lifecycle hooks.
 - Family and typed-predicate filtering. Mute BLoCs without formatting caller-owned objects.
-- Zero configuration. Set `Bloc.observer` and the rest is done.
+- One line of setup: set `Bloc.observer`.
 
 ## Install
 
@@ -25,12 +25,14 @@ import 'package:ispect/ispect.dart';
 import 'package:ispectify_bloc/ispectify_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-ISpect.run(
-  () => runApp(const MyApp()),
-  onInit: () {
-    Bloc.observer = ISpectBlocObserver(logger: ISpect.logger);
-  },
-);
+void main() {
+  ISpect.run(
+    () => runApp(const MyApp()),
+    onInit: () {
+      Bloc.observer = ISpectBlocObserver(logger: ISpect.logger);
+    },
+  );
+}
 ```
 
 The observer emits logs under the `bloc-event`, `bloc-transition`, `bloc-state`, `bloc-create`, `bloc-close`, `bloc-done`, and `bloc-error` log-type keys, each with a dedicated icon, palette entry, and localized description in the log viewer. Filter them in the debug panel or through `ISpectSettingsState.disabledLogTypes`.
@@ -99,7 +101,7 @@ ISpectBlocObserver(
 );
 ```
 
-<!-- partial:redaction -->
+<!-- partial:redaction_short -->
 
 <!-- partial:install_matrix -->
 

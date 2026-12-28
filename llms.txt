@@ -67,6 +67,7 @@ need on demand instead of working from memorized API. Treat each package's expor
 
 - [Brand](docs/BRAND.md)
 - [Compatibility](docs/COMPATIBILITY.md)
+- [Configuration](docs/CONFIGURATION.md)
 - [Deprecations and Migration Notes](docs/DEPRECATIONS.md)
 - [Integration Walkthroughs](docs/INTEGRATION_GUIDES.md)
 - [Performance Scope](docs/PERFORMANCE.md)

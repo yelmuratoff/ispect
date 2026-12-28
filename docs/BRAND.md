@@ -47,8 +47,7 @@ The wordmark is set in Onest, weight 700, with the descriptor in weight 500. The
 
 1. Edit the SVG in `assets/brand/`.
 2. Install `librsvg` and `imagemagick`.
-3. If `mark.svg` changed, export it to `mark.png` at 1024 px first. The Windows icons are made from that file.
-4. Run `bash bash/render_brand.sh`. It renders `logo-plate.png` and the icons of the web viewer, the DevTools tab and the example apps.
-5. Look at the 16 px and 32 px results before committing.
+3. Run `bash bash/render_brand.sh`. It renders `mark.png`, `logo-plate.png` and the icons of the web viewer, the DevTools tab and the example apps.
+4. Look at the 16 px and 32 px results before committing.
 
 Package screenshots on pub.dev live in `packages/ispect/assets/screenshots/`. They show the interface without a logo or slogan, as [pub.dev asks](https://dart.dev/tools/pub/pubspec#screenshots). The first one becomes the thumbnail.

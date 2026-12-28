@@ -28,7 +28,7 @@
 - Request, response, and error capture with headers, body, status, and duration.
 - Per-call redaction of auth headers, tokens, PII, and credit-card data. On by default.
 - Builder and factory presets for development, staging, and production setups.
-- Works with any `Dio` instance. Attach the interceptor and the rest is automatic.
+- Works with any `Dio` instance. Attach one interceptor.
 
 ## Install
 
@@ -49,20 +49,22 @@ import 'package:ispect/ispect.dart';
 import 'package:ispectify_dio/ispectify_dio.dart';
 import 'package:material_ui/material_ui.dart';
 
-final logger = ISpectFlutter.init();
-final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com'));
+void main() {
+  final logger = ISpectFlutter.init();
+  final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com'));
 
-ISpect.run(
-  () => runApp(const MyApp()),
-  logger: logger,
-  onInit: () {
-    dio.interceptors.add(
-      ISpectDioInterceptor(
-        logger: logger,
-      ),
-    );
-  },
-);
+  ISpect.run(
+    () => runApp(MyApp(dio: dio)),
+    logger: logger,
+    onInit: () {
+      dio.interceptors.add(
+        ISpectDioInterceptor(
+          logger: logger,
+        ),
+      );
+    },
+  );
+}
 ```
 
 ## Network rules, trace context and SSE
@@ -162,75 +164,21 @@ resource limits, and individual payload fields.
 
 ## Data redaction
 
-Sensitive data is masked before it reaches logs or observers. Redaction is on by default. The built-in rules cover auth headers, tokens, passwords, API keys, cookies, common PII (SSN, passport, driver's license), financial data (credit cards, IBAN), and phone numbers.
+Redaction is on by default. It masks auth headers, tokens, passwords, API keys, cookies, common personal data and financial data before an entry reaches logs or observers.
 
-The default policy is a single source of truth. Configure it once and core logs, traces, persistence, network and database adapters, BLoC and Riverpod observers, supported exports, clipboard helpers, and cURL generation resolve it when each diagnostic operation runs.
-
-Redaction works best paired with deliberate capture. Use the integration's `metadataOnly()` or compact preset when payload values are unnecessary, and register project-specific keys for the business identifiers only your application understands.
-
-The default `DiagnosticCaptureMode.balanced` keeps diagnostics useful by
-allowing guarded `toJson()` and `toString()` capture. The result is bounded
-immediately and redacted before it leaves the active pipeline. Select
-`DiagnosticCaptureMode.strict` when application-defined formatters must never
-run. Network `metadataOnly()` and `production()` presets, plus BLoC/Riverpod
-`compact`, select strict capture automatically. Persistence, export, and
-observer delivery do not re-run formatters after capture.
-
-### Global configuration
+Add the keys that only your app knows about. One call covers every ISpect integration in the current isolate, except an integration that you gave its own `RedactionService`. Add the keys to that service too.
 
 ```dart
 import 'package:ispectify/ispectify.dart';
 
 ISpectRedaction.configure(
   service: RedactionService(
-    additionalSensitiveKeys: {
-      'x-custom-secret',
-      'internal_token',
-    },
-    additionalSensitiveKeyPatterns: [
-      RegExp(r'my_app_secret_\w+', caseSensitive: false),
-    ],
-    fullyMaskedKeys: {'filename'},
-    placeholder: '***',
-    visibleEdgeLength: 3,
+    additionalSensitiveKeys: {'tenant_id', 'internal_token'},
   ),
 );
 ```
 
-`additionalSensitiveKeys` and `additionalSensitiveKeyPatterns` extend the built-in policy. Use `sensitiveKeys` or `sensitiveKeyPatterns` only when you intentionally want to replace the corresponding defaults:
-
-```dart
-final replacementPolicy = RedactionService(
-  sensitiveKeys: {
-    'x-custom-secret',
-    'internal_token',
-  },
-  sensitiveKeyPatterns: [
-    RegExp(r'my_app_secret_\w+', caseSensitive: false),
-  ],
-);
-```
-
-Flutter apps can pass the same policy as `ISpect.run(redactionService: ...)`; `ISpect.dispose()` restores the policy that was active before that run. An explicit `RedactionService` supplied to one integration stays local and takes precedence over the global policy. Existing integrations without an explicit service pick up later global reconfiguration. The policy is scoped to the current Dart isolate.
-
-### Local exceptions
-
-```dart
-final redactor = RedactionService(
-  ignoredKeys: {'mobile', 'platform_token'},
-  ignoredValues: {'<test-token>', 'public-api-key'},
-);
-```
-
-### Disabling
-
-`ISpectRedaction.configure(enabled: false)` is the global content-masking
-opt-out. For a local opt-out, pass `enableRedaction: false` to network,
-WebSocket, BLoC, or Riverpod settings, or `redact: false` to `ISpectDbConfig`
-and other trace configs. Size limits, private-storage checks, the selected
-capture mode, and the compile-time `ISPECT_ENABLED` gate remain enforced.
-
-Only disable redaction in isolated local or deterministic test environments. Exported sessions and observer events should be handled according to the data they contain.
+The [redaction reference](https://github.com/yelmuratoff/ispect/blob/main/packages/ispectify/README.md#data-redaction) covers key patterns, exceptions and how to turn masking off.
 
 Disable redaction on a single interceptor instance (only for deterministic replay in test environments):
 

@@ -8,6 +8,11 @@ It is made for internal builds: development, QA and staging. ISpect runs only wi
 
 [Live web demo](https://yelmuratoff.github.io/ispect/) (drop an exported log file in to walk through a session) · [Benchmarks](https://github.com/yelmuratoff/ispect/blob/benchmark-data/report.md)
 
+<div align="center">
+  <img src="https://github.com/yelmuratoff/ispect/blob/main/assets/desktop.png?raw=true" width="760" alt="ISpect desktop log viewer" />
+  <p><em>Desktop log viewer and standalone web demo.</em></p>
+</div>
+
 ## Start here
 
 Add the Flutter panel, paste this setup, and run an internal build. It is the
@@ -76,18 +81,18 @@ flutter build apk
 
 ### Choose the package you need
 
-| Need                                            | Package                             |
-| ----------------------------------------------- | ----------------------------------- |
-| Structured logging only, with no Flutter UI     | `ispectify`                         |
-| In-app panel, navigator observer, and inspector | `ispect`                            |
-| Dio or `http` requests                          | `ispectify_dio` or `ispectify_http` |
-| Plain `dart:io` `HttpClient` requests           | `ispectify_io`                      |
-| WebSocket frames                                | `ispectify_ws`                      |
-| Database or storage operations                  | `ispectify_db`                      |
-| BLoC/Cubit lifecycle                            | `ispectify_bloc`                    |
-| Riverpod provider lifecycle                     | `ispectify_riverpod`                |
-| Layout inspection only                          | `ispect_layout`                     |
-| Logs in a Flutter DevTools tab                  | `ispect_devtools` (dev dependency)  |
+| Need | Package |
+| --- | --- |
+| In-app panel, log viewer and inspector | [`ispect`](https://pub.dev/packages/ispect) |
+| Logs only, with no Flutter UI | [`ispectify`](https://pub.dev/packages/ispectify) |
+| Dio or `http` requests | [`ispectify_dio`](https://pub.dev/packages/ispectify_dio) or [`ispectify_http`](https://pub.dev/packages/ispectify_http) |
+| Plain `dart:io` `HttpClient` requests | [`ispectify_io`](https://pub.dev/packages/ispectify_io) |
+| WebSocket frames | [`ispectify_ws`](https://pub.dev/packages/ispectify_ws) |
+| Database or storage calls | [`ispectify_db`](https://pub.dev/packages/ispectify_db) |
+| BLoC and Cubit events | [`ispectify_bloc`](https://pub.dev/packages/ispectify_bloc) |
+| Riverpod providers | [`ispectify_riverpod`](https://pub.dev/packages/ispectify_riverpod) |
+| Layout inspector only | [`ispect_layout`](https://pub.dev/packages/ispect_layout) |
+| The log viewer as a Flutter DevTools tab | [`ispect_devtools`](https://pub.dev/packages/ispect_devtools) |
 
 Each adapter depends on `ispectify`; add `ispect` only when the Flutter UI is
 useful. See the package README for the focused setup.
@@ -115,11 +120,6 @@ cd packages/ispectify_riverpod/example && dart run -DISPECT_ENABLED=true main.da
 ```
 
 ## Preview
-
-<div align="center">
-  <img src="https://github.com/yelmuratoff/ispect/blob/main/assets/desktop.png?raw=true" width="760" alt="ISpect desktop log viewer" />
-  <p><em>Desktop log viewer and standalone web demo.</em></p>
-</div>
 
 <table>
   <tr>
@@ -208,8 +208,6 @@ cd packages/ispectify_riverpod/example && dart run -DISPECT_ENABLED=true main.da
 
 ## What it covers
 
-The toolkit handles the diagnostics most projects rebuild by hand for every new app.
-
 | Capability        | What it does                                                                                                                                                                                                                                                                 |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Release gating    | `kISpectEnabled` is a compile-time constant. Disabled builds tree-shake the toolkit out, so production binaries do not carry it.                                                                                                                                             |
@@ -263,10 +261,9 @@ Recording is off by default. Clicks inside an `iframe` on web and activation by 
 
 ## Data handling
 
-ISpect only captures integrations you enable. Network bodies and headers,
-BLoC/Riverpod values, database trace arguments, navigation, and exports remain
-scoped to those integrations; supported network and state integrations use
-full bounded redacted diagnostics by default.
+ISpect captures only the integrations you add. By default they record full
+values, such as bodies, headers and states, within size limits and after
+redaction.
 
 Redaction is on by default for every supported network and database interceptor. The shared engine masks auth headers, cookies, bearer tokens, passwords, API keys, common PII (emails, phone numbers, SSN-class IDs), and financial fields. Application-specific keys (tenant IDs, internal tokens, account numbers) belong in the global policy, because only your team knows what counts as sensitive in your data model:
 
@@ -278,7 +275,7 @@ ISpectRedaction.configure(
 );
 ```
 
-This is the default-policy SSOT for core logs, traces, persistence, interceptors, database diagnostics, state observers, export, clipboard, and cURL generation. Flutter apps may pass the same service through `ISpect.run(redactionService: ...)` for a policy that is restored by `ISpect.dispose()`. An explicit service supplied to one integration remains a local override. `ISpectRedaction.enabled` remains the global masking switch.
+Logs, traces, saved files, interceptors, exports, the clipboard and cURL commands all use this policy. Flutter apps can pass the same service through `ISpect.run(redactionService: ...)` for a policy that is restored by `ISpect.dispose()`. An explicit service supplied to one integration remains a local override. `ISpectRedaction.enabled` remains the global masking switch.
 
 A few habits that pay off on shared internal builds:
 
@@ -290,143 +287,39 @@ A few habits that pay off on shared internal builds:
 - Review observer adapters before pointing them at a centralized sink. An observer sees whatever category you choose to forward.
 - Keep release pipelines free of `--dart-define=ISPECT_ENABLED=true`. The flag is the only thing that turns the toolkit on.
 
-`docs/SECURITY.md` has the full data-handling policy and a rollout checklist.
+[Security and data handling](https://github.com/yelmuratoff/ispect/blob/main/docs/SECURITY.md) has the full policy and a rollout checklist.
 
-JSON handoffs retain up to 256 KiB per structured value, 1 MiB per record, and
-32 MiB per export. Their metadata reports `totalLogs`, `exportedLogs`, and
-`truncated`. Call `LogsJsonService.importFromJsonWithReport(...)` when the UI
-needs to disclose skipped invalid entries.
+## Configuration
 
-These are balanced defaults, not fixed product limits. Configure capture,
-import/export, viewer, clipboard, network, database, observer, correlation,
-batching, yielding, and search budgets on the logger:
+The defaults suit a normal debugging session. [Configuration](https://github.com/yelmuratoff/ispect/blob/main/docs/CONFIGURATION.md) explains how to change them:
 
-```dart
-final logger = ISpectFlutter.init(
-  options: ISpectLoggerOptions(
-    resourceLimits: DiagnosticResourceLimits.constrained,
-    processingPolicy: DiagnosticProcessingPolicy.responsive,
-  ),
-);
-```
+- keep less data, or only metadata, on shared builds;
+- raise or lower size limits for logs, bodies and exports;
+- keep logs on disk between launches.
 
-Use `copyWith` for individual values or the `extended`/`throughput` profiles
-for a controlled larger session. Selected profiles and per-field overrides
-remain authoritative through redaction, observers, replay, persistence,
-clipboard, and export instead of silently reverting to `balanced`. Every
-profile remains bounded by validated host-protection ceilings, and redaction
-stays enabled independently.
+## DevTools and coding agents
 
-No policy setup is required for the default path. In Flutter, the Settings
-sheet offers Capture, Resource, and Processing profiles under Advanced.
-Capture can switch from the useful `Balanced` default to `Strict`, which never
-invokes application-defined formatters. Selections update capture, search,
-viewer, import, and export behavior immediately and are included in
-`ISpectSettingsState.toJson()`. Per-field `copyWith` values also round-trip
-through `ISpectOptions.initialSettings`; a non-preset resource or processing
-combination is shown as `Custom`.
+Add `ispect_devtools` to `dev_dependencies` to read the running app's logs in a
+Flutter DevTools tab, with the same search, filters and network details as the
+in-app panel. See the [`ispect_devtools` README](https://pub.dev/packages/ispect_devtools).
 
-## Hardened setup
-
-Defaults prioritize useful redacted diagnostics in internal builds. Opt into
-metadata-only network capture or compact state summaries when a build needs
-stricter minimization. Those presets also select strict capture; logger,
-adapter, observer, and database settings expose the same mode directly.
-
-1. Add `ispect` and wrap the app with `ISpect.run(...)` and `ISpectBuilder.wrap(...)`.
-2. Run internal builds with `--dart-define=ISPECT_ENABLED=true`.
-3. Keep production jobs free of that flag.
-4. Add network, database, BLoC, and Riverpod modules one at a time as you need them.
-5. Use `metadataOnly()` or `compact` presets for integrations that do not need payload values.
-6. Add your project's redaction keys before sharing exported sessions with anyone outside the team.
-
-### Rolling file history (opt-in)
-
-Internal Flutter builds can keep a bounded, daily history across app launches:
-
-```dart
-final logger = ISpectFlutter.init(
-  options: ISpectLoggerOptions(maxHistoryItems: 10_000),
-  fileHistory: const FileLogHistoryOptions(
-    maxSessionDays: 7,
-    maxFileSize: 5 * 1024 * 1024,
-    maxTotalSize: 50 * 1024 * 1024,
-  ),
-);
-
-ISpect.run(() => runApp(const App()), logger: logger);
-```
-
-`RollingFileLogHistory` writes redacted JSON Lines to the application cache, rotates segments by their actual UTF-8 size, and bounds both retained days and total disk usage. Existing 4.x `logs_YYYY-MM-DD.json` files remain readable. `ISpectFlutter.init(fileHistory: ...)` falls back to normal in-memory history on web, and creates no directory, timer, or file when `ISPECT_ENABLED` is omitted.
-
-Passing `fileHistory:` above is all it takes: the log viewer then automatically surfaces a **Daily Sessions** browser - reachable from the settings sheet or by tapping the app-bar title - where each retained day reopens in the same viewer for browsing and search. The browser appears whenever `ISpect.logger.fileLogHistory` is set; nothing else needs wiring. Optionally set `onOpenFile`/`onShare` on the builder's `ISpectOptions` to add open-in-file-manager and share buttons for those sessions.
-
-Persistence activates only on non-web builds run with `--dart-define=ISPECT_ENABLED=true` (see [Production safety](#production-safety)); otherwise the file history stays inert.
-
-The global redaction switch remains authoritative. Setting `ISpectRedaction.enabled = false` while file history is configured deliberately allows raw values to be persisted. Keep it enabled unless an isolated internal investigation explicitly requires unredacted diagnostics.
-
-<!-- partial:vm_service_extensions -->
-
-## DevTools tab
-
-Add `ispect_devtools` to `dev_dependencies` to get an ISpect tab in Flutter
-DevTools. While the app runs in debug or profile mode with `ISPECT_ENABLED`,
-the tab shows its newest 200 entries and then every new log in the same viewer
-as the in-app panel, with search, filters, and network details, so you can
-test on a device and read logs on the desktop. DevTools asks once whether to enable the extension for the
-project. The tab reads logs through `ext.ispect.getLogs`, so it sees the same
-redacted data as an export. The extension is a separate package because its
-web build weighs about 15 MB, which apps that never open DevTools should not
-download.
-
-<!-- partial:install_matrix -->
-
-## Release channel
-
-The version declared in `version.config` (currently `{{version}}`) is the
-repository version used by package metadata and generated documentation. It
-may be a stable release or a prerelease; check pub.dev for the latest published
-stable version before pinning a production integration.
-
-## Project state
-
-What you can verify from the repository today:
-
-- Repository metadata and generated documentation currently target `{{version}}`.
-- SDK baseline is Dart `>=3.6.0 <4.0.0` for the pure Dart packages. `ispect` and `ispect_layout` require Flutter `>=3.47.0`, the first release with `material_ui`, and with it Dart `>=3.13.0`. Flutter packages are tested against the pinned Flutter SDK in CI, and the latest stable channel runs as an advisory signal.
-- The `production_safety` workflow runs disabled direct-API tests for every package and compares disabled/enabled release AOT probes using exact implementation sentinels.
-- Core diagnostics and supported integrations resolve one configurable default `RedactionService`; explicit integration services remain local overrides.
-- Deprecations come with replacements and removal targets in `docs/DEPRECATIONS.md`.
-
-Linked policies:
-
-- [AI integration prompt](https://github.com/yelmuratoff/ispect/blob/main/docs/prompt.md) - paste into any AI assistant to add ISpect for you
-- [Security and data handling](https://github.com/yelmuratoff/ispect/blob/main/docs/SECURITY.md)
-- [Compatibility policy](https://github.com/yelmuratoff/ispect/blob/main/docs/COMPATIBILITY.md)
-- [Deprecations and migration notes](https://github.com/yelmuratoff/ispect/blob/main/docs/DEPRECATIONS.md)
-- [Quality gates](https://github.com/yelmuratoff/ispect/blob/main/docs/QUALITY.md)
-- [Performance scope](https://github.com/yelmuratoff/ispect/blob/main/docs/PERFORMANCE.md)
-- [Use cases](https://github.com/yelmuratoff/ispect/blob/main/docs/USE_CASES.md)
-- [Integration walkthroughs](https://github.com/yelmuratoff/ispect/blob/main/docs/INTEGRATION_GUIDES.md)
-- [Roadmap](https://github.com/yelmuratoff/ispect/blob/main/ROADMAP.md)
-
-## Performance scope
-
-The latest reproducible AOT hot-path and Android release-footprint data is
-published in [`benchmark-data`](https://github.com/yelmuratoff/ispect/blob/benchmark-data/report.md).
-Startup and frame timing require a recorded physical-device profile pass and
-are not claimed by the current report. See [Performance
-scope](https://github.com/yelmuratoff/ispect/blob/main/docs/PERFORMANCE.md)
-for the measurement method and controls.
+Scripts and coding agents can read the same redacted logs from a debug or
+profile build through [VM service extensions](https://github.com/yelmuratoff/ispect/blob/main/packages/ispectify/README.md#vm-service-extensions).
 
 <!-- partial:production_safety -->
 
-## Repository
+## Requirements and policies
 
-This is a monorepo. Every package above plus the standalone web log viewer lives in the same tree, with shared scripts for versioning, publishing, and doc sync. See [`tool/README.md`](https://github.com/yelmuratoff/ispect/blob/main/tool/README.md) for the automation stack and [`docs/VERSION_MANAGEMENT.md`](https://github.com/yelmuratoff/ispect/blob/main/docs/VERSION_MANAGEMENT.md) for the release workflow.
+`ispect` and `ispect_layout` need Flutter 3.47 or newer, the first release with
+`material_ui`. The `ispectify*` packages are pure Dart and need Dart 3.6.
 
-## Documentation workflow
-
-Package READMEs are generated. Sources live in `docs/readme/<package>.md` and shared fragments in `docs/readme/_partials/`. Run `dart run tool/bin/ispect_tool.dart readme` to regenerate, and `readme --check` in CI to catch drift. Hand-edits to `packages/*/README.md` get overwritten on the next build.
+- [Compatibility](https://github.com/yelmuratoff/ispect/blob/main/docs/COMPATIBILITY.md): supported SDKs and release lines
+- [Security and data handling](https://github.com/yelmuratoff/ispect/blob/main/docs/SECURITY.md): redaction and a rollout checklist
+- [Deprecations](https://github.com/yelmuratoff/ispect/blob/main/docs/DEPRECATIONS.md): what changed and how to migrate
+- [Performance](https://github.com/yelmuratoff/ispect/blob/main/docs/PERFORMANCE.md): what is measured and the latest [benchmark report](https://github.com/yelmuratoff/ispect/blob/benchmark-data/report.md)
+- [Integration walkthroughs](https://github.com/yelmuratoff/ispect/blob/main/docs/INTEGRATION_GUIDES.md): Clean Architecture, BLoC, Riverpod and routing
+- [Use cases](https://github.com/yelmuratoff/ispect/blob/main/docs/USE_CASES.md): what ISpect is for and what it is not
+- [Setup prompt for AI assistants](https://github.com/yelmuratoff/ispect/blob/main/docs/prompt.md)
+- [Roadmap](https://github.com/yelmuratoff/ispect/blob/main/ROADMAP.md)
 
 <!-- partial:footer -->

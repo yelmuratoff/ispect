@@ -10,6 +10,7 @@ render() {
   rsvg-convert -w "$2" -h "$2" "$brand/$1.svg" -o "$3"
 }
 
+render mark 1024 "$brand/mark.png"
 rsvg-convert -w 1148 "$brand/logo-plate.svg" -o "$brand/logo-plate.png"
 
 while IFS= read -r favicon; do
