@@ -240,9 +240,16 @@ class _ISpectPerformanceOverlayState extends State<ISpectPerformanceOverlay> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (!widget.enabled) return widget.child;
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.topLeft,
+    fit: StackFit.passthrough,
+    children: [
+      widget.child,
+      if (widget.enabled) Positioned.fill(child: _buildOverlay(context)),
+    ],
+  );
 
+  Widget _buildOverlay(BuildContext context) {
     final target = widget.targetFrameTime ?? _resolveTargetFromDisplay(context);
     final refreshRate = _resolveRefreshRate(context);
     final resolvedHeight = widget.height ?? _defaultHeight();
@@ -298,24 +305,17 @@ class _ISpectPerformanceOverlayState extends State<ISpectPerformanceOverlay> {
       bottom: alignY > 0 ? viewPadding.bottom : 0,
     );
 
-    return Stack(
-      children: [
-        widget.child,
-        Positioned.fill(
-          child: Align(
-            alignment: widget.alignment,
-            child: Directionality(
-              textDirection: TextDirection.ltr,
-              child: RepaintBoundary(
-                child: ColoredBox(
-                  color: widget.backgroundColor,
-                  child: Padding(padding: insetPadding, child: overlay),
-                ),
-              ),
-            ),
+    return Align(
+      alignment: widget.alignment,
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: RepaintBoundary(
+          child: ColoredBox(
+            color: widget.backgroundColor,
+            child: Padding(padding: insetPadding, child: overlay),
           ),
         ),
-      ],
+      ),
     );
   }
 
