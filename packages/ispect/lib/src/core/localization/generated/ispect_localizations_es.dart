@@ -1925,4 +1925,87 @@ class ISpectGeneratedLocalizationEs extends ISpectGeneratedLocalization {
 
   @override
   String get stepsEmptyHint => 'Los pasos aparecen a medida que se usa la app.';
+
+  @override
+  String get bugReport => 'Informar de un error';
+
+  @override
+  String get bugReportWhatHappened => '¿Qué salió mal?';
+
+  @override
+  String get bugReportWhatHappenedRequired => 'Describe qué salió mal';
+
+  @override
+  String get bugReportExpected => '¿Qué esperabas?';
+
+  @override
+  String get bugReportOptional => 'Opcional';
+
+  @override
+  String get bugReportWindow => 'Intervalo de tiempo';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get bugReportWindowSession => 'Toda la sesión';
+
+  @override
+  String get bugReportIncluded => 'Qué se incluye';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return 'Solicitudes: $count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return 'Pasos: $count';
+  }
+
+  @override
+  String get bugReportNoEntries => 'No hay registros en este intervalo.';
+
+  @override
+  String get bugReportLongerWindow => 'Usar un intervalo más largo';
+
+  @override
+  String get bugReportNoMetadata =>
+      'No hay datos del dispositivo ni de la app configurados. Para añadirlos, usa:';
+
+  @override
+  String get bugReportMetadataFailed =>
+      'No se pudieron leer los datos del dispositivo y de la app.';
+
+  @override
+  String get bugReportMasked =>
+      'Los valores que ISpect reconoce como sensibles se ocultan.';
+
+  @override
+  String get bugReportTextAsWritten =>
+      'Tu texto se envía tal como está escrito, salvo esos valores.';
+
+  @override
+  String get bugReportShareSetup =>
+      'Para enviar el informe desde aquí, añade esto a las opciones de ISpect.';
+
+  @override
+  String get bugReportSave => 'Guardar archivo';
+
+  @override
+  String get bugReportSending => 'Preparando el informe';
+
+  @override
+  String get bugReportFailed =>
+      'El informe no se exportó. Tu texto se conserva. Inténtalo de nuevo o elige un intervalo más corto.';
+
+  @override
+  String get bugReportSent => 'Informe enviado';
+
+  @override
+  String bugReportSaved(String path) {
+    return 'Informe guardado: $path';
+  }
 }

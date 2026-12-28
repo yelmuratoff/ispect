@@ -1942,4 +1942,88 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
   @override
   String get stepsEmptyHint =>
       'Schritte erscheinen, während die App benutzt wird.';
+
+  @override
+  String get bugReport => 'Fehler melden';
+
+  @override
+  String get bugReportWhatHappened => 'Was ist schiefgelaufen?';
+
+  @override
+  String get bugReportWhatHappenedRequired =>
+      'Beschreiben Sie, was schiefgelaufen ist';
+
+  @override
+  String get bugReportExpected => 'Was haben Sie erwartet?';
+
+  @override
+  String get bugReportOptional => 'Optional';
+
+  @override
+  String get bugReportWindow => 'Zeitfenster';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count Min.';
+  }
+
+  @override
+  String get bugReportWindowSession => 'Ganze Sitzung';
+
+  @override
+  String get bugReportIncluded => 'Was enthalten ist';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return 'Anfragen: $count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return 'Schritte: $count';
+  }
+
+  @override
+  String get bugReportNoEntries => 'Keine Protokolle in diesem Zeitfenster.';
+
+  @override
+  String get bugReportLongerWindow => 'Längeres Zeitfenster verwenden';
+
+  @override
+  String get bugReportNoMetadata =>
+      'Keine Geräte- oder App-Angaben eingerichtet. So fügen Sie sie hinzu:';
+
+  @override
+  String get bugReportMetadataFailed =>
+      'Geräte- und App-Angaben konnten nicht gelesen werden.';
+
+  @override
+  String get bugReportMasked =>
+      'Werte, die ISpect als sensibel kennt, werden maskiert.';
+
+  @override
+  String get bugReportTextAsWritten =>
+      'Ihr Text wird wie geschrieben gesendet, außer solchen Werten.';
+
+  @override
+  String get bugReportShareSetup =>
+      'Um den Bericht von hier zu senden, ergänzen Sie dies in Ihren ISpect-Optionen.';
+
+  @override
+  String get bugReportSave => 'Datei speichern';
+
+  @override
+  String get bugReportSending => 'Bericht wird vorbereitet';
+
+  @override
+  String get bugReportFailed =>
+      'Der Bericht wurde nicht exportiert. Ihr Text bleibt erhalten. Versuchen Sie es erneut oder wählen Sie ein kürzeres Zeitfenster.';
+
+  @override
+  String get bugReportSent => 'Bericht gesendet';
+
+  @override
+  String bugReportSaved(String path) {
+    return 'Bericht gespeichert: $path';
+  }
 }

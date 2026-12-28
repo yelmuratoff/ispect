@@ -1910,4 +1910,85 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get stepsEmptyHint => 'تظهر الخطوات أثناء استخدام التطبيق.';
+
+  @override
+  String get bugReport => 'الإبلاغ عن خطأ';
+
+  @override
+  String get bugReportWhatHappened => 'ما الذي حدث خطأً؟';
+
+  @override
+  String get bugReportWhatHappenedRequired => 'صف ما حدث';
+
+  @override
+  String get bugReportExpected => 'ماذا كنت تتوقع؟';
+
+  @override
+  String get bugReportOptional => 'اختياري';
+
+  @override
+  String get bugReportWindow => 'النطاق الزمني';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count د';
+  }
+
+  @override
+  String get bugReportWindowSession => 'الجلسة كاملة';
+
+  @override
+  String get bugReportIncluded => 'محتويات التقرير';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return 'الطلبات: $count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return 'الخطوات: $count';
+  }
+
+  @override
+  String get bugReportNoEntries => 'لا توجد سجلات في هذا النطاق الزمني.';
+
+  @override
+  String get bugReportLongerWindow => 'استخدام نطاق أطول';
+
+  @override
+  String get bugReportNoMetadata =>
+      'لم يتم إعداد تفاصيل الجهاز أو التطبيق. لإضافتها استخدم:';
+
+  @override
+  String get bugReportMetadataFailed => 'تعذرت قراءة تفاصيل الجهاز والتطبيق.';
+
+  @override
+  String get bugReportMasked => 'يتم إخفاء القيم التي يعرف ISpect أنها حساسة.';
+
+  @override
+  String get bugReportTextAsWritten =>
+      'يُرسل نصك كما كتبته، باستثناء تلك القيم.';
+
+  @override
+  String get bugReportShareSetup =>
+      'لإرسال التقرير من هنا، أضف هذا إلى خيارات ISpect.';
+
+  @override
+  String get bugReportSave => 'حفظ الملف';
+
+  @override
+  String get bugReportSending => 'جارٍ تجهيز التقرير';
+
+  @override
+  String get bugReportFailed =>
+      'لم يتم تصدير التقرير. تم الاحتفاظ بنصك. حاول مرة أخرى أو اختر نطاقًا زمنيًا أقصر.';
+
+  @override
+  String get bugReportSent => 'تم إرسال التقرير';
+
+  @override
+  String bugReportSaved(String path) {
+    return 'تم حفظ التقرير: $path';
+  }
 }

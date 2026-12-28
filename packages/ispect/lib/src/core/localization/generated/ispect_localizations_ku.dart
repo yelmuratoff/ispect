@@ -1906,4 +1906,86 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
 
   @override
   String get stepsEmptyHint => 'پێنگاڤ دگەل بکارئینانا ئەپێ دیار دبن.';
+
+  @override
+  String get bugReport => 'ڕاپۆرتکرنا خەلەتیێ';
+
+  @override
+  String get bugReportWhatHappened => 'چ خەلەت چێبوو؟';
+
+  @override
+  String get bugReportWhatHappenedRequired => 'بێژە کا چ خەلەت چێبوو';
+
+  @override
+  String get bugReportExpected => 'تە چ چاڤەڕێ دکر؟';
+
+  @override
+  String get bugReportOptional => 'ئارەزوومەندانە';
+
+  @override
+  String get bugReportWindow => 'ماوێ دەمی';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count خولەک';
+  }
+
+  @override
+  String get bugReportWindowSession => 'هەمی دانیشتن';
+
+  @override
+  String get bugReportIncluded => 'چ تێدا هەیە';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return 'داخوازی: $count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return 'پێنگاڤ: $count';
+  }
+
+  @override
+  String get bugReportNoEntries => 'د ڤی ماوەی دا چ تومار نینن.';
+
+  @override
+  String get bugReportLongerWindow => 'ماوەیەکێ درێژتر بکار بینە';
+
+  @override
+  String get bugReportNoMetadata =>
+      'پێزانینێن ئامیر و ئەپێ نەهاتینە ڕێکخستن. بۆ زێدەکرنێ ڤێ بکار بینە:';
+
+  @override
+  String get bugReportMetadataFailed => 'پێزانینێن ئامیر و ئەپێ نەهاتنە خواندن.';
+
+  @override
+  String get bugReportMasked =>
+      'ئەو بهایێن ISpect وەک هەستیار دنیاسیت دهێنە ڤەشارتن.';
+
+  @override
+  String get bugReportTextAsWritten =>
+      'نڤیسینا تە وەک خۆ دهێتە هنارتن، ژبلی ڤان بهایان.';
+
+  @override
+  String get bugReportShareSetup =>
+      'بۆ هنارتنا ڕاپۆرتێ ژ ڤێرێ، ڤێ ل هەلبژارتنێن ISpect زێدە بکە.';
+
+  @override
+  String get bugReportSave => 'فایلێ پاشەکەوت بکە';
+
+  @override
+  String get bugReportSending => 'ڕاپۆرت دهێتە ئامادەکرن';
+
+  @override
+  String get bugReportFailed =>
+      'ڕاپۆرت نەهاتە دەرئێخستن. نڤیسینا تە پاراستیە. دووبارە هەول بدە یان ماوەیەکێ کورتتر هەلبژێرە.';
+
+  @override
+  String get bugReportSent => 'ڕاپۆرت هاتە هنارتن';
+
+  @override
+  String bugReportSaved(String path) {
+    return 'ڕاپۆرت هاتە پاشەکەوتکرن: $path';
+  }
 }

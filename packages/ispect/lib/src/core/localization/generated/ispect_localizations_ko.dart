@@ -1849,4 +1849,82 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get stepsEmptyHint => '앱을 사용하면 단계가 표시됩니다.';
+
+  @override
+  String get bugReport => '버그 신고';
+
+  @override
+  String get bugReportWhatHappened => '무엇이 잘못되었나요?';
+
+  @override
+  String get bugReportWhatHappenedRequired => '무엇이 잘못되었는지 설명해 주세요';
+
+  @override
+  String get bugReportExpected => '어떻게 되기를 기대했나요?';
+
+  @override
+  String get bugReportOptional => '선택 사항';
+
+  @override
+  String get bugReportWindow => '기간';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count분';
+  }
+
+  @override
+  String get bugReportWindowSession => '전체 세션';
+
+  @override
+  String get bugReportIncluded => '포함되는 내용';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return '요청: $count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return '단계: $count';
+  }
+
+  @override
+  String get bugReportNoEntries => '이 기간에는 로그가 없습니다.';
+
+  @override
+  String get bugReportLongerWindow => '더 긴 기간 사용';
+
+  @override
+  String get bugReportNoMetadata => '기기 및 앱 정보가 설정되어 있지 않습니다. 추가하려면 다음을 사용하세요:';
+
+  @override
+  String get bugReportMetadataFailed => '기기 및 앱 정보를 읽을 수 없습니다.';
+
+  @override
+  String get bugReportMasked => 'ISpect가 민감한 것으로 아는 값은 가려집니다.';
+
+  @override
+  String get bugReportTextAsWritten => '입력한 글은 해당 값을 제외하고 그대로 전송됩니다.';
+
+  @override
+  String get bugReportShareSetup => '여기에서 보고서를 보내려면 ISpect 옵션에 다음을 추가하세요.';
+
+  @override
+  String get bugReportSave => '파일 저장';
+
+  @override
+  String get bugReportSending => '보고서 준비 중';
+
+  @override
+  String get bugReportFailed =>
+      '보고서를 내보내지 못했습니다. 입력한 글은 유지됩니다. 다시 시도하거나 더 짧은 기간을 선택하세요.';
+
+  @override
+  String get bugReportSent => '보고서를 보냈습니다';
+
+  @override
+  String bugReportSaved(String path) {
+    return '보고서 저장됨: $path';
+  }
 }

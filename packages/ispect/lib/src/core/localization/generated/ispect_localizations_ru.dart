@@ -1929,4 +1929,87 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   @override
   String get stepsEmptyHint =>
       'Шаги появляются по мере использования приложения.';
+
+  @override
+  String get bugReport => 'Сообщить об ошибке';
+
+  @override
+  String get bugReportWhatHappened => 'Что пошло не так?';
+
+  @override
+  String get bugReportWhatHappenedRequired => 'Опишите, что пошло не так';
+
+  @override
+  String get bugReportExpected => 'Чего вы ожидали?';
+
+  @override
+  String get bugReportOptional => 'Необязательно';
+
+  @override
+  String get bugReportWindow => 'Период';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count мин';
+  }
+
+  @override
+  String get bugReportWindowSession => 'Весь сеанс';
+
+  @override
+  String get bugReportIncluded => 'Что войдёт в отчёт';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return 'Запросы: $count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return 'Шаги: $count';
+  }
+
+  @override
+  String get bugReportNoEntries => 'За этот период нет логов.';
+
+  @override
+  String get bugReportLongerWindow => 'Взять период побольше';
+
+  @override
+  String get bugReportNoMetadata =>
+      'Сведения об устройстве и приложении не настроены. Чтобы добавить их, используйте:';
+
+  @override
+  String get bugReportMetadataFailed =>
+      'Не удалось прочитать сведения об устройстве и приложении.';
+
+  @override
+  String get bugReportMasked =>
+      'Значения, которые ISpect считает секретными, скрываются.';
+
+  @override
+  String get bugReportTextAsWritten =>
+      'Ваш текст отправляется как написан, кроме таких значений.';
+
+  @override
+  String get bugReportShareSetup =>
+      'Чтобы отправлять отчёт отсюда, добавьте это в настройки ISpect.';
+
+  @override
+  String get bugReportSave => 'Сохранить файл';
+
+  @override
+  String get bugReportSending => 'Готовим отчёт';
+
+  @override
+  String get bugReportFailed =>
+      'Отчёт не выгружен. Ваш текст сохранён. Повторите попытку или выберите период покороче.';
+
+  @override
+  String get bugReportSent => 'Отчёт отправлен';
+
+  @override
+  String bugReportSaved(String path) {
+    return 'Отчёт сохранён: $path';
+  }
 }

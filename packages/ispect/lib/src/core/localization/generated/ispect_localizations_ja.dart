@@ -1849,4 +1849,82 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
 
   @override
   String get stepsEmptyHint => 'アプリを操作すると手順が表示されます。';
+
+  @override
+  String get bugReport => '不具合を報告';
+
+  @override
+  String get bugReportWhatHappened => '何が起きましたか？';
+
+  @override
+  String get bugReportWhatHappenedRequired => '起きた問題を入力してください';
+
+  @override
+  String get bugReportExpected => 'どうなることを期待していましたか？';
+
+  @override
+  String get bugReportOptional => '任意';
+
+  @override
+  String get bugReportWindow => '対象期間';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count分';
+  }
+
+  @override
+  String get bugReportWindowSession => 'セッション全体';
+
+  @override
+  String get bugReportIncluded => '含まれる内容';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return 'リクエスト: $count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return '手順: $count';
+  }
+
+  @override
+  String get bugReportNoEntries => 'この期間のログはありません。';
+
+  @override
+  String get bugReportLongerWindow => '期間を長くする';
+
+  @override
+  String get bugReportNoMetadata => '端末やアプリの情報が設定されていません。追加するには次を使用します:';
+
+  @override
+  String get bugReportMetadataFailed => '端末とアプリの情報を読み取れませんでした。';
+
+  @override
+  String get bugReportMasked => 'ISpectが機密と判断する値はマスクされます。';
+
+  @override
+  String get bugReportTextAsWritten => '入力した文章は、そうした値を除いてそのまま送信されます。';
+
+  @override
+  String get bugReportShareSetup => 'ここからレポートを送信するには、ISpectのオプションに次を追加してください。';
+
+  @override
+  String get bugReportSave => 'ファイルを保存';
+
+  @override
+  String get bugReportSending => 'レポートを準備しています';
+
+  @override
+  String get bugReportFailed =>
+      'レポートを書き出せませんでした。入力内容は保持されています。再試行するか、期間を短くしてください。';
+
+  @override
+  String get bugReportSent => 'レポートを送信しました';
+
+  @override
+  String bugReportSaved(String path) {
+    return 'レポートを保存しました: $path';
+  }
 }

@@ -1,0 +1,522 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ispect/ispect.dart';
+import 'package:ispect/src/core/localization/generated/ispect_localizations_en.dart';
+import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
+import 'package:ispect/src/features/bug_report/presentation/screens/bug_report_screen.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/steps_view.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  final l10n = ISpectGeneratedLocalizationEn();
+  const pathProvider = MethodChannel('plugins.flutter.io/path_provider');
+  late Directory cacheRoot;
+  late ISpectLogger logger;
+  late List<String> contents;
+  late Completer<void>? gate;
+  late bool fails;
+  late BugReportController controller;
+
+  setUpAll(() {
+    cacheRoot = Directory.systemTemp.createTempSync('ispect-report-test-');
+    TestWidgetsFlutterBinding.ensureInitialized();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(pathProvider, (_) async => cacheRoot.path);
+  });
+
+  tearDownAll(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(pathProvider, null);
+    cacheRoot.deleteSync(recursive: true);
+  });
+
+  setUp(() {
+    logger = ISpectFlutter.init(
+      options: ISpectLoggerOptions(useConsoleLogs: false),
+    );
+    ISpect.initialize(logger, force: true);
+    logger.clearHistory();
+    contents = [];
+    gate = null;
+    fails = false;
+    controller = BugReportController(
+      share: (content, {required fileName, required onShare}) async {
+        await gate?.future;
+        if (fails) throw StateError('no share');
+        contents.add(content);
+        await onShare(const ISpectShareRequest(filePaths: ['report.json']));
+      },
+      save: (content, {required fileName}) async {
+        contents.add(content);
+        return '$fileName.json';
+      },
+    );
+  });
+
+  tearDown(() async {
+    controller.dispose();
+    ISpectNavigatorObserver.resetCurrent();
+    await ISpect.dispose();
+  });
+
+  Finder whatHappened() => find.byType(TextField).first;
+  Finder expected() => find.byType(TextField).at(1);
+  Finder sendButton() => find.bySubtype<FilledButton>();
+
+  Future<void> openForm(
+    WidgetTester tester, {
+    bool share = true,
+    bool recording = true,
+    Size size = const Size(400, 900),
+    double textScale = 1,
+    ISpectMetadataProvider? metadataProvider,
+  }) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final model = ISpectScopeModel(
+      isISpectEnabled: true,
+      options: ISpectOptions(
+        recordUserActions: recording,
+        onShare: share ? (_) async {} : null,
+        metadataProvider: metadataProvider,
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: ISpectLocalization.localizationDelegates,
+        supportedLocales: ISpectLocalization.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(
+                BugReportScreen.route(model: model, controller: controller),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> reveal(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+  }
+
+  group('BugReportScreen', skip: !kISpectEnabled, () {
+    testWidgets('focuses the first of the labelled fields', (tester) async {
+      await openForm(tester);
+
+      expect(
+        tester.widget<TextField>(whatHappened()).focusNode!.hasFocus,
+        isTrue,
+      );
+      final labels = [
+        l10n.bugReportWhatHappened,
+        l10n.bugReportExpected,
+        l10n.bugReportWindow,
+      ].map((label) => tester.getTopLeft(find.text(label)).dy).toList();
+      expect(labels, [...labels]..sort());
+      final selected = tester
+          .widgetList<ChoiceChip>(find.byType(ChoiceChip))
+          .where((chip) => chip.selected);
+      expect(
+        (selected.single.label as Text).data,
+        l10n.bugReportWindowMinutes(5),
+      );
+    });
+
+    testWidgets('says what is included and unfolds the steps', (tester) async {
+      logger.error('payment failed');
+      await openForm(
+        tester,
+        metadataProvider: () => const ISpectMetadata(appName: 'Shop'),
+      );
+
+      expect(find.text(l10n.logCount(1)), findsOneWidget);
+      expect(find.text(l10n.bugReportRequestCount(0)), findsOneWidget);
+      expect(find.text(l10n.errorCount(1)), findsOneWidget);
+      expect(find.text('appName: Shop'), findsOneWidget);
+      expect(find.text(l10n.bugReportMasked), findsOneWidget);
+      expect(find.text(l10n.bugReportTextAsWritten), findsOneWidget);
+      expect(find.byType(StepTile), findsNothing);
+
+      await reveal(tester, find.text(l10n.bugReportStepCount(1)));
+      await tester.tap(find.text(l10n.bugReportStepCount(1)));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(StepTile), findsOneWidget);
+    });
+
+    testWidgets('offers a longer window when there are no entries', (
+      tester,
+    ) async {
+      await openForm(tester);
+
+      expect(find.text(l10n.bugReportNoEntries), findsOneWidget);
+      await reveal(tester, find.text(l10n.bugReportLongerWindow));
+      await tester.tap(find.text(l10n.bugReportLongerWindow));
+      await tester.pumpAndSettle();
+
+      expect(controller.window, BugReportWindow.fifteenMinutes);
+    });
+
+    testWidgets('shows the setup lines of what is not configured', (
+      tester,
+    ) async {
+      await openForm(tester, share: false, recording: false);
+
+      expect(find.text(l10n.bugReportSave), findsOneWidget);
+      expect(find.text(l10n.composerSend), findsNothing);
+      expect(find.text(stepsSetupLine, skipOffstage: false), findsOneWidget);
+      final position = tester
+          .state<ScrollableState>(
+            find
+                .descendant(
+                  of: find.byType(CustomScrollView),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position;
+      for (var i = 0; i < 3; i++) {
+        position.jumpTo(position.maxScrollExtent);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text(bugReportShareSetupLine), findsOneWidget);
+    });
+
+    testWidgets('moves to the required field when it is empty', (tester) async {
+      await openForm(tester);
+      await tester.tap(expected());
+      await tester.pumpAndSettle();
+
+      await tester.tap(sendButton());
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.bugReportWhatHappenedRequired), findsOneWidget);
+      expect(
+        tester.widget<TextField>(whatHappened()).focusNode!.hasFocus,
+        isTrue,
+      );
+      expect(contents, isEmpty);
+    });
+
+    testWidgets('shows progress, then closes and confirms', (tester) async {
+      gate = Completer<void>();
+      await openForm(tester);
+      await tester.enterText(whatHappened(), 'Broken');
+
+      await tester.tap(sendButton());
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(tester.widget<FilledButton>(sendButton()).onPressed, isNull);
+      expect(tester.widget<TextField>(whatHappened()).readOnly, isTrue);
+      expect(find.text('Broken'), findsOneWidget);
+
+      gate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BugReportScreen), findsNothing);
+      expect(find.text(l10n.bugReportSent), findsOneWidget);
+      expect(controller.whatHappened, isEmpty);
+      expect(contents, hasLength(1));
+    });
+
+    testWidgets('keeps the draft and says what to do after a failure', (
+      tester,
+    ) async {
+      fails = true;
+      await openForm(tester);
+      await tester.enterText(whatHappened(), 'Broken');
+
+      await tester.tap(sendButton());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BugReportScreen), findsOneWidget);
+      expect(find.text(l10n.bugReportFailed), findsOneWidget);
+      expect(find.text('Broken'), findsOneWidget);
+    });
+
+    Future<void> sendAndLeave(WidgetTester tester) async {
+      gate = Completer<void>();
+      await openForm(tester);
+      await tester.enterText(whatHappened(), 'Broken');
+      await tester.tap(sendButton());
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pageBack();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(BugReportScreen), findsNothing);
+    }
+
+    testWidgets('confirms a report sent after the form was left', (
+      tester,
+    ) async {
+      await sendAndLeave(tester);
+
+      gate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.bugReportSent), findsOneWidget);
+      expect(controller.whatHappened, isEmpty);
+    });
+
+    testWidgets('reports a failure after the form was left', (tester) async {
+      fails = true;
+      await sendAndLeave(tester);
+
+      gate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.bugReportFailed), findsOneWidget);
+      expect(controller.whatHappened, 'Broken');
+    });
+
+    testWidgets('closes a reopened form once its draft is sent', (
+      tester,
+    ) async {
+      await sendAndLeave(tester);
+      await tester.tap(find.text('open'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(BugReportScreen), findsOneWidget);
+
+      gate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BugReportScreen), findsNothing);
+      expect(find.text(l10n.bugReportSent), findsOneWidget);
+      expect(contents, hasLength(1));
+    });
+
+    testWidgets('saves the file where it cannot be shared', (tester) async {
+      controller.dispose();
+      controller = BugReportController(
+        isWeb: true,
+        share: (content, {required fileName, required onShare}) async =>
+            fail('a browser download does not reach onShare'),
+        save: (content, {required fileName}) async {
+          contents.add(content);
+          return '$fileName.json';
+        },
+      );
+      await openForm(tester);
+
+      expect(find.text(l10n.bugReportSave), findsOneWidget);
+      expect(find.text(l10n.composerSend), findsNothing);
+      expect(find.text(l10n.bugReportShareSetup), findsNothing);
+      await tester.enterText(whatHappened(), 'Broken');
+      await tester.tap(sendButton());
+      await tester.pumpAndSettle();
+
+      expect(contents, hasLength(1));
+      expect(
+        find.text(l10n.bugReportSaved(controller.savedPath)),
+        findsOneWidget,
+      );
+      expect(find.byType(BugReportScreen), findsNothing);
+    });
+
+    testWidgets('keeps the text of a closed form', (tester) async {
+      await openForm(tester);
+      await tester.enterText(whatHappened(), 'Half written');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      logger.info('after closing');
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Half written'), findsOneWidget);
+      expect(find.text(l10n.logCount(1)), findsOneWidget);
+    });
+
+    testWidgets('fits a small screen with large text and a keyboard', (
+      tester,
+    ) async {
+      logger.error('payment failed');
+      await openForm(
+        tester,
+        share: false,
+        recording: false,
+        size: const Size(360, 800),
+        textScale: 2,
+      );
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getRect(sendButton()).bottom, lessThanOrEqualTo(500));
+      expect(tester.getSize(sendButton()).height, greaterThanOrEqualTo(48));
+    });
+  });
+
+  group('the panel', skip: !kISpectEnabled, () {
+    Future<void> pumpApp(
+      WidgetTester tester, {
+      ISpectShareCallback? onShare,
+      DraggablePanelController? panel,
+    }) async {
+      tester.view
+        ..physicalSize = const Size(400, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: ISpectLocalization.localizationDelegates,
+          supportedLocales: ISpectLocalization.supportedLocales,
+          navigatorObservers: ISpectNavigatorObserver.observers(),
+          builder: (context, child) => ISpectBuilder.wrap(
+            controller: panel,
+            options: ISpectOptions(recordUserActions: true, onShare: onShare),
+            child: child!,
+          ),
+          home: const Scaffold(),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Offset stashedTab(WidgetTester tester) {
+      final host = tester.renderObject(
+        find.byWidgetPredicate((w) => w.runtimeType.toString() == 'PanelHost'),
+      );
+      bool isInPanel(Object target) {
+        var node = target is RenderObject ? target : null;
+        while (node != null) {
+          if (identical(node, host)) return true;
+          node = node.parent;
+        }
+        return false;
+      }
+
+      final rows = <double>[];
+      for (var y = 0.0; y < 800; y += 4) {
+        final result = HitTestResult();
+        WidgetsBinding.instance.hitTestInView(
+          result,
+          Offset(390, y),
+          tester.view.viewId,
+        );
+        if (result.path.any((entry) => isInPanel(entry.target))) rows.add(y);
+      }
+      return Offset(390, (rows.first + rows.last) / 2);
+    }
+
+    testWidgets('sends a report in three taps and the text', (tester) async {
+      final sent = <String>[];
+      await pumpApp(
+        tester,
+        onShare: (request) async =>
+            sent.add(File(request.filePaths.single).readAsStringSync()),
+      );
+
+      await tester.tapAt(stashedTab(tester));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.bug_report_outlined));
+      await tester.pumpAndSettle();
+      await tester.enterText(whatHappened(), 'Checkout is stuck');
+      await tester.tap(sendButton());
+      for (
+        var i = 0;
+        i < 2000 && find.byType(BugReportScreen).evaluate().isNotEmpty;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+
+      expect(
+        sent,
+        hasLength(1),
+        reason: logger.history.map((log) => log.message).join('\n'),
+      );
+      final report = const LogsJsonService().getReportFromJson(sent.single)!;
+      expect(report.whatHappened, 'Checkout is stuck');
+      expect(find.byType(BugReportScreen), findsNothing);
+
+      await tester.pump(const Duration(days: 1));
+    });
+
+    testWidgets('keeps one form however often it is asked for', (tester) async {
+      final panel = DraggablePanelController();
+      addTearDown(panel.dispose);
+      await pumpApp(tester, panel: panel);
+      final forms = find.byType(BugReportScreen, skipOffstage: false);
+
+      Future<void> open() async {
+        panel.expand();
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.bug_report_outlined));
+        await tester.pumpAndSettle();
+      }
+
+      await open();
+      await tester.enterText(whatHappened(), 'Once');
+      await open();
+
+      expect(forms, findsOneWidget);
+
+      unawaited(
+        Navigator.of(
+          tester.element(forms),
+        ).push(MaterialPageRoute<void>(builder: (_) => const Scaffold())),
+      );
+      await tester.pumpAndSettle();
+      await open();
+
+      expect(forms, findsOneWidget);
+      expect(find.text('Once'), findsOneWidget);
+    });
+
+    testWidgets('keeps the draft and records nothing from the form', (
+      tester,
+    ) async {
+      final panel = DraggablePanelController();
+      addTearDown(panel.dispose);
+      await pumpApp(tester, panel: panel);
+
+      Future<void> open() async {
+        panel.expand();
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.bug_report_outlined));
+        await tester.pumpAndSettle();
+      }
+
+      await open();
+      await tester.tap(whatHappened());
+      await tester.enterText(whatHappened(), 'Typed in the form');
+      await tester.tap(find.byType(ChoiceChip).first);
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await open();
+
+      expect(find.text('Typed in the form'), findsOneWidget);
+      expect(
+        logger.history.where((log) => log.key == ISpectLogType.userAction.key),
+        isEmpty,
+      );
+    });
+  });
+}

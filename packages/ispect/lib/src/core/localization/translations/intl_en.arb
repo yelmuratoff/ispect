@@ -902,5 +902,56 @@
    "stepsTapsOff": "Taps are not recorded",
    "stepsTapsOffHint": "Screens and failures still show here. To record taps, add this to your ISpect options.",
    "stepsEmpty": "No steps yet",
-   "stepsEmptyHint": "Steps appear as the app is used."
+   "stepsEmptyHint": "Steps appear as the app is used.",
+   "bugReport": "Report a bug",
+   "bugReportWhatHappened": "What went wrong?",
+   "bugReportWhatHappenedRequired": "Describe what went wrong",
+   "bugReportExpected": "What did you expect?",
+   "bugReportOptional": "Optional",
+   "bugReportWindow": "Time window",
+   "bugReportWindowMinutes": "{count} min",
+   "@bugReportWindowMinutes": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "bugReportWindowSession": "Whole session",
+   "bugReportIncluded": "What is included",
+   "bugReportRequestCount": "Requests: {count}",
+   "@bugReportRequestCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "bugReportStepCount": "Steps: {count}",
+   "@bugReportStepCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "bugReportNoEntries": "No log entries in this time window.",
+   "bugReportLongerWindow": "Use a longer window",
+   "bugReportNoMetadata": "No device or app details are set up. To add them, use:",
+   "bugReportMetadataFailed": "Device and app details could not be read.",
+   "bugReportMasked": "Values ISpect knows as sensitive are masked.",
+   "bugReportTextAsWritten": "Your text is sent as written, except such values.",
+   "bugReportShareSetup": "To send the report from here, add this to your ISpect options.",
+   "bugReportSave": "Save file",
+   "bugReportSending": "Preparing the report",
+   "bugReportFailed": "The report was not exported. Your text is kept. Try again or choose a shorter time window.",
+   "bugReportSent": "Report sent",
+   "bugReportSaved": "Report saved: {path}",
+   "@bugReportSaved": {
+      "placeholders": {
+         "path": {
+            "type": "String"
+         }
+      }
+   }
 }

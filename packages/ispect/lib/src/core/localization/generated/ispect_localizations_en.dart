@@ -1903,4 +1903,86 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
 
   @override
   String get stepsEmptyHint => 'Steps appear as the app is used.';
+
+  @override
+  String get bugReport => 'Report a bug';
+
+  @override
+  String get bugReportWhatHappened => 'What went wrong?';
+
+  @override
+  String get bugReportWhatHappenedRequired => 'Describe what went wrong';
+
+  @override
+  String get bugReportExpected => 'What did you expect?';
+
+  @override
+  String get bugReportOptional => 'Optional';
+
+  @override
+  String get bugReportWindow => 'Time window';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get bugReportWindowSession => 'Whole session';
+
+  @override
+  String get bugReportIncluded => 'What is included';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return 'Requests: $count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return 'Steps: $count';
+  }
+
+  @override
+  String get bugReportNoEntries => 'No log entries in this time window.';
+
+  @override
+  String get bugReportLongerWindow => 'Use a longer window';
+
+  @override
+  String get bugReportNoMetadata =>
+      'No device or app details are set up. To add them, use:';
+
+  @override
+  String get bugReportMetadataFailed =>
+      'Device and app details could not be read.';
+
+  @override
+  String get bugReportMasked => 'Values ISpect knows as sensitive are masked.';
+
+  @override
+  String get bugReportTextAsWritten =>
+      'Your text is sent as written, except such values.';
+
+  @override
+  String get bugReportShareSetup =>
+      'To send the report from here, add this to your ISpect options.';
+
+  @override
+  String get bugReportSave => 'Save file';
+
+  @override
+  String get bugReportSending => 'Preparing the report';
+
+  @override
+  String get bugReportFailed =>
+      'The report was not exported. Your text is kept. Try again or choose a shorter time window.';
+
+  @override
+  String get bugReportSent => 'Report sent';
+
+  @override
+  String bugReportSaved(String path) {
+    return 'Report saved: $path';
+  }
 }

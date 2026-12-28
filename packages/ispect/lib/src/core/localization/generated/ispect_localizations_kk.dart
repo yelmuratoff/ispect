@@ -1918,4 +1918,86 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   @override
   String get stepsEmptyHint =>
       'Қадамдар қолданбаны пайдаланған кезде пайда болады.';
+
+  @override
+  String get bugReport => 'Қате туралы хабарлау';
+
+  @override
+  String get bugReportWhatHappened => 'Не дұрыс болмады?';
+
+  @override
+  String get bugReportWhatHappenedRequired => 'Не дұрыс болмағанын сипаттаңыз';
+
+  @override
+  String get bugReportExpected => 'Не болады деп күттіңіз?';
+
+  @override
+  String get bugReportOptional => 'Міндетті емес';
+
+  @override
+  String get bugReportWindow => 'Уақыт аралығы';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count мин';
+  }
+
+  @override
+  String get bugReportWindowSession => 'Бүкіл сеанс';
+
+  @override
+  String get bugReportIncluded => 'Не қосылады';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return 'Сұраулар: $count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return 'Қадамдар: $count';
+  }
+
+  @override
+  String get bugReportNoEntries => 'Бұл уақыт аралығында логтар жоқ.';
+
+  @override
+  String get bugReportLongerWindow => 'Ұзағырақ аралықты таңдау';
+
+  @override
+  String get bugReportNoMetadata =>
+      'Құрылғы мен қолданба мәліметтері бапталмаған. Қосу үшін мынаны қолданыңыз:';
+
+  @override
+  String get bugReportMetadataFailed =>
+      'Құрылғы мен қолданба мәліметтерін оқу мүмкін болмады.';
+
+  @override
+  String get bugReportMasked => 'ISpect құпия деп танитын мәндер жасырылады.';
+
+  @override
+  String get bugReportTextAsWritten =>
+      'Мәтініңіз осындай мәндерден басқасы жазылғандай жіберіледі.';
+
+  @override
+  String get bugReportShareSetup =>
+      'Есепті осы жерден жіберу үшін мынаны ISpect параметрлеріне қосыңыз.';
+
+  @override
+  String get bugReportSave => 'Файлды сақтау';
+
+  @override
+  String get bugReportSending => 'Есеп дайындалып жатыр';
+
+  @override
+  String get bugReportFailed =>
+      'Есеп экспортталмады. Мәтініңіз сақталды. Қайталап көріңіз немесе қысқарақ аралықты таңдаңыз.';
+
+  @override
+  String get bugReportSent => 'Есеп жіберілді';
+
+  @override
+  String bugReportSaved(String path) {
+    return 'Есеп сақталды: $path';
+  }
 }

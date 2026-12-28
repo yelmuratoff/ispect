@@ -1910,4 +1910,87 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
 
   @override
   String get stepsEmptyHint => 'هەنگاوەکان لەگەڵ بەکارهێنانی ئەپەکە دەردەکەون.';
+
+  @override
+  String get bugReport => 'ڕاپۆرتکردنی هەڵە';
+
+  @override
+  String get bugReportWhatHappened => 'چی هەڵە ڕوویدا؟';
+
+  @override
+  String get bugReportWhatHappenedRequired => 'باسی ئەوە بکە کە ڕوویدا';
+
+  @override
+  String get bugReportExpected => 'چاوەڕێی چیت دەکرد؟';
+
+  @override
+  String get bugReportOptional => 'ئارەزوومەندانە';
+
+  @override
+  String get bugReportWindow => 'ماوەی کات';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count خولەک';
+  }
+
+  @override
+  String get bugReportWindowSession => 'هەموو دانیشتنەکە';
+
+  @override
+  String get bugReportIncluded => 'چی لەخۆدەگرێت';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return 'داواکارییەکان: $count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return 'هەنگاوەکان: $count';
+  }
+
+  @override
+  String get bugReportNoEntries => 'هیچ تۆمارێک لەم ماوەیەدا نییە.';
+
+  @override
+  String get bugReportLongerWindow => 'ماوەیەکی درێژتر بەکاربهێنە';
+
+  @override
+  String get bugReportNoMetadata =>
+      'زانیاری ئامێر و ئەپ ڕێکنەخراوە. بۆ زیادکردنیان ئەمە بەکاربهێنە:';
+
+  @override
+  String get bugReportMetadataFailed =>
+      'نەتوانرا زانیاری ئامێر و ئەپ بخوێنرێتەوە.';
+
+  @override
+  String get bugReportMasked =>
+      'ئەو بەهایانەی ISpect وەک هەستیار دەیانناسێت دەشاردرێنەوە.';
+
+  @override
+  String get bugReportTextAsWritten =>
+      'دەقەکەت وەک خۆی دەنێردرێت، جگە لەو بەهایانە.';
+
+  @override
+  String get bugReportShareSetup =>
+      'بۆ ناردنی ڕاپۆرت لێرەوە، ئەمە زیاد بکە بۆ هەڵبژاردنەکانی ISpect.';
+
+  @override
+  String get bugReportSave => 'پاشەکەوتکردنی فایل';
+
+  @override
+  String get bugReportSending => 'ڕاپۆرتەکە ئامادە دەکرێت';
+
+  @override
+  String get bugReportFailed =>
+      'ڕاپۆرتەکە هەناردە نەکرا. دەقەکەت پارێزراوە. دووبارە هەوڵبدە یان ماوەیەکی کورتتر هەڵبژێرە.';
+
+  @override
+  String get bugReportSent => 'ڕاپۆرتەکە نێردرا';
+
+  @override
+  String bugReportSaved(String path) {
+    return 'ڕاپۆرتەکە پاشەکەوت کرا: $path';
+  }
 }

@@ -1,0 +1,308 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:ispect/ispect.dart';
+import 'package:ispect/src/common/services/network_transaction_service.dart';
+
+/// How far back from its opening a bug report reaches.
+enum BugReportWindow {
+  oneMinute(Duration(minutes: 1)),
+  fiveMinutes(Duration(minutes: 5)),
+  fifteenMinutes(Duration(minutes: 15)),
+  session(null);
+
+  const BugReportWindow(this.duration);
+
+  final Duration? duration;
+
+  BugReportWindow? get longer =>
+      index + 1 < values.length ? values[index + 1] : null;
+}
+
+enum BugReportOutcome { busy, missingText, failed, shared, saved }
+
+enum BugReportMetadataState { notConfigured, loading, ready, failed }
+
+/// What a report would hold for the chosen window.
+@immutable
+final class BugReportContents {
+  const BugReportContents({
+    this.logs = const [],
+    this.steps = const [],
+    this.requests = 0,
+    this.errors = 0,
+    this.from,
+  });
+
+  final List<ISpectLogData> logs;
+  final List<SessionStep> steps;
+  final int requests;
+  final int errors;
+  final DateTime? from;
+}
+
+typedef BugReportShare =
+    Future<void> Function(
+      String content, {
+      required String fileName,
+      required ISpectShareCallback onShare,
+    });
+
+typedef BugReportSave =
+    Future<String> Function(String content, {required String fileName});
+
+/// Keeps the draft of a bug report and turns it into a session file.
+class BugReportController extends ChangeNotifier {
+  BugReportController({
+    BugReportShare? share,
+    BugReportSave? save,
+    DateTime Function()? clock,
+    bool isWeb = kIsWeb,
+  }) : _share = share ?? _shareFile,
+       _save = save ?? _saveFile,
+       _clock = clock ?? DateTime.now,
+       _isWeb = isWeb;
+
+  static const _maxSteps = 200;
+  static const _maxSubjectLength = 80;
+  static const _fallbackSubject = 'ISpect bug report';
+  static const _metadataTimeout = Duration(seconds: 10);
+  static const _exportFields = {
+    'exportedAt',
+    'version',
+    'totalLogs',
+    'exportedLogs',
+    'truncated',
+    'platform',
+  };
+
+  final BugReportShare _share;
+  final BugReportSave _save;
+  final DateTime Function() _clock;
+  final bool _isWeb;
+
+  /// The optional second text of the draft.
+  String expected = '';
+
+  String _whatHappened = '';
+  BugReportWindow _window = BugReportWindow.fiveMinutes;
+  List<ISpectLogData> _logs = const [];
+  late DateTime _openedAt = _clock();
+  BugReportContents _contents = const BugReportContents();
+  Map<String, Object?> _metadataFields = const {};
+  BugReportMetadataState _metadataState = BugReportMetadataState.notConfigured;
+  Future<ISpectMetadata?> _metadata = Future.value();
+  int _metadataGeneration = 0;
+  bool _isSending = false;
+  bool _hasFailed = false;
+  bool _isTextMissing = false;
+  bool _isDisposed = false;
+  String _savedPath = '';
+  int _sentCount = 0;
+
+  /// Grows each time a report leaves the form and the draft is cleared.
+  int get sentCount => _sentCount;
+
+  /// A browser can only download the file, so [onShare] is not used there.
+  bool sharesThrough(ISpectShareCallback? onShare) =>
+      !_isWeb && onShare != null;
+
+  bool needsShareSetup(ISpectShareCallback? onShare) =>
+      !_isWeb && onShare == null;
+
+  String get whatHappened => _whatHappened;
+  BugReportWindow get window => _window;
+  BugReportContents get contents => _contents;
+  Map<String, Object?> get metadataFields => _metadataFields;
+  BugReportMetadataState get metadataState => _metadataState;
+  bool get isSending => _isSending;
+  bool get hasFailed => _hasFailed;
+  bool get isTextMissing => _isTextMissing;
+  String get savedPath => _savedPath;
+
+  set whatHappened(String value) {
+    _whatHappened = value;
+    if (!_isTextMissing || value.trim().isEmpty) return;
+    _isTextMissing = false;
+    _notify();
+  }
+
+  /// Fixes the list of logs, so that entries logged while the form is filled in
+  /// do not move the window.
+  void open({ISpectMetadataProvider? metadataProvider}) {
+    if (!kISpectEnabled || _isSending) return;
+    _openedAt = _clock();
+    _logs = List.of(ISpect.loggerIfInitialized?.history ?? const []);
+    _hasFailed = false;
+    _isTextMissing = false;
+    _contents = _contentsFor(_window);
+    _metadata = _loadMetadata(metadataProvider);
+    _notify();
+  }
+
+  void selectWindow(BugReportWindow window) {
+    if (_isSending || window == _window) return;
+    _window = window;
+    _contents = _contentsFor(window);
+    _notify();
+  }
+
+  /// Shares the report through [onShare], or saves it to a file without one and
+  /// on the web.
+  Future<BugReportOutcome> send({ISpectShareCallback? onShare}) async {
+    if (!kISpectEnabled || _isSending) return BugReportOutcome.busy;
+    if (_whatHappened.trim().isEmpty) {
+      _isTextMissing = true;
+      _notify();
+      return BugReportOutcome.missingText;
+    }
+    _isSending = true;
+    _hasFailed = false;
+    _notify();
+
+    final BugReportOutcome outcome;
+    try {
+      final contents = _contents;
+      final report = ISpectBugReport(
+        whatHappened: _whatHappened,
+        expected: expected,
+        createdAt: _openedAt,
+        from: contents.from,
+        steps: contents.steps,
+      );
+      const service = LogsJsonService();
+      final content = await service.exportToJson(
+        contents.logs,
+        metadata: await _metadata,
+        report: report,
+      );
+      final date = _openedAt.toIso8601String().substring(0, 10);
+      final fileName = 'ispect-report-$date';
+      if (onShare == null || _isWeb) {
+        _savedPath = await _save(content, fileName: fileName);
+        outcome = BugReportOutcome.saved;
+      } else {
+        final subject = await _subjectOf(report);
+        await _share(
+          content,
+          fileName: fileName,
+          onShare: (request) => onShare(request.copyWith(subject: subject)),
+        );
+        outcome = BugReportOutcome.shared;
+      }
+    } on Object catch (error) {
+      ISpect.loggerIfInitialized?.error(
+        'Bug report export failed: ${error.runtimeType}',
+      );
+      _isSending = false;
+      _hasFailed = true;
+      _notify();
+      return BugReportOutcome.failed;
+    }
+
+    _whatHappened = '';
+    expected = '';
+    _window = BugReportWindow.fiveMinutes;
+    _isSending = false;
+    _sentCount++;
+    _notify();
+    return outcome;
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
+  }
+
+  void _notify() {
+    if (!_isDisposed) notifyListeners();
+  }
+
+  BugReportContents _contentsFor(BugReportWindow window) {
+    final duration = window.duration;
+    final from = duration == null ? null : _openedAt.subtract(duration);
+    final logs = from == null
+        ? _logs
+        : [
+            for (final log in _logs)
+              if (!log.time.isBefore(from)) log,
+          ];
+    final steps = SessionSteps.of(logs);
+    return BugReportContents(
+      logs: List.unmodifiable(logs),
+      steps: List.unmodifiable(
+        steps.length <= _maxSteps
+            ? steps
+            : steps.sublist(steps.length - _maxSteps),
+      ),
+      requests: NetworkTransactionService()
+          .getGroupedEntries(logs, 0)
+          .transactions
+          .length,
+      errors: logs.where((log) => log.isError).length,
+      from: from,
+    );
+  }
+
+  Future<ISpectMetadata?> _loadMetadata(
+    ISpectMetadataProvider? provider,
+  ) async {
+    final generation = ++_metadataGeneration;
+    _metadataFields = const {};
+    if (provider == null) {
+      _metadataState = BugReportMetadataState.notConfigured;
+      return null;
+    }
+    _metadataState = BugReportMetadataState.loading;
+    ISpectMetadata? metadata;
+    var fields = const <String, Object?>{};
+    var state = BugReportMetadataState.failed;
+    try {
+      final provided = provider();
+      metadata = provided is Future<ISpectMetadata>
+          ? await provided.timeout(_metadataTimeout)
+          : provided;
+      const service = LogsJsonService();
+      final json = await service.exportToJson(const [], metadata: metadata);
+      fields = {
+        for (final MapEntry(:key, :value)
+            in (service.getMetadataFromJson(json) ?? const {}).entries)
+          if (!_exportFields.contains(key)) key: value as Object?,
+      };
+      state = BugReportMetadataState.ready;
+    } on Object {
+      metadata = null;
+    }
+    if (generation == _metadataGeneration) {
+      _metadataFields = fields;
+      _metadataState = state;
+      _notify();
+    }
+    return metadata;
+  }
+
+  Future<String> _subjectOf(ISpectBugReport report) async {
+    const service = LogsJsonService();
+    final json = await service.exportToJson(
+      const [],
+      includeMetadata: false,
+      report: report,
+    );
+    final text = service.getReportFromJson(json)?.whatHappened.trim() ?? '';
+    if (text.isEmpty) return _fallbackSubject;
+    final line = const LineSplitter().convert(text).first.trim();
+    return String.fromCharCodes(line.runes.take(_maxSubjectLength));
+  }
+
+  static Future<void> _shareFile(
+    String content, {
+    required String fileName,
+    required ISpectShareCallback onShare,
+  }) =>
+      LogsFileFactory.shareFile(content, fileName: fileName, onShare: onShare);
+
+  static Future<String> _saveFile(String content, {required String fileName}) =>
+      LogsFileFactory.saveToDevice(content, fileName: fileName);
+}

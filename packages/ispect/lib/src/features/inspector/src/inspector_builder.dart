@@ -10,6 +10,8 @@ import 'package:ispect/src/common/widgets/error_boundary.dart';
 import 'package:ispect/src/common/widgets/ispect_modal_tracker.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/ispect_default_palette.dart';
+import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
+import 'package:ispect/src/features/bug_report/presentation/screens/bug_report_screen.dart';
 import 'package:ispect/src/features/http_composer/presentation/screens/http_composer_screen.dart';
 import 'package:ispect/src/features/log_viewer/controllers/log_page_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
@@ -126,6 +128,8 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
   late final ISpectModalTracker _modalTracker;
   late final ValueNotifier<bool> _isPanelVisible;
   late final AppLifecycleRecorder _lifecycleRecorder;
+  late final BugReportController _bugReportController;
+  Route<void>? _bugReportRoute;
   StreamSubscription<ISpectLogData>? _logSubscription;
   ISpectLogger? _subscribedLogger;
   bool _isInitialized = false;
@@ -151,6 +155,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     _modalTracker = ISpectModalTracker()..addListener(_onModalsChanged);
     _isPanelVisible = ValueNotifier<bool>(true);
     _lifecycleRecorder = AppLifecycleRecorder();
+    _bugReportController = BugReportController();
     _isInitialized = true;
 
     _syncPlugins();
@@ -275,6 +280,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
       ..dispose();
     _isPanelVisible.dispose();
     _lifecycleRecorder.detach();
+    _bugReportController.dispose();
     model
       ..removeListener(_syncLifecycleRecorder)
       ..dispose();
@@ -460,6 +466,13 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
                       )
                     : context.ispectL10n.networkRules,
               ),
+            if (settings.isLogPageEnabled)
+              PanelAction(
+                icon: Icons.bug_report_outlined,
+                onPressed: _launchBugReport,
+                label: context.ispectL10n.bugReport,
+                tooltip: context.ispectL10n.bugReport,
+              ),
             ...options.panelItems,
             // Plugin-generated panel items
             for (final plugin in options.plugins)
@@ -628,6 +641,26 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
           ? PausedRequestScreen.route(model: model)
           : NetworkRulesScreen.route(model: model),
     );
+  }
+
+  Future<void> _launchBugReport() async {
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+
+    _panelController.collapse();
+    final previous = _bugReportRoute;
+    if (previous != null &&
+        previous.isActive &&
+        previous.navigator == navigator) {
+      if (previous.isCurrent) return;
+      navigator.removeRoute(previous);
+    }
+    final route = BugReportScreen.route(
+      model: model,
+      controller: _bugReportController,
+    );
+    _bugReportRoute = route;
+    await navigator.push(route);
   }
 
   Future<void> _launchPluginScreen(

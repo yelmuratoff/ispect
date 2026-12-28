@@ -1910,4 +1910,86 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
 
   @override
   String get stepsEmptyHint => 'ऐप का उपयोग होने पर चरण दिखाई देते हैं।';
+
+  @override
+  String get bugReport => 'बग रिपोर्ट करें';
+
+  @override
+  String get bugReportWhatHappened => 'क्या गलत हुआ?';
+
+  @override
+  String get bugReportWhatHappenedRequired => 'बताएँ कि क्या गलत हुआ';
+
+  @override
+  String get bugReportExpected => 'आपको क्या उम्मीद थी?';
+
+  @override
+  String get bugReportOptional => 'वैकल्पिक';
+
+  @override
+  String get bugReportWindow => 'समय सीमा';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count मिनट';
+  }
+
+  @override
+  String get bugReportWindowSession => 'पूरा सत्र';
+
+  @override
+  String get bugReportIncluded => 'क्या शामिल है';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return 'अनुरोध: $count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return 'चरण: $count';
+  }
+
+  @override
+  String get bugReportNoEntries => 'इस समय सीमा में कोई लॉग नहीं है।';
+
+  @override
+  String get bugReportLongerWindow => 'लंबी समय सीमा चुनें';
+
+  @override
+  String get bugReportNoMetadata =>
+      'डिवाइस या ऐप का विवरण सेट नहीं है। जोड़ने के लिए इसका उपयोग करें:';
+
+  @override
+  String get bugReportMetadataFailed => 'डिवाइस और ऐप का विवरण पढ़ा नहीं जा सका।';
+
+  @override
+  String get bugReportMasked =>
+      'जिन मानों को ISpect संवेदनशील मानता है, वे छिपा दिए जाते हैं।';
+
+  @override
+  String get bugReportTextAsWritten =>
+      'ऐसे मानों को छोड़कर आपका लिखा पाठ वैसा ही भेजा जाता है।';
+
+  @override
+  String get bugReportShareSetup =>
+      'यहाँ से रिपोर्ट भेजने के लिए, इसे अपने ISpect विकल्पों में जोड़ें।';
+
+  @override
+  String get bugReportSave => 'फ़ाइल सहेजें';
+
+  @override
+  String get bugReportSending => 'रिपोर्ट तैयार की जा रही है';
+
+  @override
+  String get bugReportFailed =>
+      'रिपोर्ट निर्यात नहीं हुई। आपका पाठ सुरक्षित है। फिर से प्रयास करें या छोटी समय सीमा चुनें।';
+
+  @override
+  String get bugReportSent => 'रिपोर्ट भेज दी गई';
+
+  @override
+  String bugReportSaved(String path) {
+    return 'रिपोर्ट सहेजी गई: $path';
+  }
 }

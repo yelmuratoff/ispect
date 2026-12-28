@@ -3442,6 +3442,144 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Steps appear as the app is used.'**
   String get stepsEmptyHint;
+
+  /// No description provided for @bugReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a bug'**
+  String get bugReport;
+
+  /// No description provided for @bugReportWhatHappened.
+  ///
+  /// In en, this message translates to:
+  /// **'What went wrong?'**
+  String get bugReportWhatHappened;
+
+  /// No description provided for @bugReportWhatHappenedRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what went wrong'**
+  String get bugReportWhatHappenedRequired;
+
+  /// No description provided for @bugReportExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you expect?'**
+  String get bugReportExpected;
+
+  /// No description provided for @bugReportOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get bugReportOptional;
+
+  /// No description provided for @bugReportWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Time window'**
+  String get bugReportWindow;
+
+  /// No description provided for @bugReportWindowMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String bugReportWindowMinutes(int count);
+
+  /// No description provided for @bugReportWindowSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole session'**
+  String get bugReportWindowSession;
+
+  /// No description provided for @bugReportIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'What is included'**
+  String get bugReportIncluded;
+
+  /// No description provided for @bugReportRequestCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests: {count}'**
+  String bugReportRequestCount(int count);
+
+  /// No description provided for @bugReportStepCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps: {count}'**
+  String bugReportStepCount(int count);
+
+  /// No description provided for @bugReportNoEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No log entries in this time window.'**
+  String get bugReportNoEntries;
+
+  /// No description provided for @bugReportLongerWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a longer window'**
+  String get bugReportLongerWindow;
+
+  /// No description provided for @bugReportNoMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'No device or app details are set up. To add them, use:'**
+  String get bugReportNoMetadata;
+
+  /// No description provided for @bugReportMetadataFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Device and app details could not be read.'**
+  String get bugReportMetadataFailed;
+
+  /// No description provided for @bugReportMasked.
+  ///
+  /// In en, this message translates to:
+  /// **'Values ISpect knows as sensitive are masked.'**
+  String get bugReportMasked;
+
+  /// No description provided for @bugReportTextAsWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Your text is sent as written, except such values.'**
+  String get bugReportTextAsWritten;
+
+  /// No description provided for @bugReportShareSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'To send the report from here, add this to your ISpect options.'**
+  String get bugReportShareSetup;
+
+  /// No description provided for @bugReportSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save file'**
+  String get bugReportSave;
+
+  /// No description provided for @bugReportSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the report'**
+  String get bugReportSending;
+
+  /// No description provided for @bugReportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The report was not exported. Your text is kept. Try again or choose a shorter time window.'**
+  String get bugReportFailed;
+
+  /// No description provided for @bugReportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent'**
+  String get bugReportSent;
+
+  /// No description provided for @bugReportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Report saved: {path}'**
+  String bugReportSaved(String path);
 }
 
 class _ISpectGeneratedLocalizationDelegate

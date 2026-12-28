@@ -1846,4 +1846,81 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get stepsEmptyHint => '使用应用时，步骤会显示在这里。';
+
+  @override
+  String get bugReport => '报告问题';
+
+  @override
+  String get bugReportWhatHappened => '出了什么问题？';
+
+  @override
+  String get bugReportWhatHappenedRequired => '请描述出现的问题';
+
+  @override
+  String get bugReportExpected => '您期望的结果是什么？';
+
+  @override
+  String get bugReportOptional => '选填';
+
+  @override
+  String get bugReportWindow => '时间范围';
+
+  @override
+  String bugReportWindowMinutes(int count) {
+    return '$count 分钟';
+  }
+
+  @override
+  String get bugReportWindowSession => '整个会话';
+
+  @override
+  String get bugReportIncluded => '报告包含的内容';
+
+  @override
+  String bugReportRequestCount(int count) {
+    return '请求：$count';
+  }
+
+  @override
+  String bugReportStepCount(int count) {
+    return '步骤：$count';
+  }
+
+  @override
+  String get bugReportNoEntries => '此时间范围内没有日志。';
+
+  @override
+  String get bugReportLongerWindow => '使用更长的时间范围';
+
+  @override
+  String get bugReportNoMetadata => '尚未设置设备和应用信息。如需添加，请使用：';
+
+  @override
+  String get bugReportMetadataFailed => '无法读取设备和应用信息。';
+
+  @override
+  String get bugReportMasked => 'ISpect 识别为敏感的值会被遮盖。';
+
+  @override
+  String get bugReportTextAsWritten => '除这些值外，您输入的文字将原样发送。';
+
+  @override
+  String get bugReportShareSetup => '要从这里发送报告，请将以下内容添加到 ISpect 选项中。';
+
+  @override
+  String get bugReportSave => '保存文件';
+
+  @override
+  String get bugReportSending => '正在准备报告';
+
+  @override
+  String get bugReportFailed => '报告未导出。您输入的文字已保留。请重试或选择更短的时间范围。';
+
+  @override
+  String get bugReportSent => '报告已发送';
+
+  @override
+  String bugReportSaved(String path) {
+    return '报告已保存：$path';
+  }
 }
