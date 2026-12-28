@@ -1909,4 +1909,35 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
 
   @override
   String get frequentCallsShowAll => 'Afficher toutes les requêtes';
+
+  @override
+  String get logsViewList => 'Liste';
+
+  @override
+  String get logsViewTimeline => 'Chronologie';
+
+  @override
+  String get logsViewSteps => 'Étapes';
+
+  @override
+  String logsViewCurrent(String view) {
+    return 'Vue : $view';
+  }
+
+  @override
+  String get stepsCopyMarkdown => 'Copier en Markdown';
+
+  @override
+  String get stepsTapsOff => 'Les appuis ne sont pas enregistrés';
+
+  @override
+  String get stepsTapsOffHint =>
+      'Les écrans et les échecs s’affichent tout de même ici. Pour enregistrer les appuis, ajoutez ceci à vos options ISpect.';
+
+  @override
+  String get stepsEmpty => 'Aucune étape pour le moment';
+
+  @override
+  String get stepsEmptyHint =>
+      'Les étapes apparaissent au fil de l’utilisation de l’application.';
 }

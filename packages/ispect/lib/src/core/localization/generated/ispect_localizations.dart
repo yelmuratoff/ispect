@@ -3388,6 +3388,60 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Show all requests'**
   String get frequentCallsShowAll;
+
+  /// No description provided for @logsViewList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get logsViewList;
+
+  /// No description provided for @logsViewTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get logsViewTimeline;
+
+  /// No description provided for @logsViewSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get logsViewSteps;
+
+  /// No description provided for @logsViewCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'View: {view}'**
+  String logsViewCurrent(String view);
+
+  /// No description provided for @stepsCopyMarkdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as Markdown'**
+  String get stepsCopyMarkdown;
+
+  /// No description provided for @stepsTapsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Taps are not recorded'**
+  String get stepsTapsOff;
+
+  /// No description provided for @stepsTapsOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Screens and failures still show here. To record taps, add this to your ISpect options.'**
+  String get stepsTapsOffHint;
+
+  /// No description provided for @stepsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No steps yet'**
+  String get stepsEmpty;
+
+  /// No description provided for @stepsEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps appear as the app is used.'**
+  String get stepsEmptyHint;
 }
 
 class _ISpectGeneratedLocalizationDelegate

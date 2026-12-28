@@ -542,5 +542,14 @@
     "frequentCalls": "Частые вызовы",
     "frequentCallsCount": "Вызовов: {count} за {duration}",
     "frequentCallsScreen": "Экран: {screen}",
-    "frequentCallsShowAll": "Показать все запросы"
+    "frequentCallsShowAll": "Показать все запросы",
+    "logsViewList": "Список",
+    "logsViewTimeline": "Временная шкала",
+    "logsViewSteps": "Шаги",
+    "logsViewCurrent": "Вид: {view}",
+    "stepsCopyMarkdown": "Скопировать как Markdown",
+    "stepsTapsOff": "Нажатия не записываются",
+    "stepsTapsOffHint": "Экраны и сбои всё равно отображаются здесь. Чтобы записывать нажатия, добавьте это в параметры ISpect.",
+    "stepsEmpty": "Шагов пока нет",
+    "stepsEmptyHint": "Шаги появляются по мере использования приложения."
 }

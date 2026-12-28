@@ -542,5 +542,14 @@
    "frequentCalls": "Appels fréquents",
    "frequentCallsCount": "Appels : {count} en {duration}",
    "frequentCallsScreen": "Écran : {screen}",
-   "frequentCallsShowAll": "Afficher toutes les requêtes"
+   "frequentCallsShowAll": "Afficher toutes les requêtes",
+   "logsViewList": "Liste",
+   "logsViewTimeline": "Chronologie",
+   "logsViewSteps": "Étapes",
+   "logsViewCurrent": "Vue : {view}",
+   "stepsCopyMarkdown": "Copier en Markdown",
+   "stepsTapsOff": "Les appuis ne sont pas enregistrés",
+   "stepsTapsOffHint": "Les écrans et les échecs s’affichent tout de même ici. Pour enregistrer les appuis, ajoutez ceci à vos options ISpect.",
+   "stepsEmpty": "Aucune étape pour le moment",
+   "stepsEmptyHint": "Les étapes apparaissent au fil de l’utilisation de l’application."
 }

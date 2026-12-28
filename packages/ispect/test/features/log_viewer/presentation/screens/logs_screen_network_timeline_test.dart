@@ -96,10 +96,22 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> showTimeline(WidgetTester tester) async {
-    await tester.tap(find.byTooltip(l10n.timelineShow));
+  Future<void> switchView(
+    WidgetTester tester, {
+    required String from,
+    required String to,
+  }) async {
+    await tester.tap(find.byTooltip(l10n.logsViewCurrent(from)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(to));
     await tester.pumpAndSettle();
   }
+
+  Future<void> showTimeline(WidgetTester tester) =>
+      switchView(tester, from: l10n.logsViewList, to: l10n.logsViewTimeline);
+
+  Future<void> showList(WidgetTester tester) =>
+      switchView(tester, from: l10n.logsViewTimeline, to: l10n.logsViewList);
 
   testWidgets('the filter and the open entry survive the switch', (
     tester,
@@ -118,8 +130,7 @@ void main() {
     expect(controller.detailData, same(open));
     expect(find.byType(LogDetailView), findsOneWidget);
 
-    await tester.tap(find.byTooltip(l10n.timelineShowList));
-    await tester.pumpAndSettle();
+    await showList(tester);
 
     expect(find.byType(NetworkTimelineRow), findsNothing);
     expect(controller.filter.logTypeKeys, [ISpectLogType.httpError.key]);
@@ -163,8 +174,7 @@ void main() {
       ('/users', false, true),
     ]);
 
-    await tester.tap(find.byTooltip(l10n.timelineShowList));
-    await tester.pumpAndSettle();
+    await showList(tester);
 
     expect(controller.searchController.text, 'users');
     expect(controller.filter.searchQuery, 'users');

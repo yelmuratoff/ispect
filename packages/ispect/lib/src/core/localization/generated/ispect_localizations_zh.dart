@@ -1817,4 +1817,33 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get frequentCallsShowAll => '显示所有请求';
+
+  @override
+  String get logsViewList => '列表';
+
+  @override
+  String get logsViewTimeline => '时间线';
+
+  @override
+  String get logsViewSteps => '步骤';
+
+  @override
+  String logsViewCurrent(String view) {
+    return '视图：$view';
+  }
+
+  @override
+  String get stepsCopyMarkdown => '复制为 Markdown';
+
+  @override
+  String get stepsTapsOff => '未记录点击操作';
+
+  @override
+  String get stepsTapsOffHint => '页面和失败仍会显示在这里。要记录点击，请将此行添加到 ISpect 选项中。';
+
+  @override
+  String get stepsEmpty => '暂无步骤';
+
+  @override
+  String get stepsEmptyHint => '使用应用时，步骤会显示在这里。';
 }

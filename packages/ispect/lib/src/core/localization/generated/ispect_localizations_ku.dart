@@ -1876,4 +1876,34 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
 
   @override
   String get frequentCallsShowAll => 'هەمی داخوازییان نیشان بدە';
+
+  @override
+  String get logsViewList => 'لیست';
+
+  @override
+  String get logsViewTimeline => 'هێڵا دەمی';
+
+  @override
+  String get logsViewSteps => 'پێنگاڤ';
+
+  @override
+  String logsViewCurrent(String view) {
+    return 'نیشاندان: $view';
+  }
+
+  @override
+  String get stepsCopyMarkdown => 'وەک Markdown کۆپی بکە';
+
+  @override
+  String get stepsTapsOff => 'کرتە ناهێنە تۆمارکرن';
+
+  @override
+  String get stepsTapsOffHint =>
+      'شاشە و شکەستن هێشتا ل ڤێرێ دیار دبن. بۆ تۆمارکرنا کرتان، ڤێ ل هەلبژارتنێن ISpect زێدە بکە.';
+
+  @override
+  String get stepsEmpty => 'هێشتا چ پێنگاڤ نینن';
+
+  @override
+  String get stepsEmptyHint => 'پێنگاڤ دگەل بکارئینانا ئەپێ دیار دبن.';
 }

@@ -4,6 +4,7 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/network_timeline_service.dart';
 import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/common/services/repeated_requests_service.dart';
+import 'package:ispect/src/common/services/session_steps_service.dart';
 import 'package:ispect/src/common/utils/screen_size.dart';
 import 'package:ispect/src/common/widgets/gap/sliver_gap.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
@@ -21,6 +22,7 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_v
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_scroll_indicators.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/repeated_logs_sheet.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/share_log_bottom_sheet.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/steps_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/time_gap_divider.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/network_timeline_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/repeated_requests_section.dart';
@@ -71,6 +73,12 @@ class _MainLogsViewState extends State<MainLogsView> {
   List<ISpectLogData>? _searchMatches;
   bool _showWebSocketLane = true;
   bool _showDatabaseLane = true;
+  final _stepsService = SessionStepsService();
+  final _stepsListController = ListController();
+  SessionStepList? _steps;
+  bool _isTapsNoticeDismissed = false;
+
+  bool get _isList => widget.logsViewController.viewMode == LogsViewMode.list;
 
   void _focusSearchField() {
     if (!mounted) return;
@@ -108,6 +116,7 @@ class _MainLogsViewState extends State<MainLogsView> {
     HardwareKeyboard.instance.removeHandler(_globalKeyHandler);
     _controller.dispose();
     _timelineListController.dispose();
+    _stepsListController.dispose();
     super.dispose();
   }
 
@@ -146,9 +155,21 @@ class _MainLogsViewState extends State<MainLogsView> {
     _timeline = timeline;
     _findings = findings;
     _narrowedTo = narrowedTo;
+    final steps = viewMode == LogsViewMode.steps
+        ? _stepsService.build(
+            state.filtered,
+            source: widget.logsData,
+            generation: widget.logsViewController.outputGeneration,
+          )
+        : null;
+    _steps = steps;
     var matches = state.searchMatches;
     if (timeline != null && matches != null) {
       matches = timeline.matchesInRowOrder(
+        widget.logsViewController.findSearchMatches(state.sorted),
+      );
+    } else if (steps != null && matches != null) {
+      matches = steps.matchesInRowOrder(
         widget.logsViewController.findSearchMatches(state.sorted),
       );
     }
@@ -169,7 +190,7 @@ class _MainLogsViewState extends State<MainLogsView> {
         widget.logsData.lastOrNull?.id,
         isDesktop: context.screenSize.isDesktop,
         onMount: () {
-          if (mounted && _timeline == null) _controller.scrollToNewest();
+          if (mounted && _isList) _controller.scrollToNewest();
         },
       );
     });
@@ -194,7 +215,13 @@ class _MainLogsViewState extends State<MainLogsView> {
 
     if (_timeline case final timeline?) {
       final row = timeline.rowOf(focusedId);
-      if (row != null) _scrollToTimelineRow(row);
+      if (row != null) _scrollToViewRow(_timelineListController, row);
+      return;
+    }
+
+    if (_steps case final steps?) {
+      final row = steps.rowOf(focusedId);
+      if (row != null) _scrollToViewRow(_stepsListController, row);
       return;
     }
 
@@ -206,16 +233,16 @@ class _MainLogsViewState extends State<MainLogsView> {
       ..scrollToRow(visualIndex);
   }
 
-  void _scrollToTimelineRow(int row) {
+  void _scrollToViewRow(ListController listController, int row) {
     if (MediaQuery.disableAnimationsOf(context)) {
-      _timelineListController.jumpToItem(
+      listController.jumpToItem(
         index: row,
         scrollController: widget.logsScrollController,
         alignment: 0.3,
       );
       return;
     }
-    _timelineListController.animateToItem(
+    listController.animateToItem(
       index: row,
       scrollController: widget.logsScrollController,
       alignment: 0.3,
@@ -231,7 +258,7 @@ class _MainLogsViewState extends State<MainLogsView> {
   };
 
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
-    if (_timeline != null && _listOnlyKeys.contains(event.logicalKey)) {
+    if (!_isList && _listOnlyKeys.contains(event.logicalKey)) {
       return KeyEventResult.ignored;
     }
     return _controller.handleKeyEvent(node, event, _state, context);
@@ -256,7 +283,9 @@ class _MainLogsViewState extends State<MainLogsView> {
   Widget build(BuildContext context) {
     final state = _state;
     final timeline = _timeline;
-    final canJumpBetweenErrors = timeline == null && state.canJumpBetweenErrors;
+    final steps = _steps;
+    final isList = timeline == null && steps == null;
+    final canJumpBetweenErrors = isList && state.canJumpBetweenErrors;
     final background =
         widget.iSpectTheme.theme.background?.resolve(context) ??
         context.appTheme.scaffoldBackgroundColor;
@@ -307,7 +336,9 @@ class _MainLogsViewState extends State<MainLogsView> {
                     const PinnedHeaderSliver(child: ActiveChangesBar()),
                     if (timeline != null)
                       ..._buildTimeline(state, timeline, isDesktop, background),
-                    if (timeline == null && isDesktop)
+                    if (steps != null)
+                      ..._buildSteps(state, steps, isDesktop, background),
+                    if (isList && isDesktop)
                       SliverPersistentHeader(
                         pinned: true,
                         delegate: _StickyHeaderDelegate(
@@ -338,7 +369,7 @@ class _MainLogsViewState extends State<MainLogsView> {
                         ),
                       ),
                     if (!isDesktop) const SliverGap(4),
-                    if (timeline == null && state.sorted.isEmpty)
+                    if (isList && state.sorted.isEmpty)
                       SliverToBoxAdapter(
                         child:
                             state.isFiltered &&
@@ -352,13 +383,13 @@ class _MainLogsViewState extends State<MainLogsView> {
                                 reason: EmptyLogsReason.noLogs,
                               ),
                       ),
-                    if (timeline == null) _buildList(state, isDesktop, options),
+                    if (isList) _buildList(state, isDesktop, options),
                     SliverGap(8 + bottomInset + navigatorInset),
                   ],
                 ),
               ),
               // New logs indicator - near the newest-logs edge
-              if (isDesktop && timeline == null)
+              if (isDesktop && isList)
                 ValueListenableBuilder(
                   valueListenable: _controller.hasNewLogs,
                   builder: (context, hasNew, _) {
@@ -522,6 +553,66 @@ class _MainLogsViewState extends State<MainLogsView> {
         },
       ),
     ];
+  }
+
+  List<Widget> _buildSteps(
+    LogsViewState state,
+    SessionStepList steps,
+    bool isDesktop,
+    Color background,
+  ) {
+    final viewController = widget.logsViewController;
+    final recordsTaps = widget.iSpectTheme.options.recordUserActions;
+    final isFilteredOut =
+        steps.steps.isEmpty &&
+        state.isFiltered &&
+        viewController.hasClearableFilters;
+    return [
+      if (steps.steps.isNotEmpty) ...[
+        PinnedHeaderSliver(
+          key: const ValueKey('steps-actions'),
+          child: StepsActions(steps: steps.steps, backgroundColor: background),
+        ),
+        if (!recordsTaps && !_isTapsNoticeDismissed)
+          SliverToBoxAdapter(
+            key: const ValueKey('steps-notice'),
+            child: StepsTapsOffNotice(
+              onDismiss: () => setState(() => _isTapsNoticeDismissed = true),
+            ),
+          ),
+      ] else
+        SliverToBoxAdapter(
+          child: isFilteredOut
+              ? EmptyLogsWidget(
+                  reason: EmptyLogsReason.noMatches,
+                  onClearFilters: viewController.clearSearchAndFilters,
+                )
+              : recordsTaps
+              ? const EmptyLogsWidget(reason: EmptyLogsReason.noSteps)
+              : const EmptyLogsWidget(
+                  reason: EmptyLogsReason.tapsNotRecorded,
+                  action: StepsSetupLine(),
+                ),
+        ),
+      StepsList(
+        key: const ValueKey('steps-rows'),
+        steps: steps,
+        listController: _stepsListController,
+        viewController: viewController,
+        onOpen: (log) => _openStepLog(log, isDesktop: isDesktop),
+      ),
+    ];
+  }
+
+  void _openStepLog(ISpectLogData log, {required bool isDesktop}) {
+    if (isDesktop) {
+      widget.logsViewController.selectAndFollowDetail(log);
+      return;
+    }
+    LogDetailView(
+      activeData: log,
+      onShowRelated: widget.logsViewController.searchByCorrelationId,
+    ).push(context);
   }
 
   Widget _buildLogListItem({

@@ -1880,4 +1880,34 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get frequentCallsShowAll => 'عرض كل الطلبات';
+
+  @override
+  String get logsViewList => 'القائمة';
+
+  @override
+  String get logsViewTimeline => 'المخطط الزمني';
+
+  @override
+  String get logsViewSteps => 'الخطوات';
+
+  @override
+  String logsViewCurrent(String view) {
+    return 'العرض: $view';
+  }
+
+  @override
+  String get stepsCopyMarkdown => 'نسخ بصيغة Markdown';
+
+  @override
+  String get stepsTapsOff => 'لا يتم تسجيل النقرات';
+
+  @override
+  String get stepsTapsOffHint =>
+      'تظهر الشاشات وحالات الفشل هنا رغم ذلك. لتسجيل النقرات، أضف هذا إلى خيارات ISpect.';
+
+  @override
+  String get stepsEmpty => 'لا توجد خطوات بعد';
+
+  @override
+  String get stepsEmptyHint => 'تظهر الخطوات أثناء استخدام التطبيق.';
 }

@@ -1,0 +1,117 @@
+import 'package:ispect/ispect.dart';
+import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// One [SessionStep] as a row.
+class StepTile extends StatelessWidget {
+  const StepTile({
+    required this.step,
+    required this.onTap,
+    this.isSelected = false,
+    this.isMatch = false,
+    this.isFocusedMatch = false,
+    super.key,
+  });
+
+  final SessionStep step;
+  final VoidCallback? onTap;
+  final bool isSelected;
+  final bool isMatch;
+  final bool isFocusedMatch;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.appTheme;
+    final textColor = theme.textColor;
+    final errorColor = theme.colorScheme.error;
+    final primary = theme.colorScheme.primary;
+    final time = [
+      step.time.hour,
+      step.time.minute,
+      step.time.second,
+    ].map((part) => part.toString().padLeft(2, '0')).join(':');
+    final failure = step.isFailure ? context.ispectL10n.requestFailed : null;
+    final icon = step.isFailure
+        ? Icons.error_outline_rounded
+        : switch (step.kind) {
+            SessionStepKind.navigation => Icons.route_rounded,
+            SessionStepKind.action => Icons.touch_app_rounded,
+            SessionStepKind.lifecycle => Icons.phone_android_rounded,
+            SessionStepKind.request => Icons.cloud_off_rounded,
+            SessionStepKind.error => Icons.bug_report_rounded,
+          };
+    final highlight = isFocusedMatch
+        ? primary.withValues(alpha: 0.2)
+        : isSelected
+        ? primary.withValues(alpha: 0.12)
+        : isMatch
+        ? primary.withValues(alpha: 0.07)
+        : Colors.transparent;
+
+    return Semantics(
+      identifier: 'ispect-step',
+      container: true,
+      button: onTap != null,
+      selected: isSelected,
+      label: [time, step.text, ?failure].join(', '),
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: highlight,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: kMinInteractiveDimension,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  Text(
+                    time,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: textColor.withValues(alpha: 0.6),
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  const Gap(10),
+                  Icon(
+                    icon,
+                    size: 18,
+                    color: step.isFailure ? errorColor : textColor,
+                  ),
+                  const Gap(10),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          step.text,
+                          textDirection: TextDirection.ltr,
+                          style: TextStyle(fontSize: 13, color: textColor),
+                        ),
+                        if (failure != null)
+                          Text(
+                            failure,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: errorColor,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

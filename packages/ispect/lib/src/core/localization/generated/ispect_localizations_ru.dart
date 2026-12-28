@@ -1898,4 +1898,35 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
 
   @override
   String get frequentCallsShowAll => 'Показать все запросы';
+
+  @override
+  String get logsViewList => 'Список';
+
+  @override
+  String get logsViewTimeline => 'Временная шкала';
+
+  @override
+  String get logsViewSteps => 'Шаги';
+
+  @override
+  String logsViewCurrent(String view) {
+    return 'Вид: $view';
+  }
+
+  @override
+  String get stepsCopyMarkdown => 'Скопировать как Markdown';
+
+  @override
+  String get stepsTapsOff => 'Нажатия не записываются';
+
+  @override
+  String get stepsTapsOffHint =>
+      'Экраны и сбои всё равно отображаются здесь. Чтобы записывать нажатия, добавьте это в параметры ISpect.';
+
+  @override
+  String get stepsEmpty => 'Шагов пока нет';
+
+  @override
+  String get stepsEmptyHint =>
+      'Шаги появляются по мере использования приложения.';
 }

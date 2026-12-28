@@ -1880,4 +1880,34 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
 
   @override
   String get frequentCallsShowAll => 'پیشاندانی هەموو داواکارییەکان';
+
+  @override
+  String get logsViewList => 'لیست';
+
+  @override
+  String get logsViewTimeline => 'هێڵی کات';
+
+  @override
+  String get logsViewSteps => 'هەنگاوەکان';
+
+  @override
+  String logsViewCurrent(String view) {
+    return 'پیشاندان: $view';
+  }
+
+  @override
+  String get stepsCopyMarkdown => 'کۆپی بکە وەک Markdown';
+
+  @override
+  String get stepsTapsOff => 'کرتەکان تۆمار ناکرێن';
+
+  @override
+  String get stepsTapsOffHint =>
+      'شاشە و شکستەکان هێشتا لێرە دەردەکەون. بۆ تۆمارکردنی کرتەکان، ئەمە زیاد بکە بۆ هەڵبژاردنەکانی ISpect.';
+
+  @override
+  String get stepsEmpty => 'هێشتا هیچ هەنگاوێک نییە';
+
+  @override
+  String get stepsEmptyHint => 'هەنگاوەکان لەگەڵ بەکارهێنانی ئەپەکە دەردەکەون.';
 }

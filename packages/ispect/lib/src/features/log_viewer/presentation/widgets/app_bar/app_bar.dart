@@ -142,18 +142,7 @@ class _ISpectAppBarState extends State<ISpectAppBar> {
             context.ispectThemeBackground ??
             context.appTheme.scaffoldBackgroundColor,
         actions: [
-          if (widget.controller.viewMode == LogsViewMode.list)
-            ISpectAppBarIconButton(
-              icon: Icons.view_timeline_rounded,
-              tooltip: context.ispectL10n.timelineShow,
-              onPressed: widget.controller.toggleViewMode,
-            )
-          else
-            ISpectAppBarIconButton(
-              icon: Icons.view_list_rounded,
-              tooltip: context.ispectL10n.timelineShowList,
-              onPressed: widget.controller.toggleViewMode,
-            ),
+          _ViewModeButton(controller: widget.controller),
           if (widget.onShareTap != null)
             ISpectAppBarIconButton(
               icon: Icons.share_rounded,
@@ -248,6 +237,61 @@ class _ISpectAppBarState extends State<ISpectAppBar> {
         onToggleTitle: widget.onToggleTitle,
         scrollController: scrollController,
         onClearAllFilters: widget.controller.clearSearchAndFilters,
+      ),
+    );
+  }
+}
+
+class _ViewModeButton extends StatelessWidget {
+  const _ViewModeButton({required this.controller});
+
+  final ISpectViewController controller;
+
+  static IconData _icon(LogsViewMode mode) => switch (mode) {
+    LogsViewMode.list => Icons.view_list_rounded,
+    LogsViewMode.timeline => Icons.view_timeline_rounded,
+    LogsViewMode.steps => Icons.format_list_numbered_rounded,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.ispectL10n;
+    final current = controller.viewMode;
+    String name(LogsViewMode mode) => switch (mode) {
+      LogsViewMode.list => l10n.logsViewList,
+      LogsViewMode.timeline => l10n.logsViewTimeline,
+      LogsViewMode.steps => l10n.logsViewSteps,
+    };
+    return Semantics(
+      identifier: 'ispect-logs-view-menu',
+      child: PopupMenuButton<LogsViewMode>(
+        icon: Icon(_icon(current), size: context.ispectAppBarIconSize),
+        tooltip: l10n.logsViewCurrent(name(current)),
+        initialValue: current,
+        onSelected: controller.setViewMode,
+        itemBuilder: (context) => [
+          for (final mode in LogsViewMode.values)
+            PopupMenuItem(
+              value: mode,
+              child: Semantics(
+                identifier: 'ispect-logs-view-${mode.name}',
+                selected: mode == current,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(_icon(mode), size: 20),
+                    const Gap(12),
+                    Flexible(child: Text(name(mode))),
+                    const Gap(12),
+                    Visibility.maintain(
+                      visible: mode == current,
+                      child: const Icon(Icons.check_rounded, size: 20),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

@@ -542,5 +542,14 @@
    "frequentCalls": "Llamadas frecuentes",
    "frequentCallsCount": "Llamadas: {count} en {duration}",
    "frequentCallsScreen": "Pantalla: {screen}",
-   "frequentCallsShowAll": "Ver todas las solicitudes"
+   "frequentCallsShowAll": "Ver todas las solicitudes",
+   "logsViewList": "Lista",
+   "logsViewTimeline": "Cronología",
+   "logsViewSteps": "Pasos",
+   "logsViewCurrent": "Vista: {view}",
+   "stepsCopyMarkdown": "Copiar como Markdown",
+   "stepsTapsOff": "Los toques no se registran",
+   "stepsTapsOffHint": "Las pantallas y los fallos se siguen mostrando aquí. Para registrar los toques, añade esto a las opciones de ISpect.",
+   "stepsEmpty": "Aún no hay pasos",
+   "stepsEmptyHint": "Los pasos aparecen a medida que se usa la app."
 }

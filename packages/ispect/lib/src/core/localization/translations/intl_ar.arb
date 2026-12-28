@@ -542,5 +542,14 @@
    "frequentCalls": "استدعاءات متكررة",
    "frequentCallsCount": "الاستدعاءات: {count} خلال {duration}",
    "frequentCallsScreen": "الشاشة: {screen}",
-   "frequentCallsShowAll": "عرض كل الطلبات"
+   "frequentCallsShowAll": "عرض كل الطلبات",
+   "logsViewList": "القائمة",
+   "logsViewTimeline": "المخطط الزمني",
+   "logsViewSteps": "الخطوات",
+   "logsViewCurrent": "العرض: {view}",
+   "stepsCopyMarkdown": "نسخ بصيغة Markdown",
+   "stepsTapsOff": "لا يتم تسجيل النقرات",
+   "stepsTapsOffHint": "تظهر الشاشات وحالات الفشل هنا رغم ذلك. لتسجيل النقرات، أضف هذا إلى خيارات ISpect.",
+   "stepsEmpty": "لا توجد خطوات بعد",
+   "stepsEmptyHint": "تظهر الخطوات أثناء استخدام التطبيق."
 }

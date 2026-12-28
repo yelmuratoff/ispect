@@ -542,5 +542,14 @@
    "frequentCalls": "बार-बार की कॉल",
    "frequentCallsCount": "कॉल: {duration} के भीतर {count}",
    "frequentCallsScreen": "स्क्रीन: {screen}",
-   "frequentCallsShowAll": "सभी अनुरोध दिखाएँ"
+   "frequentCallsShowAll": "सभी अनुरोध दिखाएँ",
+   "logsViewList": "सूची",
+   "logsViewTimeline": "टाइमलाइन",
+   "logsViewSteps": "चरण",
+   "logsViewCurrent": "दृश्य: {view}",
+   "stepsCopyMarkdown": "Markdown के रूप में कॉपी करें",
+   "stepsTapsOff": "टैप रिकॉर्ड नहीं किए जाते",
+   "stepsTapsOffHint": "स्क्रीन और विफलताएँ फिर भी यहाँ दिखती हैं। टैप रिकॉर्ड करने के लिए, इसे अपने ISpect विकल्पों में जोड़ें।",
+   "stepsEmpty": "अभी कोई चरण नहीं",
+   "stepsEmptyHint": "ऐप का उपयोग होने पर चरण दिखाई देते हैं।"
 }

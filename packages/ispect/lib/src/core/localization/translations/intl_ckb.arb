@@ -570,5 +570,14 @@
    "frequentCalls": "بانگکردنە زۆرەکان",
    "frequentCallsCount": "بانگکردنەکان: {count} لە ماوەی {duration}",
    "frequentCallsScreen": "شاشە: {screen}",
-   "frequentCallsShowAll": "پیشاندانی هەموو داواکارییەکان"
+   "frequentCallsShowAll": "پیشاندانی هەموو داواکارییەکان",
+   "logsViewList": "لیست",
+   "logsViewTimeline": "هێڵی کات",
+   "logsViewSteps": "هەنگاوەکان",
+   "logsViewCurrent": "پیشاندان: {view}",
+   "stepsCopyMarkdown": "کۆپی بکە وەک Markdown",
+   "stepsTapsOff": "کرتەکان تۆمار ناکرێن",
+   "stepsTapsOffHint": "شاشە و شکستەکان هێشتا لێرە دەردەکەون. بۆ تۆمارکردنی کرتەکان، ئەمە زیاد بکە بۆ هەڵبژاردنەکانی ISpect.",
+   "stepsEmpty": "هێشتا هیچ هەنگاوێک نییە",
+   "stepsEmptyHint": "هەنگاوەکان لەگەڵ بەکارهێنانی ئەپەکە دەردەکەون."
 }

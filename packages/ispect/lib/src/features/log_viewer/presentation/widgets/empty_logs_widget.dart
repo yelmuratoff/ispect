@@ -2,14 +2,29 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum EmptyLogsReason { noLogs, noMatches, noSessions, noErrors, noRequests }
+enum EmptyLogsReason {
+  noLogs,
+  noMatches,
+  noSessions,
+  noErrors,
+  noRequests,
+  noSteps,
+  tapsNotRecorded,
+}
 
 class EmptyLogsWidget extends StatelessWidget {
-  const EmptyLogsWidget({required this.reason, this.onClearFilters, super.key});
+  const EmptyLogsWidget({
+    required this.reason,
+    this.onClearFilters,
+    this.action,
+    super.key,
+  });
 
   final EmptyLogsReason reason;
 
   final VoidCallback? onClearFilters;
+
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +62,18 @@ class EmptyLogsWidget extends StatelessWidget {
         null,
         l10n.timelineEmpty,
         l10n.timelineEmptyHint,
+      ),
+      EmptyLogsReason.noSteps => (
+        Icons.format_list_numbered_rounded,
+        null,
+        l10n.stepsEmpty,
+        l10n.stepsEmptyHint,
+      ),
+      EmptyLogsReason.tapsNotRecorded => (
+        Icons.touch_app_rounded,
+        null,
+        l10n.stepsTapsOff,
+        l10n.stepsTapsOffHint,
       ),
     };
 
@@ -118,6 +145,7 @@ class EmptyLogsWidget extends StatelessWidget {
                 label: Text(l10n.clearAllFilters),
               ),
             ],
+            if (action case final action?) ...[const Gap(12), action],
           ],
         ),
       ),

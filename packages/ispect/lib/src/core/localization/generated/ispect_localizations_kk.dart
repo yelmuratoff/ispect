@@ -1887,4 +1887,35 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
 
   @override
   String get frequentCallsShowAll => 'Барлық сұрауларды көрсету';
+
+  @override
+  String get logsViewList => 'Тізім';
+
+  @override
+  String get logsViewTimeline => 'Уақыт шкаласы';
+
+  @override
+  String get logsViewSteps => 'Қадамдар';
+
+  @override
+  String logsViewCurrent(String view) {
+    return 'Көрініс: $view';
+  }
+
+  @override
+  String get stepsCopyMarkdown => 'Markdown ретінде көшіру';
+
+  @override
+  String get stepsTapsOff => 'Түртулер жазылмайды';
+
+  @override
+  String get stepsTapsOffHint =>
+      'Экрандар мен қателер мұнда бәрібір көрсетіледі. Түртулерді жазу үшін мұны ISpect параметрлеріне қосыңыз.';
+
+  @override
+  String get stepsEmpty => 'Әзірге қадамдар жоқ';
+
+  @override
+  String get stepsEmptyHint =>
+      'Қадамдар қолданбаны пайдаланған кезде пайда болады.';
 }

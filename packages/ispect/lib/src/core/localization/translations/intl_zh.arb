@@ -542,5 +542,14 @@
     "frequentCalls": "频繁调用",
     "frequentCallsCount": "调用：{duration}内 {count} 次",
     "frequentCallsScreen": "页面：{screen}",
-    "frequentCallsShowAll": "显示所有请求"
+    "frequentCallsShowAll": "显示所有请求",
+    "logsViewList": "列表",
+    "logsViewTimeline": "时间线",
+    "logsViewSteps": "步骤",
+    "logsViewCurrent": "视图：{view}",
+    "stepsCopyMarkdown": "复制为 Markdown",
+    "stepsTapsOff": "未记录点击操作",
+    "stepsTapsOffHint": "页面和失败仍会显示在这里。要记录点击，请将此行添加到 ISpect 选项中。",
+    "stepsEmpty": "暂无步骤",
+    "stepsEmptyHint": "使用应用时，步骤会显示在这里。"
 }

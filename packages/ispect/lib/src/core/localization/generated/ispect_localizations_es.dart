@@ -1895,4 +1895,34 @@ class ISpectGeneratedLocalizationEs extends ISpectGeneratedLocalization {
 
   @override
   String get frequentCallsShowAll => 'Ver todas las solicitudes';
+
+  @override
+  String get logsViewList => 'Lista';
+
+  @override
+  String get logsViewTimeline => 'Cronología';
+
+  @override
+  String get logsViewSteps => 'Pasos';
+
+  @override
+  String logsViewCurrent(String view) {
+    return 'Vista: $view';
+  }
+
+  @override
+  String get stepsCopyMarkdown => 'Copiar como Markdown';
+
+  @override
+  String get stepsTapsOff => 'Los toques no se registran';
+
+  @override
+  String get stepsTapsOffHint =>
+      'Las pantallas y los fallos se siguen mostrando aquí. Para registrar los toques, añade esto a las opciones de ISpect.';
+
+  @override
+  String get stepsEmpty => 'Aún no hay pasos';
+
+  @override
+  String get stepsEmptyHint => 'Los pasos aparecen a medida que se usa la app.';
 }

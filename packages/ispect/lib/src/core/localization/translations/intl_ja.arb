@@ -542,5 +542,14 @@
    "frequentCalls": "頻繁な呼び出し",
    "frequentCallsCount": "呼び出し: {duration}以内に{count}回",
    "frequentCallsScreen": "画面: {screen}",
-   "frequentCallsShowAll": "すべてのリクエストを表示"
+   "frequentCallsShowAll": "すべてのリクエストを表示",
+   "logsViewList": "一覧",
+   "logsViewTimeline": "タイムライン",
+   "logsViewSteps": "手順",
+   "logsViewCurrent": "表示: {view}",
+   "stepsCopyMarkdown": "Markdownとしてコピー",
+   "stepsTapsOff": "タップは記録されていません",
+   "stepsTapsOffHint": "画面と失敗はここに表示されます。タップを記録するには、ISpectのオプションに次の行を追加してください。",
+   "stepsEmpty": "手順はまだありません",
+   "stepsEmptyHint": "アプリを操作すると手順が表示されます。"
 }

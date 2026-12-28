@@ -886,5 +886,21 @@
          }
       }
    },
-   "frequentCallsShowAll": "Show all requests"
+   "frequentCallsShowAll": "Show all requests",
+   "logsViewList": "List",
+   "logsViewTimeline": "Timeline",
+   "logsViewSteps": "Steps",
+   "logsViewCurrent": "View: {view}",
+   "@logsViewCurrent": {
+      "placeholders": {
+         "view": {
+            "type": "String"
+         }
+      }
+   },
+   "stepsCopyMarkdown": "Copy as Markdown",
+   "stepsTapsOff": "Taps are not recorded",
+   "stepsTapsOffHint": "Screens and failures still show here. To record taps, add this to your ISpect options.",
+   "stepsEmpty": "No steps yet",
+   "stepsEmptyHint": "Steps appear as the app is used."
 }

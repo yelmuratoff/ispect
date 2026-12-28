@@ -542,5 +542,14 @@
     "frequentCalls": "Жиі шақырулар",
     "frequentCallsCount": "Шақырулар: {duration} ішінде {count}",
     "frequentCallsScreen": "Экран: {screen}",
-    "frequentCallsShowAll": "Барлық сұрауларды көрсету"
+    "frequentCallsShowAll": "Барлық сұрауларды көрсету",
+    "logsViewList": "Тізім",
+    "logsViewTimeline": "Уақыт шкаласы",
+    "logsViewSteps": "Қадамдар",
+    "logsViewCurrent": "Көрініс: {view}",
+    "stepsCopyMarkdown": "Markdown ретінде көшіру",
+    "stepsTapsOff": "Түртулер жазылмайды",
+    "stepsTapsOffHint": "Экрандар мен қателер мұнда бәрібір көрсетіледі. Түртулерді жазу үшін мұны ISpect параметрлеріне қосыңыз.",
+    "stepsEmpty": "Әзірге қадамдар жоқ",
+    "stepsEmptyHint": "Қадамдар қолданбаны пайдаланған кезде пайда болады."
 }

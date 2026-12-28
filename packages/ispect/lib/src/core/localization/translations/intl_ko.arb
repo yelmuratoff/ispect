@@ -542,5 +542,14 @@
     "frequentCalls": "잦은 호출",
     "frequentCallsCount": "호출: {duration} 이내 {count}회",
     "frequentCallsScreen": "화면: {screen}",
-    "frequentCallsShowAll": "모든 요청 보기"
+    "frequentCallsShowAll": "모든 요청 보기",
+    "logsViewList": "목록",
+    "logsViewTimeline": "타임라인",
+    "logsViewSteps": "단계",
+    "logsViewCurrent": "보기: {view}",
+    "stepsCopyMarkdown": "Markdown으로 복사",
+    "stepsTapsOff": "탭이 기록되지 않습니다",
+    "stepsTapsOffHint": "화면과 실패는 여기에 계속 표시됩니다. 탭을 기록하려면 ISpect 옵션에 다음을 추가하세요.",
+    "stepsEmpty": "아직 단계가 없습니다",
+    "stepsEmptyHint": "앱을 사용하면 단계가 표시됩니다."
 }

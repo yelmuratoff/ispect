@@ -542,5 +542,14 @@
    "frequentCalls": "Häufige Aufrufe",
    "frequentCallsCount": "Aufrufe: {count} innerhalb von {duration}",
    "frequentCallsScreen": "Bildschirm: {screen}",
-   "frequentCallsShowAll": "Alle Anfragen anzeigen"
+   "frequentCallsShowAll": "Alle Anfragen anzeigen",
+   "logsViewList": "Liste",
+   "logsViewTimeline": "Zeitachse",
+   "logsViewSteps": "Schritte",
+   "logsViewCurrent": "Ansicht: {view}",
+   "stepsCopyMarkdown": "Als Markdown kopieren",
+   "stepsTapsOff": "Tipps werden nicht aufgezeichnet",
+   "stepsTapsOffHint": "Bildschirme und Fehler erscheinen trotzdem hier. Um Tipps aufzuzeichnen, ergänzen Sie dies in Ihren ISpect-Optionen.",
+   "stepsEmpty": "Noch keine Schritte",
+   "stepsEmptyHint": "Schritte erscheinen, während die App benutzt wird."
 }

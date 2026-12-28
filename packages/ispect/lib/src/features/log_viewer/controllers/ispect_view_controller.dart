@@ -17,7 +17,7 @@ enum LogSortColumn { type, time, message }
 enum LogSortDirection { ascending, descending }
 
 /// How the log viewer lays out its entries.
-enum LogsViewMode { list, timeline }
+enum LogsViewMode { list, timeline, steps }
 
 /// Search behavior mode.
 enum SearchMode {
@@ -177,10 +177,9 @@ class ISpectViewController implements Listenable {
 
   LogsViewMode get viewMode => _viewMode;
 
-  void toggleViewMode() {
-    _viewMode = _viewMode == LogsViewMode.list
-        ? LogsViewMode.timeline
-        : LogsViewMode.list;
+  void setViewMode(LogsViewMode mode) {
+    if (_viewMode == mode) return;
+    _viewMode = mode;
     _pipelineNotifier.notify();
   }
 
