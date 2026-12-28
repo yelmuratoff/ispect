@@ -9,6 +9,7 @@
 - **Bug reports:** "Report a bug" in the ISpect panel asks what went wrong and what you expected, shows what will be included and sends a session file through `onShare`. Without `onShare`, and on web, the file is saved. ISpect 7.2.0 imports the file but does not show the report.
 - **Opening a report:** Paste or load the file in the log viewer, or open it in the web viewer, to see the report first with its steps and logs. In code, use `ISpectSessionScreen`.
 - **Steps for coding agents:** Read them from a running app with `ext.ispect.getSteps`, or from a session file with the `steps` command of the log reading skills.
+- **New logo:** The READMEs, the web log viewer and the example apps use a new ISpect logo, and the README opens with a shorter introduction.
 
 ### Bug Fixes
 
