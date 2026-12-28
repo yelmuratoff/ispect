@@ -45,7 +45,7 @@ ISpectHttpOverrides.install(
 );
 ```
 
-<!-- partial:redaction -->
+<!-- partial:redaction_short -->
 
 <!-- partial:install_matrix -->
 

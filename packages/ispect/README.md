@@ -23,7 +23,9 @@
   </p>
 </div>
 
-ISpect shows logs, network calls, database operations, state changes, navigation and layout inside your running Flutter app, with no debugger attached. When something breaks, a tester exports the session as one file, and an engineer opens it in the same viewer or in the browser.
+**The whole bug, in one file.**
+
+ISpect shows logs, network calls, database operations, state changes, navigation and layout inside your running Flutter app, with no debugger attached. When something breaks, a tester saves the session as one file and an engineer opens it with the steps and logs in order.
 
 It is made for internal builds: development, QA and staging. ISpect runs only with `--dart-define=ISPECT_ENABLED=true`. Without the flag every entry point is a `const`-guarded no-op that Dart's tree-shaker can drop from release builds.
 

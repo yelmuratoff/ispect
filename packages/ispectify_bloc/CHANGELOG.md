@@ -10,6 +10,7 @@
 - **Masking regions:** `ISpectMask` covers a region completely. `ISpectMask(masked: false)` shows static content in screenshots and replays. Text fields, platform views and textures are always covered.
 - **Watching a report:** `ISpectSessionScreen`, the log viewer and the web viewer show the screenshot and play the replay next to the steps. Nothing plays by itself.
 - **Session files:** Pictures have their own size budget and never push the texts of a report out of the file. A damaged or oversized picture is left out and the report still opens. ISpect 7.2.0 imports a file with pictures but does not show them.
+- **New logo:** The READMEs, the web log viewer and the example apps use a new ISpect logo, and the README opens with a shorter introduction.
 
 ### Bug Fixes
 
