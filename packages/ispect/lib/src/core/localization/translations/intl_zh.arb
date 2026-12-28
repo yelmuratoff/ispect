@@ -266,6 +266,7 @@
     "performanceErrorLogDesc": "Performance instrumentation error",
     "userActionLogDesc": "点按或长按某个组件",
     "appLifecycleLogDesc": "应用进入后台、返回前台或内存不足",
+    "appChangeLogDesc": "ISpect 对应用所做的更改",
     "categoryUser": "用户",
     "transitionPush": "推入",
     "transitionPop": "弹出",

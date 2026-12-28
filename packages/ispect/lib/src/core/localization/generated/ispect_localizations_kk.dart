@@ -878,6 +878,9 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
       'Қолданба фонға кетті, қайта оралды немесе жады аз болды';
 
   @override
+  String get appChangeLogDesc => 'ISpect қолданбаға енгізген өзгеріс';
+
+  @override
   String get categoryUser => 'Пайдаланушы';
 
   @override

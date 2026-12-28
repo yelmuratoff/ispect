@@ -859,6 +859,9 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get appLifecycleLogDesc => '앱이 백그라운드로 전환되었거나 복귀했거나 메모리가 부족함';
 
   @override
+  String get appChangeLogDesc => 'ISpect가 앱에 적용한 변경';
+
+  @override
   String get categoryUser => '사용자';
 
   @override

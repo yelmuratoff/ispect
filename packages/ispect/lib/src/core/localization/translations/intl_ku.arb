@@ -266,6 +266,7 @@
     "performanceErrorLogDesc": "خەلەتییا ئامرازێ کاراییێ",
     "userActionLogDesc": "تەقە یان پەستانا درێژ ل سەر ویجێتەکێ",
     "appLifecycleLogDesc": "ئەپ چوو پاشخانێ، ڤەگەریا، یان بیرگەها وێ کێم بوو",
+    "appChangeLogDesc": "گوهۆڕینەکا ISpect د ئەپێ دا کری",
     "categoryUser": "بکارهێنەر",
     "transitionPush": "پوش",
     "transitionPop": "پۆپ",

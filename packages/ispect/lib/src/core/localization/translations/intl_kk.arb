@@ -266,6 +266,7 @@
     "performanceErrorLogDesc": "Performance instrumentation error",
     "userActionLogDesc": "Виджетті түрту немесе ұзақ басу",
     "appLifecycleLogDesc": "Қолданба фонға кетті, қайта оралды немесе жады аз болды",
+    "appChangeLogDesc": "ISpect қолданбаға енгізген өзгеріс",
     "categoryUser": "Пайдаланушы",
     "transitionPush": "Push",
     "transitionPop": "Pop",

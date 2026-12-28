@@ -219,12 +219,14 @@ void main() {
       addTearDown(logger.dispose);
       logger
         ..userAction(widget: 'FilledButton')
-        ..appLifecycle(AppLifecycleChange.background);
+        ..appLifecycle(AppLifecycleChange.background)
+        ..appChange('Flag set', source: AppChangeSource.control);
 
       expect(logger.history, isEmpty);
       expect(
         SessionSteps.of([
           ISpectLogData('Tapped FilledButton', key: 'user-action'),
+          ISpectLogData('Flag set', key: 'app-change'),
         ]),
         isEmpty,
       );

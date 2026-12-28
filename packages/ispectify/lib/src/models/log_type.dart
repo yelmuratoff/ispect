@@ -304,6 +304,10 @@ final class ISpectLogType {
     'app-lifecycle',
     category: TraceCategoryIds.user,
   );
+  static const appChange = ISpectLogType(
+    'app-change',
+    category: TraceCategoryIds.user,
+  );
 
   // ── Performance ────────────────────────────────────────────────────────────
   static const performanceJank = ISpectLogType(
@@ -377,6 +381,7 @@ final class ISpectLogType {
     route,
     userAction,
     appLifecycle,
+    appChange,
     performanceJank,
     performanceError,
   ];
@@ -463,6 +468,7 @@ final class ISpectLogType {
     'route': AnsiPen()..xterm(135),
     'user-action': AnsiPen()..xterm(75),
     'app-lifecycle': AnsiPen()..xterm(109),
+    'app-change': AnsiPen()..xterm(180),
     'good': AnsiPen()..green(),
     'analytics': AnsiPen()..yellow(),
     'provider': AnsiPen()..rgb(r: 0.2, g: 0.8, b: 0.9),

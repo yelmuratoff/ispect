@@ -266,6 +266,7 @@
    "performanceErrorLogDesc": "Performance instrumentation error",
    "userActionLogDesc": "किसी विजेट पर टैप या देर तक दबाना",
    "appLifecycleLogDesc": "ऐप बैकग्राउंड में गया, वापस आया या मेमोरी कम थी",
+   "appChangeLogDesc": "ISpect द्वारा ऐप में किया गया बदलाव",
    "categoryUser": "उपयोगकर्ता",
    "transitionPush": "पुश",
    "transitionPop": "पॉप",

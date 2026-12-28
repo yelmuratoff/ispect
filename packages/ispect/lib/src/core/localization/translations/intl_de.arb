@@ -266,6 +266,7 @@
    "performanceErrorLogDesc": "Performance instrumentation error",
    "userActionLogDesc": "Tippen oder langes Drücken auf ein Widget",
    "appLifecycleLogDesc": "Die App ging in den Hintergrund, kehrte zurück oder hatte wenig Speicher",
+   "appChangeLogDesc": "Eine Änderung, die ISpect an der App vorgenommen hat",
    "categoryUser": "Benutzer",
    "transitionPush": "Push",
    "transitionPop": "Pop",

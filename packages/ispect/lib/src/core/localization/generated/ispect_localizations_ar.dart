@@ -867,6 +867,9 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
       'انتقل التطبيق إلى الخلفية أو عاد منها أو انخفضت الذاكرة';
 
   @override
+  String get appChangeLogDesc => 'تغيير أجراه ISpect على التطبيق';
+
+  @override
   String get categoryUser => 'المستخدم';
 
   @override

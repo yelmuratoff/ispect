@@ -44,6 +44,7 @@ class StepTile extends StatelessWidget {
             SessionStepKind.lifecycle => Icons.phone_android_rounded,
             SessionStepKind.request => Icons.cloud_off_rounded,
             SessionStepKind.error => Icons.bug_report_rounded,
+            SessionStepKind.change => Icons.tune_rounded,
           };
     final highlight = isFocusedMatch
         ? primary.withValues(alpha: 0.2)

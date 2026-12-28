@@ -266,6 +266,7 @@
    "performanceErrorLogDesc": "Performance instrumentation error",
    "userActionLogDesc": "A tap or long press on a widget",
    "appLifecycleLogDesc": "The app moved to the background, returned, or was low on memory",
+   "appChangeLogDesc": "A change ISpect made to the app",
    "categoryUser": "User",
    "transitionPush": "Push",
    "transitionPop": "Pop",

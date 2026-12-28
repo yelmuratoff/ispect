@@ -266,6 +266,7 @@
    "performanceErrorLogDesc": "Performance instrumentation error",
    "userActionLogDesc": "نقرة أو ضغطة مطوّلة على عنصر واجهة",
    "appLifecycleLogDesc": "انتقل التطبيق إلى الخلفية أو عاد منها أو انخفضت الذاكرة",
+   "appChangeLogDesc": "تغيير أجراه ISpect على التطبيق",
    "categoryUser": "المستخدم",
    "transitionPush": "دفع",
    "transitionPop": "إخراج",

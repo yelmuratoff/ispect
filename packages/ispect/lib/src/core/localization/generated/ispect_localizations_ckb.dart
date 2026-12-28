@@ -876,6 +876,9 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
       'ئەپەکە چووە پاشبنەما، گەڕایەوە، یان بیرگەی کەم بوو';
 
   @override
+  String get appChangeLogDesc => 'گۆڕانکارییەک کە ISpect لە ئەپەکەدا کردی';
+
+  @override
   String get categoryUser => 'بەکارهێنەر';
 
   @override

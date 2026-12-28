@@ -92,13 +92,13 @@ final class ISpect {
       _retireLogger(previousLogger);
     }
     logger.info('🚀 ISpect: Successfully initialized.');
+    _logRules('on', _enabledRules.values);
     return true;
   }
 
   static void _watchNetworkRules() {
-    if (_rulesSubscription != null) return;
     _enabledRules = _readEnabledRules();
-    _rulesSubscription = ISpectNetworkRules.shared.changes.listen(
+    _rulesSubscription ??= ISpectNetworkRules.shared.changes.listen(
       (_) => _logRuleChanges(),
     );
   }
@@ -119,12 +119,16 @@ final class ISpect {
       for (final MapEntry(:key, :value) in previous.entries)
         if (!current.containsKey(key)) value,
     ];
-    if (turnedOn.isNotEmpty) {
-      _logger?.info('ISpect network rule on: ${turnedOn.join(', ')}');
-    }
-    if (turnedOff.isNotEmpty) {
-      _logger?.info('ISpect network rule off: ${turnedOff.join(', ')}');
-    }
+    _logRules('on', turnedOn);
+    _logRules('off', turnedOff);
+  }
+
+  static void _logRules(String state, Iterable<String> names) {
+    if (names.isEmpty) return;
+    _logger?.appChange(
+      'ISpect network rule $state: ${names.join(', ')}',
+      source: AppChangeSource.networkRule,
+    );
   }
 
   static void _retireLogger(ISpectLogger logger) {

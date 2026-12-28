@@ -859,6 +859,9 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get appLifecycleLogDesc => 'アプリがバックグラウンドに移行、復帰、またはメモリ不足';
 
   @override
+  String get appChangeLogDesc => 'ISpectがアプリに加えた変更';
+
+  @override
   String get categoryUser => 'ユーザー';
 
   @override

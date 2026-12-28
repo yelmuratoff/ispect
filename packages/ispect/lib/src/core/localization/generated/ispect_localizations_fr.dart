@@ -897,6 +897,10 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
       'L\'application est passée en arrière-plan, est revenue ou manquait de mémoire';
 
   @override
+  String get appChangeLogDesc =>
+      'Une modification apportée à l\'application par ISpect';
+
+  @override
   String get categoryUser => 'Utilisateur';
 
   @override

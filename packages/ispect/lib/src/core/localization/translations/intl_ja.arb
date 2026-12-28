@@ -266,6 +266,7 @@
    "performanceErrorLogDesc": "Performance instrumentation error",
    "userActionLogDesc": "ウィジェットのタップまたは長押し",
    "appLifecycleLogDesc": "アプリがバックグラウンドに移行、復帰、またはメモリ不足",
+   "appChangeLogDesc": "ISpectがアプリに加えた変更",
    "categoryUser": "ユーザー",
    "transitionPush": "プッシュ",
    "transitionPop": "ポップ",

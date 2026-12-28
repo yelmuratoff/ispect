@@ -859,6 +859,9 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get appLifecycleLogDesc => '应用进入后台、返回前台或内存不足';
 
   @override
+  String get appChangeLogDesc => 'ISpect 对应用所做的更改';
+
+  @override
   String get categoryUser => '用户';
 
   @override

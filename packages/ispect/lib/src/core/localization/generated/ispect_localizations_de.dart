@@ -896,6 +896,10 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
       'Die App ging in den Hintergrund, kehrte zurück oder hatte wenig Speicher';
 
   @override
+  String get appChangeLogDesc =>
+      'Eine Änderung, die ISpect an der App vorgenommen hat';
+
+  @override
   String get categoryUser => 'Benutzer';
 
   @override

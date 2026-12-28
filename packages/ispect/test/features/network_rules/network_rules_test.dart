@@ -351,12 +351,27 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(
-      logger.history.map((log) => log.message),
-      containsAllInOrder([
-        'ISpect network rule on: Offline',
-        'ISpect network rule off: Offline',
-      ]),
+      logger.history
+          .where((log) => log.key == ISpectLogType.appChange.key)
+          .map((log) => log.message),
+      ['ISpect network rule on: Offline', 'ISpect network rule off: Offline'],
     );
+  });
+
+  test('logs rules that are already on at initialization', () async {
+    await ISpect.dispose();
+    rules.put(const NetworkRule.offline());
+    logger = ISpectLogger(options: ISpectLoggerOptions(useConsoleLogs: false));
+
+    ISpect.initialize(logger);
+    await Future<void>.delayed(Duration.zero);
+
+    final changes = logger.history.where(
+      (log) => log.key == ISpectLogType.appChange.key,
+    );
+    expect(changes.map((log) => log.message), [
+      'ISpect network rule on: Offline',
+    ]);
   });
 
   testWidgets('closing the paused request screen releases the request', (

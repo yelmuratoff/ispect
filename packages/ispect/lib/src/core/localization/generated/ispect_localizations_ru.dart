@@ -881,6 +881,9 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
       'Приложение ушло в фон, вернулось или столкнулось с нехваткой памяти';
 
   @override
+  String get appChangeLogDesc => 'Изменение, внесённое ISpect в приложение';
+
+  @override
   String get categoryUser => 'Пользователь';
 
   @override

@@ -1721,6 +1721,12 @@ abstract class ISpectGeneratedLocalization {
   /// **'The app moved to the background, returned, or was low on memory'**
   String get appLifecycleLogDesc;
 
+  /// No description provided for @appChangeLogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A change ISpect made to the app'**
+  String get appChangeLogDesc;
+
   /// No description provided for @categoryUser.
   ///
   /// In en, this message translates to:

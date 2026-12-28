@@ -266,6 +266,7 @@
     "performanceErrorLogDesc": "Ошибка телеметрии производительности",
     "userActionLogDesc": "Нажатие или долгое нажатие на виджет",
     "appLifecycleLogDesc": "Приложение ушло в фон, вернулось или столкнулось с нехваткой памяти",
+    "appChangeLogDesc": "Изменение, внесённое ISpect в приложение",
     "categoryUser": "Пользователь",
     "transitionPush": "Push",
     "transitionPop": "Pop",

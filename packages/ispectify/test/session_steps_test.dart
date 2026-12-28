@@ -111,6 +111,27 @@ void main() {
     ]);
   });
 
+  test('changes made by ISpect become steps in order', () {
+    final steps = SessionSteps.of([
+      ISpectLogData('Tapped InkWell', key: 'user-action', time: at(1)),
+      ISpectLogData(
+        'ISpect network rule on: Offline',
+        key: ISpectLogType.appChange.key,
+        time: at(0),
+      ),
+    ]);
+
+    expect(steps.map((step) => (step.kind, step.text)), [
+      (SessionStepKind.change, 'ISpect network rule on: Offline'),
+      (SessionStepKind.action, 'Tapped InkWell'),
+    ]);
+    expect(steps.first.isFailure, isFalse);
+    expect(
+      SessionStep.tryParse(steps.first.toJson())?.kind,
+      SessionStepKind.change,
+    );
+  });
+
   test('failed requests show the method, path and status', () {
     final steps = SessionSteps.of([
       network('http-error', status: 500, success: false),

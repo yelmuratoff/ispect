@@ -880,6 +880,9 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
       'ऐप बैकग्राउंड में गया, वापस आया या मेमोरी कम थी';
 
   @override
+  String get appChangeLogDesc => 'ISpect द्वारा ऐप में किया गया बदलाव';
+
+  @override
   String get categoryUser => 'उपयोगकर्ता';
 
   @override
