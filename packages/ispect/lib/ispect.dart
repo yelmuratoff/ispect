@@ -67,3 +67,4 @@ export 'src/core/res/ispect_callbacks.dart';
 export 'src/features/bug_report/presentation/screens/ispect_session_screen.dart';
 export 'src/features/json_viewer/json_screen.dart';
 export 'src/features/log_viewer/presentation/screens/ispect_logs_screen.dart';
+export 'src/features/screen_capture/ispect_mask.dart' show ISpectMask;

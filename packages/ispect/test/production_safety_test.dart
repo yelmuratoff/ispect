@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/observers/transition.dart';
+import 'package:ispect/src/features/screen_capture/ispect_mask.dart';
 import 'package:material_ui/material_ui.dart';
 
 final class _ProductionSafetyPlugin extends InspectorPlugin {
@@ -183,6 +184,16 @@ void main() {
 
     expect(taps, 1);
     expect(ISpect.logger.history, isEmpty);
+  }, skip: kISpectEnabled);
+
+  testWidgets('a mask adds nothing to the tree without the flag', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const ISpectMask(child: SizedBox(width: 10, height: 10)),
+    );
+
+    expect(tester.allRenderObjects.whereType<RenderISpectMask>(), isEmpty);
   }, skip: kISpectEnabled);
 
   test('a bug report is neither written nor read without the flag', () async {
