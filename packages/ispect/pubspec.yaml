@@ -6,11 +6,11 @@ repository: https://github.com/yelmuratoff/ispect
 issue_tracker: https://github.com/yelmuratoff/ispect/issues
 
 topics:
+  - debugging
+  - logging
+  - network
   - inspector
   - ispect
-  - debug
-  - toolkit
-  - debug-toolkit
 
 screenshots:
   - description: "The desktop log viewer: a list of logs, requests and errors on the left, an HTTP response opened as searchable JSON on the right."

@@ -26,18 +26,20 @@ import 'package:ispect/ispect.dart';
 import 'package:ispectify_http/ispectify_http.dart';
 import 'package:material_ui/material_ui.dart';
 
-final logger = ISpectFlutter.init();
+void main() {
+  final logger = ISpectFlutter.init();
 
-final client = http_interceptor.InterceptedClient.build(
-  interceptors: [
-    if (kISpectEnabled) ISpectHttpInterceptor(logger: logger),
-  ],
-);
+  final client = http_interceptor.InterceptedClient.build(
+    interceptors: [
+      if (kISpectEnabled) ISpectHttpInterceptor(logger: logger),
+    ],
+  );
 
-ISpect.run(
-  () => runApp(const MyApp()),
-  logger: logger,
-);
+  ISpect.run(
+    () => runApp(MyApp(client: client)),
+    logger: logger,
+  );
+}
 ```
 
 > Register `ISpectHttpInterceptor` **last** in the `interceptors` list. Request/response correlation is keyed on the `BaseRequest` instance, and `http_interceptor` lets each interceptor return a new request object. If an interceptor registered after it rebuilds the request, the response can't be matched and stays "Pending".
@@ -94,7 +96,7 @@ When response bodies are captured, the response entry is recorded once its
 body is read or cancelled. A caller of `send()` that does not start reading the
 body before the next event-loop turn gets the entry without the body.
 
-<!-- partial:redaction -->
+<!-- partial:redaction_short -->
 
 Custom redactor:
 

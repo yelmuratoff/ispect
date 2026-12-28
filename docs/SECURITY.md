@@ -26,18 +26,19 @@ flutter run --dart-define=ISPECT_ENABLED=true
 flutter build apk
 ```
 
-Add an environment guard when the same pipeline produces multiple non-production channels:
+The flag is the only gate that removes the code. A build that has the flag
+can still hide the panel at runtime. Compare with the environments you allow,
+so that a build with no `ENVIRONMENT` keeps the panel hidden:
 
 ```dart
-class ISpectConfig {
-  static const bool isEnabled = bool.fromEnvironment('ISPECT_ENABLED');
-  static const String environment = String.fromEnvironment(
-    'ENVIRONMENT',
-    defaultValue: 'development',
-  );
+const environment = String.fromEnvironment('ENVIRONMENT');
 
-  static bool get shouldInitialize => isEnabled && environment != 'production';
-}
+MaterialApp(
+  builder: (_, child) => ISpectBuilder.wrap(
+    isISpectEnabled: environment == 'staging',
+    child: child!,
+  ),
+);
 ```
 
 CI policy:

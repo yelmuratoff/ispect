@@ -4,7 +4,7 @@
 
 - Adds, updates, disposes, and failures with full redacted values by default.
 - Per-provider filtering. Mute noisy providers without touching their code.
-- Zero configuration. Hand the observer to `ProviderScope` (or `ProviderContainer`) and you are done.
+- One line of setup: pass the observer to `ProviderScope` or `ProviderContainer`.
 
 ## Install
 
@@ -25,14 +25,16 @@ import 'package:ispect/ispect.dart';
 import 'package:ispectify_riverpod/ispectify_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-ISpect.run(
-  () => runApp(
-    ProviderScope(
-      observers: [ISpectRiverpodObserver(logger: ISpect.logger)],
-      child: const MyApp(),
+void main() {
+  ISpect.run(
+    () => runApp(
+      ProviderScope(
+        observers: [ISpectRiverpodObserver(logger: ISpect.logger)],
+        child: const MyApp(),
+      ),
     ),
-  ),
-);
+  );
+}
 ```
 
 The observer emits logs under the `riverpod-add`, `riverpod-update`, `riverpod-dispose`, and `riverpod-fail` log-type keys, each with a dedicated icon, palette entry, and localized description in the log viewer. Filter them in the debug panel or through `ISpectSettingsState.disabledLogTypes`.
@@ -99,7 +101,7 @@ ISpectRiverpodObserver(
 );
 ```
 
-<!-- partial:redaction -->
+<!-- partial:redaction_short -->
 
 Supply a custom `RedactionService` to mask sensitive provider state:
 
