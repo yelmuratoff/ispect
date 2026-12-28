@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ISpect">
+  <title>ISpect</title>
+  <rect x="14" y="12" width="36" height="6" rx="1.5" fill="currentColor"/>
+  <rect x="25" y="20.5" width="14" height="6" rx="1.5" fill="currentColor"/>
+  <rect x="32" y="29" width="14" height="6" rx="1.5" fill="currentColor"/>
+  <rect x="25" y="37.5" width="14" height="6" rx="1.5" fill="currentColor"/>
+  <rect x="14" y="46" width="36" height="6" rx="1.5" fill="currentColor"/>
+</svg>
