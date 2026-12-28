@@ -1746,6 +1746,12 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get delayedByIspect => '由 ISpect 延迟';
 
   @override
+  String get networkRuleAnyRequest => '任意请求';
+
+  @override
+  String get requestFailed => '失败';
+
+  @override
   String get timelineShow => '显示时间线';
 
   @override

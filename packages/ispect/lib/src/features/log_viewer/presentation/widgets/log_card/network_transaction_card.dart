@@ -207,7 +207,7 @@ class _MobileTransactionCardState extends State<_MobileTransactionCard> {
               button: true,
               expanded: openDetail == null ? _expanded : null,
               label: [
-                '${tx.method ?? "HTTP"} $displayUrl - ${tx.statusCode ?? context.ispectL10n.pending}',
+                '${tx.method ?? "HTTP"} $displayUrl - ${transactionStatusLabel(tx, context.ispectL10n)}',
                 if (repeats != null)
                   context.ispectL10n.identicalRequestCount(repeats.count),
               ].join(', '),

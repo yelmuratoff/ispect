@@ -552,6 +552,8 @@
    "mockedByIspect": "وەڵامی ساختە لەلایەن ISpect",
    "failedByIspect": "ISpect شکستی پێهێنا",
    "delayedByIspect": "ISpect دوایخست",
+   "networkRuleAnyRequest": "هەر داواکارییەک",
+   "requestFailed": "شکستی هێنا",
    "timelineShow": "پیشاندانی هێڵی کات",
    "timelineShowList": "پیشاندانی لیست",
    "timelineWebSocket": "WebSocket",

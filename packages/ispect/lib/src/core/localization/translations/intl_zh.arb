@@ -524,6 +524,8 @@
     "mockedByIspect": "由 ISpect 模拟",
     "failedByIspect": "由 ISpect 使其失败",
     "delayedByIspect": "由 ISpect 延迟",
+    "networkRuleAnyRequest": "任意请求",
+    "requestFailed": "失败",
     "timelineShow": "显示时间线",
     "timelineShowList": "显示列表",
     "timelineWebSocket": "WebSocket",

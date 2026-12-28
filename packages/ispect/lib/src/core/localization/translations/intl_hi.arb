@@ -524,6 +524,8 @@
    "mockedByIspect": "ISpect ने नकली जवाब दिया",
    "failedByIspect": "ISpect ने विफल किया",
    "delayedByIspect": "ISpect ने देरी की",
+   "networkRuleAnyRequest": "कोई भी अनुरोध",
+   "requestFailed": "विफल",
    "timelineShow": "टाइमलाइन दिखाएँ",
    "timelineShowList": "सूची दिखाएँ",
    "timelineWebSocket": "WebSocket",

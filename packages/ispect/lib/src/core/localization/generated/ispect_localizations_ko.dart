@@ -1748,6 +1748,12 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get delayedByIspect => 'ISpect가 지연시킴';
 
   @override
+  String get networkRuleAnyRequest => '모든 요청';
+
+  @override
+  String get requestFailed => '실패';
+
+  @override
   String get timelineShow => '타임라인 보기';
 
   @override

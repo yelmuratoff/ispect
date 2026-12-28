@@ -1814,6 +1814,12 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get delayedByIspect => 'ISpect кідіртті';
 
   @override
+  String get networkRuleAnyRequest => 'Кез келген сұрау';
+
+  @override
+  String get requestFailed => 'Сәтсіз';
+
+  @override
   String get timelineShow => 'Уақыт шкаласын көрсету';
 
   @override

@@ -1748,6 +1748,12 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get delayedByIspect => 'ISpectが遅延させました';
 
   @override
+  String get networkRuleAnyRequest => 'すべてのリクエスト';
+
+  @override
+  String get requestFailed => '失敗';
+
+  @override
   String get timelineShow => 'タイムラインを表示';
 
   @override

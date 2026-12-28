@@ -304,5 +304,45 @@ void main() {
         ),
       ]);
     });
+
+    for (final (method, host, path, operation, name) in const [
+      ('', 'example.com', '', '', 'example.com'),
+      ('get', 'example.com', '', '', 'GET example.com'),
+      ('', 'example.com', '/users', '', 'example.com/users'),
+      ('', 'example.com', 'users', '', 'example.com/users'),
+      ('GET', '', '/users', '', 'GET /users'),
+      ('', '', '', 'GetCart', 'GetCart'),
+      (
+        'POST',
+        'example.com',
+        '/graphql',
+        'GetCart',
+        'POST example.com/graphql GetCart',
+      ),
+      ('', '', '', '', 'Any request'),
+    ]) {
+      test('names an unnamed rule $name from "$method|$host|$path"', () {
+        final editor = controller()
+          ..setText(NetworkRuleField.method, method)
+          ..setText(NetworkRuleField.host, host)
+          ..setText(NetworkRuleField.path, path)
+          ..setText(NetworkRuleField.operation, operation);
+
+        expect(editor.save(), isTrue);
+        expect(rules.rules.single.name, name);
+      });
+    }
+  });
+
+  testWidgets('names a rule for any request from the localized text', (
+    tester,
+  ) async {
+    await pumpApp(tester, home: const NetworkRulesScreen());
+    await tester.tap(find.byTooltip(l10n.networkRuleNew));
+    await tester.pumpAndSettle();
+
+    await save(tester);
+
+    expect(rules.rules.single.name, l10n.networkRuleAnyRequest);
   });
 }

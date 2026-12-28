@@ -1807,6 +1807,12 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String get delayedByIspect => 'ISpect دوایخست';
 
   @override
+  String get networkRuleAnyRequest => 'هەر داواکارییەک';
+
+  @override
+  String get requestFailed => 'شکستی هێنا';
+
+  @override
   String get timelineShow => 'پیشاندانی هێڵی کات';
 
   @override

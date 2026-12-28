@@ -118,7 +118,9 @@ final class NetworkRuleEditorController extends ChangeNotifier {
   }
 
   /// Puts the rule into the rule set, or reports [errors] and returns false.
-  bool save() {
+  ///
+  /// [anyRequestName] names an unnamed rule that matches every request.
+  bool save({String anyRequestName = 'Any request'}) {
     _errors = _check();
     if (_errors.isNotEmpty) {
       notifyListeners();
@@ -126,18 +128,21 @@ final class NetworkRuleEditorController extends ChangeNotifier {
     }
     final method = _optional(NetworkRuleField.method)?.toUpperCase();
     final path = _optional(NetworkRuleField.path);
+    final host = _optional(NetworkRuleField.host);
+    final operation = _optional(NetworkRuleField.operation);
     final limit = _optional(NetworkRuleField.callLimit);
     _rules.put(
       NetworkRule(
         id: _source?.id ?? 'rule-${DateTime.now().microsecondsSinceEpoch}',
         name:
             _optional(NetworkRuleField.name) ??
-            '${method ?? '*'} ${path ?? '*'}',
+            _matchName(method, host, path, operation) ??
+            anyRequestName,
         match: NetworkRuleMatch(
           method: method,
-          host: _optional(NetworkRuleField.host),
+          host: host,
           pathPattern: path,
-          graphqlOperation: _optional(NetworkRuleField.operation),
+          graphqlOperation: operation,
           maxCalls: limit == null ? null : int.parse(limit),
         ),
         action: _action(),
@@ -183,6 +188,21 @@ final class NetworkRuleEditorController extends ChangeNotifier {
       case NetworkPauseAction():
         _kind = NetworkRuleActionKind.pause;
     }
+  }
+
+  static String? _matchName(
+    String? method,
+    String? host,
+    String? path,
+    String? operation,
+  ) {
+    final target = host == null || path == null
+        ? host ?? path
+        : path.startsWith('/')
+        ? '$host$path'
+        : '$host/$path';
+    final parts = [method, target, operation].nonNulls;
+    return parts.isEmpty ? null : parts.join(' ');
   }
 
   static String _bodyText(Object? body) {

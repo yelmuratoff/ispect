@@ -135,7 +135,7 @@ class _NetworkTransactionDesktopRowState
               selected: widget.isSelected,
               expanded: _expanded,
               label: [
-                '${tx.method ?? "HTTP"} $displayUrl - ${tx.statusCode ?? context.ispectL10n.pending}',
+                '${tx.method ?? "HTTP"} $displayUrl - ${transactionStatusLabel(tx, context.ispectL10n)}',
                 if (repeats != null)
                   context.ispectL10n.identicalRequestCount(repeats.count),
               ].join(', '),

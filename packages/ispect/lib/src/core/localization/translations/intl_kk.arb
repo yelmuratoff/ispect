@@ -524,6 +524,8 @@
     "mockedByIspect": "ISpect жалған жауап берді",
     "failedByIspect": "ISpect қатемен аяқтады",
     "delayedByIspect": "ISpect кідіртті",
+    "networkRuleAnyRequest": "Кез келген сұрау",
+    "requestFailed": "Сәтсіз",
     "timelineShow": "Уақыт шкаласын көрсету",
     "timelineShowList": "Тізімді көрсету",
     "timelineWebSocket": "WebSocket",

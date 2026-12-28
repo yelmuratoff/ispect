@@ -1825,6 +1825,12 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get delayedByIspect => 'Задержано ISpect';
 
   @override
+  String get networkRuleAnyRequest => 'Любой запрос';
+
+  @override
+  String get requestFailed => 'Ошибка';
+
+  @override
   String get timelineShow => 'Показать временную шкалу';
 
   @override

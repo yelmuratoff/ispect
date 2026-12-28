@@ -88,7 +88,8 @@ class _NetworkRuleEditorScreenState extends State<NetworkRuleEditorScreen> {
   }
 
   void _save() {
-    if (_controller.save()) {
+    final anyRequest = context.ispectL10n.networkRuleAnyRequest;
+    if (_controller.save(anyRequestName: anyRequest)) {
       Navigator.of(context).pop();
       return;
     }

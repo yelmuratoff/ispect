@@ -1836,6 +1836,12 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
   String get delayedByIspect => 'Retardé par ISpect';
 
   @override
+  String get networkRuleAnyRequest => 'Toute requête';
+
+  @override
+  String get requestFailed => 'Échec';
+
+  @override
   String get timelineShow => 'Afficher la chronologie';
 
   @override

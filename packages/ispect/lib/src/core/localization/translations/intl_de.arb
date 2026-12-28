@@ -524,6 +524,8 @@
    "mockedByIspect": "Von ISpect simuliert",
    "failedByIspect": "Von ISpect abgebrochen",
    "delayedByIspect": "Von ISpect verzögert",
+   "networkRuleAnyRequest": "Jede Anfrage",
+   "requestFailed": "Fehlgeschlagen",
    "timelineShow": "Zeitachse anzeigen",
    "timelineShowList": "Liste anzeigen",
    "timelineWebSocket": "WebSocket",

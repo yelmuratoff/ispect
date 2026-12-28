@@ -524,6 +524,8 @@
     "mockedByIspect": "Подменено ISpect",
     "failedByIspect": "Ошибка вызвана ISpect",
     "delayedByIspect": "Задержано ISpect",
+    "networkRuleAnyRequest": "Любой запрос",
+    "requestFailed": "Ошибка",
     "timelineShow": "Показать временную шкалу",
     "timelineShowList": "Показать список",
     "timelineWebSocket": "WebSocket",

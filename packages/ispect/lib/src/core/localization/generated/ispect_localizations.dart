@@ -3269,6 +3269,18 @@ abstract class ISpectGeneratedLocalization {
   /// **'Delayed by ISpect'**
   String get delayedByIspect;
 
+  /// No description provided for @networkRuleAnyRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Any request'**
+  String get networkRuleAnyRequest;
+
+  /// No description provided for @requestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get requestFailed;
+
   /// No description provided for @timelineShow.
   ///
   /// In en, this message translates to:

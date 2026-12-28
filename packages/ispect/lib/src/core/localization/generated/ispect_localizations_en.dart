@@ -1800,6 +1800,12 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   String get delayedByIspect => 'Delayed by ISpect';
 
   @override
+  String get networkRuleAnyRequest => 'Any request';
+
+  @override
+  String get requestFailed => 'Failed';
+
+  @override
   String get timelineShow => 'Show timeline';
 
   @override

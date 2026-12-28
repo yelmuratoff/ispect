@@ -1807,6 +1807,12 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get delayedByIspect => 'ISpect ने देरी की';
 
   @override
+  String get networkRuleAnyRequest => 'कोई भी अनुरोध';
+
+  @override
+  String get requestFailed => 'विफल';
+
+  @override
   String get timelineShow => 'टाइमलाइन दिखाएँ';
 
   @override

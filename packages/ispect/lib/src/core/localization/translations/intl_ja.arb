@@ -524,6 +524,8 @@
    "mockedByIspect": "ISpectがモック",
    "failedByIspect": "ISpectが失敗させました",
    "delayedByIspect": "ISpectが遅延させました",
+   "networkRuleAnyRequest": "すべてのリクエスト",
+   "requestFailed": "失敗",
    "timelineShow": "タイムラインを表示",
    "timelineShowList": "一覧を表示",
    "timelineWebSocket": "WebSocket",

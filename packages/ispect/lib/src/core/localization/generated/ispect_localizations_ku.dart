@@ -1803,6 +1803,12 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get delayedByIspect => 'ISpect دواخست';
 
   @override
+  String get networkRuleAnyRequest => 'هەر داخوازیەک';
+
+  @override
+  String get requestFailed => 'سەرنەکەت';
+
+  @override
   String get timelineShow => 'هێڵا دەمی نیشان بدە';
 
   @override
