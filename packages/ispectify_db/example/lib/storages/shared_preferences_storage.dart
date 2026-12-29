@@ -12,6 +12,14 @@ library;
 import 'package:ispectify/ispectify.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Thrown when [SharedPreferences] reports that a change was not saved.
+final class SharedPreferencesSaveException implements Exception {
+  const SharedPreferencesSaveException();
+
+  @override
+  String toString() => 'SharedPreferences did not save the change';
+}
+
 /// Lets ISpect browse [SharedPreferences].
 final class SharedPreferencesStorage extends ISpectStorage {
   const SharedPreferencesStorage({
@@ -34,26 +42,22 @@ final class SharedPreferencesStorage extends ISpectStorage {
 
   @override
   Future<void> write(String key, Object value) async {
-    switch (value) {
-      case final bool flag:
-        await _preferences.setBool(key, flag);
-      case final int number:
-        await _preferences.setInt(key, number);
-      case final double number:
-        await _preferences.setDouble(key, number);
-      case final String text:
-        await _preferences.setString(key, text);
-      case final List<String> texts:
-        await _preferences.setStringList(key, texts);
-      default:
-        throw ArgumentError(
+    final saved = await switch (value) {
+      final bool flag => _preferences.setBool(key, flag),
+      final int number => _preferences.setInt(key, number),
+      final double number => _preferences.setDouble(key, number),
+      final String text => _preferences.setString(key, text),
+      final List<String> texts => _preferences.setStringList(key, texts),
+      _ => throw ArgumentError(
           'SharedPreferences cannot save ${value.runtimeType}',
-        );
-    }
+        ),
+    };
+    if (!saved) throw const SharedPreferencesSaveException();
   }
 
   @override
   Future<void> delete(String key) async {
-    await _preferences.remove(key);
+    final deleted = await _preferences.remove(key);
+    if (!deleted) throw const SharedPreferencesSaveException();
   }
 }

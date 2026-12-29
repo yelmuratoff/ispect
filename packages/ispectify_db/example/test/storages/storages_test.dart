@@ -16,6 +16,26 @@ const _values = <String, Object>{
   'texts': <String>['a', 'b'],
 };
 
+final class _FailingPreferences extends Fake implements SharedPreferences {
+  @override
+  Future<bool> setBool(String key, bool value) async => false;
+
+  @override
+  Future<bool> setInt(String key, int value) async => false;
+
+  @override
+  Future<bool> setDouble(String key, double value) async => false;
+
+  @override
+  Future<bool> setString(String key, String value) async => false;
+
+  @override
+  Future<bool> setStringList(String key, List<String> value) async => false;
+
+  @override
+  Future<bool> remove(String key) async => false;
+}
+
 void main() {
   group('SharedPreferencesStorage', () {
     late SharedPreferencesStorage storage;
@@ -68,6 +88,32 @@ void main() {
         throwsArgumentError,
       );
       expect(await storage.keys(), isEmpty);
+    });
+
+    test('reports a value that was not saved', () async {
+      final failing = SharedPreferencesStorage(
+        preferences: _FailingPreferences(),
+        allowsChanges: true,
+      );
+
+      for (final entry in _values.entries) {
+        await expectLater(
+          failing.write(entry.key, entry.value),
+          throwsA(isA<SharedPreferencesSaveException>()),
+        );
+      }
+    });
+
+    test('reports a key that was not deleted', () async {
+      final failing = SharedPreferencesStorage(
+        preferences: _FailingPreferences(),
+        allowsChanges: true,
+      );
+
+      await expectLater(
+        failing.delete('text'),
+        throwsA(isA<SharedPreferencesSaveException>()),
+      );
     });
   });
 
