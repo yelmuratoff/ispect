@@ -206,6 +206,9 @@ final class ISpect {
   ///
   /// Concurrent calls join the same operation. Await completion before
   /// initializing or running ISpect again.
+  ///
+  /// Network rules are forgotten, but pinned ones stay saved. Call
+  /// `ISpectNetworkRules.shared.restorePinned` again to bring them back.
   static Future<void> dispose() {
     final pending = _disposeFuture;
     if (pending != null) return pending;
@@ -250,7 +253,7 @@ final class ISpect {
     _errorHandler = null;
     unawaited(_rulesSubscription?.cancel());
     _rulesSubscription = null;
-    ISpectNetworkRules.shared.reset();
+    ISpectNetworkRules.shared.unload();
 
     (Object, StackTrace)? firstFailure;
     try {

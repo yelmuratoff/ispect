@@ -347,7 +347,8 @@ void main() {
       expect(await rules.setPinned('offline', pinned: true), isFalse);
       rules
         ..remove('offline')
-        ..reset();
+        ..reset()
+        ..unload();
       await pumpEventQueue();
 
       expect(rules.canPin, isFalse);

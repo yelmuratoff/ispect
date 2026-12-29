@@ -14,11 +14,13 @@ final class PinnedNetworkRules {
     required this.storageKey,
     required Iterable<NetworkRule> Function() currentRules,
     required void Function() onChanged,
+    Future<void>? after,
   })  : _currentRules = currentRules,
-        _onChanged = onChanged;
+        _onChanged = onChanged,
+        _queue = after;
 
   final String storageKey;
-  final Iterable<NetworkRule> Function() _currentRules;
+  Iterable<NetworkRule> Function() _currentRules;
   final void Function() _onChanged;
 
   final Set<String> _wanted = {};
@@ -27,10 +29,19 @@ final class PinnedNetworkRules {
   ISpectStorage? _storage;
   String? _written;
   Future<void>? _queue;
+  bool _unloaded = false;
 
   bool get canPin => _storage != null;
 
   bool isPinned(String id) => _saved.contains(id);
+
+  Future<void>? get pendingWrites => _queue;
+
+  void unload() {
+    final rules = _currentRules().toList();
+    _currentRules = () => rules;
+    _unloaded = true;
+  }
 
   Future<void> restore(
     ISpectStorage storage, {
@@ -41,13 +52,19 @@ final class PinnedNetworkRules {
     _wanted.clear();
     _saved.clear();
     if (storage.hidesValues) return _onChanged();
+    final previousWrites = _queue;
+    Future<Object?> read() async {
+      if (previousWrites != null) await previousWrites;
+      return storage.read(storageKey);
+    }
+
     final Object? value;
     try {
-      value = await Future.sync(() => storage.read(storageKey))
-          .timeout(_readTimeout);
+      value = await read().timeout(_readTimeout);
     } on Object {
       return _onChanged();
     }
+    if (_unloaded) return;
     _storage = storage;
     for (final rule in _decode(value)) {
       if (!_saved.add(rule.id)) continue;

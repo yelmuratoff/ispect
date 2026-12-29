@@ -53,11 +53,7 @@ final class ISpectNetworkRules {
   /// Whether [rule] can be saved. A respond body must be null, text or JSON.
   static bool isPinnable(NetworkRule rule) => isPinnableNetworkRule(rule);
 
-  late final PinnedNetworkRules _pins = PinnedNetworkRules(
-    storageKey: pinnedRulesKey,
-    currentRules: () => _rules,
-    onChanged: _notify,
-  );
+  late PinnedNetworkRules _pins = _createPins();
   final List<NetworkRule> _rules = [];
   final Map<String, int> _calls = {};
   final Set<String> _clients = {};
@@ -161,6 +157,27 @@ final class ISpectNetworkRules {
   void reset() {
     releaseAll();
     _pins.unpinAll();
+    _clear();
+  }
+
+  /// Forgets every rule and call count but keeps the saved pins.
+  ///
+  /// [canPin] is false until [restorePinned] is called again.
+  void unload() {
+    releaseAll();
+    _pins.unload();
+    _pins = _createPins(after: _pins.pendingWrites);
+    _clear();
+  }
+
+  PinnedNetworkRules _createPins({Future<void>? after}) => PinnedNetworkRules(
+        storageKey: pinnedRulesKey,
+        currentRules: () => _rules,
+        onChanged: _notify,
+        after: after,
+      );
+
+  void _clear() {
     if (_rules.isEmpty) return;
     _rules.clear();
     _calls.clear();
