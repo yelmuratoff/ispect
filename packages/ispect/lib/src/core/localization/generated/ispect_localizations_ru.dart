@@ -1586,6 +1586,30 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get unknownLaunch => 'Неизвестный запуск';
 
   @override
+  String get lastLaunch => 'Последний запуск';
+
+  @override
+  String get launchEndNotResponding => 'Перестало отвечать (ANR)';
+
+  @override
+  String get launchEndWatchdog => 'Остановлено системным watchdog';
+
+  @override
+  String get launchEndCrash => 'Аварийно завершилось';
+
+  @override
+  String get launchEndNativeCrash => 'Сбой в нативном коде';
+
+  @override
+  String get launchEndLowMemory => 'Завершено: мало памяти';
+
+  @override
+  String get launchEndKilled => 'Завершено системой';
+
+  @override
+  String get launchLogsMissing => 'Логи этого запуска больше не хранятся';
+
+  @override
   String openLogViewerWithNewErrors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

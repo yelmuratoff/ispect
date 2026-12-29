@@ -81,6 +81,7 @@ final class ISpectOptions {
     this.controls = const [],
     this.storages = const [],
     this.onOpenLink,
+    this.launchEnds,
   });
 
   /// The locale setting for `ISpect`, defining the language and region preferences.
@@ -310,6 +311,12 @@ final class ISpectOptions {
   /// The ISpect screens are closed first. Not called without `ISPECT_ENABLED`.
   final FutureOr<void> Function(Uri link)? onOpenLink;
 
+  /// Knows how earlier launches ended, so that the Sessions screen can show
+  /// why the last one did.
+  ///
+  /// Not called without `ISPECT_ENABLED`.
+  final LaunchEndSource? launchEnds;
+
   /// Creates a new `ISpectOptions` instance with updated values while retaining
   /// existing ones where not specified.
   ///
@@ -351,6 +358,7 @@ final class ISpectOptions {
     List<ISpectControl>? controls,
     List<ISpectStorage>? storages,
     FutureOr<void> Function(Uri link)? onOpenLink,
+    LaunchEndSource? launchEnds,
   }) => ISpectOptions(
     locale: locale ?? this.locale,
     observer: observer ?? this.observer,
@@ -379,6 +387,7 @@ final class ISpectOptions {
     controls: controls ?? this.controls,
     storages: storages ?? this.storages,
     onOpenLink: onOpenLink ?? this.onOpenLink,
+    launchEnds: launchEnds ?? this.launchEnds,
   );
 
   @override
@@ -413,7 +422,8 @@ final class ISpectOptions {
         other.displayOverrides == displayOverrides &&
         listEquals(other.controls, controls) &&
         listEquals(other.storages, storages) &&
-        other.onOpenLink == onOpenLink;
+        other.onOpenLink == onOpenLink &&
+        other.launchEnds == launchEnds;
   }
 
   static const _deepEquality = DeepCollectionEquality();
@@ -447,6 +457,7 @@ final class ISpectOptions {
     _deepEquality.hash(controls),
     _deepEquality.hash(storages),
     onOpenLink,
+    launchEnds,
   ]);
 
   @override
@@ -479,5 +490,6 @@ final class ISpectOptions {
       controls: ${controls.length},
       storages: ${storages.length},
       onOpenLink: $onOpenLink,
+      launchEnds: $launchEnds,
       )''';
 }

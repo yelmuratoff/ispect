@@ -1570,6 +1570,30 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String get unknownLaunch => 'کارپێکردنی نەناسراو';
 
   @override
+  String get lastLaunch => 'دوایین کارپێکردن';
+
+  @override
+  String get launchEndNotResponding => 'وەڵامدانەوەی وەستا (ANR)';
+
+  @override
+  String get launchEndWatchdog => 'چاودێری سیستەم ڕایگرت';
+
+  @override
+  String get launchEndCrash => 'تێکشکا';
+
+  @override
+  String get launchEndNativeCrash => 'لە کۆدی ڕەسەن تێکشکا';
+
+  @override
+  String get launchEndLowMemory => 'کوژرایەوە: بیرگەی کەم';
+
+  @override
+  String get launchEndKilled => 'سیستەم کوشتیەوە';
+
+  @override
+  String get launchLogsMissing => 'تۆمارەکانی ئەم کارپێکردنە چیتر هەڵنەگیراون';
+
+  @override
   String openLogViewerWithNewErrors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

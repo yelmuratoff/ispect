@@ -1576,6 +1576,30 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get unknownLaunch => 'Белгісіз іске қосу';
 
   @override
+  String get lastLaunch => 'Соңғы іске қосу';
+
+  @override
+  String get launchEndNotResponding => 'Жауап беруді тоқтатты (ANR)';
+
+  @override
+  String get launchEndWatchdog => 'Жүйелік watchdog тоқтатты';
+
+  @override
+  String get launchEndCrash => 'Апатты аяқталды';
+
+  @override
+  String get launchEndNativeCrash => 'Нативті кодта апатты аяқталды';
+
+  @override
+  String get launchEndLowMemory => 'Жад аз болғандықтан жабылды';
+
+  @override
+  String get launchEndKilled => 'Жүйе жапты';
+
+  @override
+  String get launchLogsMissing => 'Бұл іске қосудың логтары енді сақталмаған';
+
+  @override
   String openLogViewerWithNewErrors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

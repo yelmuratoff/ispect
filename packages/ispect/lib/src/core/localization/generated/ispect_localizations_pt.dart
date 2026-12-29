@@ -1587,6 +1587,31 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   String get unknownLaunch => 'Execução desconhecida';
 
   @override
+  String get lastLaunch => 'Última execução';
+
+  @override
+  String get launchEndNotResponding => 'Parou de responder (ANR)';
+
+  @override
+  String get launchEndWatchdog => 'Interrompido pelo watchdog do sistema';
+
+  @override
+  String get launchEndCrash => 'Travou';
+
+  @override
+  String get launchEndNativeCrash => 'Travou em código nativo';
+
+  @override
+  String get launchEndLowMemory => 'Encerrado: pouca memória';
+
+  @override
+  String get launchEndKilled => 'Encerrado pelo sistema';
+
+  @override
+  String get launchLogsMissing =>
+      'Os logs desta execução não estão mais armazenados';
+
+  @override
   String openLogViewerWithNewErrors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

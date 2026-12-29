@@ -7,11 +7,14 @@ import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/observers/transition.dart';
 import 'package:ispect/src/features/display/display_overrides_controller.dart';
 import 'package:ispect/src/features/display/display_overrides_host.dart';
+import 'package:ispect/src/features/log_viewer/presentation/launch_ends_controller.dart';
 import 'package:ispect/src/features/replay/screen_recorder.dart';
 import 'package:ispect/src/features/screen_capture/ispect_mask.dart';
 import 'package:ispect/src/features/screen_capture/screen_capture.dart';
 import 'package:ispect/src/features/tools/controllers/app_tools.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'helpers/fake_launch_end_source.dart';
 
 final class _ProductionSafetyPlugin extends InspectorPlugin {
   int initCalls = 0;
@@ -347,6 +350,21 @@ void main() {
     expect(calls, 0);
     expect(tools.links.recent, isEmpty);
     expect(tools.isConfigured, isFalse);
+  }, skip: kISpectEnabled);
+
+  test('no launch end source is called without the flag', () async {
+    final source = FakeLaunchEndSource();
+    final controller = LaunchEndsController(
+      ISpectOptions(launchEnds: source).launchEnds,
+    );
+    addTearDown(controller.dispose);
+
+    await controller.load();
+    await controller.clear();
+
+    expect(source.loadCalls, 0);
+    expect(source.lastLaunchCalls, 0);
+    expect(source.clearCalls, 0);
   }, skip: kISpectEnabled);
 
   test('a bug report is neither written nor read without the flag', () async {

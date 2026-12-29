@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/daily_sessions.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/day_launches_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/session_logs_screen.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/last_launch_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../helpers/fake_launch_end_source.dart';
 import '../../../../helpers/pump_ispect.dart';
 
 final class _FakeFileLogHistory implements FileLogHistory {
@@ -23,6 +27,7 @@ final class _FakeFileLogHistory implements FileLogHistory {
   bool gateDates = false;
   final List<Completer<List<DateTime>>> pendingDates = [];
   List<ISpectLogData> dayLogs = const [];
+  Map<DateTime, List<ISpectLogData>>? logsByDate;
   bool gateLogs = false;
   final List<Completer<List<ISpectLogData>>> pendingLogs = [];
   final bool failClear;
@@ -78,7 +83,7 @@ final class _FakeFileLogHistory implements FileLogHistory {
       pendingLogs.add(pending);
       return pending.future;
     }
-    return dayLogs;
+    return logsByDate?[date] ?? dayLogs;
   }
 
   @override
@@ -101,7 +106,22 @@ ISpectLogData _launchLog(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const pathProvider = MethodChannel('plugins.flutter.io/path_provider');
   final session = DateTime(2024, 3, 2);
+  late Directory cacheRoot;
+
+  setUpAll(() {
+    cacheRoot = Directory.systemTemp.createTempSync('ispect-sessions-');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(pathProvider, (_) async => cacheRoot.path);
+  });
+  tearDownAll(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(pathProvider, null);
+    cacheRoot.deleteSync(recursive: true);
+  });
 
   group('DailySessionsScreen day launches', () {
     late _FakeFileLogHistory history;
@@ -472,6 +492,252 @@ void main() {
 
       expect(find.textContaining('Loading'), findsNothing);
     });
+  });
+
+  group('DailySessionsScreen last launch', skip: !kISpectEnabled, () {
+    final dayBefore = DateTime(2024, 3);
+    late ISpectLogger logger;
+    late _FakeFileLogHistory history;
+    late FakeLaunchEndSource source;
+
+    final end = LaunchEnd(
+      kind: LaunchEndKind.nativeCrash,
+      startedAt: DateTime(2024, 3, 1, 23, 50),
+      endedAt: DateTime(2024, 3, 2, 0, 10),
+      launchId: _launchA,
+      detail: 'SIGSEGV',
+    );
+
+    setUp(() {
+      logger = ISpectLogger(
+        options: ISpectLoggerOptions(useConsoleLogs: false),
+      );
+      ISpect.initialize(logger);
+      history = _FakeFileLogHistory(dates: [dayBefore, session])
+        ..logsByDate = {
+          dayBefore: [
+            _launchLog(
+              'before midnight',
+              time: DateTime(2024, 3, 1, 23, 55),
+              launchId: _launchA,
+            ),
+          ],
+          session: [
+            _launchLog(
+              'after midnight',
+              time: DateTime(2024, 3, 2, 0, 5),
+              launchId: _launchA,
+            ),
+            _launchLog(
+              'next launch',
+              time: DateTime(2024, 3, 2, 9),
+              launchId: _launchB,
+            ),
+          ],
+        };
+      source = FakeLaunchEndSource(ends: [end], last: end);
+    });
+    tearDown(ISpect.dispose);
+
+    Future<void> pumpSessions(
+      WidgetTester tester, {
+      ISpectOptions? options,
+      ISpectTheme? theme,
+    }) async {
+      await tester.pumpWidget(
+        appShell(
+          DailySessionsScreen(history: history),
+          options: options ?? ISpectOptions(launchEnds: source),
+          theme: theme,
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows the reason, the detail and the local time', (
+      tester,
+    ) async {
+      await pumpSessions(tester);
+
+      for (final text in [
+        'Last launch',
+        'Crashed in native code',
+        'SIGSEGV',
+        '02.03.2024 00:10:00',
+      ]) {
+        expect(
+          find.descendant(
+            of: find.byType(LastLaunchTile),
+            matching: find.text(text),
+          ),
+          findsOneWidget,
+        );
+      }
+    });
+
+    testWidgets('opens the logs of that launch across midnight', (
+      tester,
+    ) async {
+      await pumpSessions(tester);
+
+      await tester.tap(find.byType(LastLaunchTile));
+      await tester.pumpAndSettle();
+
+      final screen = tester.widget<SessionLogsScreen>(
+        find.byType(SessionLogsScreen),
+      );
+      expect(screen.logs?.map((log) => log.message), [
+        'before midnight',
+        'after midnight',
+      ]);
+    });
+
+    testWidgets('says when the logs are no longer stored', (tester) async {
+      history.logsByDate = const {};
+      await pumpSessions(tester);
+
+      await tester.tap(find.byType(LastLaunchTile));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SessionLogsScreen), findsNothing);
+      expect(
+        find.text('The logs of this launch are no longer stored'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('does not open an end without a launch ID', (tester) async {
+      source.last = LaunchEnd(
+        kind: LaunchEndKind.lowMemory,
+        endedAt: DateTime(2024, 3, 2, 1),
+      );
+      await pumpSessions(tester);
+
+      expect(find.text('Killed: low memory'), findsOneWidget);
+      final tile = tester.widget<ListTile>(
+        find.descendant(
+          of: find.byType(LastLaunchTile),
+          matching: find.byType(ListTile),
+        ),
+      );
+      expect(tile.onTap, isNull);
+    });
+
+    testWidgets('shows no tile when the last launch ended well', (
+      tester,
+    ) async {
+      source.last = null;
+      await pumpSessions(tester);
+
+      expect(find.byType(LastLaunchTile), findsNothing);
+    });
+
+    testWidgets('shows no tile without a source', (tester) async {
+      await pumpSessions(tester, options: const ISpectOptions());
+
+      expect(find.byType(LastLaunchTile), findsNothing);
+    });
+
+    testWidgets('shows the tile when no days are stored', (tester) async {
+      history.dates = const [];
+      await pumpSessions(tester);
+
+      expect(find.byType(LastLaunchTile), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('marks the launch in the list of a day', (tester) async {
+      await pumpSessions(tester);
+
+      await tester.tap(find.text('02.03.2024'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('ispect-launch-$_launchA')),
+          matching: find.text('Crashed in native code'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('ispect-launch-$_launchB')),
+          matching: find.byType(LaunchEndReason),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('lists the only launch of a day when it ended badly', (
+      tester,
+    ) async {
+      await pumpSessions(tester);
+
+      await tester.tap(find.text('01.03.2024'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DayLaunchesScreen), findsOneWidget);
+      expect(find.byType(SessionLogsScreen), findsNothing);
+    });
+
+    testWidgets('works as before when the source throws', (tester) async {
+      source.fails = true;
+      await pumpSessions(tester);
+
+      expect(find.byType(LastLaunchTile), findsNothing);
+      expect(find.text('02.03.2024'), findsOneWidget);
+      expect(
+        logger.history.map((log) => log.message),
+        contains('Failed to load how earlier launches ended'),
+      );
+    });
+
+    testWidgets('forgets the reasons with all sessions', (tester) async {
+      await pumpSessions(tester);
+
+      await tester.tap(find.byIcon(Icons.clear_all_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Clear all sessions'));
+      await tester.pumpAndSettle();
+
+      expect(source.clearCalls, 1);
+      expect(find.byType(LastLaunchTile), findsNothing);
+    });
+
+    testWidgets('ignores an answer that arrives after it closed', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      source.gate = gate;
+      await pumpSessions(tester);
+
+      await tester.pumpWidget(appShell(const SizedBox.shrink()));
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(LastLaunchTile), findsNothing);
+    });
+
+    for (final width in [360.0, 1200.0]) {
+      for (final mode in [ISpectThemeMode.light, ISpectThemeMode.dark]) {
+        testWidgets('fits $width px at 200% text in ${mode.name}', (
+          tester,
+        ) async {
+          tester.view
+            ..devicePixelRatio = 1
+            ..physicalSize = Size(width, 800);
+          tester.platformDispatcher.textScaleFactorTestValue = 2;
+          addTearDown(tester.view.reset);
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+          await pumpSessions(tester, theme: ISpectTheme(themeMode: mode));
+
+          expect(tester.takeException(), isNull);
+          expect(find.byType(LastLaunchTile), findsOneWidget);
+        });
+      }
+    }
   });
 
   group('SessionLogsScreen', () {

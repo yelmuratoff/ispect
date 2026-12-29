@@ -1518,6 +1518,30 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get unknownLaunch => '알 수 없는 실행';
 
   @override
+  String get lastLaunch => '마지막 실행';
+
+  @override
+  String get launchEndNotResponding => '응답 없음(ANR)';
+
+  @override
+  String get launchEndWatchdog => '시스템 워치독에 의해 중지됨';
+
+  @override
+  String get launchEndCrash => '비정상 종료됨';
+
+  @override
+  String get launchEndNativeCrash => '네이티브 코드에서 비정상 종료됨';
+
+  @override
+  String get launchEndLowMemory => '메모리 부족으로 종료됨';
+
+  @override
+  String get launchEndKilled => '시스템에 의해 종료됨';
+
+  @override
+  String get launchLogsMissing => '이 실행의 로그는 더 이상 저장되어 있지 않습니다';
+
+  @override
   String openLogViewerWithNewErrors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

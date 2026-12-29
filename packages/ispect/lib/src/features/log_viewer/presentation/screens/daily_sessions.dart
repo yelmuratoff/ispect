@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/extensions/datetime.dart';
 import 'package:ispect/src/common/utils/copy_clipboard.dart';
 import 'package:ispect/src/common/utils/debug_report.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
@@ -13,9 +14,11 @@ import 'package:ispect/src/common/widgets/ispect_alert_dialog.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
+import 'package:ispect/src/features/log_viewer/presentation/launch_ends_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/day_launches_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/session_logs_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/empty_logs_widget.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/last_launch_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DailySessionsScreen extends StatefulWidget {
@@ -45,11 +48,35 @@ class _DailySessionsScreenState extends State<DailySessionsScreen> {
   bool _loadFailed = false;
   int _loadEpoch = 0;
   DateTime? _openingDate;
+  bool _isOpeningLastLaunch = false;
+  LaunchEndsController? _launchEnds;
+
+  bool get _isOpening => _openingDate != null || _isOpeningLastLaunch;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadSessions());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final launchEnds = LaunchEndsController(context.iSpect.options.launchEnds)
+        ..addListener(_onLaunchEndsChanged);
+      _launchEnds = launchEnds;
+      unawaited(launchEnds.load());
+      unawaited(_loadSessions());
+    });
+  }
+
+  @override
+  void dispose() {
+    _launchEnds?.dispose();
+    super.dispose();
+  }
+
+  void _onLaunchEndsChanged() => setState(() {});
+
+  void _refresh() {
+    unawaited(_launchEnds?.load());
+    unawaited(_loadSessions(isRefreshing: true));
   }
 
   Future<void> _openPath() async {
@@ -148,7 +175,7 @@ class _DailySessionsScreenState extends State<DailySessionsScreen> {
         ISpectAppBarIconButton(
           icon: Icons.refresh_rounded,
           tooltip: context.ispectL10n.refresh,
-          onPressed: () => _loadSessions(isRefreshing: true),
+          onPressed: _refresh,
         ),
         if (widget.history != null)
           ISpectAppBarIconButton(
@@ -194,27 +221,93 @@ class _DailySessionsScreenState extends State<DailySessionsScreen> {
     ),
     body: _isLoading
         ? const Center(child: CircularProgressIndicator.adaptive())
-        : _loadFailed
-        ? _SessionsLoadError(onRetry: _retryLoad)
-        : _dates.isEmpty
-        ? const EmptyLogsWidget(reason: EmptyLogsReason.noSessions)
-        : ListView.builder(
-            itemCount: _dates.length,
-            itemBuilder: (context, index) {
-              final session = _dates[index];
-              return _SessionListTile(
-                key: ObjectKey(session),
-                session: session,
-                history: widget.history!,
-                isOpening: _openingDate == session,
-                onTap: () => _openDay(session),
-              );
-            },
-          ),
+        : _buildSessions(_launchEnds?.lastLaunch),
   );
 
+  Widget _buildSessions(LaunchEnd? lastLaunch) {
+    final tile = lastLaunch == null
+        ? null
+        : LastLaunchTile(
+            end: lastLaunch,
+            isOpening: _isOpeningLastLaunch,
+            onTap: widget.history == null || lastLaunch.launchId == null
+                ? null
+                : () => _openLastLaunch(lastLaunch),
+          );
+
+    if (_loadFailed || _dates.isEmpty) {
+      final state = _loadFailed
+          ? _SessionsLoadError(onRetry: _retryLoad)
+          : const EmptyLogsWidget(reason: EmptyLogsReason.noSessions);
+      if (tile == null) return state;
+      return CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(child: tile),
+          SliverFillRemaining(hasScrollBody: false, child: state),
+        ],
+      );
+    }
+
+    final header = tile == null ? 0 : 1;
+    return ListView.builder(
+      itemCount: _dates.length + header,
+      itemBuilder: (context, index) {
+        if (tile != null && index == 0) return tile;
+        final session = _dates[index - header];
+        return _SessionListTile(
+          key: ObjectKey(session),
+          session: session,
+          history: widget.history!,
+          isOpening: _openingDate == session,
+          onTap: () => _openDay(session),
+        );
+      },
+    );
+  }
+
+  Future<void> _openLastLaunch(LaunchEnd end) async {
+    final history = widget.history;
+    if (history == null || _isOpening) return;
+    setState(() => _isOpeningLastLaunch = true);
+
+    final List<ISpectLogData> logs;
+    try {
+      logs = await history.logsOfLaunch(end);
+    } on Exception catch (error, stackTrace) {
+      ISpect.logger.handle(
+        exception: error,
+        stackTrace: stackTrace,
+        message: 'Failed to load the logs of the last launch',
+      );
+      _showOpenDayErrorToast();
+      return;
+    } finally {
+      if (mounted) setState(() => _isOpeningLastLaunch = false);
+    }
+    if (!mounted) return;
+
+    if (logs.isEmpty) {
+      unawaited(
+        ISpectToaster.showInfoToast(
+          context,
+          title: context.ispectL10n.launchLogsMissing,
+        ),
+      );
+      return;
+    }
+    final startedAt = end.startedAt ?? end.endedAt;
+    await SessionLogsScreen(
+      logs: logs,
+      sessionDate: startedAt,
+      appBarTitle:
+          '${startedAt.toFormattedString()} · ${startedAt.toTimeString()}',
+      onShare: context.iSpect.options.onShare,
+      metadataProvider: context.iSpect.options.metadataProvider,
+    ).push(context);
+  }
+
   void _showClearAllDialog() {
-    if (_openingDate != null) return;
+    if (_isOpening) return;
     showISpectDialog<void>(
       context,
       builder: (context) => ISpectAlertDialog(
@@ -239,6 +332,7 @@ class _DailySessionsScreenState extends State<DailySessionsScreen> {
                 _showClearErrorToast();
                 return;
               }
+              await _launchEnds?.clear();
               if (context.mounted) {
                 Navigator.of(context).pop();
                 await _loadSessions(isRefreshing: true);
@@ -256,7 +350,7 @@ class _DailySessionsScreenState extends State<DailySessionsScreen> {
 
   Future<void> _openDay(DateTime date) async {
     final history = widget.history;
-    if (history == null || _openingDate != null) return;
+    if (history == null || _isOpening) return;
     setState(() => _openingDate = date);
 
     final List<ISpectLogData> logs;
@@ -276,11 +370,14 @@ class _DailySessionsScreenState extends State<DailySessionsScreen> {
     if (!mounted) return;
 
     final launches = LaunchLogs.groupByLaunch(logs);
-    if (launches.length > 1) {
+    final ends = _launchEnds?.byLaunchId ?? const <String, LaunchEnd>{};
+    if (launches.length > 1 ||
+        launches.any((launch) => ends.containsKey(launch.id))) {
       await DayLaunchesScreen(
         date: date,
         dayLogs: logs,
         launches: launches,
+        ends: ends,
       ).push(context);
       return;
     }

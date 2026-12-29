@@ -1518,6 +1518,30 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get unknownLaunch => '不明な起動';
 
   @override
+  String get lastLaunch => '前回の起動';
+
+  @override
+  String get launchEndNotResponding => '応答なし（ANR）';
+
+  @override
+  String get launchEndWatchdog => 'システムのウォッチドッグにより停止';
+
+  @override
+  String get launchEndCrash => 'クラッシュ';
+
+  @override
+  String get launchEndNativeCrash => 'ネイティブコードでクラッシュ';
+
+  @override
+  String get launchEndLowMemory => 'メモリ不足により終了';
+
+  @override
+  String get launchEndKilled => 'システムにより終了';
+
+  @override
+  String get launchLogsMissing => 'この起動のログはもう保存されていません';
+
+  @override
   String openLogViewerWithNewErrors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

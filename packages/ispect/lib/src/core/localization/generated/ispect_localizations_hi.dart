@@ -1573,6 +1573,30 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get unknownLaunch => 'अज्ञात लॉन्च';
 
   @override
+  String get lastLaunch => 'पिछला लॉन्च';
+
+  @override
+  String get launchEndNotResponding => 'प्रतिक्रिया देना बंद किया (ANR)';
+
+  @override
+  String get launchEndWatchdog => 'सिस्टम वॉचडॉग ने रोका';
+
+  @override
+  String get launchEndCrash => 'क्रैश हुआ';
+
+  @override
+  String get launchEndNativeCrash => 'नेटिव कोड में क्रैश हुआ';
+
+  @override
+  String get launchEndLowMemory => 'बंद किया गया: कम मेमोरी';
+
+  @override
+  String get launchEndKilled => 'सिस्टम ने बंद किया';
+
+  @override
+  String get launchLogsMissing => 'इस लॉन्च के लॉग अब सहेजे हुए नहीं हैं';
+
+  @override
   String openLogViewerWithNewErrors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
