@@ -30,6 +30,10 @@ build/
 .flutter-plugins
 .flutter-plugins-dependencies
 
+# iOS
+.build/
+.swiftpm/
+
 # Android
 .gradle/
 .cxx/

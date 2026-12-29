@@ -1,5 +1,5 @@
 name: ispect_native
-description: Reports why the last launch of a Flutter app ended, such as an ANR, a native crash or a low-memory kill, as ISpect logs on Android.
+description: Reports why the last launch of a Flutter app ended, such as an ANR, a native crash or a low-memory kill, as ISpect logs on Android and iOS.
 version: 8.0.0-dev.13
 homepage: https://github.com/yelmuratoff/ispect
 repository: https://github.com/yelmuratoff/ispect
@@ -34,4 +34,6 @@ flutter:
     platforms:
       android:
         package: dev.ispect.ispect_native
+        pluginClass: IspectNativePlugin
+      ios:
         pluginClass: IspectNativePlugin
