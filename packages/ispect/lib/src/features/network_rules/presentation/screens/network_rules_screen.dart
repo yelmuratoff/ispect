@@ -1,22 +1,18 @@
+import 'dart:async';
+
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
-import 'package:ispect/src/common/utils/copy_clipboard.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
-import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/network_rules/controllers/network_rules_controller.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/network_rule_editor_screen.dart';
+import 'package:ispect/src/features/network_rules/presentation/widgets/network_rule_switch.dart';
+import 'package:ispect/src/features/tools/presentation/widgets/tool_setup_line.dart';
 import 'package:material_ui/material_ui.dart';
 
 const double _kContentMaxWidth = 720;
-
-const _dioSetupLine = 'dio.interceptors.add(ISpectDioRulesInterceptor());';
-const _httpSetupLine =
-    'InterceptedClient.build(client: ISpectHttpRulesClient(http.Client()), '
-    'interceptors: [ISpectHttpInterceptor()]);';
-const _setupLines = [_dioSetupLine, _httpSetupLine];
 
 /// Switches the offline and slow network presets and lists the other rules.
 class NetworkRulesScreen extends StatefulWidget {
@@ -79,7 +75,7 @@ class _NetworkRulesScreenState extends State<NetworkRulesScreen> {
             ISpectAppBarIconButton(
               icon: Icons.restart_alt_rounded,
               tooltip: l10n.resetAll,
-              onPressed: _controller.reset,
+              onPressed: _resetAll,
             ),
         ],
       ),
@@ -92,24 +88,26 @@ class _NetworkRulesScreenState extends State<NetworkRulesScreen> {
               padding: const EdgeInsets.all(12),
               children: [
                 if (_controller.hasClients) ...[
-                  _RuleSwitch(
+                  NetworkRuleSwitch(
+                    identifier: 'ispect-tools-offline',
                     title: l10n.networkRuleOffline,
                     value: _controller.isOffline,
                     onChanged: (on) => _controller.setOffline(enabled: on),
+                    pin: _pinButton(_controller.offlineRule),
                   ),
                   const Gap(8),
-                  _RuleSwitch(
+                  NetworkRuleSwitch(
+                    identifier: 'ispect-tools-slow',
                     title: l10n.networkRuleSlow,
                     value: _controller.isSlow,
                     onChanged: (on) => _controller.setSlow(enabled: on),
+                    pin: _pinButton(_controller.slowRule),
                   ),
-                ] else ...[
-                  Text(l10n.networkRulesSetup),
-                  for (final line in _setupLines) ...[
-                    const Gap(8),
-                    _SetupLine(line: line),
-                  ],
-                ],
+                ] else
+                  ToolSetupLine(
+                    description: l10n.networkRulesSetup,
+                    setup: networkRulesSetupLines,
+                  ),
                 const Gap(16),
                 if (customRules.isEmpty)
                   Padding(
@@ -121,12 +119,16 @@ class _NetworkRulesScreenState extends State<NetworkRulesScreen> {
                   )
                 else
                   for (final rule in customRules) ...[
-                    _RuleSwitch(
+                    NetworkRuleSwitch(
                       title: rule.name,
                       subtitle: [
                         _summary(rule.action),
                         l10n.networkRuleCalls(_controller.callsOf(rule.id)),
+                        if (_controller.canPin &&
+                            !ISpectNetworkRules.isPinnable(rule))
+                          l10n.networkRulePinUnavailable,
                       ].join('\n'),
+                      pin: _pinButton(rule),
                       value: rule.enabled,
                       onChanged: (value) {
                         _controller.setEnabled(rule.id, enabled: value);
@@ -148,6 +150,61 @@ class _NetworkRulesScreenState extends State<NetworkRulesScreen> {
     );
   }
 
+  Future<void> _resetAll() async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final message = context.ispectL10n.resetFailed;
+    final reset = await _controller.resetChanges();
+    if (reset || messenger == null || !messenger.mounted) return;
+    unawaited(
+      ISpectToaster.showErrorToast(null, title: message, messenger: messenger),
+    );
+  }
+
+  Widget? _pinButton(NetworkRule? rule) {
+    if (rule == null || !_controller.canPin) return null;
+    final l10n = context.ispectL10n;
+    final pinnable = ISpectNetworkRules.isPinnable(rule);
+    return Semantics(
+      identifier: 'ispect-tools-pin-${rule.id}',
+      child: IconButton(
+        isSelected: _controller.isPinned(rule.id),
+        icon: const Icon(Icons.push_pin_outlined),
+        selectedIcon: const Icon(Icons.push_pin_rounded),
+        tooltip: pinnable
+            ? l10n.networkRulePin
+            : l10n.networkRulePinUnavailable,
+        onPressed: pinnable ? () => _togglePin(rule) : null,
+      ),
+    );
+  }
+
+  Future<void> _togglePin(NetworkRule rule) async {
+    final l10n = context.ispectL10n;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final pinned = !_controller.isPinned(rule.id);
+    final saved = await _controller.setPinned(rule.id, pinned: pinned);
+    if (messenger == null || !messenger.mounted) return;
+    if (!saved) {
+      unawaited(
+        ISpectToaster.showErrorToast(
+          null,
+          title: l10n.networkRulePinFailed,
+          messenger: messenger,
+        ),
+      );
+    } else if (pinned &&
+        rule.action is NetworkRespondAction &&
+        _controller.takeResponseNotice()) {
+      unawaited(
+        ISpectToaster.showInfoToast(
+          null,
+          title: l10n.networkRulePinSaved,
+          messenger: messenger,
+        ),
+      );
+    }
+  }
+
   String _summary(NetworkRuleAction action) {
     final l10n = context.ispectL10n;
     switch (action) {
@@ -164,88 +221,4 @@ class _NetworkRulesScreenState extends State<NetworkRulesScreen> {
         return l10n.networkRulePauseSummary;
     }
   }
-}
-
-class _RuleSwitch extends StatelessWidget {
-  const _RuleSwitch({
-    required this.title,
-    required this.value,
-    required this.onChanged,
-    this.subtitle,
-    this.onEdit,
-    this.onRemove,
-  });
-
-  final String title;
-  final String? subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-  final VoidCallback? onEdit;
-  final VoidCallback? onRemove;
-
-  @override
-  Widget build(BuildContext context) => ISpectBorderedSurface(
-    padding: EdgeInsets.zero,
-    child: Material(
-      type: MaterialType.transparency,
-      child: Row(
-        children: [
-          Expanded(
-            child: SwitchListTile(
-              title: Text(title),
-              subtitle: subtitle == null ? null : Text(subtitle!),
-              value: value,
-              onChanged: onChanged,
-            ),
-          ),
-          if (onEdit != null || onRemove != null)
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (onEdit != null)
-                  IconButton(
-                    icon: const Icon(Icons.edit_rounded),
-                    tooltip: context.ispectL10n.networkRuleEdit,
-                    onPressed: onEdit,
-                  ),
-                if (onRemove != null)
-                  IconButton(
-                    icon: const Icon(Icons.delete_outline_rounded),
-                    tooltip: context.ispectL10n.networkRuleRemove,
-                    onPressed: onRemove,
-                  ),
-              ],
-            ),
-        ],
-      ),
-    ),
-  );
-}
-
-class _SetupLine extends StatelessWidget {
-  const _SetupLine({required this.line});
-
-  final String line;
-
-  @override
-  Widget build(BuildContext context) => ISpectBorderedSurface(
-    child: Material(
-      type: MaterialType.transparency,
-      child: Row(
-        children: [
-          Expanded(
-            child: SelectableText(
-              line,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.copy_rounded),
-            tooltip: context.ispectL10n.copy,
-            onPressed: () => copyClipboard(context, value: line),
-          ),
-        ],
-      ),
-    ),
-  );
 }

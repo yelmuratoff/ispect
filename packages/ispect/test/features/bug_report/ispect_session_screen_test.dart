@@ -32,6 +32,7 @@ void main() {
     WidgetTester tester, {
     bool withReport = true,
     bool cutTap = false,
+    List<String> activeChanges = const [],
   }) async {
     logger
       ..logData(
@@ -62,6 +63,7 @@ void main() {
                 createdAt: t0.add(const Duration(minutes: 1)),
                 from: t0.subtract(const Duration(minutes: 4)),
                 steps: SessionSteps.of(logs),
+                activeChanges: activeChanges,
               )
             : null,
       ),
@@ -97,6 +99,23 @@ void main() {
 
   double top(WidgetTester tester, Finder finder) =>
       tester.getTopLeft(finder).dy;
+
+  testWidgets('lists the changes above the steps', (tester) async {
+    await pumpSession(
+      tester,
+      await sessionJson(tester, activeChanges: ['Theme: dark']),
+      size: _desktop,
+    );
+
+    expect(
+      top(tester, find.text(l10n.bugReportChanges)),
+      lessThan(top(tester, find.text('Theme: dark'))),
+    );
+    expect(
+      top(tester, find.text('Theme: dark')),
+      lessThan(top(tester, find.text(l10n.bugReportStepCount(2)))),
+    );
+  });
 
   for (final size in [_phone, _desktop]) {
     group('at ${size.width.toInt()} px', () {

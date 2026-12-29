@@ -39,6 +39,7 @@ final Map<String, IconData> _kTypeIcons = Map.unmodifiable({
   /// User
   ISpectLogType.userAction.key: Icons.touch_app_rounded,
   ISpectLogType.appLifecycle.key: Icons.app_settings_alt_rounded,
+  ISpectLogType.appChange.key: Icons.tune_rounded,
 
   /// WebSocket
   ISpectLogType.wsSent.key: Icons.call_made_rounded,

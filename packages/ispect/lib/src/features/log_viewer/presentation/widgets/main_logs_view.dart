@@ -26,7 +26,7 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/steps_
 import 'package:ispect/src/features/log_viewer/presentation/widgets/time_gap_divider.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/network_timeline_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/repeated_requests_section.dart';
-import 'package:ispect/src/features/network_rules/presentation/widgets/active_changes_bar.dart';
+import 'package:ispect/src/features/tools/presentation/widgets/active_changes_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 

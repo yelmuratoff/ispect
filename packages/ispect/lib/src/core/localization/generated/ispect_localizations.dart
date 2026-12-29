@@ -1721,6 +1721,12 @@ abstract class ISpectGeneratedLocalization {
   /// **'The app moved to the background, returned, or was low on memory'**
   String get appLifecycleLogDesc;
 
+  /// No description provided for @appChangeLogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A change ISpect made to the app'**
+  String get appChangeLogDesc;
+
   /// No description provided for @categoryUser.
   ///
   /// In en, this message translates to:
@@ -3185,17 +3191,59 @@ abstract class ISpectGeneratedLocalization {
   /// **'Keep editing'**
   String get networkRuleKeepEditing;
 
-  /// No description provided for @activeNetworkRules.
+  /// No description provided for @activeChanges.
   ///
   /// In en, this message translates to:
-  /// **'Active rules: {names}'**
-  String activeNetworkRules(String names);
+  /// **'Active changes: {names}'**
+  String activeChanges(String names);
 
-  /// No description provided for @activeNetworkRulesMore.
+  /// No description provided for @activeChangesMore.
   ///
   /// In en, this message translates to:
-  /// **'Active rules: {names} and {count} more'**
-  String activeNetworkRulesMore(String names, int count);
+  /// **'Active changes: {names} and {count} more'**
+  String activeChangesMore(String names, int count);
+
+  /// No description provided for @resetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes could not be reset'**
+  String get resetFailed;
+
+  /// No description provided for @tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get tools;
+
+  /// No description provided for @launches.
+  ///
+  /// In en, this message translates to:
+  /// **'Launches'**
+  String get launches;
+
+  /// No description provided for @networkRulePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep after restart'**
+  String get networkRulePin;
+
+  /// No description provided for @networkRulePinUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This response cannot be kept after a restart'**
+  String get networkRulePinUnavailable;
+
+  /// No description provided for @networkRulePinSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The response text is saved on this device as typed'**
+  String get networkRulePinSaved;
+
+  /// No description provided for @networkRulePinFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The change could not be saved'**
+  String get networkRulePinFailed;
 
   /// No description provided for @resetAll.
   ///
@@ -3593,6 +3641,12 @@ abstract class ISpectGeneratedLocalization {
   /// **'When and where'**
   String get sessionContext;
 
+  /// No description provided for @bugReportChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed with ISpect'**
+  String get bugReportChanges;
+
   /// No description provided for @sessionOpenLogs.
   ///
   /// In en, this message translates to:
@@ -3850,6 +3904,324 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'The bug report in this file could not be read.'**
   String get sessionReportUnreadable;
+
+  /// No description provided for @displayOverrides.
+  ///
+  /// In en, this message translates to:
+  /// **'Display overrides'**
+  String get displayOverrides;
+
+  /// No description provided for @displayAppBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes apply at once to the app behind this screen'**
+  String get displayAppBehind;
+
+  /// No description provided for @displayTextSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get displayTextSize;
+
+  /// No description provided for @displayTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get displayTheme;
+
+  /// No description provided for @displayDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Text direction'**
+  String get displayDirection;
+
+  /// No description provided for @displayBoldText.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold text'**
+  String get displayBoldText;
+
+  /// No description provided for @displayReducedMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduced motion'**
+  String get displayReducedMotion;
+
+  /// No description provided for @displayDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get displayDefault;
+
+  /// No description provided for @displayLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get displayLight;
+
+  /// No description provided for @displayDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get displayDark;
+
+  /// No description provided for @displayLeftToRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to right'**
+  String get displayLeftToRight;
+
+  /// No description provided for @displayRightToLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Right to left'**
+  String get displayRightToLeft;
+
+  /// No description provided for @displayOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get displayOn;
+
+  /// No description provided for @displayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get displayOff;
+
+  /// No description provided for @displayNoDarkTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'This app has no dark theme, so its Material colors stay light'**
+  String get displayNoDarkTheme;
+
+  /// No description provided for @displayReducedMotionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only affects animations that check this setting'**
+  String get displayReducedMotionHint;
+
+  /// No description provided for @controls.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls'**
+  String get controls;
+
+  /// No description provided for @controlRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get controlRun;
+
+  /// No description provided for @controlReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not read this value'**
+  String get controlReadFailed;
+
+  /// No description provided for @controlWriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not change this value'**
+  String get controlWriteFailed;
+
+  /// No description provided for @controlRunFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The action failed'**
+  String get controlRunFailed;
+
+  /// No description provided for @controlDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get controlDecrease;
+
+  /// No description provided for @controlIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get controlIncrease;
+
+  /// No description provided for @controlEnterNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number'**
+  String get controlEnterNumber;
+
+  /// No description provided for @controlRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from {min} to {max}'**
+  String controlRange(String min, String max);
+
+  /// No description provided for @controlMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number of at least {min}'**
+  String controlMin(String min);
+
+  /// No description provided for @controlMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number of at most {max}'**
+  String controlMax(String max);
+
+  /// No description provided for @storage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get storage;
+
+  /// No description provided for @storageReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only'**
+  String get storageReadOnly;
+
+  /// No description provided for @storageLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the keys'**
+  String get storageLoadFailed;
+
+  /// No description provided for @storageTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get storageTryAgain;
+
+  /// No description provided for @storageNoKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'No keys'**
+  String get storageNoKeys;
+
+  /// No description provided for @storageValuesHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Values are hidden'**
+  String get storageValuesHidden;
+
+  /// No description provided for @storageNoValue.
+  ///
+  /// In en, this message translates to:
+  /// **'This key has no value'**
+  String get storageNoValue;
+
+  /// No description provided for @storageValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get storageValue;
+
+  /// No description provided for @storageEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get storageEdit;
+
+  /// No description provided for @storageSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get storageSave;
+
+  /// No description provided for @storageDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get storageDelete;
+
+  /// No description provided for @storageDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not delete this value'**
+  String get storageDeleteFailed;
+
+  /// No description provided for @storageMasked.
+  ///
+  /// In en, this message translates to:
+  /// **'The value is masked. Saving replaces it.'**
+  String get storageMasked;
+
+  /// No description provided for @storageTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first 20,000 characters are shown'**
+  String get storageTruncated;
+
+  /// No description provided for @storageEnterList.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a JSON list of texts'**
+  String get storageEnterList;
+
+  /// No description provided for @storageDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {key}'**
+  String storageDeleted(String key);
+
+  /// No description provided for @storageDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {key}?'**
+  String storageDeleteTitle(String key);
+
+  /// No description provided for @storageDeleteHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'This value is hidden, so this cannot be undone.'**
+  String get storageDeleteHidden;
+
+  /// No description provided for @storageEntryChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{storage}: {key} changed'**
+  String storageEntryChanged(String storage, String key);
+
+  /// No description provided for @storageEntryDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{storage}: {key} deleted'**
+  String storageEntryDeleted(String storage, String key);
+
+  /// No description provided for @links.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get links;
+
+  /// No description provided for @linksField.
+  ///
+  /// In en, this message translates to:
+  /// **'Link or path'**
+  String get linksField;
+
+  /// No description provided for @linksInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a full link or a path that starts with /'**
+  String get linksInvalid;
+
+  /// No description provided for @linksFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not open this link'**
+  String get linksFailed;
+
+  /// No description provided for @linksRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent links'**
+  String get linksRecent;
+
+  /// No description provided for @linksClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get linksClear;
 }
 
 class _ISpectGeneratedLocalizationDelegate

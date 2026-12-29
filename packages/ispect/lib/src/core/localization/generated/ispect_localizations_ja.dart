@@ -859,6 +859,9 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get appLifecycleLogDesc => 'アプリがバックグラウンドに移行、復帰、またはメモリ不足';
 
   @override
+  String get appChangeLogDesc => 'ISpectがアプリに加えた変更';
+
+  @override
   String get categoryUser => 'ユーザー';
 
   @override
@@ -1698,14 +1701,35 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get networkRuleKeepEditing => '編集を続ける';
 
   @override
-  String activeNetworkRules(String names) {
-    return '有効なルール: $names';
+  String activeChanges(String names) {
+    return '有効な変更: $names';
   }
 
   @override
-  String activeNetworkRulesMore(String names, int count) {
-    return '有効なルール: $names ほか$count件';
+  String activeChangesMore(String names, int count) {
+    return '有効な変更: $names ほか$count件';
   }
+
+  @override
+  String get resetFailed => '一部の変更をリセットできませんでした';
+
+  @override
+  String get tools => 'ツール';
+
+  @override
+  String get launches => '起動履歴';
+
+  @override
+  String get networkRulePin => '再起動後も保持';
+
+  @override
+  String get networkRulePinUnavailable => 'このレスポンスは再起動後に保持できません';
+
+  @override
+  String get networkRulePinSaved => 'レスポンスのテキストは入力したままこの端末に保存されます';
+
+  @override
+  String get networkRulePinFailed => '変更を保存できませんでした';
 
   @override
   String get resetAll => 'すべてリセット';
@@ -1937,6 +1961,9 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get sessionContext => '日時と環境';
 
   @override
+  String get bugReportChanges => 'ISpect で変更した内容';
+
+  @override
   String get sessionOpenLogs => 'すべてのログを開く';
 
   @override
@@ -2073,4 +2100,177 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
 
   @override
   String get sessionReportUnreadable => 'このファイルのバグレポートは読み取れませんでした。';
+
+  @override
+  String get displayOverrides => '表示の上書き';
+
+  @override
+  String get displayAppBehind => '変更はこの画面の背後にあるアプリにすぐ反映されます';
+
+  @override
+  String get displayTextSize => '文字サイズ';
+
+  @override
+  String get displayTheme => 'テーマ';
+
+  @override
+  String get displayDirection => '文字の方向';
+
+  @override
+  String get displayBoldText => '太字';
+
+  @override
+  String get displayReducedMotion => '動きを減らす';
+
+  @override
+  String get displayDefault => 'デフォルト';
+
+  @override
+  String get displayLight => 'ライト';
+
+  @override
+  String get displayDark => 'ダーク';
+
+  @override
+  String get displayLeftToRight => '左から右';
+
+  @override
+  String get displayRightToLeft => '右から左';
+
+  @override
+  String get displayOn => 'オン';
+
+  @override
+  String get displayOff => 'オフ';
+
+  @override
+  String get displayNoDarkTheme => 'このアプリにはダークテーマがないため、Materialの色は明るいままです';
+
+  @override
+  String get displayReducedMotionHint => 'この設定を確認するアニメーションにのみ影響します';
+
+  @override
+  String get controls => 'コントロール';
+
+  @override
+  String get controlRun => '実行';
+
+  @override
+  String get controlReadFailed => 'アプリはこの値を読み取れませんでした';
+
+  @override
+  String get controlWriteFailed => 'アプリはこの値を変更できませんでした';
+
+  @override
+  String get controlRunFailed => '操作に失敗しました';
+
+  @override
+  String get controlDecrease => '減らす';
+
+  @override
+  String get controlIncrease => '増やす';
+
+  @override
+  String get controlEnterNumber => '数値を入力してください';
+
+  @override
+  String controlRange(String min, String max) {
+    return '$minから$maxまでの数値を入力してください';
+  }
+
+  @override
+  String controlMin(String min) {
+    return '$min以上の数値を入力してください';
+  }
+
+  @override
+  String controlMax(String max) {
+    return '$max以下の数値を入力してください';
+  }
+
+  @override
+  String get storage => 'ストレージ';
+
+  @override
+  String get storageReadOnly => '読み取り専用';
+
+  @override
+  String get storageLoadFailed => 'キーを読み込めませんでした';
+
+  @override
+  String get storageTryAgain => 'もう一度試す';
+
+  @override
+  String get storageNoKeys => 'キーがありません';
+
+  @override
+  String get storageValuesHidden => '値は非表示です';
+
+  @override
+  String get storageNoValue => 'このキーには値がありません';
+
+  @override
+  String get storageValue => '値';
+
+  @override
+  String get storageEdit => '編集';
+
+  @override
+  String get storageSave => '保存';
+
+  @override
+  String get storageDelete => '削除';
+
+  @override
+  String get storageDeleteFailed => 'アプリはこの値を削除できませんでした';
+
+  @override
+  String get storageMasked => '値はマスクされています。保存すると置き換えられます。';
+
+  @override
+  String get storageTruncated => '最初の20,000文字のみ表示しています';
+
+  @override
+  String get storageEnterList => 'テキストのJSONリストを入力してください';
+
+  @override
+  String storageDeleted(String key) {
+    return '$keyを削除しました';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return '$keyを削除しますか？';
+  }
+
+  @override
+  String get storageDeleteHidden => 'この値は非表示のため、元に戻せません。';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage: $keyを変更';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage: $keyを削除';
+  }
+
+  @override
+  String get links => 'リンク';
+
+  @override
+  String get linksField => 'リンクまたはパス';
+
+  @override
+  String get linksInvalid => '完全なリンクか、/で始まるパスを入力してください';
+
+  @override
+  String get linksFailed => 'アプリはこのリンクを開けませんでした';
+
+  @override
+  String get linksRecent => '最近のリンク';
+
+  @override
+  String get linksClear => 'クリア';
 }

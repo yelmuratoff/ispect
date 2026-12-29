@@ -878,6 +878,9 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
       'Қолданба фонға кетті, қайта оралды немесе жады аз болды';
 
   @override
+  String get appChangeLogDesc => 'ISpect қолданбаға енгізген өзгеріс';
+
+  @override
   String get categoryUser => 'Пайдаланушы';
 
   @override
@@ -1763,14 +1766,37 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get networkRuleKeepEditing => 'Өңдеуді жалғастыру';
 
   @override
-  String activeNetworkRules(String names) {
-    return 'Белсенді ережелер: $names';
+  String activeChanges(String names) {
+    return 'Белсенді өзгерістер: $names';
   }
 
   @override
-  String activeNetworkRulesMore(String names, int count) {
-    return 'Белсенді ережелер: $names және тағы $count';
+  String activeChangesMore(String names, int count) {
+    return 'Белсенді өзгерістер: $names және тағы $count';
   }
+
+  @override
+  String get resetFailed => 'Кейбір өзгерістерді ысыру мүмкін болмады';
+
+  @override
+  String get tools => 'Құралдар';
+
+  @override
+  String get launches => 'Іске қосулар';
+
+  @override
+  String get networkRulePin => 'Қайта іске қосқаннан кейін сақтау';
+
+  @override
+  String get networkRulePinUnavailable =>
+      'Бұл жауапты қайта іске қосқаннан кейін сақтау мүмкін емес';
+
+  @override
+  String get networkRulePinSaved =>
+      'Жауап мәтіні осы құрылғыда терілген күйінде сақталады';
+
+  @override
+  String get networkRulePinFailed => 'Өзгерісті сақтау мүмкін болмады';
 
   @override
   String get resetAll => 'Барлығын ысыру';
@@ -2010,6 +2036,9 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get sessionContext => 'Қашан және қайда';
 
   @override
+  String get bugReportChanges => 'ISpect арқылы өзгертілген';
+
+  @override
   String get sessionOpenLogs => 'Барлық логтарды ашу';
 
   @override
@@ -2149,4 +2178,182 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   @override
   String get sessionReportUnreadable =>
       'Бұл файлдағы қате туралы есепті оқу мүмкін болмады.';
+
+  @override
+  String get displayOverrides => 'Көрсетуді өзгерту';
+
+  @override
+  String get displayAppBehind =>
+      'Өзгерістер осы экранның артындағы қолданбаға бірден қолданылады';
+
+  @override
+  String get displayTextSize => 'Мәтін өлшемі';
+
+  @override
+  String get displayTheme => 'Тақырып';
+
+  @override
+  String get displayDirection => 'Мәтін бағыты';
+
+  @override
+  String get displayBoldText => 'Қалың мәтін';
+
+  @override
+  String get displayReducedMotion => 'Қозғалысты азайту';
+
+  @override
+  String get displayDefault => 'Әдепкі';
+
+  @override
+  String get displayLight => 'Ашық';
+
+  @override
+  String get displayDark => 'Қараңғы';
+
+  @override
+  String get displayLeftToRight => 'Солдан оңға';
+
+  @override
+  String get displayRightToLeft => 'Оңнан солға';
+
+  @override
+  String get displayOn => 'Қосулы';
+
+  @override
+  String get displayOff => 'Өшірулі';
+
+  @override
+  String get displayNoDarkTheme =>
+      'Қолданбада қараңғы тақырып жоқ, сондықтан оның Material түстері ашық күйінде қалады';
+
+  @override
+  String get displayReducedMotionHint =>
+      'Тек осы параметрді тексеретін анимацияларға әсер етеді';
+
+  @override
+  String get controls => 'Басқару элементтері';
+
+  @override
+  String get controlRun => 'Іске қосу';
+
+  @override
+  String get controlReadFailed => 'Қолданба бұл мәнді оқи алмады';
+
+  @override
+  String get controlWriteFailed => 'Қолданба бұл мәнді өзгерте алмады';
+
+  @override
+  String get controlRunFailed => 'Әрекет орындалмады';
+
+  @override
+  String get controlDecrease => 'Азайту';
+
+  @override
+  String get controlIncrease => 'Көбейту';
+
+  @override
+  String get controlEnterNumber => 'Сан енгізіңіз';
+
+  @override
+  String controlRange(String min, String max) {
+    return '$min мен $max аралығындағы санды енгізіңіз';
+  }
+
+  @override
+  String controlMin(String min) {
+    return 'Кемінде $min болатын санды енгізіңіз';
+  }
+
+  @override
+  String controlMax(String max) {
+    return 'Ең көбі $max болатын санды енгізіңіз';
+  }
+
+  @override
+  String get storage => 'Қойма';
+
+  @override
+  String get storageReadOnly => 'Тек оқу үшін';
+
+  @override
+  String get storageLoadFailed => 'Кілттерді жүктеу мүмкін болмады';
+
+  @override
+  String get storageTryAgain => 'Қайта көру';
+
+  @override
+  String get storageNoKeys => 'Кілттер жоқ';
+
+  @override
+  String get storageValuesHidden => 'Мәндер жасырылған';
+
+  @override
+  String get storageNoValue => 'Бұл кілттің мәні жоқ';
+
+  @override
+  String get storageValue => 'Мән';
+
+  @override
+  String get storageEdit => 'Өңдеу';
+
+  @override
+  String get storageSave => 'Сақтау';
+
+  @override
+  String get storageDelete => 'Жою';
+
+  @override
+  String get storageDeleteFailed => 'Қолданба бұл мәнді жоя алмады';
+
+  @override
+  String get storageMasked => 'Мән бүркемеленген. Сақтағанда ол ауыстырылады.';
+
+  @override
+  String get storageTruncated => 'Тек алғашқы 20 000 таңба көрсетіледі';
+
+  @override
+  String get storageEnterList => 'Мәтіндердің JSON тізімін енгізіңіз';
+
+  @override
+  String storageDeleted(String key) {
+    return '$key жойылды';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return '$key жойылсын ба?';
+  }
+
+  @override
+  String get storageDeleteHidden =>
+      'Бұл мән жасырылған, сондықтан әрекетті болдырмау мүмкін емес.';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage: $key өзгертілді';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage: $key жойылды';
+  }
+
+  @override
+  String get links => 'Сілтемелер';
+
+  @override
+  String get linksField => 'Сілтеме немесе жол';
+
+  @override
+  String get linksInvalid =>
+      'Толық сілтемені немесе / таңбасынан басталатын жолды енгізіңіз';
+
+  @override
+  String get linksFailed => 'Қолданба бұл сілтемені аша алмады';
+
+  @override
+  String get linksRecent => 'Соңғы сілтемелер';
+
+  @override
+  String get linksClear => 'Тазалау';
 }

@@ -5,9 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/observers/transition.dart';
+import 'package:ispect/src/features/display/display_overrides_controller.dart';
+import 'package:ispect/src/features/display/display_overrides_host.dart';
 import 'package:ispect/src/features/replay/screen_recorder.dart';
 import 'package:ispect/src/features/screen_capture/ispect_mask.dart';
 import 'package:ispect/src/features/screen_capture/screen_capture.dart';
+import 'package:ispect/src/features/tools/controllers/app_tools.dart';
 import 'package:material_ui/material_ui.dart';
 
 final class _ProductionSafetyPlugin extends InspectorPlugin {
@@ -61,6 +64,31 @@ final class _TrackingBaseLogger extends ISpectBaseLogger {
       output: output,
     );
   }
+}
+
+final class _ProductionSafetyStorage extends ISpectStorage {
+  _ProductionSafetyStorage()
+    : super(id: 'prefs', name: 'Preferences', allowsChanges: true);
+
+  int calls = 0;
+
+  @override
+  Future<List<String>> keys() async {
+    calls++;
+    return const [];
+  }
+
+  @override
+  Future<Object?> read(String key) async {
+    calls++;
+    return null;
+  }
+
+  @override
+  Future<void> write(String key, Object value) async => calls++;
+
+  @override
+  Future<void> delete(String key) async => calls++;
 }
 
 void main() {
@@ -238,17 +266,102 @@ void main() {
     expect(rootReads, 0);
   }, skip: kISpectEnabled);
 
+  testWidgets('the display is not overridden without the flag', (tester) async {
+    const child = SizedBox.shrink();
+    final controller = DisplayOverridesController();
+    addTearDown(controller.dispose);
+
+    final wrapped = ISpectBuilder.wrap(
+      options: const ISpectOptions(displayOverrides: true),
+      child: child,
+    );
+    controller
+      ..textScale = 2
+      ..brightness = Brightness.dark
+      ..direction = TextDirection.rtl
+      ..boldText = true
+      ..reduceMotion = true;
+    await tester.pumpWidget(
+      DisplayOverridesHost(controller: controller, child: wrapped),
+    );
+
+    expect(wrapped, same(child));
+    expect(controller.isEmpty, isTrue);
+    expect(controller.activeChanges, isEmpty);
+    expect(find.byType(Directionality), findsNothing);
+  }, skip: kISpectEnabled);
+
+  test('no control callback is called without the flag', () async {
+    var calls = 0;
+    final tools = AppTools(
+      options: ISpectOptions(
+        controls: [
+          ISpectToggleControl(
+            id: 'flag',
+            label: 'Flag',
+            read: () {
+              calls++;
+              return false;
+            },
+            write: (_) => calls++,
+          ),
+          ISpectActionControl(id: 'run', label: 'Run', run: () => calls++),
+        ],
+      ),
+    );
+    addTearDown(tools.dispose);
+
+    tools.controls.open();
+    await tools.controls.write('flag', true);
+    await tools.controls.run('run');
+    await tools.resetAll();
+
+    expect(calls, 0);
+    expect(tools.controls.controls, isEmpty);
+    expect(tools.isConfigured, isFalse);
+  }, skip: kISpectEnabled);
+
+  test('no storage method is called without the flag', () async {
+    final storage = _ProductionSafetyStorage();
+    final tools = AppTools(options: ISpectOptions(storages: [storage]));
+    addTearDown(tools.dispose);
+
+    await tools.storage.keys('prefs');
+    await tools.storage.read('prefs', 'key');
+    await tools.storage.write('prefs', 'key', 'value');
+    await tools.storage.delete('prefs', 'key');
+    await tools.resetAll();
+
+    expect(storage.calls, 0);
+    expect(tools.storage.storages, isEmpty);
+    expect(tools.isConfigured, isFalse);
+  }, skip: kISpectEnabled);
+
+  test('no link is opened without the flag', () async {
+    var calls = 0;
+    final tools = AppTools(options: ISpectOptions(onOpenLink: (_) => calls++));
+    addTearDown(tools.dispose);
+
+    await tools.links.open(Uri.parse('myapp://home'));
+
+    expect(calls, 0);
+    expect(tools.links.recent, isEmpty);
+    expect(tools.isConfigured, isFalse);
+  }, skip: kISpectEnabled);
+
   test('a bug report is neither written nor read without the flag', () async {
     const service = LogsJsonService();
     final report = ISpectBugReport(
       whatHappened: 'synthetic report',
       expected: '',
       createdAt: DateTime(2026),
+      activeChanges: const ['synthetic change'],
     );
 
     final exported = await service.exportToJson(const [], report: report);
 
     expect(exported, isNot(contains('synthetic report')));
+    expect(exported, isNot(contains('synthetic change')));
     expect(
       service.getReportFromJson(
         '{"logs":[],"report":{"version":1,'

@@ -1,6 +1,8 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/features/tools/controllers/app_tools.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:meta/meta.dart';
 
 /// A model class that holds the state of the ISpect scope.
 ///
@@ -75,8 +77,22 @@ class ISpectScopeModel extends ChangeNotifier {
 
   /// Configuration options for ISpect.
   ISpectOptions get options => _options;
-  set options(ISpectOptions value) =>
-      _updateValue(_options, value, (v) => _options = v);
+  set options(ISpectOptions value) {
+    _tools?.options = value;
+    _updateValue(_options, value, (v) => _options = v);
+  }
+
+  AppTools? _tools;
+
+  /// The tools that change the app, created on first use.
+  @internal
+  AppTools get tools => _tools ??= AppTools(options: _options);
+
+  @override
+  void dispose() {
+    _tools?.dispose();
+    super.dispose();
+  }
 
   /// Theming settings for ISpect.
   ///

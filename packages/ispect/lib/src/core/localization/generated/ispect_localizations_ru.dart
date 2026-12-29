@@ -881,6 +881,9 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
       'Приложение ушло в фон, вернулось или столкнулось с нехваткой памяти';
 
   @override
+  String get appChangeLogDesc => 'Изменение, внесённое ISpect в приложение';
+
+  @override
   String get categoryUser => 'Пользователь';
 
   @override
@@ -1774,14 +1777,37 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get networkRuleKeepEditing => 'Продолжить';
 
   @override
-  String activeNetworkRules(String names) {
-    return 'Активные правила: $names';
+  String activeChanges(String names) {
+    return 'Активные изменения: $names';
   }
 
   @override
-  String activeNetworkRulesMore(String names, int count) {
-    return 'Активные правила: $names и ещё $count';
+  String activeChangesMore(String names, int count) {
+    return 'Активные изменения: $names и ещё $count';
   }
+
+  @override
+  String get resetFailed => 'Некоторые изменения не удалось сбросить';
+
+  @override
+  String get tools => 'Инструменты';
+
+  @override
+  String get launches => 'Запуски';
+
+  @override
+  String get networkRulePin => 'Сохранять после перезапуска';
+
+  @override
+  String get networkRulePinUnavailable =>
+      'Этот ответ нельзя сохранить после перезапуска';
+
+  @override
+  String get networkRulePinSaved =>
+      'Текст ответа сохраняется на этом устройстве в том виде, как введён';
+
+  @override
+  String get networkRulePinFailed => 'Не удалось сохранить изменение';
 
   @override
   String get resetAll => 'Сбросить всё';
@@ -2022,6 +2048,9 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get sessionContext => 'Когда и где';
 
   @override
+  String get bugReportChanges => 'Изменено через ISpect';
+
+  @override
   String get sessionOpenLogs => 'Открыть все логи';
 
   @override
@@ -2160,4 +2189,182 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   @override
   String get sessionReportUnreadable =>
       'Отчёт об ошибке в этом файле не удалось прочитать.';
+
+  @override
+  String get displayOverrides => 'Настройки отображения';
+
+  @override
+  String get displayAppBehind =>
+      'Изменения сразу применяются к приложению под этим экраном';
+
+  @override
+  String get displayTextSize => 'Размер текста';
+
+  @override
+  String get displayTheme => 'Тема';
+
+  @override
+  String get displayDirection => 'Направление текста';
+
+  @override
+  String get displayBoldText => 'Жирный шрифт';
+
+  @override
+  String get displayReducedMotion => 'Уменьшение движения';
+
+  @override
+  String get displayDefault => 'По умолчанию';
+
+  @override
+  String get displayLight => 'Светлая';
+
+  @override
+  String get displayDark => 'Тёмная';
+
+  @override
+  String get displayLeftToRight => 'Слева направо';
+
+  @override
+  String get displayRightToLeft => 'Справа налево';
+
+  @override
+  String get displayOn => 'Вкл.';
+
+  @override
+  String get displayOff => 'Выкл.';
+
+  @override
+  String get displayNoDarkTheme =>
+      'В приложении нет тёмной темы, поэтому его цвета Material остаются светлыми';
+
+  @override
+  String get displayReducedMotionHint =>
+      'Действует только на анимации, которые учитывают эту настройку';
+
+  @override
+  String get controls => 'Элементы управления';
+
+  @override
+  String get controlRun => 'Запустить';
+
+  @override
+  String get controlReadFailed => 'Приложение не смогло прочитать это значение';
+
+  @override
+  String get controlWriteFailed => 'Приложение не смогло изменить это значение';
+
+  @override
+  String get controlRunFailed => 'Действие не выполнено';
+
+  @override
+  String get controlDecrease => 'Уменьшить';
+
+  @override
+  String get controlIncrease => 'Увеличить';
+
+  @override
+  String get controlEnterNumber => 'Введите число';
+
+  @override
+  String controlRange(String min, String max) {
+    return 'Введите число от $min до $max';
+  }
+
+  @override
+  String controlMin(String min) {
+    return 'Введите число не меньше $min';
+  }
+
+  @override
+  String controlMax(String max) {
+    return 'Введите число не больше $max';
+  }
+
+  @override
+  String get storage => 'Хранилище';
+
+  @override
+  String get storageReadOnly => 'Только чтение';
+
+  @override
+  String get storageLoadFailed => 'Не удалось загрузить ключи';
+
+  @override
+  String get storageTryAgain => 'Попробовать снова';
+
+  @override
+  String get storageNoKeys => 'Нет ключей';
+
+  @override
+  String get storageValuesHidden => 'Значения скрыты';
+
+  @override
+  String get storageNoValue => 'У этого ключа нет значения';
+
+  @override
+  String get storageValue => 'Значение';
+
+  @override
+  String get storageEdit => 'Изменить';
+
+  @override
+  String get storageSave => 'Сохранить';
+
+  @override
+  String get storageDelete => 'Удалить';
+
+  @override
+  String get storageDeleteFailed =>
+      'Приложению не удалось удалить это значение';
+
+  @override
+  String get storageMasked => 'Значение замаскировано. Сохранение заменит его.';
+
+  @override
+  String get storageTruncated => 'Показаны только первые 20 000 символов';
+
+  @override
+  String get storageEnterList => 'Введите JSON-список строк';
+
+  @override
+  String storageDeleted(String key) {
+    return 'Удалено: $key';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return 'Удалить $key?';
+  }
+
+  @override
+  String get storageDeleteHidden =>
+      'Это значение скрыто, поэтому отменить удаление нельзя.';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage: $key изменён';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage: $key удалён';
+  }
+
+  @override
+  String get links => 'Ссылки';
+
+  @override
+  String get linksField => 'Ссылка или путь';
+
+  @override
+  String get linksInvalid => 'Введите полную ссылку или путь, начинающийся с /';
+
+  @override
+  String get linksFailed => 'Приложению не удалось открыть эту ссылку';
+
+  @override
+  String get linksRecent => 'Недавние ссылки';
+
+  @override
+  String get linksClear => 'Очистить';
 }

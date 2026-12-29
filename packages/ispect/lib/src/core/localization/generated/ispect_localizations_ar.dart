@@ -867,6 +867,9 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
       'انتقل التطبيق إلى الخلفية أو عاد منها أو انخفضت الذاكرة';
 
   @override
+  String get appChangeLogDesc => 'تغيير أجراه ISpect على التطبيق';
+
+  @override
   String get categoryUser => 'المستخدم';
 
   @override
@@ -1755,14 +1758,36 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get networkRuleKeepEditing => 'متابعة التعديل';
 
   @override
-  String activeNetworkRules(String names) {
-    return 'القواعد النشطة: $names';
+  String activeChanges(String names) {
+    return 'التغييرات النشطة: $names';
   }
 
   @override
-  String activeNetworkRulesMore(String names, int count) {
-    return 'القواعد النشطة: $names و$count أخرى';
+  String activeChangesMore(String names, int count) {
+    return 'التغييرات النشطة: $names و$count أخرى';
   }
+
+  @override
+  String get resetFailed => 'تعذرت إعادة تعيين بعض التغييرات';
+
+  @override
+  String get tools => 'الأدوات';
+
+  @override
+  String get launches => 'مرات التشغيل';
+
+  @override
+  String get networkRulePin => 'الاحتفاظ بعد إعادة التشغيل';
+
+  @override
+  String get networkRulePinUnavailable =>
+      'لا يمكن الاحتفاظ بهذا الرد بعد إعادة التشغيل';
+
+  @override
+  String get networkRulePinSaved => 'يُحفظ نص الرد على هذا الجهاز كما كُتب';
+
+  @override
+  String get networkRulePinFailed => 'تعذر حفظ التغيير';
 
   @override
   String get resetAll => 'إعادة ضبط الكل';
@@ -2001,6 +2026,9 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get sessionContext => 'متى وأين';
 
   @override
+  String get bugReportChanges => 'ما تم تغييره باستخدام ISpect';
+
+  @override
   String get sessionOpenLogs => 'فتح كل السجلات';
 
   @override
@@ -2137,4 +2165,181 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get sessionReportUnreadable => 'تعذرت قراءة تقرير الخطأ في هذا الملف.';
+
+  @override
+  String get displayOverrides => 'إعدادات العرض';
+
+  @override
+  String get displayAppBehind =>
+      'تُطبَّق التغييرات فورًا على التطبيق خلف هذه الشاشة';
+
+  @override
+  String get displayTextSize => 'حجم النص';
+
+  @override
+  String get displayTheme => 'السمة';
+
+  @override
+  String get displayDirection => 'اتجاه النص';
+
+  @override
+  String get displayBoldText => 'نص عريض';
+
+  @override
+  String get displayReducedMotion => 'تقليل الحركة';
+
+  @override
+  String get displayDefault => 'الافتراضي';
+
+  @override
+  String get displayLight => 'فاتح';
+
+  @override
+  String get displayDark => 'داكن';
+
+  @override
+  String get displayLeftToRight => 'من اليسار إلى اليمين';
+
+  @override
+  String get displayRightToLeft => 'من اليمين إلى اليسار';
+
+  @override
+  String get displayOn => 'مفعّل';
+
+  @override
+  String get displayOff => 'متوقف';
+
+  @override
+  String get displayNoDarkTheme =>
+      'لا يحتوي هذا التطبيق على سمة داكنة، لذا تبقى ألوان Material فيه فاتحة';
+
+  @override
+  String get displayReducedMotionHint =>
+      'يؤثر فقط في الرسوم المتحركة التي تتحقق من هذا الإعداد';
+
+  @override
+  String get controls => 'عناصر التحكم';
+
+  @override
+  String get controlRun => 'تشغيل';
+
+  @override
+  String get controlReadFailed => 'تعذر على التطبيق قراءة هذه القيمة';
+
+  @override
+  String get controlWriteFailed => 'تعذر على التطبيق تغيير هذه القيمة';
+
+  @override
+  String get controlRunFailed => 'فشل الإجراء';
+
+  @override
+  String get controlDecrease => 'إنقاص';
+
+  @override
+  String get controlIncrease => 'زيادة';
+
+  @override
+  String get controlEnterNumber => 'أدخل رقمًا';
+
+  @override
+  String controlRange(String min, String max) {
+    return 'أدخل رقمًا من $min إلى $max';
+  }
+
+  @override
+  String controlMin(String min) {
+    return 'أدخل رقمًا لا يقل عن $min';
+  }
+
+  @override
+  String controlMax(String max) {
+    return 'أدخل رقمًا لا يزيد عن $max';
+  }
+
+  @override
+  String get storage => 'التخزين';
+
+  @override
+  String get storageReadOnly => 'للقراءة فقط';
+
+  @override
+  String get storageLoadFailed => 'تعذر تحميل المفاتيح';
+
+  @override
+  String get storageTryAgain => 'حاول مرة أخرى';
+
+  @override
+  String get storageNoKeys => 'لا توجد مفاتيح';
+
+  @override
+  String get storageValuesHidden => 'القيم مخفية';
+
+  @override
+  String get storageNoValue => 'لا توجد قيمة لهذا المفتاح';
+
+  @override
+  String get storageValue => 'القيمة';
+
+  @override
+  String get storageEdit => 'تعديل';
+
+  @override
+  String get storageSave => 'حفظ';
+
+  @override
+  String get storageDelete => 'حذف';
+
+  @override
+  String get storageDeleteFailed => 'تعذر على التطبيق حذف هذه القيمة';
+
+  @override
+  String get storageMasked => 'القيمة محجوبة. سيؤدي الحفظ إلى استبدالها.';
+
+  @override
+  String get storageTruncated => 'يتم عرض أول 20,000 حرف فقط';
+
+  @override
+  String get storageEnterList => 'أدخل قائمة نصوص بتنسيق JSON';
+
+  @override
+  String storageDeleted(String key) {
+    return 'تم حذف $key';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return 'حذف $key؟';
+  }
+
+  @override
+  String get storageDeleteHidden =>
+      'هذه القيمة مخفية، لذلك لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage: تم تغيير $key';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage: تم حذف $key';
+  }
+
+  @override
+  String get links => 'الروابط';
+
+  @override
+  String get linksField => 'رابط أو مسار';
+
+  @override
+  String get linksInvalid => 'أدخل رابطًا كاملًا أو مسارًا يبدأ بـ /';
+
+  @override
+  String get linksFailed => 'تعذّر على التطبيق فتح هذا الرابط';
+
+  @override
+  String get linksRecent => 'الروابط الأخيرة';
+
+  @override
+  String get linksClear => 'مسح';
 }

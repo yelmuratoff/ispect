@@ -62,8 +62,8 @@ final client = http_interceptor.InterceptedClient.build(
 );
 ```
 
-Both trace interceptors are optional. Rules do not survive a restart and do not
-reach WebSocket, gRPC or native clients.
+Both trace interceptors are optional. Rules do not survive a restart unless
+pinned, and do not reach WebSocket, gRPC or native clients.
 
 ## `dart:io` `HttpClient`
 

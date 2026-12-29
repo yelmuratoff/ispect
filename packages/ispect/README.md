@@ -48,7 +48,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.0
   cupertino_ui: ^1.1.6
-  ispect: ^8.0.0-dev.12
+  ispect: ^8.0.0-dev.13
 ```
 
 ISpect builds on `material_ui`, the standalone Material package that Flutter
@@ -254,7 +254,35 @@ cd packages/ispectify_riverpod/example && dart run -DISPECT_ENABLED=true main.da
 - **Capture:** server-sent events through `ispectify_dio` and `ispectify_http`, and `HttpClient` traffic through `ispectify_io`.
 - **Trace context:** `traceparent` for the hosts you list, none by default.
 
-Rules need `ISpectDioRulesInterceptor` or `ISpectHttpRulesClient` in the client, live in memory and end with the launch. Native clients, gRPC and WebSocket traffic are not changed by rules, and `ispectify_io` does not run on web.
+Rules need `ISpectDioRulesInterceptor` or `ISpectHttpRulesClient` in the client and end with the launch, unless you pin them. Native clients, gRPC and WebSocket traffic are not changed by rules, and `ispectify_io` does not run on web.
+
+## App tools
+
+A tester changes how the app behaves from "Tools" in the panel. Each tool is off until you register it:
+
+```dart
+ISpectOptions(
+  displayOverrides: true,
+  controls: [
+    ISpectToggleControl(
+      id: 'new_checkout',
+      label: 'New checkout',
+      read: () => flags.newCheckout,
+      write: (value) => flags.newCheckout = value,
+    ),
+  ],
+  storages: [preferencesStorage],
+  onOpenLink: (link) => router.go(link.toString()),
+)
+```
+
+- **Controls:** `ISpectToggleControl`, `ISpectChoiceControl`, `ISpectNumberControl` and `ISpectActionControl` cover flags, environments and other switches. Your app owns the value: ISpect reads it back after a write.
+- **Display:** text size, theme, direction, bold text and reduced motion of the app. The ISpect screens stay as they are.
+- **Storage:** extend `ISpectStorage` to list keys and read a value, masked, when the tester opens it. Editing and deleting need `allowsChanges`, and `hidesValues` keeps values unread. Adapters for SharedPreferences, Hive and secure storage are in [`ispectify_db/example/lib/storages`](https://github.com/yelmuratoff/ispect/tree/main/packages/ispectify_db/example/lib/storages).
+- **Links:** open a deep link through your callback. Recent links show their parameters, with sensitive ones masked.
+- **Pinned rules:** call `await ISpectNetworkRules.shared.restorePinned(storage)` before the app sends its first request, and a tester can keep a network rule after a restart.
+
+What ISpect changed is listed in the panel, the log viewer, the session steps and the bug report, and "Reset all" puts it back. Stored values are in none of them. An opened link or a run action cannot be undone. See [App tools](https://github.com/yelmuratoff/ispect/blob/main/docs/SECURITY.md#app-tools) for the limits.
 
 ## Steps and bug reports
 

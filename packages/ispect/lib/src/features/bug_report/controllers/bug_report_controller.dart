@@ -103,6 +103,7 @@ class BugReportController extends ChangeNotifier {
   final ScreenRecorder? _recorder;
 
   List<ISpectReplayFrame> _frames = const [];
+  List<String> _activeChanges = const [];
   bool _includesReplay = true;
   int _opening = 0;
   Timer? _captureTimer;
@@ -143,6 +144,9 @@ class BugReportController extends ChangeNotifier {
   String get whatHappened => _whatHappened;
   BugReportWindow get window => _window;
   BugReportContents get contents => _contents;
+
+  /// What ISpect had changed in the app when the form was opened.
+  List<String> get activeChanges => _activeChanges;
   Map<String, Object?> get metadataFields => _metadataFields;
   BugReportMetadataState get metadataState => _metadataState;
   bool get isSending => _isSending;
@@ -229,13 +233,20 @@ class BugReportController extends ChangeNotifier {
     _notify();
   }
 
-  /// Fixes the logs and replay frames, so that what happens while the form is
-  /// filled in does not move the window.
-  void open({ISpectMetadataProvider? metadataProvider, double pixelRatio = 1}) {
+  /// Fixes the logs, replay frames and [activeChanges], so that what happens
+  /// while the form is filled in does not move the window.
+  void open({
+    ISpectMetadataProvider? metadataProvider,
+    double pixelRatio = 1,
+    List<String> activeChanges = const [],
+  }) {
     if (!kISpectEnabled) return;
     unawaited(_takeScreenshot(pixelRatio));
     if (_isSending) return;
     _openedAt = _clock();
+    _activeChanges = List.unmodifiable(
+      activeChanges.take(ISpectBugReport.maxActiveChanges),
+    );
     _logs = List.of(ISpect.loggerIfInitialized?.history ?? const []);
     _frames = _recorder?.framesBetween(null, _openedAt) ?? const [];
     _hasFailed = false;
@@ -278,6 +289,7 @@ class BugReportController extends ChangeNotifier {
         frames: _includesReplay && (_recorder?.isStarted ?? false)
             ? contents.frames
             : const [],
+        activeChanges: _activeChanges,
       );
       const service = LogsJsonService();
       final content = await service.exportToJson(

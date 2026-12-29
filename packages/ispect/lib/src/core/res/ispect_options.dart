@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:draggable_panel/draggable_panel.dart';
 import 'package:ispect/src/common/models/action_item.dart';
+import 'package:ispect/src/common/models/ispect_control.dart';
 import 'package:ispect/src/common/plugins/inspector_plugin.dart';
 import 'package:ispect/src/common/widgets/builder/data_builder.dart';
 import 'package:ispect/src/core/res/ispect_callbacks.dart';
 import 'package:ispect/src/core/res/ispect_panel.dart';
+import 'package:ispectify/ispectify.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A configuration class for `ISpect`, defining various options including locale settings,
@@ -73,6 +77,10 @@ final class ISpectOptions {
     this.onPickComposerFile,
     this.recordUserActions = false,
     this.recordScreen = false,
+    this.displayOverrides = false,
+    this.controls = const [],
+    this.storages = const [],
+    this.onOpenLink,
   });
 
   /// The locale setting for `ISpect`, defining the language and region preferences.
@@ -278,6 +286,30 @@ final class ISpectOptions {
   /// default.
   final bool recordScreen;
 
+  /// Lets ISpect change the app's text size, theme, text direction, bold text
+  /// and reduced motion from the Tools screen.
+  ///
+  /// The ISpect screens are not affected, and turning this off drops every
+  /// override. Off by default.
+  final bool displayOverrides;
+
+  /// The flags, values and actions of the app that the Tools screen offers.
+  ///
+  /// The callbacks are not called without `ISPECT_ENABLED`.
+  final List<ISpectControl> controls;
+
+  /// The key-value storages of the app that the Tools screen lets a tester
+  /// browse.
+  ///
+  /// Their methods are not called without `ISPECT_ENABLED`.
+  final List<ISpectStorage> storages;
+
+  /// Opens a link that a tester enters on the Tools screen, which offers links
+  /// only when this is set.
+  ///
+  /// The ISpect screens are closed first. Not called without `ISPECT_ENABLED`.
+  final FutureOr<void> Function(Uri link)? onOpenLink;
+
   /// Creates a new `ISpectOptions` instance with updated values while retaining
   /// existing ones where not specified.
   ///
@@ -315,6 +347,10 @@ final class ISpectOptions {
     ISpectComposerFilePicker? onPickComposerFile,
     bool? recordUserActions,
     bool? recordScreen,
+    bool? displayOverrides,
+    List<ISpectControl>? controls,
+    List<ISpectStorage>? storages,
+    FutureOr<void> Function(Uri link)? onOpenLink,
   }) => ISpectOptions(
     locale: locale ?? this.locale,
     observer: observer ?? this.observer,
@@ -339,6 +375,10 @@ final class ISpectOptions {
     onPickComposerFile: onPickComposerFile ?? this.onPickComposerFile,
     recordUserActions: recordUserActions ?? this.recordUserActions,
     recordScreen: recordScreen ?? this.recordScreen,
+    displayOverrides: displayOverrides ?? this.displayOverrides,
+    controls: controls ?? this.controls,
+    storages: storages ?? this.storages,
+    onOpenLink: onOpenLink ?? this.onOpenLink,
   );
 
   @override
@@ -369,7 +409,11 @@ final class ISpectOptions {
         other.metadataProvider == metadataProvider &&
         other.onPickComposerFile == onPickComposerFile &&
         other.recordUserActions == recordUserActions &&
-        other.recordScreen == recordScreen;
+        other.recordScreen == recordScreen &&
+        other.displayOverrides == displayOverrides &&
+        listEquals(other.controls, controls) &&
+        listEquals(other.storages, storages) &&
+        other.onOpenLink == onOpenLink;
   }
 
   static const _deepEquality = DeepCollectionEquality();
@@ -399,6 +443,10 @@ final class ISpectOptions {
     onPickComposerFile,
     recordUserActions,
     recordScreen,
+    displayOverrides,
+    _deepEquality.hash(controls),
+    _deepEquality.hash(storages),
+    onOpenLink,
   ]);
 
   @override
@@ -427,5 +475,9 @@ final class ISpectOptions {
       onPickComposerFile: $onPickComposerFile,
       recordUserActions: $recordUserActions,
       recordScreen: $recordScreen,
+      displayOverrides: $displayOverrides,
+      controls: ${controls.length},
+      storages: ${storages.length},
+      onOpenLink: $onOpenLink,
       )''';
 }

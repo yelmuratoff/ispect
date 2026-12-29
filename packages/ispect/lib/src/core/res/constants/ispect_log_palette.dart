@@ -39,6 +39,7 @@ final Map<String, Color> _kLightTypeColors = Map.unmodifiable({
   /// User
   ISpectLogType.userAction.key: const Color(0xFF3949AB),
   ISpectLogType.appLifecycle.key: const Color(0xFF546E7A),
+  ISpectLogType.appChange.key: const Color(0xFF6D4C41),
 
   /// WebSocket
   ISpectLogType.wsSent.key: const Color.fromARGB(255, 162, 0, 190),
@@ -131,6 +132,7 @@ final Map<String, Color> _kDarkTypeColors = Map.unmodifiable({
   /// User
   ISpectLogType.userAction.key: const Color(0xFF8C9EFF),
   ISpectLogType.appLifecycle.key: const Color(0xFF90A4AE),
+  ISpectLogType.appChange.key: const Color(0xFFBCAAA4),
 
   /// WebSocket
   ISpectLogType.wsSent.key: const Color(0xFFF602C1),

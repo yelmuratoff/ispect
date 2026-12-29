@@ -897,6 +897,10 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
       'L\'application est passée en arrière-plan, est revenue ou manquait de mémoire';
 
   @override
+  String get appChangeLogDesc =>
+      'Une modification apportée à l\'application par ISpect';
+
+  @override
   String get categoryUser => 'Utilisateur';
 
   @override
@@ -1786,14 +1790,39 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
   String get networkRuleKeepEditing => 'Continuer la modification';
 
   @override
-  String activeNetworkRules(String names) {
-    return 'Règles actives : $names';
+  String activeChanges(String names) {
+    return 'Modifications actives : $names';
   }
 
   @override
-  String activeNetworkRulesMore(String names, int count) {
-    return 'Règles actives : $names et $count de plus';
+  String activeChangesMore(String names, int count) {
+    return 'Modifications actives : $names et $count de plus';
   }
+
+  @override
+  String get resetFailed =>
+      'Certaines modifications n’ont pas pu être réinitialisées';
+
+  @override
+  String get tools => 'Outils';
+
+  @override
+  String get launches => 'Lancements';
+
+  @override
+  String get networkRulePin => 'Conserver après redémarrage';
+
+  @override
+  String get networkRulePinUnavailable =>
+      'Cette réponse ne peut pas être conservée après un redémarrage';
+
+  @override
+  String get networkRulePinSaved =>
+      'Le texte de la réponse est enregistré sur cet appareil tel que saisi';
+
+  @override
+  String get networkRulePinFailed =>
+      'La modification n’a pas pu être enregistrée';
 
   @override
   String get resetAll => 'Tout réinitialiser';
@@ -2036,6 +2065,9 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
   String get sessionContext => 'Quand et où';
 
   @override
+  String get bugReportChanges => 'Modifié avec ISpect';
+
+  @override
   String get sessionOpenLogs => 'Ouvrir tous les journaux';
 
   @override
@@ -2177,4 +2209,185 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
   @override
   String get sessionReportUnreadable =>
       'Impossible de lire le rapport de bug de ce fichier.';
+
+  @override
+  String get displayOverrides => 'Réglages d’affichage';
+
+  @override
+  String get displayAppBehind =>
+      'Les changements s’appliquent aussitôt à l’app derrière cet écran';
+
+  @override
+  String get displayTextSize => 'Taille du texte';
+
+  @override
+  String get displayTheme => 'Thème';
+
+  @override
+  String get displayDirection => 'Direction du texte';
+
+  @override
+  String get displayBoldText => 'Texte en gras';
+
+  @override
+  String get displayReducedMotion => 'Réduire les animations';
+
+  @override
+  String get displayDefault => 'Par défaut';
+
+  @override
+  String get displayLight => 'Clair';
+
+  @override
+  String get displayDark => 'Sombre';
+
+  @override
+  String get displayLeftToRight => 'De gauche à droite';
+
+  @override
+  String get displayRightToLeft => 'De droite à gauche';
+
+  @override
+  String get displayOn => 'Activé';
+
+  @override
+  String get displayOff => 'Désactivé';
+
+  @override
+  String get displayNoDarkTheme =>
+      'Cette app n’a pas de thème sombre, ses couleurs Material restent donc claires';
+
+  @override
+  String get displayReducedMotionHint =>
+      'N’agit que sur les animations qui vérifient ce réglage';
+
+  @override
+  String get controls => 'Contrôles';
+
+  @override
+  String get controlRun => 'Exécuter';
+
+  @override
+  String get controlReadFailed => 'L’app n’a pas pu lire cette valeur';
+
+  @override
+  String get controlWriteFailed => 'L’app n’a pas pu modifier cette valeur';
+
+  @override
+  String get controlRunFailed => 'L’action a échoué';
+
+  @override
+  String get controlDecrease => 'Diminuer';
+
+  @override
+  String get controlIncrease => 'Augmenter';
+
+  @override
+  String get controlEnterNumber => 'Saisissez un nombre';
+
+  @override
+  String controlRange(String min, String max) {
+    return 'Saisissez un nombre de $min à $max';
+  }
+
+  @override
+  String controlMin(String min) {
+    return 'Saisissez un nombre d’au moins $min';
+  }
+
+  @override
+  String controlMax(String max) {
+    return 'Saisissez un nombre d’au plus $max';
+  }
+
+  @override
+  String get storage => 'Stockage';
+
+  @override
+  String get storageReadOnly => 'Lecture seule';
+
+  @override
+  String get storageLoadFailed => 'Impossible de charger les clés';
+
+  @override
+  String get storageTryAgain => 'Essayer à nouveau';
+
+  @override
+  String get storageNoKeys => 'Aucune clé';
+
+  @override
+  String get storageValuesHidden => 'Les valeurs sont masquées';
+
+  @override
+  String get storageNoValue => 'Cette clé n’a pas de valeur';
+
+  @override
+  String get storageValue => 'Valeur';
+
+  @override
+  String get storageEdit => 'Modifier';
+
+  @override
+  String get storageSave => 'Enregistrer';
+
+  @override
+  String get storageDelete => 'Supprimer';
+
+  @override
+  String get storageDeleteFailed =>
+      'L’application n’a pas pu supprimer cette valeur';
+
+  @override
+  String get storageMasked =>
+      'La valeur est masquée. L’enregistrement la remplace.';
+
+  @override
+  String get storageTruncated =>
+      'Seuls les 20 000 premiers caractères sont affichés';
+
+  @override
+  String get storageEnterList => 'Saisissez une liste JSON de textes';
+
+  @override
+  String storageDeleted(String key) {
+    return '$key supprimée';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return 'Supprimer $key ?';
+  }
+
+  @override
+  String get storageDeleteHidden =>
+      'Cette valeur est masquée, cette action est donc irréversible.';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage : $key modifiée';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage : $key supprimée';
+  }
+
+  @override
+  String get links => 'Liens';
+
+  @override
+  String get linksField => 'Lien ou chemin';
+
+  @override
+  String get linksInvalid =>
+      'Saisissez un lien complet ou un chemin commençant par /';
+
+  @override
+  String get linksFailed => 'L\'application n\'a pas pu ouvrir ce lien';
+
+  @override
+  String get linksRecent => 'Liens récents';
+
+  @override
+  String get linksClear => 'Effacer';
 }

@@ -17,8 +17,8 @@ abstract final class SessionSteps {
 
   /// The steps of [logs], ordered by time.
   ///
-  /// Navigation, user actions, lifecycle changes, failed requests and errors
-  /// become steps; other entries are left out. Every text passes the active
+  /// Navigation, user actions, lifecycle changes, changes made by ISpect,
+  /// failed requests and errors become steps; other entries are left out. Every text passes the active
   /// redaction policy. Returns nothing without `ISPECT_ENABLED`.
   static List<SessionStep> of(
     Iterable<ISpectLogData> logs, {
@@ -61,6 +61,13 @@ abstract final class SessionSteps {
       return _step(
         log,
         isAction ? SessionStepKind.action : SessionStepKind.lifecycle,
+        _redact(log.messageText, redactor),
+      );
+    }
+    if (key == ISpectLogType.appChange.key) {
+      return _step(
+        log,
+        SessionStepKind.change,
         _redact(log.messageText, redactor),
       );
     }

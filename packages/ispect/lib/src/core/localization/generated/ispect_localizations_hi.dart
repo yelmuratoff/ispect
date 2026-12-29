@@ -880,6 +880,9 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
       'ऐप बैकग्राउंड में गया, वापस आया या मेमोरी कम थी';
 
   @override
+  String get appChangeLogDesc => 'ISpect द्वारा ऐप में किया गया बदलाव';
+
+  @override
   String get categoryUser => 'उपयोगकर्ता';
 
   @override
@@ -1756,14 +1759,37 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get networkRuleKeepEditing => 'संपादन जारी रखें';
 
   @override
-  String activeNetworkRules(String names) {
-    return 'सक्रिय नियम: $names';
+  String activeChanges(String names) {
+    return 'सक्रिय बदलाव: $names';
   }
 
   @override
-  String activeNetworkRulesMore(String names, int count) {
-    return 'सक्रिय नियम: $names और $count अन्य';
+  String activeChangesMore(String names, int count) {
+    return 'सक्रिय बदलाव: $names और $count अन्य';
   }
+
+  @override
+  String get resetFailed => 'कुछ बदलाव रीसेट नहीं हो सके';
+
+  @override
+  String get tools => 'टूल';
+
+  @override
+  String get launches => 'लॉन्च';
+
+  @override
+  String get networkRulePin => 'रीस्टार्ट के बाद भी रखें';
+
+  @override
+  String get networkRulePinUnavailable =>
+      'यह रिस्पॉन्स रीस्टार्ट के बाद नहीं रखा जा सकता';
+
+  @override
+  String get networkRulePinSaved =>
+      'रिस्पॉन्स का टेक्स्ट जैसा लिखा गया है वैसा ही इस डिवाइस पर सहेजा जाता है';
+
+  @override
+  String get networkRulePinFailed => 'बदलाव सहेजा नहीं जा सका';
 
   @override
   String get resetAll => 'सभी रीसेट करें';
@@ -2003,6 +2029,9 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get sessionContext => 'कब और कहाँ';
 
   @override
+  String get bugReportChanges => 'ISpect से किए गए बदलाव';
+
+  @override
   String get sessionOpenLogs => 'सभी लॉग खोलें';
 
   @override
@@ -2142,4 +2171,181 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   @override
   String get sessionReportUnreadable =>
       'इस फ़ाइल की बग रिपोर्ट पढ़ी नहीं जा सकी।';
+
+  @override
+  String get displayOverrides => 'डिस्प्ले बदलाव';
+
+  @override
+  String get displayAppBehind =>
+      'बदलाव इस स्क्रीन के पीछे वाले ऐप पर तुरंत लागू होते हैं';
+
+  @override
+  String get displayTextSize => 'टेक्स्ट का आकार';
+
+  @override
+  String get displayTheme => 'थीम';
+
+  @override
+  String get displayDirection => 'टेक्स्ट की दिशा';
+
+  @override
+  String get displayBoldText => 'बोल्ड टेक्स्ट';
+
+  @override
+  String get displayReducedMotion => 'कम मोशन';
+
+  @override
+  String get displayDefault => 'डिफ़ॉल्ट';
+
+  @override
+  String get displayLight => 'लाइट';
+
+  @override
+  String get displayDark => 'डार्क';
+
+  @override
+  String get displayLeftToRight => 'बाएँ से दाएँ';
+
+  @override
+  String get displayRightToLeft => 'दाएँ से बाएँ';
+
+  @override
+  String get displayOn => 'चालू';
+
+  @override
+  String get displayOff => 'बंद';
+
+  @override
+  String get displayNoDarkTheme =>
+      'इस ऐप में डार्क थीम नहीं है, इसलिए इसके Material रंग हल्के रहते हैं';
+
+  @override
+  String get displayReducedMotionHint =>
+      'केवल उन एनिमेशन पर असर होता है जो यह सेटिंग देखते हैं';
+
+  @override
+  String get controls => 'कंट्रोल';
+
+  @override
+  String get controlRun => 'चलाएँ';
+
+  @override
+  String get controlReadFailed => 'ऐप यह मान पढ़ नहीं सका';
+
+  @override
+  String get controlWriteFailed => 'ऐप यह मान बदल नहीं सका';
+
+  @override
+  String get controlRunFailed => 'कार्रवाई विफल रही';
+
+  @override
+  String get controlDecrease => 'घटाएँ';
+
+  @override
+  String get controlIncrease => 'बढ़ाएँ';
+
+  @override
+  String get controlEnterNumber => 'कोई संख्या दर्ज करें';
+
+  @override
+  String controlRange(String min, String max) {
+    return '$min से $max तक की संख्या दर्ज करें';
+  }
+
+  @override
+  String controlMin(String min) {
+    return 'कम से कम $min की संख्या दर्ज करें';
+  }
+
+  @override
+  String controlMax(String max) {
+    return 'अधिकतम $max की संख्या दर्ज करें';
+  }
+
+  @override
+  String get storage => 'स्टोरेज';
+
+  @override
+  String get storageReadOnly => 'केवल पढ़ने के लिए';
+
+  @override
+  String get storageLoadFailed => 'कुंजियाँ लोड नहीं हो सकीं';
+
+  @override
+  String get storageTryAgain => 'फिर से कोशिश करें';
+
+  @override
+  String get storageNoKeys => 'कोई कुंजी नहीं';
+
+  @override
+  String get storageValuesHidden => 'मान छिपे हुए हैं';
+
+  @override
+  String get storageNoValue => 'इस कुंजी का कोई मान नहीं है';
+
+  @override
+  String get storageValue => 'मान';
+
+  @override
+  String get storageEdit => 'संपादित करें';
+
+  @override
+  String get storageSave => 'सहेजें';
+
+  @override
+  String get storageDelete => 'हटाएँ';
+
+  @override
+  String get storageDeleteFailed => 'ऐप यह मान नहीं हटा सका';
+
+  @override
+  String get storageMasked => 'मान मास्क किया गया है। सहेजने पर यह बदल जाएगा।';
+
+  @override
+  String get storageTruncated => 'केवल पहले 20,000 वर्ण दिखाए गए हैं';
+
+  @override
+  String get storageEnterList => 'टेक्स्ट की JSON सूची दर्ज करें';
+
+  @override
+  String storageDeleted(String key) {
+    return '$key हटाया गया';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return '$key हटाएँ?';
+  }
+
+  @override
+  String get storageDeleteHidden =>
+      'यह मान छिपा हुआ है, इसलिए इसे पहले जैसा नहीं किया जा सकता।';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage: $key बदला गया';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage: $key हटाया गया';
+  }
+
+  @override
+  String get links => 'लिंक';
+
+  @override
+  String get linksField => 'लिंक या पाथ';
+
+  @override
+  String get linksInvalid => 'पूरा लिंक या / से शुरू होने वाला पाथ दर्ज करें';
+
+  @override
+  String get linksFailed => 'ऐप यह लिंक नहीं खोल सका';
+
+  @override
+  String get linksRecent => 'हाल के लिंक';
+
+  @override
+  String get linksClear => 'साफ़ करें';
 }

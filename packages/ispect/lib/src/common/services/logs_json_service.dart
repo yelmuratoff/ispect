@@ -499,10 +499,14 @@ class LogsJsonService {
       return prepared;
     }
 
-    String text(String name, String uncut) {
+    String text(
+      String name,
+      String uncut, [
+      String Function(String) cutToLength = ISpectBugReport.cutText,
+    ]) {
       final value = prepare({name: uncut})[name];
       return value is String
-          ? ISpectBugReport.cutText(value)
+          ? cutToLength(value)
           : LogExportOutput.truncatedMarker;
     }
 
@@ -510,6 +514,13 @@ class LogsJsonService {
       ...json,
       'whatHappened': text('whatHappened', report.whatHappened),
       'expected': text('expected', report.expected),
+      if (report.activeChanges.isNotEmpty)
+        'activeChanges': [
+          for (final change in report.activeChanges.take(
+            ISpectBugReport.maxActiveChanges,
+          ))
+            text('activeChange', change, ISpectBugReport.cutChange),
+        ],
     }..remove('steps');
     final steps = [
       for (final step in json['steps']! as List<Object?>)
@@ -852,11 +863,16 @@ final class _JsonExportEncoder {
 
   String _reserveReport(_PreparedReport report, int room) {
     var block = _fitReport(report.header, report.steps, room);
+    final header = {...report.header}..remove('activeChanges');
+    if (block == null && header.length < report.header.length) {
+      _reportCut = true;
+      block = _fitReport(header, report.steps, room);
+    }
     if (block == null) {
       _reportCut = true;
       block = _fitReport(
         {
-          ...report.header,
+          ...header,
           'whatHappened': LogExportOutput.truncatedMarker,
           'expected': LogExportOutput.truncatedMarker,
         },

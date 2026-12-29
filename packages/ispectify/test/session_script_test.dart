@@ -134,6 +134,7 @@ void main() {
         ..route('Push | /home → Unknown (Page)')
         ..userAction(widget: 'FilledButton', elementId: 'pay')
         ..appLifecycle(AppLifecycleChange.memoryPressure)
+        ..appChange('Text size set to 2.0', source: AppChangeSource.display)
         ..logData(
           network(
             'http-error',
@@ -202,10 +203,11 @@ void main() {
       ];
 
       expect(reply, liveSteps(const {}));
-      expect(texts, hasLength(10));
+      expect(texts, hasLength(11));
       expect(
         texts,
         containsAll([
+          'Text size set to 2.0',
           'Tapped InkWell',
           'Opened /cart',
           'Returned to /home',

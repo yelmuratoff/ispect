@@ -369,17 +369,24 @@ service; a scroll is not a tap; host gestures behave the same with recording on.
 **Task to pass:** a tester switches a flag and the text size, then resets both,
 without developer help.
 
+- [x] Done in 8.0.0-dev.13. A widget test covers the task. A check with a person
+  who has not seen it stays with the maintainer.
+
 1. **Controls.** One typed API covers feature flags, server environment, clock
    offset and any other switch the app exposes: a toggle, a choice, a number or an
    action, each with a read and a write callback. The app owns the value. ISpect
    draws the control and records the change. No flag SDK is needed.
 2. **Display overrides.** Text scale, brightness, text direction, bold text and
-   reduced motion through a `MediaQuery` around the host child. Useful for design
-   and accessibility review.
+   reduced motion around the host child. A `MediaQuery` alone does not switch a
+   Material theme, because `MaterialApp` picks it above its `builder`, so ISpect
+   reads `theme` and `darkTheme` from the app and puts `Theme`, `CupertinoTheme`,
+   `Directionality` and `MediaQuery` around the host. Useful for design and
+   accessibility review.
 3. **Storage browser.** An interface with list, read, write and delete. Examples for
    SharedPreferences, Hive and secure storage live next to the existing database
    examples. Read-only by default; secure storage shows keys and never values.
-   Deleting offers undo.
+   Deleting offers undo. A storage that hides values asks for confirmation
+   instead, because undo would need to read the secret.
 4. **Deep links.** Open a link inside the app through a host callback, with recent
    links and their query parameters. Sensitive parameters are masked.
 5. **Moved from M2.** Pinning network rules across launches, on top of the storage

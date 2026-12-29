@@ -14,7 +14,11 @@ For a visual bug, the tester also taps "Add screenshot", marks the problem and h
 
 ## Checking bad network states
 
-A tester opens "Network rules" from the panel and switches on "Offline" or "Slow network", or picks "Mock this request" on a captured call to replay an error response. ISpect marks every result it caused, and "Reset all" removes the rules. Rules end with the launch and reach only clients that have the ISpect rules adapter.
+A tester opens "Tools" from the panel and switches on "Offline" or "Slow network", or picks "Mock this request" on a captured call to replay an error response. ISpect marks every result it caused, and "Reset all" removes the rules. Rules end with the launch unless the tester pins one, and reach only clients that have the ISpect rules adapter.
+
+## Trying the app in another state
+
+With controls, display overrides, storages and `onOpenLink` registered in `ISpectOptions`, a tester switches a feature flag, raises the text size, edits a stored value or opens a deep link without a developer. ISpect lists what it changed, "Reset all" puts it back, and the bug report names the active changes.
 
 ## Finding the request that delayed a screen
 

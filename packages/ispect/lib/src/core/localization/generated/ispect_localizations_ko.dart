@@ -859,6 +859,9 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get appLifecycleLogDesc => '앱이 백그라운드로 전환되었거나 복귀했거나 메모리가 부족함';
 
   @override
+  String get appChangeLogDesc => 'ISpect가 앱에 적용한 변경';
+
+  @override
   String get categoryUser => '사용자';
 
   @override
@@ -1698,14 +1701,35 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get networkRuleKeepEditing => '계속 편집';
 
   @override
-  String activeNetworkRules(String names) {
-    return '활성 규칙: $names';
+  String activeChanges(String names) {
+    return '활성 변경 사항: $names';
   }
 
   @override
-  String activeNetworkRulesMore(String names, int count) {
-    return '활성 규칙: $names 외 $count개';
+  String activeChangesMore(String names, int count) {
+    return '활성 변경 사항: $names 외 $count개';
   }
+
+  @override
+  String get resetFailed => '일부 변경 사항을 초기화할 수 없습니다';
+
+  @override
+  String get tools => '도구';
+
+  @override
+  String get launches => '실행 기록';
+
+  @override
+  String get networkRulePin => '다시 시작 후에도 유지';
+
+  @override
+  String get networkRulePinUnavailable => '이 응답은 다시 시작 후에 유지할 수 없습니다';
+
+  @override
+  String get networkRulePinSaved => '응답 텍스트는 입력한 그대로 이 기기에 저장됩니다';
+
+  @override
+  String get networkRulePinFailed => '변경 사항을 저장할 수 없습니다';
 
   @override
   String get resetAll => '모두 초기화';
@@ -1937,6 +1961,9 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get sessionContext => '시간 및 환경';
 
   @override
+  String get bugReportChanges => 'ISpect로 변경한 항목';
+
+  @override
   String get sessionOpenLogs => '모든 로그 열기';
 
   @override
@@ -2073,4 +2100,177 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get sessionReportUnreadable => '이 파일의 버그 보고서를 읽을 수 없습니다.';
+
+  @override
+  String get displayOverrides => '표시 재정의';
+
+  @override
+  String get displayAppBehind => '변경 사항은 이 화면 뒤의 앱에 바로 적용됩니다';
+
+  @override
+  String get displayTextSize => '텍스트 크기';
+
+  @override
+  String get displayTheme => '테마';
+
+  @override
+  String get displayDirection => '텍스트 방향';
+
+  @override
+  String get displayBoldText => '굵은 텍스트';
+
+  @override
+  String get displayReducedMotion => '동작 줄이기';
+
+  @override
+  String get displayDefault => '기본값';
+
+  @override
+  String get displayLight => '라이트';
+
+  @override
+  String get displayDark => '다크';
+
+  @override
+  String get displayLeftToRight => '왼쪽에서 오른쪽';
+
+  @override
+  String get displayRightToLeft => '오른쪽에서 왼쪽';
+
+  @override
+  String get displayOn => '켜짐';
+
+  @override
+  String get displayOff => '꺼짐';
+
+  @override
+  String get displayNoDarkTheme => '이 앱에는 다크 테마가 없어 Material 색상은 밝게 유지됩니다';
+
+  @override
+  String get displayReducedMotionHint => '이 설정을 확인하는 애니메이션에만 적용됩니다';
+
+  @override
+  String get controls => '컨트롤';
+
+  @override
+  String get controlRun => '실행';
+
+  @override
+  String get controlReadFailed => '앱이 이 값을 읽을 수 없습니다';
+
+  @override
+  String get controlWriteFailed => '앱이 이 값을 변경할 수 없습니다';
+
+  @override
+  String get controlRunFailed => '작업에 실패했습니다';
+
+  @override
+  String get controlDecrease => '감소';
+
+  @override
+  String get controlIncrease => '증가';
+
+  @override
+  String get controlEnterNumber => '숫자를 입력하세요';
+
+  @override
+  String controlRange(String min, String max) {
+    return '$min에서 $max 사이의 숫자를 입력하세요';
+  }
+
+  @override
+  String controlMin(String min) {
+    return '$min 이상의 숫자를 입력하세요';
+  }
+
+  @override
+  String controlMax(String max) {
+    return '$max 이하의 숫자를 입력하세요';
+  }
+
+  @override
+  String get storage => '저장소';
+
+  @override
+  String get storageReadOnly => '읽기 전용';
+
+  @override
+  String get storageLoadFailed => '키를 불러올 수 없습니다';
+
+  @override
+  String get storageTryAgain => '다시 시도';
+
+  @override
+  String get storageNoKeys => '키가 없습니다';
+
+  @override
+  String get storageValuesHidden => '값이 숨겨져 있습니다';
+
+  @override
+  String get storageNoValue => '이 키에는 값이 없습니다';
+
+  @override
+  String get storageValue => '값';
+
+  @override
+  String get storageEdit => '편집';
+
+  @override
+  String get storageSave => '저장';
+
+  @override
+  String get storageDelete => '삭제';
+
+  @override
+  String get storageDeleteFailed => '앱에서 이 값을 삭제할 수 없습니다';
+
+  @override
+  String get storageMasked => '값이 마스킹되어 있습니다. 저장하면 대체됩니다.';
+
+  @override
+  String get storageTruncated => '처음 20,000자만 표시됩니다';
+
+  @override
+  String get storageEnterList => '텍스트 JSON 목록을 입력하세요';
+
+  @override
+  String storageDeleted(String key) {
+    return '$key 삭제됨';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return '$key 항목을 삭제할까요?';
+  }
+
+  @override
+  String get storageDeleteHidden => '이 값은 숨겨져 있어 되돌릴 수 없습니다.';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage: $key 변경됨';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage: $key 삭제됨';
+  }
+
+  @override
+  String get links => '링크';
+
+  @override
+  String get linksField => '링크 또는 경로';
+
+  @override
+  String get linksInvalid => '전체 링크 또는 /로 시작하는 경로를 입력하세요';
+
+  @override
+  String get linksFailed => '앱에서 이 링크를 열 수 없습니다';
+
+  @override
+  String get linksRecent => '최근 링크';
+
+  @override
+  String get linksClear => '지우기';
 }

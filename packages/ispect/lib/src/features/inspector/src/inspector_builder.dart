@@ -13,18 +13,18 @@ import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/ispect_default_palette.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:ispect/src/features/bug_report/presentation/screens/bug_report_screen.dart';
+import 'package:ispect/src/features/display/display_overrides_host.dart';
 import 'package:ispect/src/features/http_composer/presentation/screens/http_composer_screen.dart';
 import 'package:ispect/src/features/inspector/src/layout_aware_traversal_policy.dart';
 import 'package:ispect/src/features/log_viewer/controllers/log_page_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
-import 'package:ispect/src/features/network_rules/controllers/network_rules_controller.dart';
-import 'package:ispect/src/features/network_rules/presentation/screens/network_rules_screen.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/paused_request_screen.dart';
 import 'package:ispect/src/features/performance/src/builder.dart';
 import 'package:ispect/src/features/replay/screen_recorder.dart';
 import 'package:ispect/src/features/screen_capture/screen_capture.dart';
 import 'package:ispect/src/features/steps/recorder/app_lifecycle_recorder.dart';
 import 'package:ispect/src/features/steps/recorder/user_action_recorder.dart';
+import 'package:ispect/src/features/tools/presentation/screens/tools_screen.dart';
 import 'package:ispect_layout/ispect_layout.dart' as pkg_inspector;
 import 'package:material_ui/material_ui.dart';
 
@@ -120,7 +120,6 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
   late ISpectScopeModel model;
   late final ISpectLogPageController _logPageController;
   late final DraggablePanelController _panelController;
-  late final NetworkRulesController _rulesController;
 
   /// Navigator that hosts ISpect's own screens, decoupled from the host router.
   late final GlobalKey<NavigatorState> _navigatorKey;
@@ -149,7 +148,6 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
 
     model = ISpectScopeModel();
     _logPageController = ISpectLogPageController();
-    _rulesController = NetworkRulesController();
     _syncLogSubscription();
     _panelController =
         widget.controller ??
@@ -298,9 +296,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
 
     unawaited(_logSubscription?.cancel());
     _logPageController.dispose();
-    _rulesController
-      ..releaseAll()
-      ..dispose();
+    model.tools.rules.releaseAll();
     if (widget.controller == null) {
       _panelController.dispose();
     }
@@ -339,11 +335,14 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
             navigatorKey: _navigatorKey,
             hasOverlayRoute: _hasOverlayRoute,
             routeObserver: _overlayRouteObserver,
-            child: RepaintBoundary(
-              key: _hostKey,
-              child: UserActionRecorder(
-                enabled: model.options.recordUserActions,
-                child: currentChild,
+            child: DisplayOverridesHost(
+              controller: model.tools.display,
+              child: RepaintBoundary(
+                key: _hostKey,
+                child: UserActionRecorder(
+                  enabled: model.options.recordUserActions,
+                  child: currentChild,
+                ),
               ),
             ),
           ),
@@ -391,10 +390,13 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
         controller.modeNotifier,
         _logPageController,
         _isPanelVisible,
-        _rulesController,
+        iSpect.tools,
       ]),
       child: child,
       builder: (context, child) {
+        final tools = iSpect.tools;
+        final pausedCount = tools.rules.pausedCount;
+        final changeCount = tools.activeChanges.length;
         final inLoggerPage = _logPageController.inLoggerPage;
         final unseenErrorCount = settings.isLogPageEnabled
             ? _logPageController.unseenErrorCount
@@ -488,24 +490,22 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
                 label: context.ispectL10n.composer,
                 tooltip: context.ispectL10n.composerTitle,
               ),
-            if (_rulesController.hasClients)
+            if (tools.isConfigured)
               PanelAction(
-                icon: Icons.rule_rounded,
-                badge: _rulesController.activeCount > 0
+                icon: Icons.tune_rounded,
+                badge: pausedCount > 0 || changeCount > 0
                     ? PanelBadge(
-                        label: _rulesController.pausedCount > 0
-                            ? '${_rulesController.pausedCount}'
-                            : '${_rulesController.activeCount}',
+                        label: pausedCount > 0
+                            ? '$pausedCount'
+                            : '$changeCount',
                         color: errorColor,
                       )
                     : null,
-                onPressed: _launchNetworkRules,
-                label: context.ispectL10n.networkRules,
-                tooltip: _rulesController.pausedCount > 0
-                    ? context.ispectL10n.pausedRequestsCount(
-                        _rulesController.pausedCount,
-                      )
-                    : context.ispectL10n.networkRules,
+                onPressed: _launchTools,
+                label: context.ispectL10n.tools,
+                tooltip: pausedCount > 0
+                    ? context.ispectL10n.pausedRequestsCount(pausedCount)
+                    : context.ispectL10n.tools,
               ),
             if (settings.isLogPageEnabled)
               PanelAction(
@@ -672,15 +672,15 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     await navigator.push(HttpComposerScreen.route(model: model));
   }
 
-  Future<void> _launchNetworkRules() async {
+  Future<void> _launchTools() async {
     final navigator = _navigatorKey.currentState;
     if (navigator == null) return;
 
     _panelController.collapse();
     await navigator.push(
-      _rulesController.pausedCount > 0
+      model.tools.rules.pausedCount > 0
           ? PausedRequestScreen.route(model: model)
-          : NetworkRulesScreen.route(model: model),
+          : ToolsScreen.route(model: model),
     );
   }
 

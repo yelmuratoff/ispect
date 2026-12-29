@@ -876,6 +876,9 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
       'The app moved to the background, returned, or was low on memory';
 
   @override
+  String get appChangeLogDesc => 'A change ISpect made to the app';
+
+  @override
   String get categoryUser => 'User';
 
   @override
@@ -1749,14 +1752,37 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   String get networkRuleKeepEditing => 'Keep editing';
 
   @override
-  String activeNetworkRules(String names) {
-    return 'Active rules: $names';
+  String activeChanges(String names) {
+    return 'Active changes: $names';
   }
 
   @override
-  String activeNetworkRulesMore(String names, int count) {
-    return 'Active rules: $names and $count more';
+  String activeChangesMore(String names, int count) {
+    return 'Active changes: $names and $count more';
   }
+
+  @override
+  String get resetFailed => 'Some changes could not be reset';
+
+  @override
+  String get tools => 'Tools';
+
+  @override
+  String get launches => 'Launches';
+
+  @override
+  String get networkRulePin => 'Keep after restart';
+
+  @override
+  String get networkRulePinUnavailable =>
+      'This response cannot be kept after a restart';
+
+  @override
+  String get networkRulePinSaved =>
+      'The response text is saved on this device as typed';
+
+  @override
+  String get networkRulePinFailed => 'The change could not be saved';
 
   @override
   String get resetAll => 'Reset all';
@@ -1995,6 +2021,9 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   String get sessionContext => 'When and where';
 
   @override
+  String get bugReportChanges => 'Changed with ISpect';
+
+  @override
   String get sessionOpenLogs => 'Open all logs';
 
   @override
@@ -2134,4 +2163,181 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   @override
   String get sessionReportUnreadable =>
       'The bug report in this file could not be read.';
+
+  @override
+  String get displayOverrides => 'Display overrides';
+
+  @override
+  String get displayAppBehind =>
+      'Changes apply at once to the app behind this screen';
+
+  @override
+  String get displayTextSize => 'Text size';
+
+  @override
+  String get displayTheme => 'Theme';
+
+  @override
+  String get displayDirection => 'Text direction';
+
+  @override
+  String get displayBoldText => 'Bold text';
+
+  @override
+  String get displayReducedMotion => 'Reduced motion';
+
+  @override
+  String get displayDefault => 'Default';
+
+  @override
+  String get displayLight => 'Light';
+
+  @override
+  String get displayDark => 'Dark';
+
+  @override
+  String get displayLeftToRight => 'Left to right';
+
+  @override
+  String get displayRightToLeft => 'Right to left';
+
+  @override
+  String get displayOn => 'On';
+
+  @override
+  String get displayOff => 'Off';
+
+  @override
+  String get displayNoDarkTheme =>
+      'This app has no dark theme, so its Material colors stay light';
+
+  @override
+  String get displayReducedMotionHint =>
+      'Only affects animations that check this setting';
+
+  @override
+  String get controls => 'Controls';
+
+  @override
+  String get controlRun => 'Run';
+
+  @override
+  String get controlReadFailed => 'The app could not read this value';
+
+  @override
+  String get controlWriteFailed => 'The app could not change this value';
+
+  @override
+  String get controlRunFailed => 'The action failed';
+
+  @override
+  String get controlDecrease => 'Decrease';
+
+  @override
+  String get controlIncrease => 'Increase';
+
+  @override
+  String get controlEnterNumber => 'Enter a number';
+
+  @override
+  String controlRange(String min, String max) {
+    return 'Enter a number from $min to $max';
+  }
+
+  @override
+  String controlMin(String min) {
+    return 'Enter a number of at least $min';
+  }
+
+  @override
+  String controlMax(String max) {
+    return 'Enter a number of at most $max';
+  }
+
+  @override
+  String get storage => 'Storage';
+
+  @override
+  String get storageReadOnly => 'Read only';
+
+  @override
+  String get storageLoadFailed => 'Could not load the keys';
+
+  @override
+  String get storageTryAgain => 'Try again';
+
+  @override
+  String get storageNoKeys => 'No keys';
+
+  @override
+  String get storageValuesHidden => 'Values are hidden';
+
+  @override
+  String get storageNoValue => 'This key has no value';
+
+  @override
+  String get storageValue => 'Value';
+
+  @override
+  String get storageEdit => 'Edit';
+
+  @override
+  String get storageSave => 'Save';
+
+  @override
+  String get storageDelete => 'Delete';
+
+  @override
+  String get storageDeleteFailed => 'The app could not delete this value';
+
+  @override
+  String get storageMasked => 'The value is masked. Saving replaces it.';
+
+  @override
+  String get storageTruncated => 'Only the first 20,000 characters are shown';
+
+  @override
+  String get storageEnterList => 'Enter a JSON list of texts';
+
+  @override
+  String storageDeleted(String key) {
+    return 'Deleted $key';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return 'Delete $key?';
+  }
+
+  @override
+  String get storageDeleteHidden =>
+      'This value is hidden, so this cannot be undone.';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage: $key changed';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage: $key deleted';
+  }
+
+  @override
+  String get links => 'Links';
+
+  @override
+  String get linksField => 'Link or path';
+
+  @override
+  String get linksInvalid => 'Enter a full link or a path that starts with /';
+
+  @override
+  String get linksFailed => 'The app could not open this link';
+
+  @override
+  String get linksRecent => 'Recent links';
+
+  @override
+  String get linksClear => 'Clear';
 }

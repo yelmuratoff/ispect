@@ -875,6 +875,9 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
       'ئەپ چوو پاشخانێ، ڤەگەریا، یان بیرگەها وێ کێم بوو';
 
   @override
+  String get appChangeLogDesc => 'گوهۆڕینەکا ISpect د ئەپێ دا کری';
+
+  @override
   String get categoryUser => 'بکارهێنەر';
 
   @override
@@ -1750,14 +1753,37 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get networkRuleKeepEditing => 'دەستکاریێ بەردەوام بکە';
 
   @override
-  String activeNetworkRules(String names) {
-    return 'یاسایێن چالاک: $names';
+  String activeChanges(String names) {
+    return 'گوهۆڕینێن چالاک: $names';
   }
 
   @override
-  String activeNetworkRulesMore(String names, int count) {
-    return 'یاسایێن چالاک: $names و $count یێن دی';
+  String activeChangesMore(String names, int count) {
+    return 'گوهۆڕینێن چالاک: $names و $count یێن دی';
   }
+
+  @override
+  String get resetFailed => 'هندەک گوهۆڕین نەهاتنە ڤەگەراندن';
+
+  @override
+  String get tools => 'ئامیر';
+
+  @override
+  String get launches => 'دەستپێکرن';
+
+  @override
+  String get networkRulePin => 'پشتی دەستپێکرنا نوو بهێلە';
+
+  @override
+  String get networkRulePinUnavailable =>
+      'ئەڤ بەرسڤە پشتی دەستپێکرنا نوو ناهێتە هێلان';
+
+  @override
+  String get networkRulePinSaved =>
+      'نڤیسێ بەرسڤێ وەک خۆ ل ڤی ئامیری دهێتە تۆمارکرن';
+
+  @override
+  String get networkRulePinFailed => 'گوهۆڕین نەهاتە تۆمارکرن';
 
   @override
   String get resetAll => 'هەمییان ژنوو ڕێک بخە';
@@ -1997,6 +2023,9 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get sessionContext => 'کەنگی و ل کیڤە';
 
   @override
+  String get bugReportChanges => 'گوهۆڕین ب ISpect';
+
+  @override
   String get sessionOpenLogs => 'هەمی تومارا ڤەکە';
 
   @override
@@ -2135,4 +2164,181 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   @override
   String get sessionReportUnreadable =>
       'ڕاپۆرتا خەلەتیێ یا ڤێ پەڕگەیێ نەهاتە خواندن.';
+
+  @override
+  String get displayOverrides => 'گوهۆڕینا نیشاندانێ';
+
+  @override
+  String get displayAppBehind =>
+      'گوهۆڕین دەستوبرد ل سەر ئەپا پشت ڤی شاشەی دهێنە جێبەجێکرن';
+
+  @override
+  String get displayTextSize => 'مەزناهیا نڤیسێ';
+
+  @override
+  String get displayTheme => 'ڕووکار';
+
+  @override
+  String get displayDirection => 'ئاراستێ نڤیسێ';
+
+  @override
+  String get displayBoldText => 'نڤیسا ستویر';
+
+  @override
+  String get displayReducedMotion => 'کێمکرنا لڤینێ';
+
+  @override
+  String get displayDefault => 'بنەڕەت';
+
+  @override
+  String get displayLight => 'ڕۆن';
+
+  @override
+  String get displayDark => 'تاری';
+
+  @override
+  String get displayLeftToRight => 'ژ چەپێ بۆ ڕاستێ';
+
+  @override
+  String get displayRightToLeft => 'ژ ڕاستێ بۆ چەپێ';
+
+  @override
+  String get displayOn => 'ڤێکرییە';
+
+  @override
+  String get displayOff => 'ڤەمراندییە';
+
+  @override
+  String get displayNoDarkTheme =>
+      'ئەڤ ئەپە ڕووکارێ تاری نینە، لەوما ڕەنگێن Material تێدا ڕۆن دمینن';
+
+  @override
+  String get displayReducedMotionHint =>
+      'تەنێ کارتێکرنێ ل وان ئەنیمەیشنان دکەت یێن ڤێ ڕێکخستنێ دپشکنن';
+
+  @override
+  String get controls => 'کۆنترۆل';
+
+  @override
+  String get controlRun => 'ب کار بینە';
+
+  @override
+  String get controlReadFailed => 'ئەپێ نەشیا ڤێ بەهایێ بخوینیت';
+
+  @override
+  String get controlWriteFailed => 'ئەپێ نەشیا ڤێ بەهایێ بگوهۆڕیت';
+
+  @override
+  String get controlRunFailed => 'کریار سەرنەکەفت';
+
+  @override
+  String get controlDecrease => 'کێمکرن';
+
+  @override
+  String get controlIncrease => 'زێدەکرن';
+
+  @override
+  String get controlEnterNumber => 'ژمارەیەکێ بنڤیسە';
+
+  @override
+  String controlRange(String min, String max) {
+    return 'ژمارەیەکێ ژ $min هەتا $max بنڤیسە';
+  }
+
+  @override
+  String controlMin(String min) {
+    return 'ژمارەیەکێ بنڤیسە کو کێمترین $min بیت';
+  }
+
+  @override
+  String controlMax(String max) {
+    return 'ژمارەیەکێ بنڤیسە کو زێدەترین $max بیت';
+  }
+
+  @override
+  String get storage => 'کۆگەهـ';
+
+  @override
+  String get storageReadOnly => 'بتنێ خواندن';
+
+  @override
+  String get storageLoadFailed => 'کلیل نەهاتنە بارکرن';
+
+  @override
+  String get storageTryAgain => 'دیسا تاقی بکە';
+
+  @override
+  String get storageNoKeys => 'چ کلیل نینن';
+
+  @override
+  String get storageValuesHidden => 'بها ڤەشارتینە';
+
+  @override
+  String get storageNoValue => 'ئەڤ کلیلە چ بها نینە';
+
+  @override
+  String get storageValue => 'بها';
+
+  @override
+  String get storageEdit => 'دەستکاری بکە';
+
+  @override
+  String get storageSave => 'پاشکەفت بکە';
+
+  @override
+  String get storageDelete => 'ژێبە';
+
+  @override
+  String get storageDeleteFailed => 'ئەپێ نەشیا ڤێ بهایێ ژێببەت';
+
+  @override
+  String get storageMasked => 'بها هاتیە ڤەشارتن. پاشکەفتکرن دێ جهێ وێ گریت.';
+
+  @override
+  String get storageTruncated => 'بتنێ 20,000 پیتێن دەستپێکێ دهێنە نیشادان';
+
+  @override
+  String get storageEnterList => 'لیستەکا JSON ژ دەقان بنڤیسە';
+
+  @override
+  String storageDeleted(String key) {
+    return '$key هاتە ژێبرن';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return '$key ژێببەی؟';
+  }
+
+  @override
+  String get storageDeleteHidden => 'ئەڤ بهایە ڤەشارتیە، لەوما ناهێتە ڤەگەراندن.';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage: $key هاتە گوهارتن';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage: $key هاتە ژێبرن';
+  }
+
+  @override
+  String get links => 'لینک';
+
+  @override
+  String get linksField => 'لینک یان ڕێڕەو';
+
+  @override
+  String get linksInvalid =>
+      'لینکەکا تەمام یان ڕێڕەوەکێ کو ب / دەست پێ دکەت بنڤیسە';
+
+  @override
+  String get linksFailed => 'ئەپ نەشیا ڤێ لینکێ ڤەکەت';
+
+  @override
+  String get linksRecent => 'لینکێن دوماهیێ';
+
+  @override
+  String get linksClear => 'پاقژکرن';
 }

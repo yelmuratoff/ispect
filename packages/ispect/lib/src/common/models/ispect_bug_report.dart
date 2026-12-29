@@ -18,6 +18,7 @@ final class ISpectBugReport {
     this.steps = const [],
     this.screenshot,
     this.frames = const [],
+    this.activeChanges = const [],
   });
 
   /// The session JSON field that holds the report.
@@ -27,6 +28,11 @@ final class ISpectBugReport {
   @internal
   static const maxFrames = 300;
 
+  /// The most active changes the block stores.
+  @internal
+  static const maxActiveChanges = 50;
+
+  static const _maxChangeLength = 200;
   static const _version = 1;
   static const _maxTextLength = 4000;
   static const _maxSteps = 200;
@@ -47,8 +53,12 @@ final class ISpectBugReport {
   /// The replay, oldest first.
   final List<ISpectReplayFrame> frames;
 
+  /// What ISpect had changed in the app when the report was started.
+  final List<String> activeChanges;
+
   /// Texts are cut at 4,000 characters, [steps] to the newest 200 and [frames]
-  /// to the newest 300.
+  /// to the newest 300. [activeChanges] keeps the first 50, each cut at 200
+  /// characters.
   Map<String, Object?> toJson() => {
     ...toTextJson(),
     if (screenshot case final image?) 'screenshot': screenshotJson(image),
@@ -66,6 +76,11 @@ final class ISpectBugReport {
     'from': from?.toIso8601String(),
     'whatHappened': cutText(whatHappened),
     'expected': cutText(expected),
+    if (activeChanges.isNotEmpty)
+      'activeChanges': [
+        for (final change in activeChanges.take(maxActiveChanges))
+          cutChange(change),
+      ],
     'steps': [for (final step in _newest(steps, _maxSteps)) step.toJson()],
   };
 
@@ -141,6 +156,8 @@ final class ISpectBugReport {
       skippedImages++;
     }
 
+    final rawChanges = json['activeChanges'];
+
     return (
       report: ISpectBugReport(
         whatHappened: cutText(whatHappened),
@@ -155,6 +172,14 @@ final class ISpectBugReport {
         ),
         screenshot: screenshot,
         frames: List.unmodifiable(frames),
+        activeChanges: rawChanges is List
+            ? List.unmodifiable(
+                rawChanges
+                    .whereType<String>()
+                    .take(maxActiveChanges)
+                    .map(cutChange),
+              )
+            : const [],
       ),
       skippedImages: skippedImages,
     );
@@ -162,9 +187,15 @@ final class ISpectBugReport {
 
   /// Cuts a report text to the length the block stores.
   @internal
-  static String cutText(String text) => text.length <= _maxTextLength
+  static String cutText(String text) => _cut(text, _maxTextLength);
+
+  /// Cuts an active change to the length the block stores.
+  @internal
+  static String cutChange(String change) => _cut(change, _maxChangeLength);
+
+  static String _cut(String text, int length) => text.length <= length
       ? text
-      : String.fromCharCodes(text.runes.take(_maxTextLength));
+      : String.fromCharCodes(text.runes.take(length));
 
   static ISpectReplayFrame? _parseFrame(Object? json, int maxImageLength) {
     if (json is! Map) return null;

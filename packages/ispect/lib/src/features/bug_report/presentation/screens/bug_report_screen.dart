@@ -35,6 +35,10 @@ class BugReportScreen extends StatefulWidget {
     controller.open(
       metadataProvider: model.options.metadataProvider,
       pixelRatio: pixelRatio,
+      activeChanges: [
+        if (kISpectEnabled)
+          for (final change in model.tools.activeChanges) change.summary,
+      ],
     );
     return MaterialPageRoute<void>(
       builder: (_) => ISpectScopeController(

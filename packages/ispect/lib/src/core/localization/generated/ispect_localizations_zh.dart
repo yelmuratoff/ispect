@@ -859,6 +859,9 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get appLifecycleLogDesc => '应用进入后台、返回前台或内存不足';
 
   @override
+  String get appChangeLogDesc => 'ISpect 对应用所做的更改';
+
+  @override
   String get categoryUser => '用户';
 
   @override
@@ -1696,14 +1699,35 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get networkRuleKeepEditing => '继续编辑';
 
   @override
-  String activeNetworkRules(String names) {
-    return '已启用的规则：$names';
+  String activeChanges(String names) {
+    return '生效中的更改：$names';
   }
 
   @override
-  String activeNetworkRulesMore(String names, int count) {
-    return '已启用的规则：$names 及另外 $count 条';
+  String activeChangesMore(String names, int count) {
+    return '生效中的更改：$names 及另外 $count 项';
   }
+
+  @override
+  String get resetFailed => '部分更改无法重置';
+
+  @override
+  String get tools => '工具';
+
+  @override
+  String get launches => '启动记录';
+
+  @override
+  String get networkRulePin => '重启后保留';
+
+  @override
+  String get networkRulePinUnavailable => '此响应无法在重启后保留';
+
+  @override
+  String get networkRulePinSaved => '响应文本会按输入原样保存在此设备上';
+
+  @override
+  String get networkRulePinFailed => '无法保存更改';
 
   @override
   String get resetAll => '全部重置';
@@ -1933,6 +1957,9 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get sessionContext => '时间与环境';
 
   @override
+  String get bugReportChanges => '通过 ISpect 所做的更改';
+
+  @override
   String get sessionOpenLogs => '打开全部日志';
 
   @override
@@ -2068,4 +2095,177 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get sessionReportUnreadable => '无法读取此文件中的错误报告。';
+
+  @override
+  String get displayOverrides => '显示覆盖';
+
+  @override
+  String get displayAppBehind => '更改会立即应用到此页面后面的应用';
+
+  @override
+  String get displayTextSize => '文字大小';
+
+  @override
+  String get displayTheme => '主题';
+
+  @override
+  String get displayDirection => '文字方向';
+
+  @override
+  String get displayBoldText => '粗体文字';
+
+  @override
+  String get displayReducedMotion => '减弱动态效果';
+
+  @override
+  String get displayDefault => '默认';
+
+  @override
+  String get displayLight => '浅色';
+
+  @override
+  String get displayDark => '深色';
+
+  @override
+  String get displayLeftToRight => '从左到右';
+
+  @override
+  String get displayRightToLeft => '从右到左';
+
+  @override
+  String get displayOn => '开';
+
+  @override
+  String get displayOff => '关';
+
+  @override
+  String get displayNoDarkTheme => '此应用没有深色主题，因此其 Material 颜色保持浅色';
+
+  @override
+  String get displayReducedMotionHint => '仅影响会检查此设置的动画';
+
+  @override
+  String get controls => '控制项';
+
+  @override
+  String get controlRun => '运行';
+
+  @override
+  String get controlReadFailed => '应用无法读取此值';
+
+  @override
+  String get controlWriteFailed => '应用无法更改此值';
+
+  @override
+  String get controlRunFailed => '操作失败';
+
+  @override
+  String get controlDecrease => '减小';
+
+  @override
+  String get controlIncrease => '增大';
+
+  @override
+  String get controlEnterNumber => '请输入数字';
+
+  @override
+  String controlRange(String min, String max) {
+    return '请输入 $min 到 $max 之间的数字';
+  }
+
+  @override
+  String controlMin(String min) {
+    return '请输入不小于 $min 的数字';
+  }
+
+  @override
+  String controlMax(String max) {
+    return '请输入不大于 $max 的数字';
+  }
+
+  @override
+  String get storage => '存储';
+
+  @override
+  String get storageReadOnly => '只读';
+
+  @override
+  String get storageLoadFailed => '无法加载键';
+
+  @override
+  String get storageTryAgain => '再试一次';
+
+  @override
+  String get storageNoKeys => '没有键';
+
+  @override
+  String get storageValuesHidden => '值已隐藏';
+
+  @override
+  String get storageNoValue => '此键没有值';
+
+  @override
+  String get storageValue => '值';
+
+  @override
+  String get storageEdit => '编辑';
+
+  @override
+  String get storageSave => '保存';
+
+  @override
+  String get storageDelete => '删除';
+
+  @override
+  String get storageDeleteFailed => '应用无法删除此值';
+
+  @override
+  String get storageMasked => '该值已脱敏。保存将替换它。';
+
+  @override
+  String get storageTruncated => '仅显示前 20,000 个字符';
+
+  @override
+  String get storageEnterList => '请输入文本的 JSON 列表';
+
+  @override
+  String storageDeleted(String key) {
+    return '已删除 $key';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return '删除 $key？';
+  }
+
+  @override
+  String get storageDeleteHidden => '该值已隐藏，因此无法撤销。';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage：$key 已更改';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage：$key 已删除';
+  }
+
+  @override
+  String get links => '链接';
+
+  @override
+  String get linksField => '链接或路径';
+
+  @override
+  String get linksInvalid => '请输入完整链接或以 / 开头的路径';
+
+  @override
+  String get linksFailed => '应用无法打开此链接';
+
+  @override
+  String get linksRecent => '最近的链接';
+
+  @override
+  String get linksClear => '清除';
 }

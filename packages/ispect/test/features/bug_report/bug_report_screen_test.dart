@@ -99,6 +99,7 @@ void main() {
     double textScale = 1,
     ISpectMetadataProvider? metadataProvider,
     bool settles = true,
+    void Function(ISpectScopeModel model)? configure,
   }) async {
     tester.view
       ..physicalSize = size
@@ -113,6 +114,7 @@ void main() {
         metadataProvider: metadataProvider,
       ),
     );
+    configure?.call(model);
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: ISpectLocalization.localizationDelegates,
@@ -150,6 +152,46 @@ void main() {
   }
 
   group('BugReportScreen', skip: !kISpectEnabled, () {
+    testWidgets('lists the changes taken at opening above the steps', (
+      tester,
+    ) async {
+      late ISpectScopeModel model;
+      await openForm(
+        tester,
+        size: const Size(400, 1600),
+        configure: (value) => model = value..tools.display.textScale = 2,
+      );
+
+      model.tools.display.textScale = null;
+      await tester.enterText(whatHappened(), 'Broken');
+      await tester.pumpAndSettle();
+
+      final change = find.text('Text size: 200%');
+      expect(change, findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text(l10n.bugReportChanges)).dy,
+        lessThan(tester.getTopLeft(change).dy),
+      );
+      expect(
+        tester.getTopLeft(change).dy,
+        lessThan(
+          tester
+              .getTopLeft(
+                find.text(
+                  l10n.bugReportStepCount(controller.contents.steps.length),
+                ),
+              )
+              .dy,
+        ),
+      );
+    });
+
+    testWidgets('has no changes section without changes', (tester) async {
+      await openForm(tester, size: const Size(400, 1600));
+
+      expect(find.text(l10n.bugReportChanges), findsNothing);
+    });
+
     testWidgets('has no replay row while the screen is not recorded', (
       tester,
     ) async {
