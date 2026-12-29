@@ -674,5 +674,11 @@
    "storageDeleteTitle": "{key} löschen?",
    "storageDeleteHidden": "Dieser Wert ist ausgeblendet, daher kann dies nicht rückgängig gemacht werden.",
    "storageEntryChanged": "{storage}: {key} geändert",
-   "storageEntryDeleted": "{storage}: {key} gelöscht"
+   "storageEntryDeleted": "{storage}: {key} gelöscht",
+   "links": "Links",
+   "linksField": "Link oder Pfad",
+   "linksInvalid": "Geben Sie einen vollständigen Link oder einen Pfad ein, der mit / beginnt",
+   "linksFailed": "Die App konnte diesen Link nicht öffnen",
+   "linksRecent": "Letzte Links",
+   "linksClear": "Leeren"
 }

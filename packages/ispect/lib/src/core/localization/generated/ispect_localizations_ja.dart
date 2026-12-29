@@ -2252,4 +2252,22 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String storageEntryDeleted(String storage, String key) {
     return '$storage: $keyを削除';
   }
+
+  @override
+  String get links => 'リンク';
+
+  @override
+  String get linksField => 'リンクまたはパス';
+
+  @override
+  String get linksInvalid => '完全なリンクか、/で始まるパスを入力してください';
+
+  @override
+  String get linksFailed => 'アプリはこのリンクを開けませんでした';
+
+  @override
+  String get linksRecent => '最近のリンク';
+
+  @override
+  String get linksClear => 'クリア';
 }

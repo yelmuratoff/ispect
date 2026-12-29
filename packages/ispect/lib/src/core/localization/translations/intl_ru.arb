@@ -674,5 +674,11 @@
     "storageDeleteTitle": "Удалить {key}?",
     "storageDeleteHidden": "Это значение скрыто, поэтому отменить удаление нельзя.",
     "storageEntryChanged": "{storage}: {key} изменён",
-    "storageEntryDeleted": "{storage}: {key} удалён"
+    "storageEntryDeleted": "{storage}: {key} удалён",
+    "links": "Ссылки",
+    "linksField": "Ссылка или путь",
+    "linksInvalid": "Введите полную ссылку или путь, начинающийся с /",
+    "linksFailed": "Приложению не удалось открыть эту ссылку",
+    "linksRecent": "Недавние ссылки",
+    "linksClear": "Очистить"
 }

@@ -7,6 +7,7 @@ import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/controls/controls_screen.dart';
 import 'package:ispect/src/features/display/display_overrides_screen.dart';
+import 'package:ispect/src/features/links/links_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/daily_sessions.dart';
 import 'package:ispect/src/features/network_rules/controllers/network_rules_controller.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/network_rules_screen.dart';
@@ -124,6 +125,17 @@ class ToolsScreen extends StatelessWidget {
           onTap: () => Navigator.of(context).push(
             StorageScreen.route(model: ISpect.read(context), tools: tools),
           ),
+        ),
+      ],
+      if (tools.links.onOpenLink != null) ...[
+        const Gap(8),
+        _ToolEntry(
+          identifier: 'ispect-tools-links',
+          icon: Icons.link_rounded,
+          title: l10n.links,
+          onTap: () => Navigator.of(
+            context,
+          ).push(LinksScreen.route(model: ISpect.read(context), tools: tools)),
         ),
       ],
       if (tools.options.displayOverrides) ...[

@@ -337,6 +337,18 @@ void main() {
     expect(tools.isConfigured, isFalse);
   }, skip: kISpectEnabled);
 
+  test('no link is opened without the flag', () async {
+    var calls = 0;
+    final tools = AppTools(options: ISpectOptions(onOpenLink: (_) => calls++));
+    addTearDown(tools.dispose);
+
+    await tools.links.open(Uri.parse('myapp://home'));
+
+    expect(calls, 0);
+    expect(tools.links.recent, isEmpty);
+    expect(tools.isConfigured, isFalse);
+  }, skip: kISpectEnabled);
+
   test('a bug report is neither written nor read without the flag', () async {
     const service = LogsJsonService();
     final report = ISpectBugReport(

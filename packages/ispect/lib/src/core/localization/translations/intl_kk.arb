@@ -674,5 +674,11 @@
     "storageDeleteTitle": "{key} жойылсын ба?",
     "storageDeleteHidden": "Бұл мән жасырылған, сондықтан әрекетті болдырмау мүмкін емес.",
     "storageEntryChanged": "{storage}: {key} өзгертілді",
-    "storageEntryDeleted": "{storage}: {key} жойылды"
+    "storageEntryDeleted": "{storage}: {key} жойылды",
+    "links": "Сілтемелер",
+    "linksField": "Сілтеме немесе жол",
+    "linksInvalid": "Толық сілтемені немесе / таңбасынан басталатын жолды енгізіңіз",
+    "linksFailed": "Қолданба бұл сілтемені аша алмады",
+    "linksRecent": "Соңғы сілтемелер",
+    "linksClear": "Тазалау"
 }

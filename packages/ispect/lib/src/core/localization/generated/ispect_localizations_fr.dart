@@ -2368,4 +2368,23 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
   String storageEntryDeleted(String storage, String key) {
     return '$storage : $key supprimée';
   }
+
+  @override
+  String get links => 'Liens';
+
+  @override
+  String get linksField => 'Lien ou chemin';
+
+  @override
+  String get linksInvalid =>
+      'Saisissez un lien complet ou un chemin commençant par /';
+
+  @override
+  String get linksFailed => 'L\'application n\'a pas pu ouvrir ce lien';
+
+  @override
+  String get linksRecent => 'Liens récents';
+
+  @override
+  String get linksClear => 'Effacer';
 }

@@ -2334,4 +2334,23 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String storageEntryDeleted(String storage, String key) {
     return '$storage: $key жойылды';
   }
+
+  @override
+  String get links => 'Сілтемелер';
+
+  @override
+  String get linksField => 'Сілтеме немесе жол';
+
+  @override
+  String get linksInvalid =>
+      'Толық сілтемені немесе / таңбасынан басталатын жолды енгізіңіз';
+
+  @override
+  String get linksFailed => 'Қолданба бұл сілтемені аша алмады';
+
+  @override
+  String get linksRecent => 'Соңғы сілтемелер';
+
+  @override
+  String get linksClear => 'Тазалау';
 }

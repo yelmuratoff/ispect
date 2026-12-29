@@ -702,5 +702,11 @@
     "storageDeleteTitle": "{key} ژێببەی؟",
     "storageDeleteHidden": "ئەڤ بهایە ڤەشارتیە، لەوما ناهێتە ڤەگەراندن.",
     "storageEntryChanged": "{storage}: {key} هاتە گوهارتن",
-    "storageEntryDeleted": "{storage}: {key} هاتە ژێبرن"
+    "storageEntryDeleted": "{storage}: {key} هاتە ژێبرن",
+    "links": "لینک",
+    "linksField": "لینک یان ڕێڕەو",
+    "linksInvalid": "لینکەکا تەمام یان ڕێڕەوەکێ کو ب / دەست پێ دکەت بنڤیسە",
+    "linksFailed": "ئەپ نەشیا ڤێ لینکێ ڤەکەت",
+    "linksRecent": "لینکێن دوماهیێ",
+    "linksClear": "پاقژکرن"
 }

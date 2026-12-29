@@ -674,5 +674,11 @@
    "storageDeleteTitle": "Supprimer {key} ?",
    "storageDeleteHidden": "Cette valeur est masquée, cette action est donc irréversible.",
    "storageEntryChanged": "{storage} : {key} modifiée",
-   "storageEntryDeleted": "{storage} : {key} supprimée"
+   "storageEntryDeleted": "{storage} : {key} supprimée",
+   "links": "Liens",
+   "linksField": "Lien ou chemin",
+   "linksInvalid": "Saisissez un lien complet ou un chemin commençant par /",
+   "linksFailed": "L'application n'a pas pu ouvrir ce lien",
+   "linksRecent": "Liens récents",
+   "linksClear": "Effacer"
 }

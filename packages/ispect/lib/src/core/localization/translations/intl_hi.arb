@@ -674,5 +674,11 @@
    "storageDeleteTitle": "{key} हटाएँ?",
    "storageDeleteHidden": "यह मान छिपा हुआ है, इसलिए इसे पहले जैसा नहीं किया जा सकता।",
    "storageEntryChanged": "{storage}: {key} बदला गया",
-   "storageEntryDeleted": "{storage}: {key} हटाया गया"
+   "storageEntryDeleted": "{storage}: {key} हटाया गया",
+   "links": "लिंक",
+   "linksField": "लिंक या पाथ",
+   "linksInvalid": "पूरा लिंक या / से शुरू होने वाला पाथ दर्ज करें",
+   "linksFailed": "ऐप यह लिंक नहीं खोल सका",
+   "linksRecent": "हाल के लिंक",
+   "linksClear": "साफ़ करें"
 }

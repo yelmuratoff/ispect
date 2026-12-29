@@ -674,5 +674,11 @@
    "storageDeleteTitle": "{key}を削除しますか？",
    "storageDeleteHidden": "この値は非表示のため、元に戻せません。",
    "storageEntryChanged": "{storage}: {key}を変更",
-   "storageEntryDeleted": "{storage}: {key}を削除"
+   "storageEntryDeleted": "{storage}: {key}を削除",
+   "links": "リンク",
+   "linksField": "リンクまたはパス",
+   "linksInvalid": "完全なリンクか、/で始まるパスを入力してください",
+   "linksFailed": "アプリはこのリンクを開けませんでした",
+   "linksRecent": "最近のリンク",
+   "linksClear": "クリア"
 }

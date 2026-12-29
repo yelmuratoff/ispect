@@ -2327,4 +2327,22 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String storageEntryDeleted(String storage, String key) {
     return '$storage: $key हटाया गया';
   }
+
+  @override
+  String get links => 'लिंक';
+
+  @override
+  String get linksField => 'लिंक या पाथ';
+
+  @override
+  String get linksInvalid => 'पूरा लिंक या / से शुरू होने वाला पाथ दर्ज करें';
+
+  @override
+  String get linksFailed => 'ऐप यह लिंक नहीं खोल सका';
+
+  @override
+  String get linksRecent => 'हाल के लिंक';
+
+  @override
+  String get linksClear => 'साफ़ करें';
 }

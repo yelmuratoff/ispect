@@ -4180,6 +4180,42 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'{storage}: {key} deleted'**
   String storageEntryDeleted(String storage, String key);
+
+  /// No description provided for @links.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get links;
+
+  /// No description provided for @linksField.
+  ///
+  /// In en, this message translates to:
+  /// **'Link or path'**
+  String get linksField;
+
+  /// No description provided for @linksInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a full link or a path that starts with /'**
+  String get linksInvalid;
+
+  /// No description provided for @linksFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not open this link'**
+  String get linksFailed;
+
+  /// No description provided for @linksRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent links'**
+  String get linksRecent;
+
+  /// No description provided for @linksClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get linksClear;
 }
 
 class _ISpectGeneratedLocalizationDelegate

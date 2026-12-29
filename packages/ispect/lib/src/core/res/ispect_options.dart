@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:draggable_panel/draggable_panel.dart';
 import 'package:ispect/src/common/models/action_item.dart';
@@ -78,6 +80,7 @@ final class ISpectOptions {
     this.displayOverrides = false,
     this.controls = const [],
     this.storages = const [],
+    this.onOpenLink,
   });
 
   /// The locale setting for `ISpect`, defining the language and region preferences.
@@ -301,6 +304,12 @@ final class ISpectOptions {
   /// Their methods are not called without `ISPECT_ENABLED`.
   final List<ISpectStorage> storages;
 
+  /// Opens a link that a tester enters on the Tools screen, which offers links
+  /// only when this is set.
+  ///
+  /// The ISpect screens are closed first. Not called without `ISPECT_ENABLED`.
+  final FutureOr<void> Function(Uri link)? onOpenLink;
+
   /// Creates a new `ISpectOptions` instance with updated values while retaining
   /// existing ones where not specified.
   ///
@@ -341,6 +350,7 @@ final class ISpectOptions {
     bool? displayOverrides,
     List<ISpectControl>? controls,
     List<ISpectStorage>? storages,
+    FutureOr<void> Function(Uri link)? onOpenLink,
   }) => ISpectOptions(
     locale: locale ?? this.locale,
     observer: observer ?? this.observer,
@@ -368,6 +378,7 @@ final class ISpectOptions {
     displayOverrides: displayOverrides ?? this.displayOverrides,
     controls: controls ?? this.controls,
     storages: storages ?? this.storages,
+    onOpenLink: onOpenLink ?? this.onOpenLink,
   );
 
   @override
@@ -401,7 +412,8 @@ final class ISpectOptions {
         other.recordScreen == recordScreen &&
         other.displayOverrides == displayOverrides &&
         listEquals(other.controls, controls) &&
-        listEquals(other.storages, storages);
+        listEquals(other.storages, storages) &&
+        other.onOpenLink == onOpenLink;
   }
 
   static const _deepEquality = DeepCollectionEquality();
@@ -434,6 +446,7 @@ final class ISpectOptions {
     displayOverrides,
     _deepEquality.hash(controls),
     _deepEquality.hash(storages),
+    onOpenLink,
   ]);
 
   @override
@@ -465,5 +478,6 @@ final class ISpectOptions {
       displayOverrides: $displayOverrides,
       controls: ${controls.length},
       storages: ${storages.length},
+      onOpenLink: $onOpenLink,
       )''';
 }

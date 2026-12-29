@@ -1155,5 +1155,11 @@
             "type": "String"
          }
       }
-   }
+   },
+   "links": "Links",
+   "linksField": "Link or path",
+   "linksInvalid": "Enter a full link or a path that starts with /",
+   "linksFailed": "The app could not open this link",
+   "linksRecent": "Recent links",
+   "linksClear": "Clear"
 }

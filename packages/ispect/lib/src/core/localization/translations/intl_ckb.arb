@@ -702,5 +702,11 @@
    "storageDeleteTitle": "{key} بسڕدرێتەوە؟",
    "storageDeleteHidden": "ئەم بەهایە شاراوەیە، بۆیە ناتوانرێت ئەم کارە بگەڕێنرێتەوە.",
    "storageEntryChanged": "{storage}: {key} گۆڕدرا",
-   "storageEntryDeleted": "{storage}: {key} سڕایەوە"
+   "storageEntryDeleted": "{storage}: {key} سڕایەوە",
+   "links": "بەستەرەکان",
+   "linksField": "بەستەر یان ڕێڕەو",
+   "linksInvalid": "بەستەرێکی تەواو یان ڕێڕەوێک بنووسە کە بە / دەست پێ بکات",
+   "linksFailed": "ئەپەکە نەیتوانی ئەم بەستەرە بکاتەوە",
+   "linksRecent": "بەستەرە دواییەکان",
+   "linksClear": "پاککردنەوە"
 }

@@ -674,5 +674,11 @@
     "storageDeleteTitle": "删除 {key}？",
     "storageDeleteHidden": "该值已隐藏，因此无法撤销。",
     "storageEntryChanged": "{storage}：{key} 已更改",
-    "storageEntryDeleted": "{storage}：{key} 已删除"
+    "storageEntryDeleted": "{storage}：{key} 已删除",
+    "links": "链接",
+    "linksField": "链接或路径",
+    "linksInvalid": "请输入完整链接或以 / 开头的路径",
+    "linksFailed": "应用无法打开此链接",
+    "linksRecent": "最近的链接",
+    "linksClear": "清除"
 }

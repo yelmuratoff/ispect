@@ -2319,4 +2319,23 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String storageEntryDeleted(String storage, String key) {
     return '$storage: $key هاتە ژێبرن';
   }
+
+  @override
+  String get links => 'لینک';
+
+  @override
+  String get linksField => 'لینک یان ڕێڕەو';
+
+  @override
+  String get linksInvalid =>
+      'لینکەکا تەمام یان ڕێڕەوەکێ کو ب / دەست پێ دکەت بنڤیسە';
+
+  @override
+  String get linksFailed => 'ئەپ نەشیا ڤێ لینکێ ڤەکەت';
+
+  @override
+  String get linksRecent => 'لینکێن دوماهیێ';
+
+  @override
+  String get linksClear => 'پاقژکرن';
 }

@@ -2327,4 +2327,23 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String storageEntryDeleted(String storage, String key) {
     return '$storage: $key سڕایەوە';
   }
+
+  @override
+  String get links => 'بەستەرەکان';
+
+  @override
+  String get linksField => 'بەستەر یان ڕێڕەو';
+
+  @override
+  String get linksInvalid =>
+      'بەستەرێکی تەواو یان ڕێڕەوێک بنووسە کە بە / دەست پێ بکات';
+
+  @override
+  String get linksFailed => 'ئەپەکە نەیتوانی ئەم بەستەرە بکاتەوە';
+
+  @override
+  String get linksRecent => 'بەستەرە دواییەکان';
+
+  @override
+  String get linksClear => 'پاککردنەوە';
 }

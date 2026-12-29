@@ -2252,4 +2252,22 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String storageEntryDeleted(String storage, String key) {
     return '$storage: $key 삭제됨';
   }
+
+  @override
+  String get links => '링크';
+
+  @override
+  String get linksField => '링크 또는 경로';
+
+  @override
+  String get linksInvalid => '전체 링크 또는 /로 시작하는 경로를 입력하세요';
+
+  @override
+  String get linksFailed => '앱에서 이 링크를 열 수 없습니다';
+
+  @override
+  String get linksRecent => '최근 링크';
+
+  @override
+  String get linksClear => '지우기';
 }

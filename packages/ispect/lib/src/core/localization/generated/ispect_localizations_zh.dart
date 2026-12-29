@@ -2247,4 +2247,22 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String storageEntryDeleted(String storage, String key) {
     return '$storage：$key 已删除';
   }
+
+  @override
+  String get links => '链接';
+
+  @override
+  String get linksField => '链接或路径';
+
+  @override
+  String get linksInvalid => '请输入完整链接或以 / 开头的路径';
+
+  @override
+  String get linksFailed => '应用无法打开此链接';
+
+  @override
+  String get linksRecent => '最近的链接';
+
+  @override
+  String get linksClear => '清除';
 }

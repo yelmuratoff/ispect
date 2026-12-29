@@ -674,5 +674,11 @@
    "storageDeleteTitle": "حذف {key}؟",
    "storageDeleteHidden": "هذه القيمة مخفية، لذلك لا يمكن التراجع عن هذا الإجراء.",
    "storageEntryChanged": "{storage}: تم تغيير {key}",
-   "storageEntryDeleted": "{storage}: تم حذف {key}"
+   "storageEntryDeleted": "{storage}: تم حذف {key}",
+   "links": "الروابط",
+   "linksField": "رابط أو مسار",
+   "linksInvalid": "أدخل رابطًا كاملًا أو مسارًا يبدأ بـ /",
+   "linksFailed": "تعذّر على التطبيق فتح هذا الرابط",
+   "linksRecent": "الروابط الأخيرة",
+   "linksClear": "مسح"
 }

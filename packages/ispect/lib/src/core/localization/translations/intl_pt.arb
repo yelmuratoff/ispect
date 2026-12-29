@@ -674,5 +674,11 @@
     "storageDeleteTitle": "Excluir {key}?",
     "storageDeleteHidden": "Este valor está oculto, portanto não é possível desfazer.",
     "storageEntryChanged": "{storage}: {key} alterada",
-    "storageEntryDeleted": "{storage}: {key} excluída"
+    "storageEntryDeleted": "{storage}: {key} excluída",
+    "links": "Links",
+    "linksField": "Link ou caminho",
+    "linksInvalid": "Digite um link completo ou um caminho que comece com /",
+    "linksFailed": "O app não conseguiu abrir este link",
+    "linksRecent": "Links recentes",
+    "linksClear": "Limpar"
 }
