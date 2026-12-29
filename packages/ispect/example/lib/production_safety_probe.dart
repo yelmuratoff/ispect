@@ -33,6 +33,7 @@ final class _ProductionSafetyProbe extends StatelessWidget {
         final diagnostics = ISpectBuilder.wrap(
           options: ISpectOptions(
             launchEnds: native,
+            nativeLogs: native,
             displayOverrides: true,
             controls: [
               ISpectToggleControl(

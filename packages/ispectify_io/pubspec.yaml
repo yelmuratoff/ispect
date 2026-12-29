@@ -1,6 +1,6 @@
 name: ispectify_io
 description: dart:io HttpClient capture for ISpect with correlated request, response, error, timing, and redacted payload logs.
-version: 8.0.0-dev.15
+version: 8.0.0-dev.16
 homepage: https://github.com/yelmuratoff/ispect
 repository: https://github.com/yelmuratoff/ispect
 issue_tracker: https://github.com/yelmuratoff/ispect/issues
@@ -23,13 +23,13 @@ dependency_overrides:
     path: ../ispectify_http
 
 dependencies:
-  ispectify: ^8.0.0-dev.15
+  ispectify: ^8.0.0-dev.16
 
 dev_dependencies:
   dio: ^5.8.0+1
   http: ^1.5.0
   http_interceptor: ^3.0.0
-  ispectify_dio: ^8.0.0-dev.15
-  ispectify_http: ^8.0.0-dev.15
+  ispectify_dio: ^8.0.0-dev.16
+  ispectify_http: ^8.0.0-dev.16
   lints: ">=5.1.1 <7.0.0"
   test: ^1.25.14

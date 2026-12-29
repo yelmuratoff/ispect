@@ -286,7 +286,8 @@ and subscribes to nothing.
 ## Requests of native clients
 
 `ispect_native` captures only the OkHttp clients and `URLSession`s that the app
-adds its hook to, and only after `ISpectNative.start`.
+adds its hook to, and only after `ISpectNative.start`. On iOS a request that is
+still running at `start` can be logged when it ends, without its response body.
 
 - The native code copies the method, URL, headers, readable bodies, status and
   error of a request, unredacted, into memory. These raw events go to Dart over a
@@ -304,6 +305,41 @@ adds its hook to, and only after `ISpectNative.start`.
 Without `ISPECT_ENABLED` the hooks capture nothing. An Android build has only an
 interceptor that passes the call on. On iOS the code stays in the app and the
 delegate only passes calls on.
+
+## Native logs
+
+`ispect_native` reads the native log of the app's own process only. Following the
+log starts only after a user turns on "Native logs" in Tools or the app calls
+`setLogCapture`, and it is off again after a restart of the app. On iOS, `Logger`
+and `os_log` entries are read only when a user taps "Read system log" or the app
+calls `readSystemLog`, also with the switch off. The package never declares or
+asks for `READ_LOGS` and does not change `Info.plist`.
+
+- Android follows `logcat` of its own process, including the lines the system
+  still holds for it and lines of system frameworks in that process. iOS
+  redirects stdout and stderr of the process, and "Read system log" reads
+  `Logger` and `os_log` entries of the process.
+- The lines go to Dart unredacted over a method channel and never leave the
+  process on the way. Of the followed log, at most 1,000 entries and 1 MB of text
+  wait in memory. One read of the iOS system log returns at most the newest 1,000
+  entries and is not covered by the 1 MB limit. Lost entries are reported. The
+  capture writes nothing to disk.
+- The logger redacts each entry and its source. A logged entry is kept like any
+  other, so file history, exports and bug reports can carry it, redacted. A
+  `native-log` entry is not printed to the console.
+- Free text is redacted by known patterns, so a secret in an unusual form can
+  stay. In a test with 11 secrets in free text, an email address and
+  `Token(value=...)` stayed. Do not rely on redaction for what native code or an
+  SDK writes to the log.
+- The system log shows private arguments as `<private>`. `OSLogPreferences` in
+  `Info.plist` can show them in an internal build. Apple advises against it in a
+  release.
+- On iOS, turning the capture off puts back the stdout and stderr that were there
+  when it was turned on, so an SDK that redirected them in between loses its
+  redirection. If the app crashes, the last lines may not reach the console.
+
+Without `ISPECT_ENABLED` no channel is called. An Android build has none of the
+capture code. On iOS the code stays in the app and does nothing.
 
 ## Data minimization
 
