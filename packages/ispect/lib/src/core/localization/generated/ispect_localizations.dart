@@ -1727,6 +1727,12 @@ abstract class ISpectGeneratedLocalization {
   /// **'A change ISpect made to the app'**
   String get appChangeLogDesc;
 
+  /// No description provided for @launchEndLogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'How a previous launch of the app ended'**
+  String get launchEndLogDesc;
+
   /// No description provided for @categoryUser.
   ///
   /// In en, this message translates to:

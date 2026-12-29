@@ -267,6 +267,7 @@
     "userActionLogDesc": "Виджетті түрту немесе ұзақ басу",
     "appLifecycleLogDesc": "Қолданба фонға кетті, қайта оралды немесе жады аз болды",
     "appChangeLogDesc": "ISpect қолданбаға енгізген өзгеріс",
+    "launchEndLogDesc": "Қолданбаның алдыңғы іске қосылуы қалай аяқталды",
     "categoryUser": "Пайдаланушы",
     "transitionPush": "Push",
     "transitionPop": "Pop",

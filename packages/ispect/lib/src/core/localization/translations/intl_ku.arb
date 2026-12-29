@@ -267,6 +267,7 @@
     "userActionLogDesc": "تەقە یان پەستانا درێژ ل سەر ویجێتەکێ",
     "appLifecycleLogDesc": "ئەپ چوو پاشخانێ، ڤەگەریا، یان بیرگەها وێ کێم بوو",
     "appChangeLogDesc": "گوهۆڕینەکا ISpect د ئەپێ دا کری",
+    "launchEndLogDesc": "دەستپێکرنا بەرێ یا ئەپێ چەوا ب دوماهی هات",
     "categoryUser": "بکارهێنەر",
     "transitionPush": "پوش",
     "transitionPop": "پۆپ",

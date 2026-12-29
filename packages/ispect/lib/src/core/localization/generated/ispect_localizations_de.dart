@@ -900,6 +900,9 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
       'Eine Änderung, die ISpect an der App vorgenommen hat';
 
   @override
+  String get launchEndLogDesc => 'Wie der vorherige Start der App endete';
+
+  @override
   String get categoryUser => 'Benutzer';
 
   @override

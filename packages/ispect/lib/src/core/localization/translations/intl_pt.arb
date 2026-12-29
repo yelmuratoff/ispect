@@ -267,6 +267,7 @@
     "userActionLogDesc": "Toque ou toque longo em um widget",
     "appLifecycleLogDesc": "O app foi para segundo plano, voltou ou estava com pouca memória",
     "appChangeLogDesc": "Uma alteração feita pelo ISpect no app",
+    "launchEndLogDesc": "Como uma execução anterior do app terminou",
     "categoryUser": "Usuário",
     "transitionPush": "Push",
     "transitionPop": "Pop",

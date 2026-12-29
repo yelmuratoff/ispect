@@ -881,6 +881,10 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get appChangeLogDesc => 'ISpect қолданбаға енгізген өзгеріс';
 
   @override
+  String get launchEndLogDesc =>
+      'Қолданбаның алдыңғы іске қосылуы қалай аяқталды';
+
+  @override
   String get categoryUser => 'Пайдаланушы';
 
   @override

@@ -267,6 +267,7 @@
    "userActionLogDesc": "A tap or long press on a widget",
    "appLifecycleLogDesc": "The app moved to the background, returned, or was low on memory",
    "appChangeLogDesc": "A change ISpect made to the app",
+   "launchEndLogDesc": "How a previous launch of the app ended",
    "categoryUser": "User",
    "transitionPush": "Push",
    "transitionPop": "Pop",

@@ -267,6 +267,7 @@
    "userActionLogDesc": "نقرة أو ضغطة مطوّلة على عنصر واجهة",
    "appLifecycleLogDesc": "انتقل التطبيق إلى الخلفية أو عاد منها أو انخفضت الذاكرة",
    "appChangeLogDesc": "تغيير أجراه ISpect على التطبيق",
+   "launchEndLogDesc": "كيف انتهى التشغيل السابق للتطبيق",
    "categoryUser": "المستخدم",
    "transitionPush": "دفع",
    "transitionPop": "إخراج",

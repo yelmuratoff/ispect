@@ -862,6 +862,9 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get appChangeLogDesc => 'ISpect가 앱에 적용한 변경';
 
   @override
+  String get launchEndLogDesc => '앱의 이전 실행이 종료된 방식';
+
+  @override
   String get categoryUser => '사용자';
 
   @override

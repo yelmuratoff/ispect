@@ -884,6 +884,9 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get appChangeLogDesc => 'Изменение, внесённое ISpect в приложение';
 
   @override
+  String get launchEndLogDesc => 'Как завершился предыдущий запуск приложения';
+
+  @override
   String get categoryUser => 'Пользователь';
 
   @override

@@ -879,6 +879,9 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   String get appChangeLogDesc => 'A change ISpect made to the app';
 
   @override
+  String get launchEndLogDesc => 'How a previous launch of the app ended';
+
+  @override
   String get categoryUser => 'User';
 
   @override

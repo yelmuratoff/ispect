@@ -239,6 +239,9 @@ _Step? _stepOf(Json log) {
   if (key == 'app-lifecycle') {
     return (kind: 'lifecycle', text: message, isFailure: false);
   }
+  if (key == 'launch-end') {
+    return (kind: 'lifecycle', text: message, isFailure: true);
+  }
   if (key == 'app-change') {
     return (kind: 'change', text: message, isFailure: false);
   }

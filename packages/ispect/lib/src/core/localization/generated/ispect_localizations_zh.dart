@@ -862,6 +862,9 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get appChangeLogDesc => 'ISpect 对应用所做的更改';
 
   @override
+  String get launchEndLogDesc => '应用之前的启动是如何结束的';
+
+  @override
   String get categoryUser => '用户';
 
   @override

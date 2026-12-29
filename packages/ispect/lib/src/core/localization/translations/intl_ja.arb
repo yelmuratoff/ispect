@@ -267,6 +267,7 @@
    "userActionLogDesc": "ウィジェットのタップまたは長押し",
    "appLifecycleLogDesc": "アプリがバックグラウンドに移行、復帰、またはメモリ不足",
    "appChangeLogDesc": "ISpectがアプリに加えた変更",
+   "launchEndLogDesc": "アプリの前回の起動がどのように終了したか",
    "categoryUser": "ユーザー",
    "transitionPush": "プッシュ",
    "transitionPop": "ポップ",

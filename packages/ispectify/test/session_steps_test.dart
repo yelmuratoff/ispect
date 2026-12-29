@@ -111,6 +111,21 @@ void main() {
     ]);
   });
 
+  test('a bad end of a launch is a failed lifecycle step', () {
+    final log = ISpectLogData(
+      'Last launch crashed',
+      key: ISpectLogType.launchEnd.key,
+      time: at(0),
+    );
+
+    final step = SessionSteps.of([log]).single;
+
+    expect(log.isError, isFalse);
+    expect(step.kind, SessionStepKind.lifecycle);
+    expect(step.text, 'Last launch crashed');
+    expect(step.isFailure, isTrue);
+  });
+
   test('changes made by ISpect become steps in order', () {
     final steps = SessionSteps.of([
       ISpectLogData('Tapped InkWell', key: 'user-action', time: at(1)),

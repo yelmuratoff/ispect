@@ -878,6 +878,9 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get appChangeLogDesc => 'گوهۆڕینەکا ISpect د ئەپێ دا کری';
 
   @override
+  String get launchEndLogDesc => 'دەستپێکرنا بەرێ یا ئەپێ چەوا ب دوماهی هات';
+
+  @override
   String get categoryUser => 'بکارهێنەر';
 
   @override

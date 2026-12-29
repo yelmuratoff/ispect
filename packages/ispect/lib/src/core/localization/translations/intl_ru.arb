@@ -267,6 +267,7 @@
     "userActionLogDesc": "Нажатие или долгое нажатие на виджет",
     "appLifecycleLogDesc": "Приложение ушло в фон, вернулось или столкнулось с нехваткой памяти",
     "appChangeLogDesc": "Изменение, внесённое ISpect в приложение",
+    "launchEndLogDesc": "Как завершился предыдущий запуск приложения",
     "categoryUser": "Пользователь",
     "transitionPush": "Push",
     "transitionPop": "Pop",

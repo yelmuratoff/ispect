@@ -267,6 +267,7 @@
    "userActionLogDesc": "Appui court ou long sur un widget",
    "appLifecycleLogDesc": "L'application est passée en arrière-plan, est revenue ou manquait de mémoire",
    "appChangeLogDesc": "Une modification apportée à l'application par ISpect",
+   "launchEndLogDesc": "Comment un lancement précédent de l'application s'est terminé",
    "categoryUser": "Utilisateur",
    "transitionPush": "Push",
    "transitionPop": "Pop",

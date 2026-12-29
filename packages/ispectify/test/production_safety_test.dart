@@ -248,13 +248,17 @@ void main() {
       logger
         ..userAction(widget: 'FilledButton')
         ..appLifecycle(AppLifecycleChange.background)
-        ..appChange('Flag set', source: AppChangeSource.control);
+        ..appChange('Flag set', source: AppChangeSource.control)
+        ..launchEnd(
+          LaunchEnd(kind: LaunchEndKind.crash, endedAt: DateTime(2026)),
+        );
 
       expect(logger.history, isEmpty);
       expect(
         SessionSteps.of([
           ISpectLogData('Tapped FilledButton', key: 'user-action'),
           ISpectLogData('Flag set', key: 'app-change'),
+          ISpectLogData('Last launch crashed', key: 'launch-end'),
         ]),
         isEmpty,
       );
