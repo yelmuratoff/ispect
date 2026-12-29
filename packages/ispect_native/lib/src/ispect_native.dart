@@ -93,7 +93,7 @@ final class ISpectNative implements LaunchEndSource {
         );
       }
       final launchId = switch (logger.fileLogHistory) {
-        final LaunchIdentified history => history.launchId,
+        final LaunchIdentified history => _storableId(history.launchId),
         _ => null,
       };
       final response = await _channel.invokeMapMethod<String, Object?>('open');
@@ -135,6 +135,14 @@ final class ISpectNative implements LaunchEndSource {
       if (!ready.isCompleted) ready.complete(null);
     }
   }
+
+  String? _storableId(String id) => LaunchEnd.tryParse(
+    LaunchEnd(
+      kind: LaunchEndKind.crash,
+      endedAt: DateTime.fromMillisecondsSinceEpoch(0),
+      launchId: id,
+    ).toJson(),
+  )?.launchId;
 
   List<ExitRecord> _androidExits(Map<String, Object?>? response) =>
       switch (response) {

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ispect_native/ispect_native.dart';
 import 'package:ispectify/ispectify.dart';
 
 import 'support/fake_platform.dart';
@@ -9,6 +10,20 @@ import 'support/fake_platform.dart';
 const _start = anrTime - 60000;
 const _end = anrTime;
 const _next = anrTime + 10000;
+
+final class _UuidHistory extends DefaultISpectLoggerHistory
+    implements FileLogHistory, LaunchIdentified {
+  _UuidHistory(super.settings);
+
+  @override
+  String get launchId => '3f2b8c1e-9d4a-4f6b-8a2e-1c5d7e9f0a3b';
+
+  @override
+  Future<void> saveToDailyFile() async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   late FakePlatform platform;
@@ -333,6 +348,34 @@ void main() {
     );
 
     expect((await native.lastLaunch())?.launchId, history.launchId);
+  });
+
+  test('drops a launch id that is not a ULID', () async {
+    Future<(ISpectNative, ISpectLogger)> launch(
+      int pid,
+      int at, [
+      List<Map<String, Object?>> exits = const [],
+    ]) => platform.launch(
+      pid: pid,
+      at: at,
+      exits: exits,
+      history: _UuidHistory(ISpectLoggerOptions(useConsoleLogs: false)),
+    );
+
+    await launch(1, _start);
+    final (_, second) = await launch(2, _start + 2000, [
+      exitOf(reason: 4, pid: 1, timestamp: _start + 1000),
+    ]);
+    final (native, third) = await launch(3, _next, [
+      exitOf(reason: 4, pid: 2, timestamp: _end),
+    ]);
+
+    expect(ends(second), hasLength(1));
+    expect(ends(third), hasLength(1));
+    expect(errors(second), isEmpty);
+    expect(errors(third), isEmpty);
+    expect((await native.load()).map((end) => end.launchId), [null, null]);
+    expect(platform.storedJournal['launches'], hasLength(3));
   });
 
   test('logs the end without file history', () async {

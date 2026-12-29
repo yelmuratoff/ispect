@@ -108,5 +108,8 @@ abstract interface class LaunchEndSource {
 /// Has an ID for the current app launch.
 abstract interface class LaunchIdentified {
   /// The ID stored with the logs of the current launch.
+  ///
+  /// It must be a ULID: 26 characters of uppercase Crockford base32. Any other
+  /// value is ignored, so the end of the launch is reported without its logs.
   String get launchId;
 }
