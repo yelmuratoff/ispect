@@ -66,6 +66,31 @@ final class _TrackingBaseLogger extends ISpectBaseLogger {
   }
 }
 
+final class _ProductionSafetyStorage extends ISpectStorage {
+  _ProductionSafetyStorage()
+    : super(id: 'prefs', name: 'Preferences', allowsChanges: true);
+
+  int calls = 0;
+
+  @override
+  Future<List<String>> keys() async {
+    calls++;
+    return const [];
+  }
+
+  @override
+  Future<Object?> read(String key) async {
+    calls++;
+    return null;
+  }
+
+  @override
+  Future<void> write(String key, Object value) async => calls++;
+
+  @override
+  Future<void> delete(String key) async => calls++;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -293,6 +318,22 @@ void main() {
 
     expect(calls, 0);
     expect(tools.controls.controls, isEmpty);
+    expect(tools.isConfigured, isFalse);
+  }, skip: kISpectEnabled);
+
+  test('no storage method is called without the flag', () async {
+    final storage = _ProductionSafetyStorage();
+    final tools = AppTools(options: ISpectOptions(storages: [storage]));
+    addTearDown(tools.dispose);
+
+    await tools.storage.keys('prefs');
+    await tools.storage.read('prefs', 'key');
+    await tools.storage.write('prefs', 'key', 'value');
+    await tools.storage.delete('prefs', 'key');
+    await tools.resetAll();
+
+    expect(storage.calls, 0);
+    expect(tools.storage.storages, isEmpty);
     expect(tools.isConfigured, isFalse);
   }, skip: kISpectEnabled);
 

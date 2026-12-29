@@ -2296,4 +2296,76 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
   String controlMax(String max) {
     return 'Saisissez un nombre d’au plus $max';
   }
+
+  @override
+  String get storage => 'Stockage';
+
+  @override
+  String get storageReadOnly => 'Lecture seule';
+
+  @override
+  String get storageLoadFailed => 'Impossible de charger les clés';
+
+  @override
+  String get storageTryAgain => 'Essayer à nouveau';
+
+  @override
+  String get storageNoKeys => 'Aucune clé';
+
+  @override
+  String get storageValuesHidden => 'Les valeurs sont masquées';
+
+  @override
+  String get storageNoValue => 'Cette clé n’a pas de valeur';
+
+  @override
+  String get storageValue => 'Valeur';
+
+  @override
+  String get storageEdit => 'Modifier';
+
+  @override
+  String get storageSave => 'Enregistrer';
+
+  @override
+  String get storageDelete => 'Supprimer';
+
+  @override
+  String get storageDeleteFailed =>
+      'L’application n’a pas pu supprimer cette valeur';
+
+  @override
+  String get storageMasked =>
+      'La valeur est masquée. L’enregistrement la remplace.';
+
+  @override
+  String get storageTruncated =>
+      'Seuls les 20 000 premiers caractères sont affichés';
+
+  @override
+  String get storageEnterList => 'Saisissez une liste JSON de textes';
+
+  @override
+  String storageDeleted(String key) {
+    return '$key supprimée';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return 'Supprimer $key ?';
+  }
+
+  @override
+  String get storageDeleteHidden =>
+      'Cette valeur est masquée, cette action est donc irréversible.';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage : $key modifiée';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage : $key supprimée';
+  }
 }

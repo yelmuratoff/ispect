@@ -11,6 +11,7 @@ import 'package:ispect/src/features/log_viewer/presentation/screens/daily_sessio
 import 'package:ispect/src/features/network_rules/controllers/network_rules_controller.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/network_rules_screen.dart';
 import 'package:ispect/src/features/network_rules/presentation/widgets/network_rule_switch.dart';
+import 'package:ispect/src/features/storage/storage_screen.dart';
 import 'package:ispect/src/features/tools/controllers/app_tools.dart';
 import 'package:ispect/src/features/tools/presentation/widgets/active_changes_bar.dart';
 import 'package:ispect/src/features/tools/presentation/widgets/tool_setup_line.dart';
@@ -111,6 +112,17 @@ class ToolsScreen extends StatelessWidget {
           title: l10n.controls,
           onTap: () => Navigator.of(context).push(
             ControlsScreen.route(model: ISpect.read(context), tools: tools),
+          ),
+        ),
+      ],
+      if (tools.storage.storages.isNotEmpty) ...[
+        const Gap(8),
+        _ToolEntry(
+          identifier: 'ispect-tools-storage',
+          icon: Icons.storage_rounded,
+          title: l10n.storage,
+          onTap: () => Navigator.of(context).push(
+            StorageScreen.route(model: ISpect.read(context), tools: tools),
           ),
         ),
       ],

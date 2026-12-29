@@ -2252,4 +2252,73 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String controlMax(String max) {
     return 'أدخل رقمًا لا يزيد عن $max';
   }
+
+  @override
+  String get storage => 'التخزين';
+
+  @override
+  String get storageReadOnly => 'للقراءة فقط';
+
+  @override
+  String get storageLoadFailed => 'تعذر تحميل المفاتيح';
+
+  @override
+  String get storageTryAgain => 'حاول مرة أخرى';
+
+  @override
+  String get storageNoKeys => 'لا توجد مفاتيح';
+
+  @override
+  String get storageValuesHidden => 'القيم مخفية';
+
+  @override
+  String get storageNoValue => 'لا توجد قيمة لهذا المفتاح';
+
+  @override
+  String get storageValue => 'القيمة';
+
+  @override
+  String get storageEdit => 'تعديل';
+
+  @override
+  String get storageSave => 'حفظ';
+
+  @override
+  String get storageDelete => 'حذف';
+
+  @override
+  String get storageDeleteFailed => 'تعذر على التطبيق حذف هذه القيمة';
+
+  @override
+  String get storageMasked => 'القيمة محجوبة. سيؤدي الحفظ إلى استبدالها.';
+
+  @override
+  String get storageTruncated => 'يتم عرض أول 20,000 حرف فقط';
+
+  @override
+  String get storageEnterList => 'أدخل قائمة نصوص بتنسيق JSON';
+
+  @override
+  String storageDeleted(String key) {
+    return 'تم حذف $key';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return 'حذف $key؟';
+  }
+
+  @override
+  String get storageDeleteHidden =>
+      'هذه القيمة مخفية، لذلك لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage: تم تغيير $key';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage: تم حذف $key';
+  }
 }

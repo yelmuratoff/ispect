@@ -2273,4 +2273,75 @@ class ISpectGeneratedLocalizationEs extends ISpectGeneratedLocalization {
   String controlMax(String max) {
     return 'Introduce un número menor o igual que $max';
   }
+
+  @override
+  String get storage => 'Almacenamiento';
+
+  @override
+  String get storageReadOnly => 'Solo lectura';
+
+  @override
+  String get storageLoadFailed => 'No se pudieron cargar las claves';
+
+  @override
+  String get storageTryAgain => 'Volver a intentar';
+
+  @override
+  String get storageNoKeys => 'No hay claves';
+
+  @override
+  String get storageValuesHidden => 'Los valores están ocultos';
+
+  @override
+  String get storageNoValue => 'Esta clave no tiene valor';
+
+  @override
+  String get storageValue => 'Valor';
+
+  @override
+  String get storageEdit => 'Editar';
+
+  @override
+  String get storageSave => 'Guardar';
+
+  @override
+  String get storageDelete => 'Eliminar';
+
+  @override
+  String get storageDeleteFailed => 'La app no pudo eliminar este valor';
+
+  @override
+  String get storageMasked =>
+      'El valor está enmascarado. Al guardar se reemplaza.';
+
+  @override
+  String get storageTruncated =>
+      'Solo se muestran los primeros 20.000 caracteres';
+
+  @override
+  String get storageEnterList => 'Introduce una lista JSON de textos';
+
+  @override
+  String storageDeleted(String key) {
+    return '$key eliminado';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return '¿Eliminar $key?';
+  }
+
+  @override
+  String get storageDeleteHidden =>
+      'Este valor está oculto, así que no se puede deshacer.';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage: $key cambiado';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage: $key eliminado';
+  }
 }

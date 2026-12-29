@@ -1101,5 +1101,59 @@
             "type": "String"
          }
       }
+   },
+   "storage": "Storage",
+   "storageReadOnly": "Read only",
+   "storageLoadFailed": "Could not load the keys",
+   "storageTryAgain": "Try again",
+   "storageNoKeys": "No keys",
+   "storageValuesHidden": "Values are hidden",
+   "storageNoValue": "This key has no value",
+   "storageValue": "Value",
+   "storageEdit": "Edit",
+   "storageSave": "Save",
+   "storageDelete": "Delete",
+   "storageDeleteFailed": "The app could not delete this value",
+   "storageMasked": "The value is masked. Saving replaces it.",
+   "storageTruncated": "Only the first 20,000 characters are shown",
+   "storageEnterList": "Enter a JSON list of texts",
+   "storageDeleted": "Deleted {key}",
+   "@storageDeleted": {
+      "placeholders": {
+         "key": {
+            "type": "String"
+         }
+      }
+   },
+   "storageDeleteTitle": "Delete {key}?",
+   "@storageDeleteTitle": {
+      "placeholders": {
+         "key": {
+            "type": "String"
+         }
+      }
+   },
+   "storageDeleteHidden": "This value is hidden, so this cannot be undone.",
+   "storageEntryChanged": "{storage}: {key} changed",
+   "@storageEntryChanged": {
+      "placeholders": {
+         "storage": {
+            "type": "String"
+         },
+         "key": {
+            "type": "String"
+         }
+      }
+   },
+   "storageEntryDeleted": "{storage}: {key} deleted",
+   "@storageEntryDeleted": {
+      "placeholders": {
+         "storage": {
+            "type": "String"
+         },
+         "key": {
+            "type": "String"
+         }
+      }
    }
 }

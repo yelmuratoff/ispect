@@ -2184,4 +2184,72 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String controlMax(String max) {
     return '$max 이하의 숫자를 입력하세요';
   }
+
+  @override
+  String get storage => '저장소';
+
+  @override
+  String get storageReadOnly => '읽기 전용';
+
+  @override
+  String get storageLoadFailed => '키를 불러올 수 없습니다';
+
+  @override
+  String get storageTryAgain => '다시 시도';
+
+  @override
+  String get storageNoKeys => '키가 없습니다';
+
+  @override
+  String get storageValuesHidden => '값이 숨겨져 있습니다';
+
+  @override
+  String get storageNoValue => '이 키에는 값이 없습니다';
+
+  @override
+  String get storageValue => '값';
+
+  @override
+  String get storageEdit => '편집';
+
+  @override
+  String get storageSave => '저장';
+
+  @override
+  String get storageDelete => '삭제';
+
+  @override
+  String get storageDeleteFailed => '앱에서 이 값을 삭제할 수 없습니다';
+
+  @override
+  String get storageMasked => '값이 마스킹되어 있습니다. 저장하면 대체됩니다.';
+
+  @override
+  String get storageTruncated => '처음 20,000자만 표시됩니다';
+
+  @override
+  String get storageEnterList => '텍스트 JSON 목록을 입력하세요';
+
+  @override
+  String storageDeleted(String key) {
+    return '$key 삭제됨';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return '$key 항목을 삭제할까요?';
+  }
+
+  @override
+  String get storageDeleteHidden => '이 값은 숨겨져 있어 되돌릴 수 없습니다.';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage: $key 변경됨';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage: $key 삭제됨';
+  }
 }

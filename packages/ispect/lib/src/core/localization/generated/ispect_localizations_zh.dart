@@ -2179,4 +2179,72 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String controlMax(String max) {
     return '请输入不大于 $max 的数字';
   }
+
+  @override
+  String get storage => '存储';
+
+  @override
+  String get storageReadOnly => '只读';
+
+  @override
+  String get storageLoadFailed => '无法加载键';
+
+  @override
+  String get storageTryAgain => '再试一次';
+
+  @override
+  String get storageNoKeys => '没有键';
+
+  @override
+  String get storageValuesHidden => '值已隐藏';
+
+  @override
+  String get storageNoValue => '此键没有值';
+
+  @override
+  String get storageValue => '值';
+
+  @override
+  String get storageEdit => '编辑';
+
+  @override
+  String get storageSave => '保存';
+
+  @override
+  String get storageDelete => '删除';
+
+  @override
+  String get storageDeleteFailed => '应用无法删除此值';
+
+  @override
+  String get storageMasked => '该值已脱敏。保存将替换它。';
+
+  @override
+  String get storageTruncated => '仅显示前 20,000 个字符';
+
+  @override
+  String get storageEnterList => '请输入文本的 JSON 列表';
+
+  @override
+  String storageDeleted(String key) {
+    return '已删除 $key';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return '删除 $key？';
+  }
+
+  @override
+  String get storageDeleteHidden => '该值已隐藏，因此无法撤销。';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage：$key 已更改';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage：$key 已删除';
+  }
 }

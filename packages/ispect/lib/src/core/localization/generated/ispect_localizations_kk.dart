@@ -2265,4 +2265,73 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String controlMax(String max) {
     return 'Ең көбі $max болатын санды енгізіңіз';
   }
+
+  @override
+  String get storage => 'Қойма';
+
+  @override
+  String get storageReadOnly => 'Тек оқу үшін';
+
+  @override
+  String get storageLoadFailed => 'Кілттерді жүктеу мүмкін болмады';
+
+  @override
+  String get storageTryAgain => 'Қайта көру';
+
+  @override
+  String get storageNoKeys => 'Кілттер жоқ';
+
+  @override
+  String get storageValuesHidden => 'Мәндер жасырылған';
+
+  @override
+  String get storageNoValue => 'Бұл кілттің мәні жоқ';
+
+  @override
+  String get storageValue => 'Мән';
+
+  @override
+  String get storageEdit => 'Өңдеу';
+
+  @override
+  String get storageSave => 'Сақтау';
+
+  @override
+  String get storageDelete => 'Жою';
+
+  @override
+  String get storageDeleteFailed => 'Қолданба бұл мәнді жоя алмады';
+
+  @override
+  String get storageMasked => 'Мән бүркемеленген. Сақтағанда ол ауыстырылады.';
+
+  @override
+  String get storageTruncated => 'Тек алғашқы 20 000 таңба көрсетіледі';
+
+  @override
+  String get storageEnterList => 'Мәтіндердің JSON тізімін енгізіңіз';
+
+  @override
+  String storageDeleted(String key) {
+    return '$key жойылды';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return '$key жойылсын ба?';
+  }
+
+  @override
+  String get storageDeleteHidden =>
+      'Бұл мән жасырылған, сондықтан әрекетті болдырмау мүмкін емес.';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage: $key өзгертілді';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage: $key жойылды';
+  }
 }

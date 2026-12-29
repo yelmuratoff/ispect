@@ -2258,4 +2258,73 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String controlMax(String max) {
     return 'अधिकतम $max की संख्या दर्ज करें';
   }
+
+  @override
+  String get storage => 'स्टोरेज';
+
+  @override
+  String get storageReadOnly => 'केवल पढ़ने के लिए';
+
+  @override
+  String get storageLoadFailed => 'कुंजियाँ लोड नहीं हो सकीं';
+
+  @override
+  String get storageTryAgain => 'फिर से कोशिश करें';
+
+  @override
+  String get storageNoKeys => 'कोई कुंजी नहीं';
+
+  @override
+  String get storageValuesHidden => 'मान छिपे हुए हैं';
+
+  @override
+  String get storageNoValue => 'इस कुंजी का कोई मान नहीं है';
+
+  @override
+  String get storageValue => 'मान';
+
+  @override
+  String get storageEdit => 'संपादित करें';
+
+  @override
+  String get storageSave => 'सहेजें';
+
+  @override
+  String get storageDelete => 'हटाएँ';
+
+  @override
+  String get storageDeleteFailed => 'ऐप यह मान नहीं हटा सका';
+
+  @override
+  String get storageMasked => 'मान मास्क किया गया है। सहेजने पर यह बदल जाएगा।';
+
+  @override
+  String get storageTruncated => 'केवल पहले 20,000 वर्ण दिखाए गए हैं';
+
+  @override
+  String get storageEnterList => 'टेक्स्ट की JSON सूची दर्ज करें';
+
+  @override
+  String storageDeleted(String key) {
+    return '$key हटाया गया';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return '$key हटाएँ?';
+  }
+
+  @override
+  String get storageDeleteHidden =>
+      'यह मान छिपा हुआ है, इसलिए इसे पहले जैसा नहीं किया जा सकता।';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage: $key बदला गया';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage: $key हटाया गया';
+  }
 }

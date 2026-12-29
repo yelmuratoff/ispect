@@ -4060,6 +4060,126 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Enter a number of at most {max}'**
   String controlMax(String max);
+
+  /// No description provided for @storage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get storage;
+
+  /// No description provided for @storageReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only'**
+  String get storageReadOnly;
+
+  /// No description provided for @storageLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the keys'**
+  String get storageLoadFailed;
+
+  /// No description provided for @storageTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get storageTryAgain;
+
+  /// No description provided for @storageNoKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'No keys'**
+  String get storageNoKeys;
+
+  /// No description provided for @storageValuesHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Values are hidden'**
+  String get storageValuesHidden;
+
+  /// No description provided for @storageNoValue.
+  ///
+  /// In en, this message translates to:
+  /// **'This key has no value'**
+  String get storageNoValue;
+
+  /// No description provided for @storageValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get storageValue;
+
+  /// No description provided for @storageEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get storageEdit;
+
+  /// No description provided for @storageSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get storageSave;
+
+  /// No description provided for @storageDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get storageDelete;
+
+  /// No description provided for @storageDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not delete this value'**
+  String get storageDeleteFailed;
+
+  /// No description provided for @storageMasked.
+  ///
+  /// In en, this message translates to:
+  /// **'The value is masked. Saving replaces it.'**
+  String get storageMasked;
+
+  /// No description provided for @storageTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first 20,000 characters are shown'**
+  String get storageTruncated;
+
+  /// No description provided for @storageEnterList.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a JSON list of texts'**
+  String get storageEnterList;
+
+  /// No description provided for @storageDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {key}'**
+  String storageDeleted(String key);
+
+  /// No description provided for @storageDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {key}?'**
+  String storageDeleteTitle(String key);
+
+  /// No description provided for @storageDeleteHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'This value is hidden, so this cannot be undone.'**
+  String get storageDeleteHidden;
+
+  /// No description provided for @storageEntryChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{storage}: {key} changed'**
+  String storageEntryChanged(String storage, String key);
+
+  /// No description provided for @storageEntryDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{storage}: {key} deleted'**
+  String storageEntryDeleted(String storage, String key);
 }
 
 class _ISpectGeneratedLocalizationDelegate

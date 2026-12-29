@@ -2296,4 +2296,74 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
   String controlMax(String max) {
     return 'Zahl bis $max eingeben';
   }
+
+  @override
+  String get storage => 'Speicher';
+
+  @override
+  String get storageReadOnly => 'Schreibgeschützt';
+
+  @override
+  String get storageLoadFailed => 'Die Schlüssel konnten nicht geladen werden';
+
+  @override
+  String get storageTryAgain => 'Erneut versuchen';
+
+  @override
+  String get storageNoKeys => 'Keine Schlüssel';
+
+  @override
+  String get storageValuesHidden => 'Werte sind ausgeblendet';
+
+  @override
+  String get storageNoValue => 'Dieser Schlüssel hat keinen Wert';
+
+  @override
+  String get storageValue => 'Wert';
+
+  @override
+  String get storageEdit => 'Bearbeiten';
+
+  @override
+  String get storageSave => 'Speichern';
+
+  @override
+  String get storageDelete => 'Löschen';
+
+  @override
+  String get storageDeleteFailed => 'Die App konnte diesen Wert nicht löschen';
+
+  @override
+  String get storageMasked => 'Der Wert ist maskiert. Speichern ersetzt ihn.';
+
+  @override
+  String get storageTruncated =>
+      'Nur die ersten 20.000 Zeichen werden angezeigt';
+
+  @override
+  String get storageEnterList => 'JSON-Liste von Texten eingeben';
+
+  @override
+  String storageDeleted(String key) {
+    return '$key gelöscht';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return '$key löschen?';
+  }
+
+  @override
+  String get storageDeleteHidden =>
+      'Dieser Wert ist ausgeblendet, daher kann dies nicht rückgängig gemacht werden.';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage: $key geändert';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage: $key gelöscht';
+  }
 }

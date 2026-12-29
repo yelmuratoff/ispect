@@ -2258,4 +2258,73 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String controlMax(String max) {
     return 'ژمارەیەک بنووسە کە زۆرترین $max بێت';
   }
+
+  @override
+  String get storage => 'کۆگا';
+
+  @override
+  String get storageReadOnly => 'تەنها خوێندنەوە';
+
+  @override
+  String get storageLoadFailed => 'نەتوانرا کلیلەکان باربکرێن';
+
+  @override
+  String get storageTryAgain => 'دووبارە هەوڵبدەرەوە';
+
+  @override
+  String get storageNoKeys => 'هیچ کلیلێک نییە';
+
+  @override
+  String get storageValuesHidden => 'بەهاکان شاراونەتەوە';
+
+  @override
+  String get storageNoValue => 'ئەم کلیلە بەهای نییە';
+
+  @override
+  String get storageValue => 'بەها';
+
+  @override
+  String get storageEdit => 'دەستکاریکردن';
+
+  @override
+  String get storageSave => 'پاشەکەوتکردن';
+
+  @override
+  String get storageDelete => 'سڕینەوە';
+
+  @override
+  String get storageDeleteFailed => 'ئەپەکە نەیتوانی ئەم بەهایە بسڕێتەوە';
+
+  @override
+  String get storageMasked => 'بەهاکە داپۆشراوە. پاشەکەوتکردن جێگەی دەگرێتەوە.';
+
+  @override
+  String get storageTruncated => 'تەنها یەکەم 20,000 پیت پیشان دەدرێن';
+
+  @override
+  String get storageEnterList => 'لیستێکی JSON لە دەقەکان بنووسە';
+
+  @override
+  String storageDeleted(String key) {
+    return '$key سڕایەوە';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return '$key بسڕدرێتەوە؟';
+  }
+
+  @override
+  String get storageDeleteHidden =>
+      'ئەم بەهایە شاراوەیە، بۆیە ناتوانرێت ئەم کارە بگەڕێنرێتەوە.';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage: $key گۆڕدرا';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage: $key سڕایەوە';
+  }
 }

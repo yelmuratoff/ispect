@@ -2276,4 +2276,74 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String controlMax(String max) {
     return 'Введите число не больше $max';
   }
+
+  @override
+  String get storage => 'Хранилище';
+
+  @override
+  String get storageReadOnly => 'Только чтение';
+
+  @override
+  String get storageLoadFailed => 'Не удалось загрузить ключи';
+
+  @override
+  String get storageTryAgain => 'Попробовать снова';
+
+  @override
+  String get storageNoKeys => 'Нет ключей';
+
+  @override
+  String get storageValuesHidden => 'Значения скрыты';
+
+  @override
+  String get storageNoValue => 'У этого ключа нет значения';
+
+  @override
+  String get storageValue => 'Значение';
+
+  @override
+  String get storageEdit => 'Изменить';
+
+  @override
+  String get storageSave => 'Сохранить';
+
+  @override
+  String get storageDelete => 'Удалить';
+
+  @override
+  String get storageDeleteFailed =>
+      'Приложению не удалось удалить это значение';
+
+  @override
+  String get storageMasked => 'Значение замаскировано. Сохранение заменит его.';
+
+  @override
+  String get storageTruncated => 'Показаны только первые 20 000 символов';
+
+  @override
+  String get storageEnterList => 'Введите JSON-список строк';
+
+  @override
+  String storageDeleted(String key) {
+    return 'Удалено: $key';
+  }
+
+  @override
+  String storageDeleteTitle(String key) {
+    return 'Удалить $key?';
+  }
+
+  @override
+  String get storageDeleteHidden =>
+      'Это значение скрыто, поэтому отменить удаление нельзя.';
+
+  @override
+  String storageEntryChanged(String storage, String key) {
+    return '$storage: $key изменён';
+  }
+
+  @override
+  String storageEntryDeleted(String storage, String key) {
+    return '$storage: $key удалён';
+  }
 }
