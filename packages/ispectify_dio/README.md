@@ -35,9 +35,9 @@
 ```yaml
 dependencies:
   dio: ^5.8.0+1
-  ispect: ^8.0.0-dev.12
-  ispectify: ^8.0.0-dev.12
-  ispectify_dio: ^8.0.0-dev.12
+  ispect: ^8.0.0-dev.13
+  ispectify: ^8.0.0-dev.13
+  ispectify_dio: ^8.0.0-dev.13
   material_ui: ^1.11.0
 ```
 
@@ -84,8 +84,8 @@ if (kISpectEnabled) {
 }
 ```
 
-With the rules interceptor added, "Network rules" appears in the ISpect panel.
-Rules live in memory and are gone after a restart.
+With the rules interceptor added, "Tools" in the ISpect panel offers network
+rules. Rules live in memory and are gone after a restart unless pinned.
 
 The trace context interceptor is optional. It adds `traceparent` only for the
 listed hosts, none by default.

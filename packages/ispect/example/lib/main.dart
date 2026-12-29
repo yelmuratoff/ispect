@@ -13,6 +13,8 @@
 //   • The standalone JSON viewer screen.
 //   • The HTTP composer ("mini-Postman") - wired through onPickComposerFile.
 //   • Environment metadata in exported logs - wired through metadataProvider.
+//   • App tools - controls, display overrides, a storage browser, deep links
+//     and pinned network rules.
 //
 // For a deeper tour (custom themes, locales, Dio/HTTP/WS/DB interceptors,
 // Riverpod/Bloc observers, stress tests, compact network URLs, jank logging)
@@ -32,11 +34,43 @@ class SentryISpectObserver implements ISpectObserver {
   void onException(ISpectLogData data) {/* Sentry.captureException(...) */}
 }
 
+// A stand-in for the key-value storage of your app. Ready adapters for
+// SharedPreferences, Hive and secure storage are in
+// ispectify_db/example/lib/storages/.
+final class MemoryStorage extends ISpectStorage {
+  MemoryStorage() : super(id: 'memory', name: 'Memory', allowsChanges: true);
+
+  final Map<String, Object> _values = {
+    'onboarding_done': true,
+    'launch_count': 3,
+    'favorite_tags': <String>['flutter', 'dart'],
+  };
+
+  @override
+  Future<List<String>> keys() async => _values.keys.toList();
+
+  @override
+  Future<Object?> read(String key) async => _values[key];
+
+  @override
+  Future<void> write(String key, Object value) async => _values[key] = value;
+
+  @override
+  Future<void> delete(String key) async => _values.remove(key);
+}
+
+final _storage = MemoryStorage();
+
 void main() {
   // ISpect.run wraps the app in a guarded Zone and installs error handlers
   // (FlutterError, PlatformDispatcher, runZonedGuarded).
   ISpect.run(
-    () => runApp(const MyApp()),
+    () async {
+      // Pinned network rules are restored before the first request. In a real
+      // app pass a persistent storage, so that pins survive a restart.
+      await ISpectNetworkRules.shared.restorePinned(_storage);
+      runApp(const MyApp());
+    },
     logger: ISpectFlutter.init(
       options: ISpectLoggerOptions(maxHistoryItems: 10000),
       fileHistory: const FileLogHistoryOptions(
@@ -76,6 +110,11 @@ class _MyAppState extends State<MyApp> {
   // history for the ISpect panel and must not be re-created per build.
   final _ispectObserver = ISpectNavigatorObserver();
 
+  // The values the controls below change. Your app owns them.
+  bool _newCheckout = false;
+  String _environment = 'staging';
+  num _clockOffset = 0;
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -92,6 +131,12 @@ class _MyAppState extends State<MyApp> {
       ],
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+      ),
+      darkTheme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.deepPurple,
+          brightness: Brightness.dark,
+        ),
       ),
       builder: (_, child) => ISpectBuilder.wrap(
         child: child!,
@@ -132,6 +177,44 @@ class _MyAppState extends State<MyApp> {
           // Keep a short masked replay of the screen in memory for bug
           // reports. Off by default.
           recordScreen: true,
+          // Let a tester change text size, theme, direction, bold text and
+          // reduced motion of the app. Off by default.
+          displayOverrides: true,
+          // Flags, values and actions on the Tools screen. ISpect asks the app
+          // for the value and keeps no copy.
+          controls: [
+            ISpectToggleControl(
+              id: 'new_checkout',
+              label: 'New checkout',
+              read: () => _newCheckout,
+              write: (value) => _newCheckout = value,
+            ),
+            ISpectChoiceControl<String>(
+              id: 'environment',
+              label: 'Server environment',
+              choices: const ['dev', 'staging', 'production'],
+              read: () => _environment,
+              write: (value) => _environment = value,
+            ),
+            ISpectNumberControl(
+              id: 'clock_offset',
+              label: 'Clock offset',
+              unit: 'h',
+              min: -24,
+              max: 24,
+              read: () => _clockOffset,
+              write: (value) => _clockOffset = value,
+            ),
+            ISpectActionControl(
+              id: 'clear_cache',
+              label: 'Clear cache',
+              run: () => ISpect.logger.info('Cache cleared'),
+            ),
+          ],
+          // Storages a tester can browse from the Tools screen.
+          storages: [_storage],
+          // Open deep links with your router.
+          onOpenLink: (link) => ISpect.logger.info('Open ${link.path}'),
           // Environment metadata shown in the header of exported/shared logs.
           // Supply values you already own (package_info_plus / device_info_plus
           // / --dart-define); ISpect never collects them. Resolution may be
@@ -317,6 +400,8 @@ class _HomePage extends StatelessWidget {
               '• Logs - filter, search, steps, export, import, share.\n'
               '• Report a bug - a session file with your description, sent '
               'through onShare.\n'
+              '• Tools - flags, display settings, storage, links and network '
+              'rules.\n'
               '• HTTP composer (api icon) - replay or craft a request; the '
               '"attach file" control appears because onPickComposerFile is '
               'set.\n'

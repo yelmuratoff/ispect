@@ -35,7 +35,7 @@
 
 ```yaml
 dependencies:
-  ispectify: ^8.0.0-dev.12
+  ispectify: ^8.0.0-dev.13
 ```
 
 ## Logger-only quick start
@@ -298,7 +298,7 @@ redact URLs, headers, and bodies by default and use `--data-raw`. Pass
 
 `ISpectNetworkRules.shared` holds the rules that the Dio and `http` rules
 adapters apply. The first enabled match wins. Rules live in memory, end with the
-launch and do nothing without `ISPECT_ENABLED`.
+launch unless pinned, and do nothing without `ISPECT_ENABLED`.
 
 ```dart
 ISpectNetworkRules.shared.put(
@@ -315,6 +315,28 @@ ISpectNetworkRules.shared.reset();
 `NetworkRule.offline()` and `NetworkRule.slowNetwork()` are ready-made. A rule
 alone changes nothing: the client needs `ISpectDioRulesInterceptor` from
 `ispectify_dio` or `ISpectHttpRulesClient` from `ispectify_http`.
+
+To keep a rule after a restart, pass an `ISpectStorage` to `restorePinned` before
+the app sends its first request, then pin the rule:
+
+```dart
+await ISpectNetworkRules.shared.restorePinned(storage);
+await ISpectNetworkRules.shared.setPinned('cart-fails', pinned: true);
+```
+
+A pinned rule is saved as typed, including a token in a mock.
+
+## App changes
+
+`appChange` records that something was changed in the running app. It becomes a
+step of the session.
+
+```dart
+logger.appChange(
+  'Switched to the staging server',
+  source: AppChangeSource.control,
+);
+```
 
 ## Steps
 

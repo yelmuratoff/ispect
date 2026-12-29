@@ -193,6 +193,8 @@ jobs:
                     "ispect-bug-report-what-happened"
                     "ispect-bug-report-add-screenshot"
                     "ispect-replay-play"
+                    "ispect-tools-reset-all"
+                    "ispect-tools-storage-delete"
                   )
                   for sentinel in "${sentinels[@]}"; do
                     if grep -Fq "$sentinel" "$scratch/disabled-strings.txt"; then

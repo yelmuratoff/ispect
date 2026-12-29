@@ -102,7 +102,13 @@ compile-time `ISPECT_ENABLED` gate.
 
 ## Network rules and trace headers
 
-Network rules live in memory and end with the launch. A mock made from a
+Network rules live in memory and end with the launch, unless a tester pins one.
+Pinning works only after the app passes a storage to
+`ISpectNetworkRules.restorePinned`. ISpect then writes the pinned rules to that
+storage, under `ispect.pinned-rules`, even when `allowsChanges` is false. Pinned
+rules are saved as typed, including a token in a mock, so pass a storage that fits
+such data. When the storage fails to save the removal of a pin, the rule can
+return at the next launch. A mock made from a
 captured request holds its method, host, path pattern, GraphQL operation,
 status, response headers and body; masked headers are left out, and masked body
 values are listed for you to fill in. A paused request holds the real URL,
@@ -116,6 +122,34 @@ export. Without `ISPECT_ENABLED` rules change nothing.
 list is empty by default. It goes over `https`, or `http` to a loopback host,
 and a header the request already has is kept. A listed host receives the trace
 id, so list only services you trust with it.
+
+## App tools
+
+Controls, display overrides, storages and links change the app only when you
+register them in `ISpectOptions`. Without `ISPECT_ENABLED` none of their
+callbacks is called.
+
+Every change is logged as `app-change`, listed in the panel and written to the bug
+report. Values of controls are redacted with the control id as the key name. The
+value of a storage entry is in no log, step or report. A storage value is read
+only when its entry is opened and is shown masked. A storage with `hidesValues`
+is never asked to read or write a value, so deleting from it asks first and cannot
+be undone. Elsewhere "Undo" and "Reset all" use a copy of the earlier value that
+ISpect keeps in memory for the launch.
+
+Recent links are kept in memory for the launch. The screen and the log show them
+with user info dropped and sensitive parameters masked. Your callback receives the
+link as typed.
+
+Known limits:
+
+- An app without `darkTheme` stays light. An app that places its own `Theme` or
+  `MediaQuery` below ISpect wins over the override.
+- Reduced motion only reaches code that reads `MediaQuery`. An
+  `AnimationController` follows the platform setting.
+- Pinned rules are saved as typed, including a token in a mock, in the storage the
+  app passes.
+- An action or an opened link cannot be undone.
 
 ## Recorded actions and bug reports
 

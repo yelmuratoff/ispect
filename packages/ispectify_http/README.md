@@ -35,9 +35,9 @@
 dependencies:
   http: ^1.5.0
   http_interceptor: ^3.0.0
-  ispect: ^8.0.0-dev.12
-  ispectify: ^8.0.0-dev.12
-  ispectify_http: ^8.0.0-dev.12
+  ispect: ^8.0.0-dev.13
+  ispectify: ^8.0.0-dev.13
+  ispectify_http: ^8.0.0-dev.13
   material_ui: ^1.11.0
 ```
 
@@ -88,8 +88,8 @@ final client = http_interceptor.InterceptedClient.build(
 ```
 
 This snippet also needs `import 'package:http/http.dart' as http;`. With the
-rules client in place, "Network rules" appears in the ISpect panel. Rules live in
-memory and are gone after a restart.
+rules client in place, "Tools" in the ISpect panel offers network rules. Rules
+live in memory and are gone after a restart unless pinned.
 
 The trace context interceptor is optional. It adds `traceparent` only for the
 listed hosts, none by default.

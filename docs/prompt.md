@@ -72,6 +72,21 @@ Network - add the adapter(s) the app uses:
   client from `packages/ispectify_ws/example/lib/interceptors/`
   (`ws_interceptor.dart`, `web_socket_channel_interceptor.dart`, `socket_io_interceptor.dart`).
 
+App tools, only if testers need to change the app from the panel. Ask which ones, and before
+registering anything that writes data:
+
+- `ISpectOptions.controls`: `ISpectToggleControl`, `ISpectChoiceControl`, `ISpectNumberControl`
+  and `ISpectActionControl`, each wired to the app's own flags through `read` and `write`, or
+  `run`. Give each a stable `id`; it also names the value for redaction.
+- `ISpectOptions.displayOverrides: true` for text size, theme, direction, bold text and reduced
+  motion.
+- `ISpectOptions.storages`: subclasses of `ISpectStorage`, copied from
+  `packages/ispectify_db/example/lib/storages/`. Leave `allowsChanges` false unless asked. Set
+  `hidesValues` for secrets.
+- `ISpectOptions.onOpenLink`: hand the `Uri` to the app's router.
+- `await ISpectNetworkRules.shared.restorePinned(storage)` before the first request, so testers
+  can pin network rules. Pins are saved as typed. See `docs/SECURITY.md`.
+
 Steps and bug reports, only if testers send reports:
 
 - `ISpectOptions.recordUserActions: true` records taps for the Steps view and "Report a bug".
