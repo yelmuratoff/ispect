@@ -1,6 +1,42 @@
 import 'package:ispectify/ispectify.dart';
 import 'package:ispectify/src/models/log_id.dart';
 
+/// Finds the stored logs of a launch that ended.
+extension LaunchLogsLookup on FileLogHistory {
+  /// The stored entries of the launch described by [end], oldest day first.
+  ///
+  /// Returns an empty list when [end] has no [LaunchEnd.launchId] or
+  /// [LaunchEnd.startedAt], or when its logs are no longer stored.
+  Future<List<ISpectLogData>> logsOfLaunch(LaunchEnd end) async {
+    final launchId = end.launchId;
+    final startedAt = end.startedAt;
+    if (!kISpectEnabled || launchId == null || startedAt == null) {
+      return const <ISpectLogData>[];
+    }
+    final firstDay = _localDay(startedAt);
+    final lastDay = _localDay(end.endedAt);
+    final dates = [
+      for (final date in await getAvailableLogDates())
+        if (!_localDay(date).isBefore(firstDay) &&
+            !_localDay(date).isAfter(lastDay))
+          date,
+    ]..sort();
+
+    final logs = <ISpectLogData>[];
+    for (final date in dates) {
+      for (final log in await getLogsByDate(date)) {
+        if (log.additionalData?[TraceKeys.sessionId] == launchId) logs.add(log);
+      }
+    }
+    return List<ISpectLogData>.unmodifiable(logs);
+  }
+}
+
+DateTime _localDay(DateTime time) {
+  final local = time.toLocal();
+  return DateTime(local.year, local.month, local.day);
+}
+
 /// Logs written during one app launch, as recorded by [FileLogHistory].
 ///
 /// Each persisted entry carries the launch ID under

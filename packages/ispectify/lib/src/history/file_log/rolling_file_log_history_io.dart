@@ -22,7 +22,7 @@ typedef _FileLogDiagnosticSink = void Function(
   StackTrace? stackTrace,
 });
 
-final class RollingFileLogHistory implements FileLogHistory {
+final class RollingFileLogHistory implements FileLogHistory, LaunchIdentified {
   RollingFileLogHistory(
     ISpectLoggerOptions loggerOptions, {
     required FileLogDirectoryProvider directoryProvider,
@@ -172,6 +172,9 @@ final class RollingFileLogHistory implements FileLogHistory {
   Timer? _autoSaveTimer;
   Duration _autoSaveInterval;
   bool _autoSaveEnabled;
+
+  @override
+  String get launchId => _sessionId;
 
   @override
   List<ISpectLogData> get history => _buffer.history;

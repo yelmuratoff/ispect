@@ -361,6 +361,39 @@ void main() {
   );
 
   test(
+    'launch log lookup reads no history when compiled out',
+    () async {
+      expect(kISpectEnabled, isFalse);
+
+      var directoryRequests = 0;
+      final history = RollingFileLogHistory(
+        ISpectLoggerOptions(useConsoleLogs: false),
+        directoryProvider: () async {
+          directoryRequests++;
+          return 'unused';
+        },
+      );
+      addTearDown(history.dispose);
+
+      expect(
+        await history.logsOfLaunch(
+          LaunchEnd(
+            kind: LaunchEndKind.crash,
+            endedAt: DateTime(2026, 3, 2),
+            startedAt: DateTime(2026, 3, 2),
+            launchId: history.launchId,
+          ),
+        ),
+        isEmpty,
+      );
+      expect(directoryRequests, 0);
+    },
+    skip: kISpectEnabled
+        ? 'This regression exercises a build without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
     'isolate log bridge opens no port and forwards nothing when compiled out',
     () async {
       expect(kISpectEnabled, isFalse);

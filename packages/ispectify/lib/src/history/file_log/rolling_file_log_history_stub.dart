@@ -5,7 +5,7 @@ import 'dart:async';
 import 'package:ispectify/ispectify.dart';
 import 'package:meta/meta.dart';
 
-final class RollingFileLogHistory implements FileLogHistory {
+final class RollingFileLogHistory implements FileLogHistory, LaunchIdentified {
   RollingFileLogHistory(
     ISpectLoggerOptions loggerOptions, {
     required FileLogDirectoryProvider directoryProvider,
@@ -37,6 +37,9 @@ final class RollingFileLogHistory implements FileLogHistory {
 
   Never _unsupported() =>
       throw UnsupportedError('File log history requires dart:io');
+
+  @override
+  String get launchId => _unsupported();
 
   @override
   List<ISpectLogData> get history => _unsupported();
