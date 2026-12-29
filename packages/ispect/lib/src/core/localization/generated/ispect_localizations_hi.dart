@@ -2168,4 +2168,55 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   @override
   String get sessionReportUnreadable =>
       'इस फ़ाइल की बग रिपोर्ट पढ़ी नहीं जा सकी।';
+
+  @override
+  String get displayOverrides => 'डिस्प्ले बदलाव';
+
+  @override
+  String get displayAppBehind =>
+      'बदलाव इस स्क्रीन के पीछे वाले ऐप पर तुरंत लागू होते हैं';
+
+  @override
+  String get displayTextSize => 'टेक्स्ट का आकार';
+
+  @override
+  String get displayTheme => 'थीम';
+
+  @override
+  String get displayDirection => 'टेक्स्ट की दिशा';
+
+  @override
+  String get displayBoldText => 'बोल्ड टेक्स्ट';
+
+  @override
+  String get displayReducedMotion => 'कम मोशन';
+
+  @override
+  String get displayDefault => 'डिफ़ॉल्ट';
+
+  @override
+  String get displayLight => 'लाइट';
+
+  @override
+  String get displayDark => 'डार्क';
+
+  @override
+  String get displayLeftToRight => 'बाएँ से दाएँ';
+
+  @override
+  String get displayRightToLeft => 'दाएँ से बाएँ';
+
+  @override
+  String get displayOn => 'चालू';
+
+  @override
+  String get displayOff => 'बंद';
+
+  @override
+  String get displayNoDarkTheme =>
+      'इस ऐप में डार्क थीम नहीं है, इसलिए इसके Material रंग हल्के रहते हैं';
+
+  @override
+  String get displayReducedMotionHint =>
+      'केवल उन एनिमेशन पर असर होता है जो यह सेटिंग देखते हैं';
 }

@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/observers/transition.dart';
+import 'package:ispect/src/features/display/display_overrides_controller.dart';
+import 'package:ispect/src/features/display/display_overrides_host.dart';
 import 'package:ispect/src/features/replay/screen_recorder.dart';
 import 'package:ispect/src/features/screen_capture/ispect_mask.dart';
 import 'package:ispect/src/features/screen_capture/screen_capture.dart';
@@ -236,6 +238,31 @@ void main() {
     expect(recorder.isStarted, isFalse);
     expect(recorder.framesBetween(null, DateTime(2100)), isEmpty);
     expect(rootReads, 0);
+  }, skip: kISpectEnabled);
+
+  testWidgets('the display is not overridden without the flag', (tester) async {
+    const child = SizedBox.shrink();
+    final controller = DisplayOverridesController();
+    addTearDown(controller.dispose);
+
+    final wrapped = ISpectBuilder.wrap(
+      options: const ISpectOptions(displayOverrides: true),
+      child: child,
+    );
+    controller
+      ..textScale = 2
+      ..brightness = Brightness.dark
+      ..direction = TextDirection.rtl
+      ..boldText = true
+      ..reduceMotion = true;
+    await tester.pumpWidget(
+      DisplayOverridesHost(controller: controller, child: wrapped),
+    );
+
+    expect(wrapped, same(child));
+    expect(controller.isEmpty, isTrue);
+    expect(controller.activeChanges, isEmpty);
+    expect(find.byType(Directionality), findsNothing);
   }, skip: kISpectEnabled);
 
   test('a bug report is neither written nor read without the flag', () async {

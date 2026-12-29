@@ -627,5 +627,21 @@
     "replayFrameValue": "{time}, кадр {index} из {count}",
     "replayShowMoment": "Показать этот момент",
     "sessionSkippedImages": "Пропущено изображений: {count}",
-    "sessionReportUnreadable": "Отчёт об ошибке в этом файле не удалось прочитать."
+    "sessionReportUnreadable": "Отчёт об ошибке в этом файле не удалось прочитать.",
+    "displayOverrides": "Настройки отображения",
+    "displayAppBehind": "Изменения сразу применяются к приложению под этим экраном",
+    "displayTextSize": "Размер текста",
+    "displayTheme": "Тема",
+    "displayDirection": "Направление текста",
+    "displayBoldText": "Жирный шрифт",
+    "displayReducedMotion": "Уменьшение движения",
+    "displayDefault": "По умолчанию",
+    "displayLight": "Светлая",
+    "displayDark": "Тёмная",
+    "displayLeftToRight": "Слева направо",
+    "displayRightToLeft": "Справа налево",
+    "displayOn": "Вкл.",
+    "displayOff": "Выкл.",
+    "displayNoDarkTheme": "В приложении нет тёмной темы, поэтому его цвета Material остаются светлыми",
+    "displayReducedMotionHint": "Действует только на анимации, которые учитывают эту настройку"
 }

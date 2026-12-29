@@ -2097,4 +2097,52 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
 
   @override
   String get sessionReportUnreadable => 'このファイルのバグレポートは読み取れませんでした。';
+
+  @override
+  String get displayOverrides => '表示の上書き';
+
+  @override
+  String get displayAppBehind => '変更はこの画面の背後にあるアプリにすぐ反映されます';
+
+  @override
+  String get displayTextSize => '文字サイズ';
+
+  @override
+  String get displayTheme => 'テーマ';
+
+  @override
+  String get displayDirection => '文字の方向';
+
+  @override
+  String get displayBoldText => '太字';
+
+  @override
+  String get displayReducedMotion => '動きを減らす';
+
+  @override
+  String get displayDefault => 'デフォルト';
+
+  @override
+  String get displayLight => 'ライト';
+
+  @override
+  String get displayDark => 'ダーク';
+
+  @override
+  String get displayLeftToRight => '左から右';
+
+  @override
+  String get displayRightToLeft => '右から左';
+
+  @override
+  String get displayOn => 'オン';
+
+  @override
+  String get displayOff => 'オフ';
+
+  @override
+  String get displayNoDarkTheme => 'このアプリにはダークテーマがないため、Materialの色は明るいままです';
+
+  @override
+  String get displayReducedMotionHint => 'この設定を確認するアニメーションにのみ影響します';
 }

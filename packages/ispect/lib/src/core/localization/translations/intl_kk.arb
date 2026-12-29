@@ -627,5 +627,21 @@
     "replayFrameValue": "{time}, кадр {index} / {count}",
     "replayShowMoment": "Осы сәтті көрсету",
     "sessionSkippedImages": "Қалдырылған суреттер: {count}",
-    "sessionReportUnreadable": "Бұл файлдағы қате туралы есепті оқу мүмкін болмады."
+    "sessionReportUnreadable": "Бұл файлдағы қате туралы есепті оқу мүмкін болмады.",
+    "displayOverrides": "Көрсетуді өзгерту",
+    "displayAppBehind": "Өзгерістер осы экранның артындағы қолданбаға бірден қолданылады",
+    "displayTextSize": "Мәтін өлшемі",
+    "displayTheme": "Тақырып",
+    "displayDirection": "Мәтін бағыты",
+    "displayBoldText": "Қалың мәтін",
+    "displayReducedMotion": "Қозғалысты азайту",
+    "displayDefault": "Әдепкі",
+    "displayLight": "Ашық",
+    "displayDark": "Қараңғы",
+    "displayLeftToRight": "Солдан оңға",
+    "displayRightToLeft": "Оңнан солға",
+    "displayOn": "Қосулы",
+    "displayOff": "Өшірулі",
+    "displayNoDarkTheme": "Қолданбада қараңғы тақырып жоқ, сондықтан оның Material түстері ашық күйінде қалады",
+    "displayReducedMotionHint": "Тек осы параметрді тексеретін анимацияларға әсер етеді"
 }

@@ -2162,4 +2162,55 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get sessionReportUnreadable => 'تعذرت قراءة تقرير الخطأ في هذا الملف.';
+
+  @override
+  String get displayOverrides => 'إعدادات العرض';
+
+  @override
+  String get displayAppBehind =>
+      'تُطبَّق التغييرات فورًا على التطبيق خلف هذه الشاشة';
+
+  @override
+  String get displayTextSize => 'حجم النص';
+
+  @override
+  String get displayTheme => 'السمة';
+
+  @override
+  String get displayDirection => 'اتجاه النص';
+
+  @override
+  String get displayBoldText => 'نص عريض';
+
+  @override
+  String get displayReducedMotion => 'تقليل الحركة';
+
+  @override
+  String get displayDefault => 'الافتراضي';
+
+  @override
+  String get displayLight => 'فاتح';
+
+  @override
+  String get displayDark => 'داكن';
+
+  @override
+  String get displayLeftToRight => 'من اليسار إلى اليمين';
+
+  @override
+  String get displayRightToLeft => 'من اليمين إلى اليسار';
+
+  @override
+  String get displayOn => 'مفعّل';
+
+  @override
+  String get displayOff => 'متوقف';
+
+  @override
+  String get displayNoDarkTheme =>
+      'لا يحتوي هذا التطبيق على سمة داكنة، لذا تبقى ألوان Material فيه فاتحة';
+
+  @override
+  String get displayReducedMotionHint =>
+      'يؤثر فقط في الرسوم المتحركة التي تتحقق من هذا الإعداد';
 }

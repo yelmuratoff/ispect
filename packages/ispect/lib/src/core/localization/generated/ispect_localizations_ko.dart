@@ -2097,4 +2097,52 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get sessionReportUnreadable => '이 파일의 버그 보고서를 읽을 수 없습니다.';
+
+  @override
+  String get displayOverrides => '표시 재정의';
+
+  @override
+  String get displayAppBehind => '변경 사항은 이 화면 뒤의 앱에 바로 적용됩니다';
+
+  @override
+  String get displayTextSize => '텍스트 크기';
+
+  @override
+  String get displayTheme => '테마';
+
+  @override
+  String get displayDirection => '텍스트 방향';
+
+  @override
+  String get displayBoldText => '굵은 텍스트';
+
+  @override
+  String get displayReducedMotion => '동작 줄이기';
+
+  @override
+  String get displayDefault => '기본값';
+
+  @override
+  String get displayLight => '라이트';
+
+  @override
+  String get displayDark => '다크';
+
+  @override
+  String get displayLeftToRight => '왼쪽에서 오른쪽';
+
+  @override
+  String get displayRightToLeft => '오른쪽에서 왼쪽';
+
+  @override
+  String get displayOn => '켜짐';
+
+  @override
+  String get displayOff => '꺼짐';
+
+  @override
+  String get displayNoDarkTheme => '이 앱에는 다크 테마가 없어 Material 색상은 밝게 유지됩니다';
+
+  @override
+  String get displayReducedMotionHint => '이 설정을 확인하는 애니메이션에만 적용됩니다';
 }

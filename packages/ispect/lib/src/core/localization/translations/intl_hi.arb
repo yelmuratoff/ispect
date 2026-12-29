@@ -627,5 +627,21 @@
    "replayFrameValue": "{time}, फ़्रेम {index} / {count}",
    "replayShowMoment": "यह क्षण दिखाएँ",
    "sessionSkippedImages": "छोड़े गए चित्र: {count}",
-   "sessionReportUnreadable": "इस फ़ाइल की बग रिपोर्ट पढ़ी नहीं जा सकी।"
+   "sessionReportUnreadable": "इस फ़ाइल की बग रिपोर्ट पढ़ी नहीं जा सकी।",
+   "displayOverrides": "डिस्प्ले बदलाव",
+   "displayAppBehind": "बदलाव इस स्क्रीन के पीछे वाले ऐप पर तुरंत लागू होते हैं",
+   "displayTextSize": "टेक्स्ट का आकार",
+   "displayTheme": "थीम",
+   "displayDirection": "टेक्स्ट की दिशा",
+   "displayBoldText": "बोल्ड टेक्स्ट",
+   "displayReducedMotion": "कम मोशन",
+   "displayDefault": "डिफ़ॉल्ट",
+   "displayLight": "लाइट",
+   "displayDark": "डार्क",
+   "displayLeftToRight": "बाएँ से दाएँ",
+   "displayRightToLeft": "दाएँ से बाएँ",
+   "displayOn": "चालू",
+   "displayOff": "बंद",
+   "displayNoDarkTheme": "इस ऐप में डार्क थीम नहीं है, इसलिए इसके Material रंग हल्के रहते हैं",
+   "displayReducedMotionHint": "केवल उन एनिमेशन पर असर होता है जो यह सेटिंग देखते हैं"
 }

@@ -655,5 +655,21 @@
    "replayFrameValue": "{time}، چوارچێوەی {index} لە {count}",
    "replayShowMoment": "ئەم ساتە پیشان بدە",
    "sessionSkippedImages": "وێنە دەرهێنراوەکان: {count}",
-   "sessionReportUnreadable": "نەتوانرا ڕاپۆرتی هەڵەی ناو ئەم فایلە بخوێندرێتەوە."
+   "sessionReportUnreadable": "نەتوانرا ڕاپۆرتی هەڵەی ناو ئەم فایلە بخوێندرێتەوە.",
+   "displayOverrides": "گۆڕینی پیشاندان",
+   "displayAppBehind": "گۆڕانکارییەکان دەستبەجێ لەسەر ئەپی پشت ئەم شاشەیە جێبەجێ دەبن",
+   "displayTextSize": "قەبارەی دەق",
+   "displayTheme": "ڕووکار",
+   "displayDirection": "ئاراستەی دەق",
+   "displayBoldText": "دەقی قەڵەو",
+   "displayReducedMotion": "کەمکردنەوەی جووڵە",
+   "displayDefault": "بنەڕەت",
+   "displayLight": "ڕووناک",
+   "displayDark": "تاریک",
+   "displayLeftToRight": "لە چەپەوە بۆ ڕاست",
+   "displayRightToLeft": "لە ڕاستەوە بۆ چەپ",
+   "displayOn": "کارا",
+   "displayOff": "ناکارا",
+   "displayNoDarkTheme": "ئەم ئەپە ڕووکاری تاریکی نییە، بۆیە ڕەنگەکانی Material بە ڕووناکی دەمێننەوە",
+   "displayReducedMotionHint": "تەنها کار لەو ئەنیمەیشنانە دەکات کە ئەم ڕێکخستنە دەپشکنن"
 }

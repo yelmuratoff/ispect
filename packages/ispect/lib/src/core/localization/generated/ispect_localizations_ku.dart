@@ -2161,4 +2161,55 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   @override
   String get sessionReportUnreadable =>
       'ڕاپۆرتا خەلەتیێ یا ڤێ پەڕگەیێ نەهاتە خواندن.';
+
+  @override
+  String get displayOverrides => 'گوهۆڕینا نیشاندانێ';
+
+  @override
+  String get displayAppBehind =>
+      'گوهۆڕین دەستوبرد ل سەر ئەپا پشت ڤی شاشەی دهێنە جێبەجێکرن';
+
+  @override
+  String get displayTextSize => 'مەزناهیا نڤیسێ';
+
+  @override
+  String get displayTheme => 'ڕووکار';
+
+  @override
+  String get displayDirection => 'ئاراستێ نڤیسێ';
+
+  @override
+  String get displayBoldText => 'نڤیسا ستویر';
+
+  @override
+  String get displayReducedMotion => 'کێمکرنا لڤینێ';
+
+  @override
+  String get displayDefault => 'بنەڕەت';
+
+  @override
+  String get displayLight => 'ڕۆن';
+
+  @override
+  String get displayDark => 'تاری';
+
+  @override
+  String get displayLeftToRight => 'ژ چەپێ بۆ ڕاستێ';
+
+  @override
+  String get displayRightToLeft => 'ژ ڕاستێ بۆ چەپێ';
+
+  @override
+  String get displayOn => 'ڤێکرییە';
+
+  @override
+  String get displayOff => 'ڤەمراندییە';
+
+  @override
+  String get displayNoDarkTheme =>
+      'ئەڤ ئەپە ڕووکارێ تاری نینە، لەوما ڕەنگێن Material تێدا ڕۆن دمینن';
+
+  @override
+  String get displayReducedMotionHint =>
+      'تەنێ کارتێکرنێ ل وان ئەنیمەیشنان دکەت یێن ڤێ ڕێکخستنێ دپشکنن';
 }

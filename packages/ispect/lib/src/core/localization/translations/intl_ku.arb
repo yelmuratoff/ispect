@@ -655,5 +655,21 @@
     "replayFrameValue": "{time}، چوارچۆڤێ {index} ژ {count}",
     "replayShowMoment": "ڤێ دەمێ نیشان بدە",
     "sessionSkippedImages": "وێنەیێن دەرئێخستی: {count}",
-    "sessionReportUnreadable": "ڕاپۆرتا خەلەتیێ یا ڤێ پەڕگەیێ نەهاتە خواندن."
+    "sessionReportUnreadable": "ڕاپۆرتا خەلەتیێ یا ڤێ پەڕگەیێ نەهاتە خواندن.",
+    "displayOverrides": "گوهۆڕینا نیشاندانێ",
+    "displayAppBehind": "گوهۆڕین دەستوبرد ل سەر ئەپا پشت ڤی شاشەی دهێنە جێبەجێکرن",
+    "displayTextSize": "مەزناهیا نڤیسێ",
+    "displayTheme": "ڕووکار",
+    "displayDirection": "ئاراستێ نڤیسێ",
+    "displayBoldText": "نڤیسا ستویر",
+    "displayReducedMotion": "کێمکرنا لڤینێ",
+    "displayDefault": "بنەڕەت",
+    "displayLight": "ڕۆن",
+    "displayDark": "تاری",
+    "displayLeftToRight": "ژ چەپێ بۆ ڕاستێ",
+    "displayRightToLeft": "ژ ڕاستێ بۆ چەپێ",
+    "displayOn": "ڤێکرییە",
+    "displayOff": "ڤەمراندییە",
+    "displayNoDarkTheme": "ئەڤ ئەپە ڕووکارێ تاری نینە، لەوما ڕەنگێن Material تێدا ڕۆن دمینن",
+    "displayReducedMotionHint": "تەنێ کارتێکرنێ ل وان ئەنیمەیشنان دکەت یێن ڤێ ڕێکخستنێ دپشکنن"
 }

@@ -627,5 +627,21 @@
     "replayFrameValue": "{time}, 프레임 {index}/{count}",
     "replayShowMoment": "이 순간 보기",
     "sessionSkippedImages": "제외된 이미지: {count}",
-    "sessionReportUnreadable": "이 파일의 버그 보고서를 읽을 수 없습니다."
+    "sessionReportUnreadable": "이 파일의 버그 보고서를 읽을 수 없습니다.",
+    "displayOverrides": "표시 재정의",
+    "displayAppBehind": "변경 사항은 이 화면 뒤의 앱에 바로 적용됩니다",
+    "displayTextSize": "텍스트 크기",
+    "displayTheme": "테마",
+    "displayDirection": "텍스트 방향",
+    "displayBoldText": "굵은 텍스트",
+    "displayReducedMotion": "동작 줄이기",
+    "displayDefault": "기본값",
+    "displayLight": "라이트",
+    "displayDark": "다크",
+    "displayLeftToRight": "왼쪽에서 오른쪽",
+    "displayRightToLeft": "오른쪽에서 왼쪽",
+    "displayOn": "켜짐",
+    "displayOff": "꺼짐",
+    "displayNoDarkTheme": "이 앱에는 다크 테마가 없어 Material 색상은 밝게 유지됩니다",
+    "displayReducedMotionHint": "이 설정을 확인하는 애니메이션에만 적용됩니다"
 }

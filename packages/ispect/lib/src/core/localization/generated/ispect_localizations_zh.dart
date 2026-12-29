@@ -2092,4 +2092,52 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get sessionReportUnreadable => '无法读取此文件中的错误报告。';
+
+  @override
+  String get displayOverrides => '显示覆盖';
+
+  @override
+  String get displayAppBehind => '更改会立即应用到此页面后面的应用';
+
+  @override
+  String get displayTextSize => '文字大小';
+
+  @override
+  String get displayTheme => '主题';
+
+  @override
+  String get displayDirection => '文字方向';
+
+  @override
+  String get displayBoldText => '粗体文字';
+
+  @override
+  String get displayReducedMotion => '减弱动态效果';
+
+  @override
+  String get displayDefault => '默认';
+
+  @override
+  String get displayLight => '浅色';
+
+  @override
+  String get displayDark => '深色';
+
+  @override
+  String get displayLeftToRight => '从左到右';
+
+  @override
+  String get displayRightToLeft => '从右到左';
+
+  @override
+  String get displayOn => '开';
+
+  @override
+  String get displayOff => '关';
+
+  @override
+  String get displayNoDarkTheme => '此应用没有深色主题，因此其 Material 颜色保持浅色';
+
+  @override
+  String get displayReducedMotionHint => '仅影响会检查此设置的动画';
 }

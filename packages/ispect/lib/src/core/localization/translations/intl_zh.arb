@@ -627,5 +627,21 @@
     "replayFrameValue": "{time}，第 {index} 帧，共 {count} 帧",
     "replayShowMoment": "显示此刻",
     "sessionSkippedImages": "略去的图片：{count}",
-    "sessionReportUnreadable": "无法读取此文件中的错误报告。"
+    "sessionReportUnreadable": "无法读取此文件中的错误报告。",
+    "displayOverrides": "显示覆盖",
+    "displayAppBehind": "更改会立即应用到此页面后面的应用",
+    "displayTextSize": "文字大小",
+    "displayTheme": "主题",
+    "displayDirection": "文字方向",
+    "displayBoldText": "粗体文字",
+    "displayReducedMotion": "减弱动态效果",
+    "displayDefault": "默认",
+    "displayLight": "浅色",
+    "displayDark": "深色",
+    "displayLeftToRight": "从左到右",
+    "displayRightToLeft": "从右到左",
+    "displayOn": "开",
+    "displayOff": "关",
+    "displayNoDarkTheme": "此应用没有深色主题，因此其 Material 颜色保持浅色",
+    "displayReducedMotionHint": "仅影响会检查此设置的动画"
 }

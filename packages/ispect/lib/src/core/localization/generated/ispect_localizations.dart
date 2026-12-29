@@ -3898,6 +3898,102 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'The bug report in this file could not be read.'**
   String get sessionReportUnreadable;
+
+  /// No description provided for @displayOverrides.
+  ///
+  /// In en, this message translates to:
+  /// **'Display overrides'**
+  String get displayOverrides;
+
+  /// No description provided for @displayAppBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes apply at once to the app behind this screen'**
+  String get displayAppBehind;
+
+  /// No description provided for @displayTextSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get displayTextSize;
+
+  /// No description provided for @displayTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get displayTheme;
+
+  /// No description provided for @displayDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Text direction'**
+  String get displayDirection;
+
+  /// No description provided for @displayBoldText.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold text'**
+  String get displayBoldText;
+
+  /// No description provided for @displayReducedMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduced motion'**
+  String get displayReducedMotion;
+
+  /// No description provided for @displayDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get displayDefault;
+
+  /// No description provided for @displayLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get displayLight;
+
+  /// No description provided for @displayDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get displayDark;
+
+  /// No description provided for @displayLeftToRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to right'**
+  String get displayLeftToRight;
+
+  /// No description provided for @displayRightToLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Right to left'**
+  String get displayRightToLeft;
+
+  /// No description provided for @displayOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get displayOn;
+
+  /// No description provided for @displayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get displayOff;
+
+  /// No description provided for @displayNoDarkTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'This app has no dark theme, so its Material colors stay light'**
+  String get displayNoDarkTheme;
+
+  /// No description provided for @displayReducedMotionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only affects animations that check this setting'**
+  String get displayReducedMotionHint;
 }
 
 class _ISpectGeneratedLocalizationDelegate

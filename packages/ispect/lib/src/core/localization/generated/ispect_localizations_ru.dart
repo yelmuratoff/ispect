@@ -2186,4 +2186,55 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   @override
   String get sessionReportUnreadable =>
       'Отчёт об ошибке в этом файле не удалось прочитать.';
+
+  @override
+  String get displayOverrides => 'Настройки отображения';
+
+  @override
+  String get displayAppBehind =>
+      'Изменения сразу применяются к приложению под этим экраном';
+
+  @override
+  String get displayTextSize => 'Размер текста';
+
+  @override
+  String get displayTheme => 'Тема';
+
+  @override
+  String get displayDirection => 'Направление текста';
+
+  @override
+  String get displayBoldText => 'Жирный шрифт';
+
+  @override
+  String get displayReducedMotion => 'Уменьшение движения';
+
+  @override
+  String get displayDefault => 'По умолчанию';
+
+  @override
+  String get displayLight => 'Светлая';
+
+  @override
+  String get displayDark => 'Тёмная';
+
+  @override
+  String get displayLeftToRight => 'Слева направо';
+
+  @override
+  String get displayRightToLeft => 'Справа налево';
+
+  @override
+  String get displayOn => 'Вкл.';
+
+  @override
+  String get displayOff => 'Выкл.';
+
+  @override
+  String get displayNoDarkTheme =>
+      'В приложении нет тёмной темы, поэтому его цвета Material остаются светлыми';
+
+  @override
+  String get displayReducedMotionHint =>
+      'Действует только на анимации, которые учитывают эту настройку';
 }

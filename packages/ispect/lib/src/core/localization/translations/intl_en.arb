@@ -1050,5 +1050,21 @@
          }
       }
    },
-   "sessionReportUnreadable": "The bug report in this file could not be read."
+   "sessionReportUnreadable": "The bug report in this file could not be read.",
+   "displayOverrides": "Display overrides",
+   "displayAppBehind": "Changes apply at once to the app behind this screen",
+   "displayTextSize": "Text size",
+   "displayTheme": "Theme",
+   "displayDirection": "Text direction",
+   "displayBoldText": "Bold text",
+   "displayReducedMotion": "Reduced motion",
+   "displayDefault": "Default",
+   "displayLight": "Light",
+   "displayDark": "Dark",
+   "displayLeftToRight": "Left to right",
+   "displayRightToLeft": "Right to left",
+   "displayOn": "On",
+   "displayOff": "Off",
+   "displayNoDarkTheme": "This app has no dark theme, so its Material colors stay light",
+   "displayReducedMotionHint": "Only affects animations that check this setting"
 }

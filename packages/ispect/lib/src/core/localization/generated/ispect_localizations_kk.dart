@@ -2175,4 +2175,55 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   @override
   String get sessionReportUnreadable =>
       'Бұл файлдағы қате туралы есепті оқу мүмкін болмады.';
+
+  @override
+  String get displayOverrides => 'Көрсетуді өзгерту';
+
+  @override
+  String get displayAppBehind =>
+      'Өзгерістер осы экранның артындағы қолданбаға бірден қолданылады';
+
+  @override
+  String get displayTextSize => 'Мәтін өлшемі';
+
+  @override
+  String get displayTheme => 'Тақырып';
+
+  @override
+  String get displayDirection => 'Мәтін бағыты';
+
+  @override
+  String get displayBoldText => 'Қалың мәтін';
+
+  @override
+  String get displayReducedMotion => 'Қозғалысты азайту';
+
+  @override
+  String get displayDefault => 'Әдепкі';
+
+  @override
+  String get displayLight => 'Ашық';
+
+  @override
+  String get displayDark => 'Қараңғы';
+
+  @override
+  String get displayLeftToRight => 'Солдан оңға';
+
+  @override
+  String get displayRightToLeft => 'Оңнан солға';
+
+  @override
+  String get displayOn => 'Қосулы';
+
+  @override
+  String get displayOff => 'Өшірулі';
+
+  @override
+  String get displayNoDarkTheme =>
+      'Қолданбада қараңғы тақырып жоқ, сондықтан оның Material түстері ашық күйінде қалады';
+
+  @override
+  String get displayReducedMotionHint =>
+      'Тек осы параметрді тексеретін анимацияларға әсер етеді';
 }

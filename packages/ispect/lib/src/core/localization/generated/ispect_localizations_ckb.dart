@@ -2168,4 +2168,55 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   @override
   String get sessionReportUnreadable =>
       'نەتوانرا ڕاپۆرتی هەڵەی ناو ئەم فایلە بخوێندرێتەوە.';
+
+  @override
+  String get displayOverrides => 'گۆڕینی پیشاندان';
+
+  @override
+  String get displayAppBehind =>
+      'گۆڕانکارییەکان دەستبەجێ لەسەر ئەپی پشت ئەم شاشەیە جێبەجێ دەبن';
+
+  @override
+  String get displayTextSize => 'قەبارەی دەق';
+
+  @override
+  String get displayTheme => 'ڕووکار';
+
+  @override
+  String get displayDirection => 'ئاراستەی دەق';
+
+  @override
+  String get displayBoldText => 'دەقی قەڵەو';
+
+  @override
+  String get displayReducedMotion => 'کەمکردنەوەی جووڵە';
+
+  @override
+  String get displayDefault => 'بنەڕەت';
+
+  @override
+  String get displayLight => 'ڕووناک';
+
+  @override
+  String get displayDark => 'تاریک';
+
+  @override
+  String get displayLeftToRight => 'لە چەپەوە بۆ ڕاست';
+
+  @override
+  String get displayRightToLeft => 'لە ڕاستەوە بۆ چەپ';
+
+  @override
+  String get displayOn => 'کارا';
+
+  @override
+  String get displayOff => 'ناکارا';
+
+  @override
+  String get displayNoDarkTheme =>
+      'ئەم ئەپە ڕووکاری تاریکی نییە، بۆیە ڕەنگەکانی Material بە ڕووناکی دەمێننەوە';
+
+  @override
+  String get displayReducedMotionHint =>
+      'تەنها کار لەو ئەنیمەیشنانە دەکات کە ئەم ڕێکخستنە دەپشکنن';
 }

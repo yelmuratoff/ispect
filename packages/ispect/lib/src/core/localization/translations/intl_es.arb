@@ -627,5 +627,21 @@
    "replayFrameValue": "{time}, fotograma {index} de {count}",
    "replayShowMoment": "Mostrar este momento",
    "sessionSkippedImages": "Imágenes omitidas: {count}",
-   "sessionReportUnreadable": "No se pudo leer el informe de error de este archivo."
+   "sessionReportUnreadable": "No se pudo leer el informe de error de este archivo.",
+   "displayOverrides": "Ajustes de visualización",
+   "displayAppBehind": "Los cambios se aplican al instante a la app detrás de esta pantalla",
+   "displayTextSize": "Tamaño del texto",
+   "displayTheme": "Tema",
+   "displayDirection": "Dirección del texto",
+   "displayBoldText": "Texto en negrita",
+   "displayReducedMotion": "Reducir movimiento",
+   "displayDefault": "Predeterminado",
+   "displayLight": "Claro",
+   "displayDark": "Oscuro",
+   "displayLeftToRight": "De izquierda a derecha",
+   "displayRightToLeft": "De derecha a izquierda",
+   "displayOn": "Activado",
+   "displayOff": "Desactivado",
+   "displayNoDarkTheme": "Esta app no tiene tema oscuro, así que sus colores Material siguen siendo claros",
+   "displayReducedMotionHint": "Solo afecta a las animaciones que consultan este ajuste"
 }

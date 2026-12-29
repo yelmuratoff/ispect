@@ -627,5 +627,21 @@
    "replayFrameValue": "{time}, Bild {index} von {count}",
    "replayShowMoment": "Diesen Moment zeigen",
    "sessionSkippedImages": "Ausgelassene Bilder: {count}",
-   "sessionReportUnreadable": "Der Fehlerbericht in dieser Datei konnte nicht gelesen werden."
+   "sessionReportUnreadable": "Der Fehlerbericht in dieser Datei konnte nicht gelesen werden.",
+   "displayOverrides": "Anzeige anpassen",
+   "displayAppBehind": "Änderungen wirken sofort auf die App hinter diesem Bildschirm",
+   "displayTextSize": "Textgröße",
+   "displayTheme": "Thema",
+   "displayDirection": "Textrichtung",
+   "displayBoldText": "Fettschrift",
+   "displayReducedMotion": "Weniger Bewegung",
+   "displayDefault": "Standard",
+   "displayLight": "Hell",
+   "displayDark": "Dunkel",
+   "displayLeftToRight": "Von links nach rechts",
+   "displayRightToLeft": "Von rechts nach links",
+   "displayOn": "Ein",
+   "displayOff": "Aus",
+   "displayNoDarkTheme": "Diese App hat kein dunkles Thema, ihre Material-Farben bleiben daher hell",
+   "displayReducedMotionHint": "Wirkt nur auf Animationen, die diese Einstellung prüfen"
 }

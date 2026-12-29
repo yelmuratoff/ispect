@@ -627,5 +627,21 @@
    "replayFrameValue": "{time}، الإطار {index} من {count}",
    "replayShowMoment": "عرض هذه اللحظة",
    "sessionSkippedImages": "الصور المستبعدة: {count}",
-   "sessionReportUnreadable": "تعذرت قراءة تقرير الخطأ في هذا الملف."
+   "sessionReportUnreadable": "تعذرت قراءة تقرير الخطأ في هذا الملف.",
+   "displayOverrides": "إعدادات العرض",
+   "displayAppBehind": "تُطبَّق التغييرات فورًا على التطبيق خلف هذه الشاشة",
+   "displayTextSize": "حجم النص",
+   "displayTheme": "السمة",
+   "displayDirection": "اتجاه النص",
+   "displayBoldText": "نص عريض",
+   "displayReducedMotion": "تقليل الحركة",
+   "displayDefault": "الافتراضي",
+   "displayLight": "فاتح",
+   "displayDark": "داكن",
+   "displayLeftToRight": "من اليسار إلى اليمين",
+   "displayRightToLeft": "من اليمين إلى اليسار",
+   "displayOn": "مفعّل",
+   "displayOff": "متوقف",
+   "displayNoDarkTheme": "لا يحتوي هذا التطبيق على سمة داكنة، لذا تبقى ألوان Material فيه فاتحة",
+   "displayReducedMotionHint": "يؤثر فقط في الرسوم المتحركة التي تتحقق من هذا الإعداد"
 }

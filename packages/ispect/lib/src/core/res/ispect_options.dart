@@ -73,6 +73,7 @@ final class ISpectOptions {
     this.onPickComposerFile,
     this.recordUserActions = false,
     this.recordScreen = false,
+    this.displayOverrides = false,
   });
 
   /// The locale setting for `ISpect`, defining the language and region preferences.
@@ -278,6 +279,13 @@ final class ISpectOptions {
   /// default.
   final bool recordScreen;
 
+  /// Lets ISpect change the app's text size, theme, text direction, bold text
+  /// and reduced motion from the Tools screen.
+  ///
+  /// The ISpect screens are not affected, and turning this off drops every
+  /// override. Off by default.
+  final bool displayOverrides;
+
   /// Creates a new `ISpectOptions` instance with updated values while retaining
   /// existing ones where not specified.
   ///
@@ -315,6 +323,7 @@ final class ISpectOptions {
     ISpectComposerFilePicker? onPickComposerFile,
     bool? recordUserActions,
     bool? recordScreen,
+    bool? displayOverrides,
   }) => ISpectOptions(
     locale: locale ?? this.locale,
     observer: observer ?? this.observer,
@@ -339,6 +348,7 @@ final class ISpectOptions {
     onPickComposerFile: onPickComposerFile ?? this.onPickComposerFile,
     recordUserActions: recordUserActions ?? this.recordUserActions,
     recordScreen: recordScreen ?? this.recordScreen,
+    displayOverrides: displayOverrides ?? this.displayOverrides,
   );
 
   @override
@@ -369,7 +379,8 @@ final class ISpectOptions {
         other.metadataProvider == metadataProvider &&
         other.onPickComposerFile == onPickComposerFile &&
         other.recordUserActions == recordUserActions &&
-        other.recordScreen == recordScreen;
+        other.recordScreen == recordScreen &&
+        other.displayOverrides == displayOverrides;
   }
 
   static const _deepEquality = DeepCollectionEquality();
@@ -399,6 +410,7 @@ final class ISpectOptions {
     onPickComposerFile,
     recordUserActions,
     recordScreen,
+    displayOverrides,
   ]);
 
   @override
@@ -427,5 +439,6 @@ final class ISpectOptions {
       onPickComposerFile: $onPickComposerFile,
       recordUserActions: $recordUserActions,
       recordScreen: $recordScreen,
+      displayOverrides: $displayOverrides,
       )''';
 }

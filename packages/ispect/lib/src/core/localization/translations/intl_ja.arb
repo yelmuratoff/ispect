@@ -627,5 +627,21 @@
    "replayFrameValue": "{time}、フレーム {index}/{count}",
    "replayShowMoment": "この時点を表示",
    "sessionSkippedImages": "除外された画像: {count}",
-   "sessionReportUnreadable": "このファイルのバグレポートは読み取れませんでした。"
+   "sessionReportUnreadable": "このファイルのバグレポートは読み取れませんでした。",
+   "displayOverrides": "表示の上書き",
+   "displayAppBehind": "変更はこの画面の背後にあるアプリにすぐ反映されます",
+   "displayTextSize": "文字サイズ",
+   "displayTheme": "テーマ",
+   "displayDirection": "文字の方向",
+   "displayBoldText": "太字",
+   "displayReducedMotion": "動きを減らす",
+   "displayDefault": "デフォルト",
+   "displayLight": "ライト",
+   "displayDark": "ダーク",
+   "displayLeftToRight": "左から右",
+   "displayRightToLeft": "右から左",
+   "displayOn": "オン",
+   "displayOff": "オフ",
+   "displayNoDarkTheme": "このアプリにはダークテーマがないため、Materialの色は明るいままです",
+   "displayReducedMotionHint": "この設定を確認するアニメーションにのみ影響します"
 }

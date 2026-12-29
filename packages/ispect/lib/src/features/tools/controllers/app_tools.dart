@@ -1,16 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:ispect/ispect.dart';
+import 'package:ispect/src/features/display/display_overrides_controller.dart';
 import 'package:ispect/src/features/network_rules/controllers/network_rules_controller.dart';
 import 'package:ispect/src/features/tools/controllers/active_changes.dart';
 
 /// Joins the tools that change the app.
 final class AppTools extends ChangeNotifier {
   AppTools({
-    this.options = const ISpectOptions(),
+    ISpectOptions options = const ISpectOptions(),
     ISpectNetworkRules? rules,
     List<ActiveChangesSource> sources = const [],
-  }) : rules = NetworkRulesController(rules: rules) {
-    _sources = [this.rules, ...sources];
+  }) : rules = NetworkRulesController(rules: rules),
+       _options = options {
+    _sources = [this.rules, display, ...sources];
     for (final source in _sources) {
       source.addListener(notifyListeners);
     }
@@ -19,10 +21,18 @@ final class AppTools extends ChangeNotifier {
   static const _namedInSummary = 2;
 
   final NetworkRulesController rules;
+  final DisplayOverridesController display = DisplayOverridesController();
   late final List<ActiveChangesSource> _sources;
 
+  ISpectOptions _options;
+
   /// The options the app passed last.
-  ISpectOptions options;
+  ISpectOptions get options => _options;
+
+  set options(ISpectOptions value) {
+    _options = value;
+    if (!value.displayOverrides) display.clear();
+  }
 
   List<ActiveChange> get activeChanges => [
     for (final source in _sources) ...source.activeChanges,
@@ -39,7 +49,7 @@ final class AppTools extends ChangeNotifier {
   }
 
   /// Whether the app has given ISpect something to change.
-  bool get isConfigured => rules.hasClients;
+  bool get isConfigured => rules.hasClients || options.displayOverrides;
 
   /// Resets every source. Completes with false when one of them could not.
   Future<bool> resetAll() async {
@@ -70,6 +80,7 @@ final class AppTools extends ChangeNotifier {
       source.removeListener(notifyListeners);
     }
     rules.dispose();
+    display.dispose();
     super.dispose();
   }
 }
