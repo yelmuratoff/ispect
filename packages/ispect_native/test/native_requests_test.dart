@@ -285,6 +285,40 @@ void main() {
       }
     });
 
+    test('nothing for a batch of another session, and answers it', () async {
+      await start();
+      final earlier = platform.requestSession;
+      final current = await start();
+
+      final reply = await platform.sendRequestEvents(
+        [_request('1')],
+        dropped: 3,
+        session: earlier,
+      );
+
+      expect(reply, isNotNull);
+      expect(_entries(current, ISpectLogType.httpRequest), isEmpty);
+      expect(_entries(current, ISpectLogType.warning), isEmpty);
+      expect(_entries(current, ISpectLogType.error), isEmpty);
+
+      await platform.sendRequestEvents([_request('1')]);
+
+      expect(_entries(current, ISpectLogType.httpRequest), hasLength(1));
+    });
+
+    test('a batch without a session as malformed', () async {
+      final logger = await start();
+
+      final reply = await platform.sendRequestBatch({
+        'events': [_request('1')],
+        'dropped': 0,
+      });
+
+      expect(reply, isNotNull);
+      expect(_entries(logger, ISpectLogType.httpRequest), isEmpty);
+      expect(logger.history, hasLength(1));
+    });
+
     test('a warning for lost events', () async {
       final logger = await start();
 
@@ -365,11 +399,20 @@ void main() {
         final call = platform.requestCalls.single;
         expect(call.method, 'listen');
         expect(call.arguments, {
+          'session': isA<String>(),
           'requestBodyBytes': request,
           'responseBodyBytes': response,
         });
       });
     }
+
+    test('carries a new session on each start', () async {
+      await start();
+      final first = platform.requestSession;
+      await start();
+
+      expect(platform.requestSession, isNot(first));
+    });
 
     test('is not called when requests are disabled', () async {
       await start(const ISpectNativeRequestSettings(enabled: false));

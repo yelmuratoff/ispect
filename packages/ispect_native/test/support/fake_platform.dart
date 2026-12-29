@@ -71,15 +71,29 @@ final class FakePlatform {
   void unregisterRequests() =>
       _messenger.setMockMethodCallHandler(requestsChannel, null);
 
+  /// The session of the last `listen` call.
+  String get requestSession =>
+      (requestCalls.last.arguments as Map<Object?, Object?>)['session']!
+          as String;
+
   /// Sends one batch of native request events and waits for the reply.
-  Future<ByteData?> sendRequestEvents(List<Object?> events, {int dropped = 0}) {
+  Future<ByteData?> sendRequestEvents(
+    List<Object?> events, {
+    int dropped = 0,
+    String? session,
+  }) => sendRequestBatch({
+    'session': session ?? requestSession,
+    'events': events,
+    'dropped': dropped,
+  });
+
+  /// Sends [batch] as it is and waits for the reply.
+  Future<ByteData?> sendRequestBatch(Map<String, Object?> batch) {
     final reply = Completer<ByteData?>();
     unawaited(
       _messenger.handlePlatformMessage(
         requestsChannel.name,
-        requestsChannel.codec.encodeMethodCall(
-          MethodCall('events', {'events': events, 'dropped': dropped}),
-        ),
+        requestsChannel.codec.encodeMethodCall(MethodCall('events', batch)),
         reply.complete,
       ),
     );
