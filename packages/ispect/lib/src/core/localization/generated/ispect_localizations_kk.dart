@@ -1766,14 +1766,37 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get networkRuleKeepEditing => 'Өңдеуді жалғастыру';
 
   @override
-  String activeNetworkRules(String names) {
-    return 'Белсенді ережелер: $names';
+  String activeChanges(String names) {
+    return 'Белсенді өзгерістер: $names';
   }
 
   @override
-  String activeNetworkRulesMore(String names, int count) {
-    return 'Белсенді ережелер: $names және тағы $count';
+  String activeChangesMore(String names, int count) {
+    return 'Белсенді өзгерістер: $names және тағы $count';
   }
+
+  @override
+  String get resetFailed => 'Кейбір өзгерістерді ысыру мүмкін болмады';
+
+  @override
+  String get tools => 'Құралдар';
+
+  @override
+  String get launches => 'Іске қосулар';
+
+  @override
+  String get networkRulePin => 'Қайта іске қосқаннан кейін сақтау';
+
+  @override
+  String get networkRulePinUnavailable =>
+      'Бұл жауапты қайта іске қосқаннан кейін сақтау мүмкін емес';
+
+  @override
+  String get networkRulePinSaved =>
+      'Жауап мәтіні осы құрылғыда терілген күйінде сақталады';
+
+  @override
+  String get networkRulePinFailed => 'Өзгерісті сақтау мүмкін болмады';
 
   @override
   String get resetAll => 'Барлығын ысыру';

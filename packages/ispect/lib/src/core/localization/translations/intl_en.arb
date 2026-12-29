@@ -771,16 +771,16 @@
    "networkRuleDiscardTitle": "Discard unsaved changes?",
    "networkRuleDiscard": "Discard",
    "networkRuleKeepEditing": "Keep editing",
-   "activeNetworkRules": "Active rules: {names}",
-   "@activeNetworkRules": {
+   "activeChanges": "Active changes: {names}",
+   "@activeChanges": {
       "placeholders": {
          "names": {
             "type": "String"
          }
       }
    },
-   "activeNetworkRulesMore": "Active rules: {names} and {count} more",
-   "@activeNetworkRulesMore": {
+   "activeChangesMore": "Active changes: {names} and {count} more",
+   "@activeChangesMore": {
       "placeholders": {
          "names": {
             "type": "String"
@@ -790,6 +790,13 @@
          }
       }
    },
+   "resetFailed": "Some changes could not be reset",
+   "tools": "Tools",
+   "launches": "Launches",
+   "networkRulePin": "Keep after restart",
+   "networkRulePinUnavailable": "This response cannot be kept after a restart",
+   "networkRulePinSaved": "The response text is saved on this device as typed",
+   "networkRulePinFailed": "The change could not be saved",
    "resetAll": "Reset all",
    "networkRulePause": "Pause",
    "networkRulePauseSummary": "Pauses the request",

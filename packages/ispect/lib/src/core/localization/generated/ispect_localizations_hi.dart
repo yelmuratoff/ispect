@@ -1759,14 +1759,37 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get networkRuleKeepEditing => 'संपादन जारी रखें';
 
   @override
-  String activeNetworkRules(String names) {
-    return 'सक्रिय नियम: $names';
+  String activeChanges(String names) {
+    return 'सक्रिय बदलाव: $names';
   }
 
   @override
-  String activeNetworkRulesMore(String names, int count) {
-    return 'सक्रिय नियम: $names और $count अन्य';
+  String activeChangesMore(String names, int count) {
+    return 'सक्रिय बदलाव: $names और $count अन्य';
   }
+
+  @override
+  String get resetFailed => 'कुछ बदलाव रीसेट नहीं हो सके';
+
+  @override
+  String get tools => 'टूल';
+
+  @override
+  String get launches => 'लॉन्च';
+
+  @override
+  String get networkRulePin => 'रीस्टार्ट के बाद भी रखें';
+
+  @override
+  String get networkRulePinUnavailable =>
+      'यह रिस्पॉन्स रीस्टार्ट के बाद नहीं रखा जा सकता';
+
+  @override
+  String get networkRulePinSaved =>
+      'रिस्पॉन्स का टेक्स्ट जैसा लिखा गया है वैसा ही इस डिवाइस पर सहेजा जाता है';
+
+  @override
+  String get networkRulePinFailed => 'बदलाव सहेजा नहीं जा सका';
 
   @override
   String get resetAll => 'सभी रीसेट करें';

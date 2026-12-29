@@ -3191,17 +3191,59 @@ abstract class ISpectGeneratedLocalization {
   /// **'Keep editing'**
   String get networkRuleKeepEditing;
 
-  /// No description provided for @activeNetworkRules.
+  /// No description provided for @activeChanges.
   ///
   /// In en, this message translates to:
-  /// **'Active rules: {names}'**
-  String activeNetworkRules(String names);
+  /// **'Active changes: {names}'**
+  String activeChanges(String names);
 
-  /// No description provided for @activeNetworkRulesMore.
+  /// No description provided for @activeChangesMore.
   ///
   /// In en, this message translates to:
-  /// **'Active rules: {names} and {count} more'**
-  String activeNetworkRulesMore(String names, int count);
+  /// **'Active changes: {names} and {count} more'**
+  String activeChangesMore(String names, int count);
+
+  /// No description provided for @resetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes could not be reset'**
+  String get resetFailed;
+
+  /// No description provided for @tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get tools;
+
+  /// No description provided for @launches.
+  ///
+  /// In en, this message translates to:
+  /// **'Launches'**
+  String get launches;
+
+  /// No description provided for @networkRulePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep after restart'**
+  String get networkRulePin;
+
+  /// No description provided for @networkRulePinUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This response cannot be kept after a restart'**
+  String get networkRulePinUnavailable;
+
+  /// No description provided for @networkRulePinSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The response text is saved on this device as typed'**
+  String get networkRulePinSaved;
+
+  /// No description provided for @networkRulePinFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The change could not be saved'**
+  String get networkRulePinFailed;
 
   /// No description provided for @resetAll.
   ///

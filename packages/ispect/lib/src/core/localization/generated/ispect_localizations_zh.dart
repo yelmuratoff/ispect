@@ -1699,14 +1699,35 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get networkRuleKeepEditing => '继续编辑';
 
   @override
-  String activeNetworkRules(String names) {
-    return '已启用的规则：$names';
+  String activeChanges(String names) {
+    return '生效中的更改：$names';
   }
 
   @override
-  String activeNetworkRulesMore(String names, int count) {
-    return '已启用的规则：$names 及另外 $count 条';
+  String activeChangesMore(String names, int count) {
+    return '生效中的更改：$names 及另外 $count 项';
   }
+
+  @override
+  String get resetFailed => '部分更改无法重置';
+
+  @override
+  String get tools => '工具';
+
+  @override
+  String get launches => '启动记录';
+
+  @override
+  String get networkRulePin => '重启后保留';
+
+  @override
+  String get networkRulePinUnavailable => '此响应无法在重启后保留';
+
+  @override
+  String get networkRulePinSaved => '响应文本会按输入原样保存在此设备上';
+
+  @override
+  String get networkRulePinFailed => '无法保存更改';
 
   @override
   String get resetAll => '全部重置';

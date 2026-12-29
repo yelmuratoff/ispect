@@ -1701,14 +1701,35 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get networkRuleKeepEditing => '계속 편집';
 
   @override
-  String activeNetworkRules(String names) {
-    return '활성 규칙: $names';
+  String activeChanges(String names) {
+    return '활성 변경 사항: $names';
   }
 
   @override
-  String activeNetworkRulesMore(String names, int count) {
-    return '활성 규칙: $names 외 $count개';
+  String activeChangesMore(String names, int count) {
+    return '활성 변경 사항: $names 외 $count개';
   }
+
+  @override
+  String get resetFailed => '일부 변경 사항을 초기화할 수 없습니다';
+
+  @override
+  String get tools => '도구';
+
+  @override
+  String get launches => '실행 기록';
+
+  @override
+  String get networkRulePin => '다시 시작 후에도 유지';
+
+  @override
+  String get networkRulePinUnavailable => '이 응답은 다시 시작 후에 유지할 수 없습니다';
+
+  @override
+  String get networkRulePinSaved => '응답 텍스트는 입력한 그대로 이 기기에 저장됩니다';
+
+  @override
+  String get networkRulePinFailed => '변경 사항을 저장할 수 없습니다';
 
   @override
   String get resetAll => '모두 초기화';

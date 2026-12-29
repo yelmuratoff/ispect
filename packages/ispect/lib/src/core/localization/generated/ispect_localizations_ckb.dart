@@ -1759,14 +1759,37 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String get networkRuleKeepEditing => 'بەردەوامبوون لە دەستکاری';
 
   @override
-  String activeNetworkRules(String names) {
-    return 'ڕێسا چالاکەکان: $names';
+  String activeChanges(String names) {
+    return 'گۆڕانکارییە چالاکەکان: $names';
   }
 
   @override
-  String activeNetworkRulesMore(String names, int count) {
-    return 'ڕێسا چالاکەکان: $names و $countی تر';
+  String activeChangesMore(String names, int count) {
+    return 'گۆڕانکارییە چالاکەکان: $names و $countی تر';
   }
+
+  @override
+  String get resetFailed => 'هەندێک گۆڕانکاری نەتوانرا ڕێکبخرێنەوە';
+
+  @override
+  String get tools => 'ئامرازەکان';
+
+  @override
+  String get launches => 'دەستپێکردنەکان';
+
+  @override
+  String get networkRulePin => 'دوای دەستپێکردنەوە بیهێڵەرەوە';
+
+  @override
+  String get networkRulePinUnavailable =>
+      'ئەم وەڵامە ناتوانرێت دوای دەستپێکردنەوە بهێڵرێتەوە';
+
+  @override
+  String get networkRulePinSaved =>
+      'دەقی وەڵامەکە وەک نووسراوە لەم ئامێرەدا پاشەکەوت دەکرێت';
+
+  @override
+  String get networkRulePinFailed => 'گۆڕانکارییەکە نەتوانرا پاشەکەوت بکرێت';
 
   @override
   String get resetAll => 'ڕێکخستنەوەی هەموو';

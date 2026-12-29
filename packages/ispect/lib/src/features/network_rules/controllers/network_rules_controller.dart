@@ -2,23 +2,46 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:ispect/ispect.dart';
+import 'package:ispect/src/features/tools/controllers/active_changes.dart';
+
+const networkRulesSetupLines = [
+  'dio.interceptors.add(ISpectDioRulesInterceptor());',
+  _httpSetupLine,
+];
+
+const _httpSetupLine =
+    'InterceptedClient.build(client: ISpectHttpRulesClient(http.Client()), '
+    'interceptors: [ISpectHttpInterceptor()]);';
+
+/// The name of [rule] as shown to the user; presets are localized.
+String networkRuleDisplayName(
+  NetworkRule rule,
+  ISpectGeneratedLocalization l10n,
+) {
+  if (rule.id == NetworkRulesController.offlineId) {
+    return l10n.networkRuleOffline;
+  }
+  if (rule.id == NetworkRulesController.slowId) return l10n.networkRuleSlow;
+  return rule.name;
+}
 
 /// The network rules as the ISpect screens show and change them.
-final class NetworkRulesController extends ChangeNotifier {
+final class NetworkRulesController extends ChangeNotifier
+    implements ActiveChangesSource {
   NetworkRulesController({ISpectNetworkRules? rules})
-    : _rules = rules ?? ISpectNetworkRules.shared {
-    _subscription = _rules.changes.listen((_) => notifyListeners());
+    : ruleSet = rules ?? ISpectNetworkRules.shared {
+    _subscription = ruleSet.changes.listen((_) => notifyListeners());
   }
 
-  static const _namedInSummary = 2;
+  static final Expando<bool> _responseNoticed = Expando<bool>();
 
-  final ISpectNetworkRules _rules;
+  final ISpectNetworkRules ruleSet;
   late final StreamSubscription<void> _subscription;
 
   static final String offlineId = const NetworkRule.offline().id;
   static final String slowId = NetworkRule.slowNetwork().id;
 
-  List<NetworkRule> get rules => _rules.rules;
+  List<NetworkRule> get rules => ruleSet.rules;
 
   /// Rules other than the offline and slow network presets.
   List<NetworkRule> get customRules => [
@@ -26,43 +49,87 @@ final class NetworkRulesController extends ChangeNotifier {
       if (rule.id != offlineId && rule.id != slowId) rule,
   ];
 
-  int get activeCount => rules.where((rule) => rule.enabled).length;
+  NetworkRule? get offlineRule => _ruleOf(offlineId);
 
-  /// The first enabled rules, to be named in a summary.
-  List<NetworkRule> get namedActiveRules =>
-      rules.where((rule) => rule.enabled).take(_namedInSummary).toList();
+  NetworkRule? get slowRule => _ruleOf(slowId);
 
-  /// How many enabled rules [namedActiveRules] leaves out.
-  int get unnamedActiveCount => activeCount - namedActiveRules.length;
+  bool get isOffline => offlineRule?.enabled ?? false;
 
-  bool get isOffline => _isEnabled(offlineId);
+  bool get isSlow => slowRule?.enabled ?? false;
 
-  bool get isSlow => _isEnabled(slowId);
+  bool get hasClients => ruleSet.clients.isNotEmpty;
 
-  bool get hasClients => _rules.clients.isNotEmpty;
+  int get pausedCount => ruleSet.paused.length;
 
-  int get pausedCount => _rules.paused.length;
+  bool get canPin => ruleSet.canPin;
 
-  void releaseAll() => _rules.releaseAll();
+  bool isPinned(String id) => ruleSet.isPinned(id);
 
-  int callsOf(String id) => _rules.callsOf(id);
+  Future<bool> setPinned(String id, {required bool pinned}) =>
+      ruleSet.setPinned(id, pinned: pinned);
+
+  /// True the first time it is called for the rule set.
+  bool takeResponseNotice() {
+    if (_responseNoticed[ruleSet] ?? false) return false;
+    return _responseNoticed[ruleSet] = true;
+  }
+
+  @override
+  List<ActiveChange> get activeChanges => [
+    for (final rule in rules)
+      if (rule.enabled)
+        ActiveChange(
+          id: 'network-rule:${rule.id}',
+          summary: 'Network rule: ${_redacted(rule.name)}',
+          label: (l10n) => networkRuleDisplayName(rule, l10n),
+        ),
+  ];
+
+  @override
+  Future<bool> resetChanges() async {
+    final unpinned = [
+      for (final rule in rules)
+        if (isPinned(rule.id)) setPinned(rule.id, pinned: false),
+    ];
+    reset();
+    final results = await Future.wait(unpinned);
+    return !results.contains(false);
+  }
+
+  void releaseAll() => ruleSet.releaseAll();
+
+  int callsOf(String id) => ruleSet.callsOf(id);
 
   void setOffline({required bool enabled}) => enabled
-      ? _rules.put(const NetworkRule.offline())
-      : _rules.remove(offlineId);
+      ? ruleSet.put(const NetworkRule.offline())
+      : ruleSet.remove(offlineId);
 
   void setSlow({required bool enabled}) =>
-      enabled ? _rules.put(NetworkRule.slowNetwork()) : _rules.remove(slowId);
+      enabled ? ruleSet.put(NetworkRule.slowNetwork()) : ruleSet.remove(slowId);
 
   void setEnabled(String id, {required bool enabled}) =>
-      _rules.setEnabled(id, enabled: enabled);
+      ruleSet.setEnabled(id, enabled: enabled);
 
-  void remove(String id) => _rules.remove(id);
+  void remove(String id) => ruleSet.remove(id);
 
-  void reset() => _rules.reset();
+  void reset() => ruleSet.reset();
 
-  bool _isEnabled(String id) =>
-      rules.any((rule) => rule.id == id && rule.enabled);
+  NetworkRule? _ruleOf(String id) {
+    for (final rule in rules) {
+      if (rule.id == id) return rule;
+    }
+    return null;
+  }
+
+  String _redacted(String text) {
+    if (!ISpectRedaction.enabled) return text;
+    try {
+      final redacted = ISpectRedaction.resolveService().redactForExport(text);
+      return redacted is String ? redacted : defaultPlaceholder;
+    } on Object {
+      return defaultPlaceholder;
+    }
+  }
 
   @override
   void dispose() {

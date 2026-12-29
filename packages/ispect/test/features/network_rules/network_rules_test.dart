@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/widgets/resizable_split_view.dart';
@@ -70,42 +71,46 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('switches offline on and off from the open panel', (
-    tester,
-  ) async {
+  Offset stashedTab(WidgetTester tester) {
+    final host = tester.renderObject(
+      find.byWidgetPredicate((w) => w.runtimeType.toString() == 'PanelHost'),
+    );
+    bool isInPanel(Object target) {
+      var node = target is RenderObject ? target : null;
+      while (node != null) {
+        if (identical(node, host)) return true;
+        node = node.parent;
+      }
+      return false;
+    }
+
+    final rows = <double>[];
+    for (var y = 0.0; y < 800; y += 4) {
+      final result = HitTestResult();
+      WidgetsBinding.instance.hitTestInView(
+        result,
+        Offset(390, y),
+        tester.view.viewId,
+      );
+      if (result.path.any((entry) => isInPanel(entry.target))) rows.add(y);
+    }
+    return Offset(390, (rows.first + rows.last) / 2);
+  }
+
+  testWidgets('switches offline on and off in four taps', (tester) async {
     rules.attach('dio');
     await pumpApp(
       tester,
       home: const SizedBox.shrink(),
-      wrap: (context, child) => ISpectBuilder.wrap(
-        options: ISpectOptions(
-          panelBuilder: (context, data) => Stack(
-            children: [
-              data.child ?? const SizedBox.shrink(),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Material(
-                  child: Wrap(
-                    children: [
-                      for (final action in data.actions)
-                        TextButton(
-                          onPressed: action.onPressed,
-                          child: Text('${action.label}'),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        child: child!,
-      ),
+      wrap: (context, child) => ISpectBuilder.wrap(child: child!),
+      size: const Size(400, 800),
     );
     final label = l10n.networkRuleOffline;
     final offline = find.widgetWithText(SwitchListTile, label);
 
-    await tester.tap(find.widgetWithText(TextButton, l10n.networkRules));
+    await tester.tapAt(stashedTab(tester));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.tune_rounded));
     await tester.pumpAndSettle();
     await tester.tap(offline);
     await tester.pumpAndSettle();
@@ -121,7 +126,7 @@ void main() {
   testWidgets('reset all empties the rules and hides the bar', (tester) async {
     rules.put(const NetworkRule.offline());
     await pumpApp(tester, home: const LogsScreen(options: ISpectOptions()));
-    final text = l10n.activeNetworkRules(l10n.networkRuleOffline);
+    final text = l10n.activeChanges(l10n.networkRuleOffline);
     final summary = find.text(text);
     expect(summary, findsOneWidget);
 

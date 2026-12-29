@@ -1758,14 +1758,36 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get networkRuleKeepEditing => 'متابعة التعديل';
 
   @override
-  String activeNetworkRules(String names) {
-    return 'القواعد النشطة: $names';
+  String activeChanges(String names) {
+    return 'التغييرات النشطة: $names';
   }
 
   @override
-  String activeNetworkRulesMore(String names, int count) {
-    return 'القواعد النشطة: $names و$count أخرى';
+  String activeChangesMore(String names, int count) {
+    return 'التغييرات النشطة: $names و$count أخرى';
   }
+
+  @override
+  String get resetFailed => 'تعذرت إعادة تعيين بعض التغييرات';
+
+  @override
+  String get tools => 'الأدوات';
+
+  @override
+  String get launches => 'مرات التشغيل';
+
+  @override
+  String get networkRulePin => 'الاحتفاظ بعد إعادة التشغيل';
+
+  @override
+  String get networkRulePinUnavailable =>
+      'لا يمكن الاحتفاظ بهذا الرد بعد إعادة التشغيل';
+
+  @override
+  String get networkRulePinSaved => 'يُحفظ نص الرد على هذا الجهاز كما كُتب';
+
+  @override
+  String get networkRulePinFailed => 'تعذر حفظ التغيير';
 
   @override
   String get resetAll => 'إعادة ضبط الكل';

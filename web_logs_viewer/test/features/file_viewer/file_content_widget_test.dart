@@ -31,6 +31,9 @@ void main() {
         '"whatHappened":"<script>x</script> [a](https://example.com)",'
         '"expected":"","steps":[]}}';
     const session = '{"logs":[],"metadata":{"platform":"ispect"}}';
+    const sessionWithLogs =
+        '{"logs":[{"message":"kept entry","time":"2026-01-01T00:00:00.000"}],'
+        '"metadata":{"platform":"ispect"}}';
     const replayReport =
         '{"logs":[],"report":{"version":1,'
         '"createdAt":"2026-01-01T00:00:00.000","from":null,'
@@ -106,6 +109,22 @@ void main() {
             find.widgetWithText(FilledButton, 'Open session'),
             findsOneWidget,
           );
+        });
+
+        testWidgets('opens the log screen of a session', (tester) async {
+          await pumpContent(tester, sessionWithLogs, size);
+
+          await tester.tap(find.widgetWithText(FilledButton, 'Open session'));
+          await tester.pumpAndSettle();
+
+          expect(
+            find.descendant(
+              of: find.byType(ISpectSessionScreen),
+              matching: find.textContaining('kept entry', findRichText: true),
+            ),
+            findsWidgets,
+          );
+          expect(tester.takeException(), isNull);
         });
 
         testWidgets('keeps other JSON as it was', (tester) async {
