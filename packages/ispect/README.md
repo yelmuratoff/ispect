@@ -111,6 +111,7 @@ flutter build apk
 | Dio or `http` requests | [`ispectify_dio`](https://pub.dev/packages/ispectify_dio) or [`ispectify_http`](https://pub.dev/packages/ispectify_http) |
 | Plain `dart:io` `HttpClient` requests | [`ispectify_io`](https://pub.dev/packages/ispectify_io) |
 | WebSocket frames | [`ispectify_ws`](https://pub.dev/packages/ispectify_ws) |
+| Why the last launch ended (Android) | [`ispect_native`](https://pub.dev/packages/ispect_native) |
 | Database or storage calls | [`ispectify_db`](https://pub.dev/packages/ispectify_db) |
 | BLoC and Cubit events | [`ispectify_bloc`](https://pub.dev/packages/ispectify_bloc) |
 | Riverpod providers | [`ispectify_riverpod`](https://pub.dev/packages/ispectify_riverpod) |

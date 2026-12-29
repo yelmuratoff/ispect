@@ -126,6 +126,7 @@ jobs:
         package:
           - ispect
           - ispect_layout
+          - ispect_native
           - ispectify_dio
           - ispectify_http
           - ispectify_io

@@ -15,7 +15,7 @@ Run the correct package-scoped analyzer, tests, and repo consistency checks for 
    - `cd packages/<package> && dart analyze --fatal-infos`
    - `cd packages/<package> && flutter test --dart-define=ISPECT_ENABLED=true --coverage` (add `--no-pub` for `ispectify_db`)
    - `cd packages/<package> && dart test --run-skipped test/production_safety_test.dart`
-3. Use Flutter commands for `packages/ispect` and `packages/ispect_layout`:
+3. Use Flutter commands for `packages/ispect`, `packages/ispect_layout` and `packages/ispect_native`:
    - `cd packages/<package> && flutter pub get`
    - `cd packages/<package> && flutter analyze --fatal-infos`
    - `cd packages/<package> && flutter test --dart-define=ISPECT_ENABLED=true --coverage`

@@ -41,6 +41,8 @@ jobs:
                       runtime: flutter
                     - package: ispect_layout
                       runtime: flutter
+                    - package: ispect_native
+                      runtime: flutter
                     - package: ispectify_bloc
                       runtime: flutter
                     - package: ispectify_dio
