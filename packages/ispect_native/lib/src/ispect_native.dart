@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:ispect_native/src/exit_records.dart';
 import 'package:ispect_native/src/launch_journal.dart';
+import 'package:ispect_native/src/native_logs.dart';
 import 'package:ispect_native/src/native_requests.dart';
 import 'package:ispect_native/src/request_settings.dart';
 import 'package:ispectify/ispectify.dart';
@@ -11,12 +12,12 @@ import 'package:ispectify/ispectify.dart';
 const _channel = MethodChannel('ispect_native');
 const _maxReportLength = 1024 * 1024;
 
-/// Records each launch, reports how earlier launches ended and logs the
-/// requests of native clients.
+/// Records each launch, reports how earlier launches ended, logs the requests
+/// of native clients and captures the native log when asked to.
 ///
 /// Does nothing without `ISPECT_ENABLED`, on web and on platforms without the
 /// plugin.
-final class ISpectNative implements LaunchEndSource {
+final class ISpectNative implements LaunchEndSource, NativeLogSource {
   ISpectNative({
     this.useMetricKit = true,
     this.requests = const ISpectNativeRequestSettings(),
@@ -36,6 +37,7 @@ final class ISpectNative implements LaunchEndSource {
   final ISpectNativeRequestSettings requests;
 
   final DateTime Function() _clock;
+  final _logs = NativeLogs();
 
   Future<void>? _started;
   ISpectLogger? _logger;
@@ -48,16 +50,39 @@ final class ISpectNative implements LaunchEndSource {
   /// Call it once, after the Flutter binding is initialized, and do not await
   /// it before `runApp`. A second call does nothing. Errors go to
   /// [ISpectLogger.handle]. iOS delivers its reports later, and they are logged
-  /// as they arrive.
+  /// as they arrive. It turns off a log capture left on before a hot restart.
   Future<void> start(ISpectLogger logger) {
-    final platform = defaultTargetPlatform;
-    if (!kISpectEnabled ||
-        kIsWeb ||
-        (platform != TargetPlatform.android &&
-            platform != TargetPlatform.iOS)) {
-      return Future<void>.value();
-    }
-    return _started ??= _begin(_logger = logger, platform);
+    if (!_isSupported) return Future<void>.value();
+    return _started ??= _begin(_logger = logger, defaultTargetPlatform);
+  }
+
+  @override
+  bool get isCapturingLogs => _logs.isCapturing;
+
+  @override
+  Stream<bool> get logCaptureChanges => _logs.changes;
+
+  /// Turns capture of the native log of this process on or off.
+  ///
+  /// Throws a [StateError] before [start], and a [PlatformException] or
+  /// [MissingPluginException] when the platform cannot switch it.
+  @override
+  Future<void> setLogCapture({required bool enabled}) async {
+    if (!_isSupported) return;
+    _requireStarted();
+    await _logs.setCapture(enabled: enabled);
+  }
+
+  @override
+  bool get canReadSystemLog =>
+      _isSupported && defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// Throws a [StateError] before [start].
+  @override
+  Future<int> readSystemLog() async {
+    if (!_isSupported) return 0;
+    _requireStarted();
+    return 0;
   }
 
   @override
@@ -86,7 +111,20 @@ final class ISpectNative implements LaunchEndSource {
     }
   }
 
+  bool get _isSupported =>
+      kISpectEnabled &&
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
+  void _requireStarted() {
+    if (_started == null) {
+      throw StateError('Call ISpectNative.start first');
+    }
+  }
+
   Future<void> _begin(ISpectLogger logger, TargetPlatform platform) async {
+    unawaited(_logs.attach(logger));
     await Future.wait<void>([_open(logger, platform), _listen(logger)]);
   }
 

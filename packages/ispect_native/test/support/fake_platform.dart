@@ -9,6 +9,7 @@ import 'package:ispectify/ispectify.dart';
 
 const channel = MethodChannel('ispect_native');
 const requestsChannel = MethodChannel('ispect_native/requests');
+const logsChannel = MethodChannel('ispect_native/logs');
 
 const anrTime = 1798535519396;
 
@@ -45,8 +46,11 @@ final class FakePlatform {
   FakePlatform() {
     TestWidgetsFlutterBinding.ensureInitialized();
     answerRequests();
+    answerLogs();
     addTearDown(() {
       _setHandler(null);
+      unregisterLogs();
+      logsChannel.setMethodCallHandler(null);
       _messenger.setMockMethodCallHandler(requestsChannel, null);
       requestsChannel.setMethodCallHandler(null);
       root.deleteSync(recursive: true);
@@ -70,6 +74,54 @@ final class FakePlatform {
 
   void unregisterRequests() =>
       _messenger.setMockMethodCallHandler(requestsChannel, null);
+
+  final List<MethodCall> logCalls = [];
+
+  /// Answers the calls of the logs channel after [answer] completes.
+  void answerLogs([Future<void> Function(MethodCall call)? answer]) =>
+      _messenger.setMockMethodCallHandler(logsChannel, (call) async {
+        logCalls.add(call);
+        await answer?.call(call);
+        return null;
+      });
+
+  void unregisterLogs() =>
+      _messenger.setMockMethodCallHandler(logsChannel, null);
+
+  List<String> get logMethods => [for (final call in logCalls) call.method];
+
+  /// The session of the last `start` call of the logs channel.
+  String get logSession =>
+      (logCalls.lastWhere((call) => call.method == 'start').arguments
+              as Map<Object?, Object?>)['session']!
+          as String;
+
+  /// Sends one batch of native log entries and waits for the reply.
+  Future<ByteData?> sendLogEntries(
+    List<Object?> entries, {
+    int dropped = 0,
+    String? session,
+  }) => _sendLogCall('entries', {
+    'session': session ?? logSession,
+    'entries': entries,
+    'dropped': dropped,
+  });
+
+  /// Says that capture of [session] ended by itself.
+  Future<ByteData?> sendLogsStopped({String? session}) =>
+      _sendLogCall('stopped', {'session': session ?? logSession});
+
+  Future<ByteData?> _sendLogCall(String method, Object? arguments) {
+    final reply = Completer<ByteData?>();
+    unawaited(
+      _messenger.handlePlatformMessage(
+        logsChannel.name,
+        logsChannel.codec.encodeMethodCall(MethodCall(method, arguments)),
+        reply.complete,
+      ),
+    );
+    return reply.future;
+  }
 
   /// The session of the last `listen` call.
   String get requestSession =>

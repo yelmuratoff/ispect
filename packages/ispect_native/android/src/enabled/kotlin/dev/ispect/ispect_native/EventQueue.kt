@@ -21,6 +21,7 @@ internal class EventQueue<T>(
     private var inFlight = false
     private var generation = 0L
     private var session: String? = null
+    private var finished: (() -> Unit)? = null
 
     fun open(session: String) {
         synchronized(lock) {
@@ -55,7 +56,16 @@ internal class EventQueue<T>(
         }
     }
 
+    fun finish(onDrained: () -> Unit) {
+        synchronized(lock) {
+            if (session == null) return
+            finished = onDrained
+        }
+        schedule()
+    }
+
     private fun reset() {
+        finished = null
         queue.clear()
         bytes = 0
         dropped = 0
@@ -65,27 +75,38 @@ internal class EventQueue<T>(
 
     private fun schedule() {
         synchronized(lock) {
-            if (scheduled || inFlight || queue.isEmpty()) return
+            if (scheduled || inFlight || (queue.isEmpty() && finished == null)) return
             scheduled = true
         }
         main.post(::flush)
     }
 
     private fun flush() {
-        val batch: Batch<T>
-        val sent: Long
+        var next: Batch<T>? = null
+        var drained: (() -> Unit)? = null
+        var sent = 0L
         synchronized(lock) {
             scheduled = false
             val current = session ?: return
-            if (inFlight || queue.isEmpty()) return
-            val events = List(minOf(batchSize, queue.size)) { queue.removeFirst() }
-            events.forEach { bytes -= sizeOf(it) }
-            batch = Batch(current, events, dropped)
-            sent = generation
-            dropped = 0
-            inFlight = true
+            if (inFlight) return
+            if (queue.isNotEmpty() || (finished != null && dropped > 0)) {
+                val events = List(minOf(batchSize, queue.size)) { queue.removeFirst() }
+                events.forEach { bytes -= sizeOf(it) }
+                next = Batch(current, events, dropped)
+                sent = generation
+                dropped = 0
+                inFlight = true
+            } else {
+                drained = finished
+                finished = null
+            }
         }
-        val lost = batch.events.size + batch.dropped
+        val batch = next
+        if (batch == null) {
+            drained?.invoke()
+            return
+        }
+        val lost = if (batch.events.isEmpty()) 0 else batch.events.size + batch.dropped
         try {
             send(batch) { delivered -> answered(sent, if (delivered) 0 else lost) }
         } catch (_: Throwable) {
