@@ -355,11 +355,13 @@ void main() {
       whatHappened: 'synthetic report',
       expected: '',
       createdAt: DateTime(2026),
+      activeChanges: const ['synthetic change'],
     );
 
     final exported = await service.exportToJson(const [], report: report);
 
     expect(exported, isNot(contains('synthetic report')));
+    expect(exported, isNot(contains('synthetic change')));
     expect(
       service.getReportFromJson(
         '{"logs":[],"report":{"version":1,'

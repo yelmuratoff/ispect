@@ -585,6 +585,7 @@
    "sessionFile": "ملف الجلسة",
    "sessionReport": "تقرير الخطأ",
    "sessionContext": "متى وأين",
+   "bugReportChanges": "ما تم تغييره باستخدام ISpect",
    "sessionOpenLogs": "فتح كل السجلات",
    "sessionLoading": "جارٍ فتح الملف",
    "sessionInvalid": "تعذرت قراءة هذا الملف كجلسة.",

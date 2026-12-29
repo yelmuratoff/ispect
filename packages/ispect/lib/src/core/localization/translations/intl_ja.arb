@@ -585,6 +585,7 @@
    "sessionFile": "セッションファイル",
    "sessionReport": "不具合レポート",
    "sessionContext": "日時と環境",
+   "bugReportChanges": "ISpect で変更した内容",
    "sessionOpenLogs": "すべてのログを開く",
    "sessionLoading": "ファイルを開いています",
    "sessionInvalid": "このファイルをセッションとして読み込めませんでした。",

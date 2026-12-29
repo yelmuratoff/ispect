@@ -1961,6 +1961,9 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get sessionContext => '日時と環境';
 
   @override
+  String get bugReportChanges => 'ISpect で変更した内容';
+
+  @override
   String get sessionOpenLogs => 'すべてのログを開く';
 
   @override

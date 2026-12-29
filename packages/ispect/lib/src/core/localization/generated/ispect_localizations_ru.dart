@@ -2048,6 +2048,9 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get sessionContext => 'Когда и где';
 
   @override
+  String get bugReportChanges => 'Изменено через ISpect';
+
+  @override
   String get sessionOpenLogs => 'Открыть все логи';
 
   @override

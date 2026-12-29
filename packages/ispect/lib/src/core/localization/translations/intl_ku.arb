@@ -613,6 +613,7 @@
     "sessionFile": "پەڕگەی دانیشتنێ",
     "sessionReport": "ڕاپۆرتا خەلەتیێ",
     "sessionContext": "کەنگی و ل کیڤە",
+    "bugReportChanges": "گوهۆڕین ب ISpect",
     "sessionOpenLogs": "هەمی تومارا ڤەکە",
     "sessionLoading": "پەڕگە دهێتە ڤەکرن",
     "sessionInvalid": "ئەڤ پەڕگە وەک دانیشتن نەهاتە خواندن.",

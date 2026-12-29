@@ -73,6 +73,12 @@ class SessionReportView extends StatelessWidget {
               style: style,
             ),
           const Gap(16),
+          if (report.activeChanges.isNotEmpty) ...[
+            _Heading(l10n.bugReportChanges),
+            for (final change in report.activeChanges)
+              Text(change, textDirection: TextDirection.ltr, style: style),
+            const Gap(16),
+          ],
           _Heading(l10n.bugReportStepCount(report.steps.length)),
           if (report.steps.isEmpty) Text(l10n.stepsEmpty, style: style),
         ],

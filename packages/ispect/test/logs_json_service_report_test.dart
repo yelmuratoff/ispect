@@ -408,6 +408,102 @@ void main() {
     }
   });
 
+  ISpectBugReport changed(List<String> changes, {String? whatHappened}) =>
+      ISpectBugReport(
+        whatHappened: whatHappened ?? 'The cart stayed empty',
+        expected: '',
+        createdAt: DateTime(2026, 1, 1, 12, 5),
+        steps: [_step(1)],
+        activeChanges: changes,
+      );
+
+  test('active changes round-trip before the steps', () async {
+    final json = await _service.exportToJson(
+      const [],
+      report: changed(['Text size: 200%', 'Theme: dark']),
+    );
+    final block = _decode(json)['report']! as Map<String, Object?>;
+
+    expect(block['version'], 1);
+    expect(block.keys.toList().sublist(block.length - 2), [
+      'activeChanges',
+      'steps',
+    ]);
+    expect(block['activeChanges'], ['Text size: 200%', 'Theme: dark']);
+    expect(_service.getReportFromJson(json)!.activeChanges, [
+      'Text size: 200%',
+      'Theme: dark',
+    ]);
+  });
+
+  test('a report without changes has no field for them', () async {
+    final json = await _service.exportToJson(const [], report: changed([]));
+    final block = _decode(json)['report']! as Map<String, Object?>;
+
+    expect(block, isNot(contains('activeChanges')));
+    expect(_service.getReportFromJson(json)!.activeChanges, isEmpty);
+  });
+
+  test('the first 50 changes are written, each cut at 200', () async {
+    final json = await _service.exportToJson(
+      const [],
+      report: changed([
+        'word ' * 100,
+        for (var index = 1; index < 60; index++) 'Change $index',
+      ]),
+    );
+    final changes = _service.getReportFromJson(json)!.activeChanges;
+
+    expect(changes, hasLength(50));
+    expect(changes.first, hasLength(200));
+    expect(changes.last, 'Change 49');
+  });
+
+  test('changes are redacted before they are cut', () async {
+    final json = await _service.exportToJson(
+      const [],
+      report: changed([
+        'Login password=hunter2secret',
+        '${'x ' * 90}https://admin:s3cr3tpassw0rd@example.com',
+      ]),
+    );
+
+    expect(json, isNot(contains('hunter2secret')));
+    expect(json, isNot(contains('s3cr3t')));
+    expect(_service.getReportFromJson(json)!.activeChanges, hasLength(2));
+  });
+
+  test('a tight limit keeps the texts over the changes', () async {
+    const limits = DiagnosticResourceLimits(
+      maxCapturedValueBytes: 1024,
+      maxLogRecordBytes: 2048,
+      maxExportDocumentBytes: 8192,
+    );
+
+    final json = await const LogsJsonService(
+      resourceLimits: limits,
+    ).exportToJson(const [], report: changed(List.filled(50, 'word ' * 40)));
+    final report = _service.getReportFromJson(json)!;
+
+    expect(report.whatHappened, 'The cart stayed empty');
+    expect(report.steps, hasLength(1));
+    expect(report.activeChanges, isEmpty);
+    expect(_service.getMetadataFromJson(json)!['truncated'], isTrue);
+  });
+
+  test('changes that are not text are left out on import', () {
+    final block = changed([]).toJson();
+
+    ISpectBugReport parse(Object? changes) =>
+        ISpectBugReport.tryParse({...block, 'activeChanges': changes})!;
+
+    expect(parse(['Theme: dark', 1, null, <String, Object?>{}]).activeChanges, [
+      'Theme: dark',
+    ]);
+    expect(parse('Theme: dark').activeChanges, isEmpty);
+    expect(parse(['x' * 300]).activeChanges.single, hasLength(200));
+  });
+
   test('a report before the logs is read', () async {
     final logs = _decode(await _service.exportToJson(_logs(2)))['logs'];
     final json = jsonEncode({'report': _report().toJson(), 'logs': logs});

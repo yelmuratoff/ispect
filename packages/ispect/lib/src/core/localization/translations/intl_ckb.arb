@@ -613,6 +613,7 @@
    "sessionFile": "فایلی دانیشتن",
    "sessionReport": "ڕاپۆرتی هەڵە",
    "sessionContext": "کەی و لە کوێ",
+   "bugReportChanges": "گۆڕدراوەکان بە ISpect",
    "sessionOpenLogs": "کردنەوەی هەموو تۆمارەکان",
    "sessionLoading": "فایلەکە دەکرێتەوە",
    "sessionInvalid": "ئەم فایلە وەک دانیشتن نەخوێندرایەوە.",

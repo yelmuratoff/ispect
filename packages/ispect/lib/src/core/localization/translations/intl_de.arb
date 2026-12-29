@@ -585,6 +585,7 @@
    "sessionFile": "Sitzungsdatei",
    "sessionReport": "Fehlerbericht",
    "sessionContext": "Wann und wo",
+   "bugReportChanges": "Mit ISpect geändert",
    "sessionOpenLogs": "Alle Protokolle öffnen",
    "sessionLoading": "Datei wird geöffnet",
    "sessionInvalid": "Diese Datei konnte nicht als Sitzung gelesen werden.",

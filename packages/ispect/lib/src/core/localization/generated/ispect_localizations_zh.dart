@@ -1957,6 +1957,9 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get sessionContext => '时间与环境';
 
   @override
+  String get bugReportChanges => '通过 ISpect 所做的更改';
+
+  @override
   String get sessionOpenLogs => '打开全部日志';
 
   @override

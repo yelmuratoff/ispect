@@ -106,6 +106,19 @@ class BugReportPreview extends StatelessWidget {
               const StepsSetupLine(),
               const Gap(8),
             ],
+            if (controller.activeChanges.isNotEmpty) ...[
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.bugReportChanges,
+                  style: TextStyle(fontWeight: FontWeight.w700, color: color),
+                ),
+              ),
+              const Gap(4),
+              for (final change in controller.activeChanges)
+                Text(change, textDirection: TextDirection.ltr, style: style),
+              const Gap(8),
+            ],
             Semantics(
               identifier: 'ispect-bug-report-steps',
               expanded: isStepsExpanded,

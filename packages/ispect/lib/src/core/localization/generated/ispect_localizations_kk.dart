@@ -2036,6 +2036,9 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get sessionContext => 'Қашан және қайда';
 
   @override
+  String get bugReportChanges => 'ISpect арқылы өзгертілген';
+
+  @override
   String get sessionOpenLogs => 'Барлық логтарды ашу';
 
   @override

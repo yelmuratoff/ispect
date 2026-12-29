@@ -102,6 +102,25 @@ void main() {
       expect(controller.contents.steps.map((step) => step.text), ['failure']);
     });
 
+    test('writes the changes taken when it was opened', () async {
+      final changes = ['Theme: dark'];
+      controller
+        ..open(activeChanges: changes)
+        ..whatHappened = 'Broken';
+      changes.clear();
+
+      await controller.send();
+
+      final report = const LogsJsonService().getReportFromJson(
+        contents.single,
+      )!;
+      expect(report.activeChanges, ['Theme: dark']);
+
+      controller.open();
+
+      expect(controller.activeChanges, isEmpty);
+    });
+
     test('changes the list with the window', () {
       log('old', ago: const Duration(minutes: 20));
       log('minute', ago: const Duration(seconds: 30));

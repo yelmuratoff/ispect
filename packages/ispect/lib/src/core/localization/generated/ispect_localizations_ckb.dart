@@ -2029,6 +2029,9 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String get sessionContext => 'کەی و لە کوێ';
 
   @override
+  String get bugReportChanges => 'گۆڕدراوەکان بە ISpect';
+
+  @override
   String get sessionOpenLogs => 'کردنەوەی هەموو تۆمارەکان';
 
   @override

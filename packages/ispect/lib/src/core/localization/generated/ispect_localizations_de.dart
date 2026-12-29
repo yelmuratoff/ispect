@@ -2065,6 +2065,9 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
   String get sessionContext => 'Wann und wo';
 
   @override
+  String get bugReportChanges => 'Mit ISpect geändert';
+
+  @override
   String get sessionOpenLogs => 'Alle Protokolle öffnen';
 
   @override

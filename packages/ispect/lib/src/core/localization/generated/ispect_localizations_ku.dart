@@ -2023,6 +2023,9 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get sessionContext => 'کەنگی و ل کیڤە';
 
   @override
+  String get bugReportChanges => 'گوهۆڕین ب ISpect';
+
+  @override
   String get sessionOpenLogs => 'هەمی تومارا ڤەکە';
 
   @override

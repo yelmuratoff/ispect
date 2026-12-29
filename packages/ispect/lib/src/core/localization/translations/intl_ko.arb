@@ -585,6 +585,7 @@
     "sessionFile": "세션 파일",
     "sessionReport": "버그 보고서",
     "sessionContext": "시간 및 환경",
+    "bugReportChanges": "ISpect로 변경한 항목",
     "sessionOpenLogs": "모든 로그 열기",
     "sessionLoading": "파일을 여는 중",
     "sessionInvalid": "이 파일을 세션으로 읽을 수 없습니다.",

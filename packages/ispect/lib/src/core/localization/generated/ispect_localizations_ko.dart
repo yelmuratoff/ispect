@@ -1961,6 +1961,9 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get sessionContext => '시간 및 환경';
 
   @override
+  String get bugReportChanges => 'ISpect로 변경한 항목';
+
+  @override
   String get sessionOpenLogs => '모든 로그 열기';
 
   @override

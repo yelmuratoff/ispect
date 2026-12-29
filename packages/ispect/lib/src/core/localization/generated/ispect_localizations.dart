@@ -3641,6 +3641,12 @@ abstract class ISpectGeneratedLocalization {
   /// **'When and where'**
   String get sessionContext;
 
+  /// No description provided for @bugReportChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed with ISpect'**
+  String get bugReportChanges;
+
   /// No description provided for @sessionOpenLogs.
   ///
   /// In en, this message translates to:

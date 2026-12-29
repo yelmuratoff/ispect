@@ -2021,6 +2021,9 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   String get sessionContext => 'When and where';
 
   @override
+  String get bugReportChanges => 'Changed with ISpect';
+
+  @override
   String get sessionOpenLogs => 'Open all logs';
 
   @override

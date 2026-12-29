@@ -585,6 +585,7 @@
     "sessionFile": "Файл сессии",
     "sessionReport": "Отчёт об ошибке",
     "sessionContext": "Когда и где",
+    "bugReportChanges": "Изменено через ISpect",
     "sessionOpenLogs": "Открыть все логи",
     "sessionLoading": "Открытие файла",
     "sessionInvalid": "Не удалось прочитать этот файл как сессию.",

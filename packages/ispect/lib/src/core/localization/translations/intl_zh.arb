@@ -585,6 +585,7 @@
     "sessionFile": "会话文件",
     "sessionReport": "问题报告",
     "sessionContext": "时间与环境",
+    "bugReportChanges": "通过 ISpect 所做的更改",
     "sessionOpenLogs": "打开全部日志",
     "sessionLoading": "正在打开文件",
     "sessionInvalid": "无法将此文件作为会话读取。",

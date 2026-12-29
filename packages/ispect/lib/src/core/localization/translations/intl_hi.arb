@@ -585,6 +585,7 @@
    "sessionFile": "सत्र फ़ाइल",
    "sessionReport": "बग रिपोर्ट",
    "sessionContext": "कब और कहाँ",
+   "bugReportChanges": "ISpect से किए गए बदलाव",
    "sessionOpenLogs": "सभी लॉग खोलें",
    "sessionLoading": "फ़ाइल खोली जा रही है",
    "sessionInvalid": "इस फ़ाइल को सत्र के रूप में नहीं पढ़ा जा सका।",

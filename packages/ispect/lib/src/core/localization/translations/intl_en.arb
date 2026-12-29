@@ -974,6 +974,7 @@
    "sessionFile": "Session file",
    "sessionReport": "Bug report",
    "sessionContext": "When and where",
+   "bugReportChanges": "Changed with ISpect",
    "sessionOpenLogs": "Open all logs",
    "sessionLoading": "Opening the file",
    "sessionInvalid": "This file could not be read as a session.",

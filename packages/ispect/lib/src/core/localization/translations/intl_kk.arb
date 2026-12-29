@@ -585,6 +585,7 @@
     "sessionFile": "Сессия файлы",
     "sessionReport": "Қате туралы есеп",
     "sessionContext": "Қашан және қайда",
+    "bugReportChanges": "ISpect арқылы өзгертілген",
     "sessionOpenLogs": "Барлық логтарды ашу",
     "sessionLoading": "Файл ашылуда",
     "sessionInvalid": "Бұл файлды сессия ретінде оқу мүмкін болмады.",
