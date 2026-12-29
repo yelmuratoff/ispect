@@ -10,7 +10,7 @@ need on demand instead of working from memorized API. Treat each package's expor
 `lib/<package>.dart` and `README.md` as the authoritative API surface.
 
 - Repository: https://github.com/yelmuratoff/ispect
-- Version: 8.0.0-dev.14
+- Version: 8.0.0-dev.15
 
 ## Integration prompt
 
@@ -21,7 +21,7 @@ need on demand instead of working from memorized API. Treat each package's expor
 - [ispect](packages/ispect/README.md): See logs, network calls and layout inside your Flutter app, and hand a bug over as one file. Compiled out of release builds.
 - [ispect_devtools](packages/ispect_devtools/README.md): Flutter DevTools tab for ISpect that shows the running app's logs, network calls, and traces in ISpect's log viewer.
 - [ispect_layout](packages/ispect_layout/README.md): Visual layout inspector for Flutter - inspect sizes, paddings, decorations, transforms, text styles, and compare widgets side-by-side at runtime.
-- [ispect_native](packages/ispect_native/README.md): Reports why the last launch of a Flutter app ended, such as an ANR, a native crash or a low-memory kill, as ISpect logs on Android and iOS.
+- [ispect_native](packages/ispect_native/README.md): Logs why the last launch of a Flutter app ended, such as an ANR or a crash, and the OkHttp and URLSession requests, to ISpect on Android and iOS.
 - [ispectify](packages/ispectify/README.md): Pure-Dart structured logging, tracing, filtering, history, observers, export, and redaction core for the ISpect toolkit.
 - [ispectify_bloc](packages/ispectify_bloc/README.md): BLoC and Cubit observer for ISpect with event, transition, change, error, completion, and redacted metadata logging.
 - [ispectify_db](packages/ispectify_db/README.md): Passive database observability for ISpect with operation tracing, timings, slow-query logs, result projection, and redaction.

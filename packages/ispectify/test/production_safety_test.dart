@@ -44,6 +44,33 @@ final class _CountingStorage extends ISpectStorage {
   }
 }
 
+final class _ExchangeSettings extends BaseNetworkInterceptorSettings {
+  const _ExchangeSettings();
+
+  @override
+  BaseNetworkInterceptorSettings copyWith({
+    bool? enabled,
+    bool? enableRedaction,
+    DiagnosticCaptureMode? captureMode,
+    DiagnosticResourceLimits? resourceLimits,
+    bool inheritResourceLimits = false,
+    bool? logRequests,
+    bool? logResponses,
+    bool? printResponseData,
+    bool? printResponseHeaders,
+    bool? printResponseMessage,
+    bool? printErrorData,
+    bool? printErrorHeaders,
+    bool? printErrorMessage,
+    bool? printRequestData,
+    bool? printRequestHeaders,
+    AnsiPen? requestPen,
+    AnsiPen? responsePen,
+    AnsiPen? errorPen,
+  }) =>
+      this;
+}
+
 void main() {
   test(
     'omitted flag keeps trace context off for every host',
@@ -391,6 +418,31 @@ void main() {
         isEmpty,
       );
       expect(directoryRequests, 0);
+    },
+    skip: kISpectEnabled
+        ? 'This regression exercises a build without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
+    'an HTTP exchange writes nothing when compiled out',
+    () {
+      expect(kISpectEnabled, isFalse);
+
+      final logger = ISpectLogger();
+      addTearDown(logger.dispose);
+      NetworkExchangeLog(
+        logger: logger,
+        settings: const _ExchangeSettings(),
+        source: 'test-client',
+        method: 'GET',
+        uri: Uri.parse('https://api.example.com'),
+      )
+        ..request()
+        ..response(statusCode: 200, duration: Duration.zero)
+        ..failure('synthetic failure', duration: Duration.zero);
+
+      expect(logger.history, isEmpty);
     },
     skip: kISpectEnabled
         ? 'This regression exercises a build without ISPECT_ENABLED.'

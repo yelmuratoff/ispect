@@ -405,7 +405,7 @@ next launch says what happened and opens the logs of that launch.
 2. [x] **Previous launch.** Match the exit reason to the launch that file history
    already records. The Launches screen shows "Stopped responding (ANR)" or
    "Killed: low memory" next to it. Ordinary exits stay quiet.
-3. [ ] **Native requests.** An OkHttp interceptor and a `URLSession` hook that the
+3. [x] **Native requests.** An OkHttp interceptor and a `URLSession` hook that the
    host adds to its own native clients. No swizzling of clients that ISpect does not
    own. Entries use the same network model, redaction and timeline. OkHttp is a
    compile-only dependency, so apps without it get nothing extra. Gets its own plan

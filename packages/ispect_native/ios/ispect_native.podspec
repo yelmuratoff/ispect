@@ -1,7 +1,7 @@
 Pod::Spec.new do |s|
   s.name             = 'ispect_native'
   s.version          = '0.0.1'
-  s.summary          = 'Reports why the last launch of a Flutter app ended.'
+  s.summary          = 'Logs why the last launch of a Flutter app ended, and native requests.'
   s.homepage         = 'https://github.com/yelmuratoff/ispect'
   s.license          = { :type => 'MIT', :file => '../LICENSE' }
   s.author           = 'ISpect contributors'

@@ -1,5 +1,15 @@
 # Changelog
 
+## 8.0.0-dev.15
+
+### Improvements
+
+- **Requests of native clients:** With `ispect_native` started, add `ISpectOkHttpInterceptor()` to an OkHttp client on Android, or make `ISpectURLSessionDelegate` the delegate of a `URLSession` on iOS. Their requests appear in the same network log as your Dart requests, and no other client is changed.
+- **Same redaction and settings:** `ISpectNative(requests: ISpectNativeRequestSettings(...))` chooses what is logged. Redaction is on by default and happens before the logger gets an entry.
+- **Response bodies on iOS:** A session delegate does not get the body of a completion handler or an `async` call. Use `dataTask(in:with:completionHandler:)` or `data(in:for:)` of the hook for those.
+- **Your own network adapter:** `ispectify` now exports `NetworkExchangeLog` and `CapturedBody`, which write the network entries of one HTTP exchange.
+- **Limits:** Requests before `ISpectNative.start` are not logged. On iOS downloads are logged without a response body, and upload tasks and requests with `httpBodyStream` without a request body. A stream is logged when it ends, and network rules and replay do not apply to native requests. The iOS native code stays in builds without `ISPECT_ENABLED`, where it captures nothing.
+
 ## 8.0.0-dev.14
 
 ### Improvements

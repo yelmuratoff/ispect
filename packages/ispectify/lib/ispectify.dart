@@ -34,6 +34,8 @@ export 'src/models/models.dart';
 export 'src/network/base_interceptor.dart';
 export 'src/network/bounded_byte_body.dart';
 export 'src/network/curl_utils.dart';
+export 'src/network/exchange/captured_body.dart';
+export 'src/network/exchange/network_exchange_log.dart';
 export 'src/network/filter/http_method_filter.dart';
 export 'src/network/filter/network_filter.dart';
 export 'src/network/filter/sampling_filter.dart';

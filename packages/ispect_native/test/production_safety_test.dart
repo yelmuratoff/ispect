@@ -21,6 +21,7 @@ void main() {
         expect(await native.load(), isEmpty);
         expect(await native.lastLaunch(), isNull);
         expect(platform.calls, 0);
+        expect(platform.requestCalls, isEmpty);
         expect(platform.journal.existsSync(), isFalse);
       },
       skip: kISpectEnabled

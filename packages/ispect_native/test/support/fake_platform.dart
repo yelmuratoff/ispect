@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -7,6 +8,7 @@ import 'package:ispect_native/ispect_native.dart';
 import 'package:ispectify/ispectify.dart';
 
 const channel = MethodChannel('ispect_native');
+const requestsChannel = MethodChannel('ispect_native/requests');
 
 const anrTime = 1798535519396;
 
@@ -42,14 +44,47 @@ Map<String, Object?> exitOf({
 final class FakePlatform {
   FakePlatform() {
     TestWidgetsFlutterBinding.ensureInitialized();
+    answerRequests();
     addTearDown(() {
       _setHandler(null);
+      _messenger.setMockMethodCallHandler(requestsChannel, null);
+      requestsChannel.setMethodCallHandler(null);
       root.deleteSync(recursive: true);
     });
   }
 
   final Directory root = Directory.systemTemp.createTempSync('ispect_native');
   int calls = 0;
+  final List<MethodCall> requestCalls = [];
+
+  TestDefaultBinaryMessenger get _messenger =>
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+  /// Answers the calls of the requests channel, with an error when [fails].
+  void answerRequests({bool fails = false}) =>
+      _messenger.setMockMethodCallHandler(requestsChannel, (call) async {
+        requestCalls.add(call);
+        if (fails) throw PlatformException(code: 'unavailable');
+        return null;
+      });
+
+  void unregisterRequests() =>
+      _messenger.setMockMethodCallHandler(requestsChannel, null);
+
+  /// Sends one batch of native request events and waits for the reply.
+  Future<ByteData?> sendRequestEvents(List<Object?> events, {int dropped = 0}) {
+    final reply = Completer<ByteData?>();
+    unawaited(
+      _messenger.handlePlatformMessage(
+        requestsChannel.name,
+        requestsChannel.codec.encodeMethodCall(
+          MethodCall('events', {'events': events, 'dropped': dropped}),
+        ),
+        reply.complete,
+      ),
+    );
+    return reply.future;
+  }
 
   String get directory => '${root.path}/ispect_native';
 
@@ -106,8 +141,7 @@ final class FakePlatform {
   }
 
   void _setHandler(Future<Object?> Function(MethodCall call)? handler) =>
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, handler);
+      _messenger.setMockMethodCallHandler(channel, handler);
 }
 
 List<ISpectLogData> ends(ISpectLogger logger) => logger.history

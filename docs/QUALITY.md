@@ -67,8 +67,9 @@ CI verifies both behavior and release reachability:
   and once with it enabled as a positive control. The probe calls the UI, layout,
   database, Dio, HTTP, WebSocket, BLoC, and Riverpod APIs without an outer flag
   branch. It also starts `ISpectNative`.
-- The Android code that reads exit reasons must be missing from `classes*.dex`
-  of the disabled APK and present in the enabled one.
+- The Android code that reads exit reasons and the code that captures native
+  requests must be missing from `classes*.dex` of the disabled APK and present in
+  the enabled one.
 - The `ios-build` job builds the enabled probe for iOS without signing.
 - Exact implementation sentinels must be absent from disabled extracted AOT and
   present in the enabled control: `ISpect Log Screen`,
@@ -76,7 +77,7 @@ CI verifies both behavior and release reachability:
   `Select a widget first, then press Compare.`, `statementDigest`,
   `_ispect_started_at`, `ispect_sw`,
   `ISpect WebSocket frame capture failed safely.`, `bloc_event_ids`,
-  `provider-name`, and `launches.json`.
+  `provider-name`, `launches.json`, and `ispect_native/requests`.
 
 Raw occurrences of the package name are reported only as diagnostic context;
 they are not used as a security threshold because compiler and dependency

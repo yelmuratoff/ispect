@@ -4,26 +4,36 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:ispect_native/src/exit_records.dart';
 import 'package:ispect_native/src/launch_journal.dart';
+import 'package:ispect_native/src/native_requests.dart';
+import 'package:ispect_native/src/request_settings.dart';
 import 'package:ispectify/ispectify.dart';
 
 const _channel = MethodChannel('ispect_native');
 const _maxReportLength = 1024 * 1024;
 
-/// Records each launch and reports how earlier launches ended.
+/// Records each launch, reports how earlier launches ended and logs the
+/// requests of native clients.
 ///
 /// Does nothing without `ISPECT_ENABLED`, on web and on platforms without the
 /// plugin.
 final class ISpectNative implements LaunchEndSource {
-  ISpectNative({this.useMetricKit = true}) : _clock = DateTime.now;
+  ISpectNative({
+    this.useMetricKit = true,
+    this.requests = const ISpectNativeRequestSettings(),
+  }) : _clock = DateTime.now;
 
   @visibleForTesting
   ISpectNative.testing({
     required DateTime Function() clock,
     this.useMetricKit = true,
+    this.requests = const ISpectNativeRequestSettings(),
   }) : _clock = clock;
 
   /// Whether iOS reports may be read through MetricKit. Android ignores it.
   final bool useMetricKit;
+
+  /// How the requests of hooked native clients are logged.
+  final ISpectNativeRequestSettings requests;
 
   final DateTime Function() _clock;
 
@@ -32,7 +42,8 @@ final class ISpectNative implements LaunchEndSource {
   LaunchJournal? _journal;
   JournalLaunch? _current;
 
-  /// Records this launch and logs the new bad ends to [logger].
+  /// Records this launch and logs the new bad ends to [logger], then the
+  /// requests of hooked native clients as they arrive.
   ///
   /// Call it once, after the Flutter binding is initialized, and do not await
   /// it before `runApp`. A second call does nothing. Errors go to
@@ -46,7 +57,7 @@ final class ISpectNative implements LaunchEndSource {
             platform != TargetPlatform.iOS)) {
       return Future<void>.value();
     }
-    return _started ??= _open(_logger = logger, platform);
+    return _started ??= _begin(_logger = logger, platform);
   }
 
   @override
@@ -72,6 +83,23 @@ final class ISpectNative implements LaunchEndSource {
       await _journal?.clear();
     } catch (error, stackTrace) {
       if (_logger case final logger?) _report(logger, error, stackTrace);
+    }
+  }
+
+  Future<void> _begin(ISpectLogger logger, TargetPlatform platform) async {
+    await Future.wait<void>([_open(logger, platform), _listen(logger)]);
+  }
+
+  Future<void> _listen(ISpectLogger logger) async {
+    if (!requests.enabled) return;
+    try {
+      await NativeRequests(logger, requests).listen();
+    } catch (error, stackTrace) {
+      logger.handle(
+        exception: error,
+        stackTrace: stackTrace,
+        message: 'ispect_native could not capture native requests',
+      );
     }
   }
 

@@ -52,22 +52,22 @@ dependencies:
   auto_route:
 
   # Use local paths through dependency_overrides
-  ispect: ^8.0.0-dev.14
-  ispect_layout: ^8.0.0-dev.14
-  ispect_native: ^8.0.0-dev.14
-  ispectify: ^8.0.0-dev.14
-  ispectify_dio: ^8.0.0-dev.14
-  ispectify_http: ^8.0.0-dev.14
-  ispectify_bloc: ^8.0.0-dev.14
-  ispectify_riverpod: ^8.0.0-dev.14
-  ispectify_ws: ^8.0.0-dev.14
-  ispectify_db: ^8.0.0-dev.14
+  ispect: ^8.0.0-dev.15
+  ispect_layout: ^8.0.0-dev.15
+  ispect_native: ^8.0.0-dev.15
+  ispectify: ^8.0.0-dev.15
+  ispectify_dio: ^8.0.0-dev.15
+  ispectify_http: ^8.0.0-dev.15
+  ispectify_bloc: ^8.0.0-dev.15
+  ispectify_riverpod: ^8.0.0-dev.15
+  ispectify_ws: ^8.0.0-dev.15
+  ispectify_db: ^8.0.0-dev.15
 
   material_ui: ^1.11.0
   cupertino_ui: ^1.1.6
 
 dev_dependencies:
-  ispect_devtools: ^8.0.0-dev.14
+  ispect_devtools: ^8.0.0-dev.15
   flutter_test:
     sdk: flutter
   integration_test:

@@ -283,6 +283,28 @@ Without `ISPECT_ENABLED` no channel is called. The Android release has none of
 the native code that reads exit reasons. On iOS the native code stays in the app
 and subscribes to nothing.
 
+## Requests of native clients
+
+`ispect_native` captures only the OkHttp clients and `URLSession`s that the app
+adds its hook to, and only after `ISpectNative.start`.
+
+- The native code copies the method, URL, headers, readable bodies, status and
+  error of a request, unredacted, into memory. These raw events go to Dart over a
+  method channel and never leave the process.
+- Dart redacts each entry before the logger gets it, with the network settings,
+  redaction and resource limits of the other adapters.
+- The native queue holds at most 256 events and 4 MB of bodies, and the capture
+  writes nothing to disk. A logged entry is kept like any other, so file history,
+  exports and bug reports can carry it, redacted.
+- `ISpectNativeRequestSettings(enabled: false)` captures nothing. A body that no
+  print switch shows is not copied.
+- The error of a failed request is its class or domain and code, with the message
+  of the platform. The `userInfo` of an iOS error is never sent.
+
+Without `ISPECT_ENABLED` the hooks capture nothing. An Android build has only an
+interceptor that passes the call on. On iOS the code stays in the app and the
+delegate only passes calls on.
+
 ## Data minimization
 
 Defaults favor useful redacted diagnostics. Use the stricter presets when a
