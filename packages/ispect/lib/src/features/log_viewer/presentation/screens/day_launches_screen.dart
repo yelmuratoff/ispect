@@ -6,6 +6,7 @@ import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/session_logs_screen.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/last_launch_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DayLaunchesScreen extends StatelessWidget {
@@ -13,12 +14,16 @@ class DayLaunchesScreen extends StatelessWidget {
     required this.date,
     required this.dayLogs,
     required this.launches,
+    this.ends = const {},
     super.key,
   }) : _dayErrorCount = launches.fold(0, (sum, l) => sum + l.errorCount);
 
   final DateTime date;
   final List<ISpectLogData> dayLogs;
   final List<LaunchLogs> launches;
+
+  /// How the launches that ended badly did so, by launch ID.
+  final Map<String, LaunchEnd> ends;
   final int _dayErrorCount;
 
   Future<void> push(BuildContext context) => Navigator.of(context).push(
@@ -57,6 +62,7 @@ class DayLaunchesScreen extends StatelessWidget {
             title: _launchTitle(context, launch),
             logCount: launch.logs.length,
             errorCount: launch.errorCount,
+            end: ends[launch.id],
             onTap: () => _openLogs(
               context,
               logs: launch.logs,
@@ -100,12 +106,14 @@ class _LaunchTile extends StatelessWidget {
     required this.logCount,
     required this.onTap,
     this.errorCount = 0,
+    this.end,
     super.key,
   });
 
   final String title;
   final int logCount;
   final int errorCount;
+  final LaunchEnd? end;
   final VoidCallback onTap;
 
   @override
@@ -115,28 +123,39 @@ class _LaunchTile extends StatelessWidget {
       color: theme.textColor.withValues(alpha: 0.6),
     );
     final errorColor = theme.colorScheme.error;
+    final counts = Wrap(
+      spacing: 12,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(context.ispectL10n.logCount(logCount), style: subtle),
+        if (errorCount > 0)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.error_outline_rounded, size: 14, color: errorColor),
+              const Gap(4),
+              Text(
+                context.ispectL10n.errorCount(errorCount),
+                style: subtle?.copyWith(color: errorColor),
+              ),
+            ],
+          ),
+      ],
+    );
     return ListTile(
       dense: true,
       title: Text(title, style: theme.textTheme.titleSmall),
-      subtitle: Wrap(
-        spacing: 12,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(context.ispectL10n.logCount(logCount), style: subtle),
-          if (errorCount > 0)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.error_outline_rounded, size: 14, color: errorColor),
-                const Gap(4),
-                Text(
-                  context.ispectL10n.errorCount(errorCount),
-                  style: subtle?.copyWith(color: errorColor),
-                ),
-              ],
-            ),
-        ],
-      ),
+      subtitle: switch (end) {
+        null => counts,
+        final end => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            LaunchEndReason(kind: end.kind),
+            counts,
+          ],
+        ),
+      },
       trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
       onTap: onTap,
     );

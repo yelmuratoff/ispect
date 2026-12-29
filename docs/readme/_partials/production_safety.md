@@ -20,3 +20,9 @@ Release checklist:
 
 CI builds the same release twice, with and without the flag, and fails if the
 disabled build still contains ISpect code. [Quality gates](https://github.com/yelmuratoff/ispect/blob/main/docs/QUALITY.md#production-safety) lists what it checks.
+
+Native code is different. With `ispect_native`, an Android release without the
+flag has none of the code that reads exit reasons. iOS has no such gate: the
+plugin's native code stays in the app and subscribes to nothing. The
+[`ispect_native` README](https://pub.dev/packages/ispect_native) says how to keep
+it out of store builds.

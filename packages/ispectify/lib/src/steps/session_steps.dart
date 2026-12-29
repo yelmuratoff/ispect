@@ -17,9 +17,10 @@ abstract final class SessionSteps {
 
   /// The steps of [logs], ordered by time.
   ///
-  /// Navigation, user actions, lifecycle changes, changes made by ISpect,
-  /// failed requests and errors become steps; other entries are left out. Every text passes the active
-  /// redaction policy. Returns nothing without `ISPECT_ENABLED`.
+  /// Navigation, user actions, lifecycle changes, bad ends of earlier
+  /// launches, changes made by ISpect, failed requests and errors become steps;
+  /// other entries are left out. Every text passes the active redaction policy.
+  /// Returns nothing without `ISPECT_ENABLED`.
   static List<SessionStep> of(
     Iterable<ISpectLogData> logs, {
     RedactionService? redactionService,
@@ -62,6 +63,14 @@ abstract final class SessionSteps {
         log,
         isAction ? SessionStepKind.action : SessionStepKind.lifecycle,
         _redact(log.messageText, redactor),
+      );
+    }
+    if (key == ISpectLogType.launchEnd.key) {
+      return _step(
+        log,
+        SessionStepKind.lifecycle,
+        _redact(log.messageText, redactor),
+        isFailure: true,
       );
     }
     if (key == ISpectLogType.appChange.key) {

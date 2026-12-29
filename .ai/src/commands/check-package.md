@@ -8,7 +8,7 @@ Package: `$ARGUMENTS`
 Determine whether `$ARGUMENTS` is a pure Dart package or Flutter package:
 
 - Pure Dart: `ispectify`, `ispectify_db`, `ispectify_dio`, `ispectify_http`, `ispectify_io`, `ispectify_ws`, `ispectify_bloc`, `ispectify_riverpod`
-- Flutter: `ispect`, `ispect_layout`
+- Flutter: `ispect`, `ispect_layout`, `ispect_native`
 
 Run the matching commands:
 

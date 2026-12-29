@@ -1727,6 +1727,12 @@ abstract class ISpectGeneratedLocalization {
   /// **'A change ISpect made to the app'**
   String get appChangeLogDesc;
 
+  /// No description provided for @launchEndLogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'How a previous launch of the app ended'**
+  String get launchEndLogDesc;
+
   /// No description provided for @categoryUser.
   ///
   /// In en, this message translates to:
@@ -2878,6 +2884,54 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Unknown launch'**
   String get unknownLaunch;
+
+  /// No description provided for @lastLaunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Last launch'**
+  String get lastLaunch;
+
+  /// No description provided for @launchEndNotResponding.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped responding (ANR)'**
+  String get launchEndNotResponding;
+
+  /// No description provided for @launchEndWatchdog.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped by the system watchdog'**
+  String get launchEndWatchdog;
+
+  /// No description provided for @launchEndCrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Crashed'**
+  String get launchEndCrash;
+
+  /// No description provided for @launchEndNativeCrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Crashed in native code'**
+  String get launchEndNativeCrash;
+
+  /// No description provided for @launchEndLowMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Killed: low memory'**
+  String get launchEndLowMemory;
+
+  /// No description provided for @launchEndKilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Killed by the system'**
+  String get launchEndKilled;
+
+  /// No description provided for @launchLogsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The logs of this launch are no longer stored'**
+  String get launchLogsMissing;
 
   /// No description provided for @openLogViewerWithNewErrors.
   ///

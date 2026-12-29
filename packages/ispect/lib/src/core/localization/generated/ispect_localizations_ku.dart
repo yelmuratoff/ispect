@@ -878,6 +878,9 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get appChangeLogDesc => 'گوهۆڕینەکا ISpect د ئەپێ دا کری';
 
   @override
+  String get launchEndLogDesc => 'دەستپێکرنا بەرێ یا ئەپێ چەوا ب دوماهی هات';
+
+  @override
   String get categoryUser => 'بکارهێنەر';
 
   @override
@@ -1561,6 +1564,30 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
 
   @override
   String get unknownLaunch => 'دەستپێکرنا نەنیاس';
+
+  @override
+  String get lastLaunch => 'دەستپێکرنا دوماهیێ';
+
+  @override
+  String get launchEndNotResponding => 'بەرسڤدان راوەستاند (ANR)';
+
+  @override
+  String get launchEndWatchdog => 'چاڤدێرێ سیستەمی راوەستاند';
+
+  @override
+  String get launchEndCrash => 'تێکچوو';
+
+  @override
+  String get launchEndNativeCrash => 'د کۆدێ رەسەن دا تێکچوو';
+
+  @override
+  String get launchEndLowMemory => 'هاتە گرتن: بیرگەها کێم';
+
+  @override
+  String get launchEndKilled => 'ژ لایێ سیستەمی ڤە هاتە گرتن';
+
+  @override
+  String get launchLogsMissing => 'تومارێن ڤێ دەستپێکرنێ ئێدی نەهاتینە پاراستن';
 
   @override
   String openLogViewerWithNewErrors(int count) {

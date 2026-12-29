@@ -23,6 +23,105 @@ ISpectLogData _log(
     );
 
 void main() {
+  group('FileLogHistory.logsOfLaunch', skip: !kISpectEnabled, () {
+    late Directory root;
+
+    setUp(() async {
+      root = await createPrivateTempDirectory('ispect-launch-lookup-');
+    });
+
+    tearDown(() => root.delete(recursive: true));
+
+    RollingFileLogHistory launch() {
+      final history = RollingFileLogHistory.testing(
+        ISpectLoggerOptions(useConsoleLogs: false),
+        directoryProvider: () async => root.path,
+        options: const FileLogHistoryOptions(
+          enableAutoSave: false,
+          maxSessionDays: 36500,
+        ),
+      );
+      addTearDown(history.dispose);
+      return history;
+    }
+
+    LaunchEnd endOf(
+      String? launchId, {
+      required DateTime endedAt,
+      DateTime? startedAt,
+    }) =>
+        LaunchEnd(
+          kind: LaunchEndKind.crash,
+          launchId: launchId,
+          startedAt: startedAt,
+          endedAt: endedAt,
+        );
+
+    test('gives each history its own valid launch ID', () async {
+      final first = launch();
+      final second = launch();
+      first.add(ISpectLogData('first', time: DateTime(2026, 3, 2, 9)));
+      second.add(ISpectLogData('second', time: DateTime(2026, 3, 2, 10)));
+      await first.saveToDailyFile();
+      await second.saveToDailyFile();
+
+      expect(first.launchId, isNot(second.launchId));
+      expect(
+        LaunchEnd.tryParse(
+          endOf(first.launchId, endedAt: DateTime(2026, 3, 2)).toJson(),
+        ),
+        isNotNull,
+      );
+      final stored = await second.getLogsByDate(DateTime(2026, 3, 2));
+      expect(
+        {
+          for (final log in stored)
+            log.message: log.additionalData?[TraceKeys.sessionId],
+        },
+        {'first': first.launchId, 'second': second.launchId},
+      );
+    });
+
+    test('joins the days of one launch and leaves out the others', () async {
+      final ended = launch();
+      final other = launch();
+      ended
+        ..add(ISpectLogData('before', time: DateTime(2026, 3, 2, 23, 50)))
+        ..add(ISpectLogData('after', time: DateTime(2026, 3, 4, 0, 10)));
+      other.add(ISpectLogData('other', time: DateTime(2026, 3, 2, 23, 55)));
+      await ended.saveToDailyFile();
+      await other.saveToDailyFile();
+
+      final logs = await other.logsOfLaunch(
+        endOf(
+          ended.launchId,
+          startedAt: DateTime(2026, 3, 2, 23, 45),
+          endedAt: DateTime(2026, 3, 4, 0, 15),
+        ),
+      );
+
+      expect(logs.map((log) => log.message), ['before', 'after']);
+    });
+
+    test('returns nothing without a launch ID or a start time', () async {
+      final history = launch()
+        ..add(ISpectLogData('stored', time: DateTime(2026, 3, 2, 9)));
+      await history.saveToDailyFile();
+      final time = DateTime(2026, 3, 2, 10);
+
+      expect(
+        await history.logsOfLaunch(
+          endOf(null, startedAt: time, endedAt: time),
+        ),
+        isEmpty,
+      );
+      expect(
+        await history.logsOfLaunch(endOf(history.launchId, endedAt: time)),
+        isEmpty,
+      );
+    });
+  });
+
   group('LaunchLogs.groupByLaunch', () {
     test('returns no launches for no logs', () {
       expect(LaunchLogs.groupByLaunch(const []), isEmpty);

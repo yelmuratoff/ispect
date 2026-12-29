@@ -308,6 +308,11 @@ final class ISpectLogType {
     'app-change',
     category: TraceCategoryIds.user,
   );
+  static const launchEnd = ISpectLogType(
+    'launch-end',
+    category: TraceCategoryIds.user,
+    level: LogLevel.warning,
+  );
 
   // ── Performance ────────────────────────────────────────────────────────────
   static const performanceJank = ISpectLogType(
@@ -382,6 +387,7 @@ final class ISpectLogType {
     userAction,
     appLifecycle,
     appChange,
+    launchEnd,
     performanceJank,
     performanceError,
   ];
@@ -469,6 +475,7 @@ final class ISpectLogType {
     'user-action': AnsiPen()..xterm(75),
     'app-lifecycle': AnsiPen()..xterm(109),
     'app-change': AnsiPen()..xterm(180),
+    'launch-end': AnsiPen()..xterm(167),
     'good': AnsiPen()..green(),
     'analytics': AnsiPen()..yellow(),
     'provider': AnsiPen()..rgb(r: 0.2, g: 0.8, b: 0.9),

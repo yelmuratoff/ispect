@@ -4,6 +4,8 @@ import 'package:ispectify/ispectify.dart';
 import 'package:ispectify/src/service_extensions/service_extension_handler.dart';
 import 'package:test/test.dart';
 
+import '../../ispect/skills/ispect-read-logs/scripts/ispect_session.dart'
+    as ispect_script;
 import '../skills/ispectify-read-logs/scripts/ispect_session.dart';
 
 void main() {
@@ -135,6 +137,9 @@ void main() {
         ..userAction(widget: 'FilledButton', elementId: 'pay')
         ..appLifecycle(AppLifecycleChange.memoryPressure)
         ..appChange('Text size set to 2.0', source: AppChangeSource.display)
+        ..launchEnd(
+          LaunchEnd(kind: LaunchEndKind.crash, endedAt: DateTime(2026)),
+        )
         ..logData(
           network(
             'http-error',
@@ -203,10 +208,15 @@ void main() {
       ];
 
       expect(reply, liveSteps(const {}));
-      expect(texts, hasLength(11));
+      expect(
+        ispect_script.answerSession(saved, 'steps', const {}),
+        liveSteps(const {}),
+      );
+      expect(texts, hasLength(12));
       expect(
         texts,
         containsAll([
+          'Last launch crashed',
           'Text size set to 2.0',
           'Tapped InkWell',
           'Opened /cart',

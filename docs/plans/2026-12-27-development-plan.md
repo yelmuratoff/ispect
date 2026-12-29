@@ -399,20 +399,25 @@ Every change goes into the active changes bar and the session.
 **Task to pass:** after a forced ANR, a native crash and a low-memory kill, the
 next launch says what happened and opens the logs of that launch.
 
-1. **Spike.** Release artifacts with and without the package on Android and iOS, and
-   the real delivery of each diagnostic on devices. Decide after this whether to
+1. [x] **Spike.** Release artifacts with and without the package on Android and iOS,
+   and the real delivery of each diagnostic on devices. Decide after this whether to
    continue.
-2. **Previous launch.** Match the exit reason to the launch that file history
+2. [x] **Previous launch.** Match the exit reason to the launch that file history
    already records. The Launches screen shows "Stopped responding (ANR)" or
    "Killed: low memory" next to it. Ordinary exits stay quiet.
-3. **Native requests.** An OkHttp interceptor and a `URLSession` hook that the host
-   adds to its own native clients. No swizzling of clients that ISpect does not
+3. [ ] **Native requests.** An OkHttp interceptor and a `URLSession` hook that the
+   host adds to its own native clients. No swizzling of clients that ISpect does not
    own. Entries use the same network model, redaction and timeline. OkHttp is a
-   compile-only dependency, so apps without it get nothing extra.
-4. **Native logs.** Own process only, started by the user, bounded and redacted.
+   compile-only dependency, so apps without it get nothing extra. Gets its own plan
+   and proof before 8.0.0.
+4. [ ] **Native logs.** Own process only, started by the user, bounded and redacted.
+   Gets its own plan and proof before 8.0.0.
 
-By default only the reason, time and top stack frames are stored. Raw traces can
-contain user data and need a separate choice.
+Only the reason, time and a short detail from a closed set are stored. No stack
+frames are stored: in a release build they were addresses without symbols. Raw
+traces can contain user data and are not stored either.
+
+The check of the built package on real devices is separate from these ticks.
 
 ## M6. More integrations
 

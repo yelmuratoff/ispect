@@ -248,13 +248,17 @@ void main() {
       logger
         ..userAction(widget: 'FilledButton')
         ..appLifecycle(AppLifecycleChange.background)
-        ..appChange('Flag set', source: AppChangeSource.control);
+        ..appChange('Flag set', source: AppChangeSource.control)
+        ..launchEnd(
+          LaunchEnd(kind: LaunchEndKind.crash, endedAt: DateTime(2026)),
+        );
 
       expect(logger.history, isEmpty);
       expect(
         SessionSteps.of([
           ISpectLogData('Tapped FilledButton', key: 'user-action'),
           ISpectLogData('Flag set', key: 'app-change'),
+          ISpectLogData('Last launch crashed', key: 'launch-end'),
         ]),
         isEmpty,
       );
@@ -354,6 +358,39 @@ void main() {
       expect(rules.canPin, isFalse);
       expect(rules.isPinned('offline'), isFalse);
       expect(storage.calls, 0);
+    },
+    skip: kISpectEnabled
+        ? 'This regression exercises a build without ISPECT_ENABLED.'
+        : false,
+  );
+
+  test(
+    'launch log lookup reads no history when compiled out',
+    () async {
+      expect(kISpectEnabled, isFalse);
+
+      var directoryRequests = 0;
+      final history = RollingFileLogHistory(
+        ISpectLoggerOptions(useConsoleLogs: false),
+        directoryProvider: () async {
+          directoryRequests++;
+          return 'unused';
+        },
+      );
+      addTearDown(history.dispose);
+
+      expect(
+        await history.logsOfLaunch(
+          LaunchEnd(
+            kind: LaunchEndKind.crash,
+            endedAt: DateTime(2026, 3, 2),
+            startedAt: DateTime(2026, 3, 2),
+            launchId: history.launchId,
+          ),
+        ),
+        isEmpty,
+      );
+      expect(directoryRequests, 0);
     },
     skip: kISpectEnabled
         ? 'This regression exercises a build without ISPECT_ENABLED.'

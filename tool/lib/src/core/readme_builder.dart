@@ -105,6 +105,11 @@ const List<ReadmeTarget> readmeTargets = [
     packageName: 'ispect_layout',
   ),
   ReadmeTarget(
+    sourceName: 'ispect_native',
+    outputPath: 'packages/ispect_native/README.md',
+    packageName: 'ispect_native',
+  ),
+  ReadmeTarget(
     sourceName: 'ispectify',
     outputPath: 'packages/ispectify/README.md',
     packageName: 'ispectify',

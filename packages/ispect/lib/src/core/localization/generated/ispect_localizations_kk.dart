@@ -881,6 +881,10 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get appChangeLogDesc => 'ISpect қолданбаға енгізген өзгеріс';
 
   @override
+  String get launchEndLogDesc =>
+      'Қолданбаның алдыңғы іске қосылуы қалай аяқталды';
+
+  @override
   String get categoryUser => 'Пайдаланушы';
 
   @override
@@ -1570,6 +1574,30 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
 
   @override
   String get unknownLaunch => 'Белгісіз іске қосу';
+
+  @override
+  String get lastLaunch => 'Соңғы іске қосу';
+
+  @override
+  String get launchEndNotResponding => 'Жауап беруді тоқтатты (ANR)';
+
+  @override
+  String get launchEndWatchdog => 'Жүйелік watchdog тоқтатты';
+
+  @override
+  String get launchEndCrash => 'Апатты аяқталды';
+
+  @override
+  String get launchEndNativeCrash => 'Нативті кодта апатты аяқталды';
+
+  @override
+  String get launchEndLowMemory => 'Жад аз болғандықтан жабылды';
+
+  @override
+  String get launchEndKilled => 'Жүйе жапты';
+
+  @override
+  String get launchLogsMissing => 'Бұл іске қосудың логтары енді сақталмаған';
 
   @override
   String openLogViewerWithNewErrors(int count) {

@@ -879,6 +879,9 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   String get appChangeLogDesc => 'A change ISpect made to the app';
 
   @override
+  String get launchEndLogDesc => 'How a previous launch of the app ended';
+
+  @override
   String get categoryUser => 'User';
 
   @override
@@ -1561,6 +1564,31 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
 
   @override
   String get unknownLaunch => 'Unknown launch';
+
+  @override
+  String get lastLaunch => 'Last launch';
+
+  @override
+  String get launchEndNotResponding => 'Stopped responding (ANR)';
+
+  @override
+  String get launchEndWatchdog => 'Stopped by the system watchdog';
+
+  @override
+  String get launchEndCrash => 'Crashed';
+
+  @override
+  String get launchEndNativeCrash => 'Crashed in native code';
+
+  @override
+  String get launchEndLowMemory => 'Killed: low memory';
+
+  @override
+  String get launchEndKilled => 'Killed by the system';
+
+  @override
+  String get launchLogsMissing =>
+      'The logs of this launch are no longer stored';
 
   @override
   String openLogViewerWithNewErrors(int count) {

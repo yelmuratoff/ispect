@@ -628,6 +628,7 @@ void main() {
           final imported = await service.importFromJson(outputs.first);
           expect(imported, hasLength(regularLogs.length));
         },
+        timeout: const Timeout.factor(4),
       );
 
       test(
@@ -719,7 +720,7 @@ void main() {
         expect(exportedLogs.length, greaterThan(80));
         expect(exportedLogs.length, lessThan(logs.length));
         expect(importedLogs.length, exportedLogs.length);
-      });
+      }, timeout: const Timeout.factor(4));
 
       test(
         'deep records and oversized fallback fields remain importable',

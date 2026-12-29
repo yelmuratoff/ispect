@@ -24,6 +24,10 @@ With controls, display overrides, storages and `onOpenLink` registered in `ISpec
 
 A developer switches the log viewer to the timeline to see requests on one time axis. "Frequent calls" lists a method and path called at least 5 times within 3 seconds, with the screen it came from when `ISpectNavigatorObserver` recorded it.
 
+## Finding out why the app closed
+
+A tester says the app closed or froze. With `ispect_native` started and `ISpectOptions(launchEnds: native)`, the next launch shows "Last launch" on the Sessions screen with the reason, such as "Crashed in native code" or "Stopped responding (ANR)", and one tap opens the logs of that launch. There is no stack trace: use a crash reporter for that.
+
 ## Staging verification
 
 A team validates a staging release with metadata-only network capture, redaction on, and project-specific keys configured. Body capture stays off until a payload-level issue needs investigation.

@@ -862,6 +862,9 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get appChangeLogDesc => 'ISpect 对应用所做的更改';
 
   @override
+  String get launchEndLogDesc => '应用之前的启动是如何结束的';
+
+  @override
   String get categoryUser => '用户';
 
   @override
@@ -1512,6 +1515,30 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get unknownLaunch => '未知启动';
+
+  @override
+  String get lastLaunch => '上次启动';
+
+  @override
+  String get launchEndNotResponding => '停止响应（ANR）';
+
+  @override
+  String get launchEndWatchdog => '被系统看门狗终止';
+
+  @override
+  String get launchEndCrash => '已崩溃';
+
+  @override
+  String get launchEndNativeCrash => '原生代码崩溃';
+
+  @override
+  String get launchEndLowMemory => '因内存不足被终止';
+
+  @override
+  String get launchEndKilled => '被系统终止';
+
+  @override
+  String get launchLogsMissing => '此次启动的日志已不再保存';
 
   @override
   String openLogViewerWithNewErrors(int count) {

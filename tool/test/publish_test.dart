@@ -916,6 +916,7 @@ dependencies:
         'ispectify_riverpod',
         'ispectify_db',
         'ispect_layout',
+        'ispect_native',
         'ispect',
         'ispect_devtools',
       ]);

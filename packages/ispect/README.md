@@ -48,7 +48,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.0
   cupertino_ui: ^1.1.6
-  ispect: ^8.0.0-dev.13
+  ispect: ^8.0.0-dev.14
 ```
 
 ISpect builds on `material_ui`, the standalone Material package that Flutter
@@ -111,6 +111,7 @@ flutter build apk
 | Dio or `http` requests | [`ispectify_dio`](https://pub.dev/packages/ispectify_dio) or [`ispectify_http`](https://pub.dev/packages/ispectify_http) |
 | Plain `dart:io` `HttpClient` requests | [`ispectify_io`](https://pub.dev/packages/ispectify_io) |
 | WebSocket frames | [`ispectify_ws`](https://pub.dev/packages/ispectify_ws) |
+| Why the last launch ended (Android, iOS) | [`ispect_native`](https://pub.dev/packages/ispect_native) |
 | Database or storage calls | [`ispectify_db`](https://pub.dev/packages/ispectify_db) |
 | BLoC and Cubit events | [`ispectify_bloc`](https://pub.dev/packages/ispectify_bloc) |
 | Riverpod providers | [`ispectify_riverpod`](https://pub.dev/packages/ispectify_riverpod) |
@@ -307,6 +308,32 @@ Cover sensitive regions with `ISpectMask`, and show static content with `ISpectM
 
 Recording is off by default. Clicks inside an `iframe` on web and activation by a hardware keyboard are not recorded, a custom widget appears as `InkWell` or `GestureDetector`, and an identifier that contains a person's name in plain letters is kept.
 
+## Why the last launch ended
+
+Dart code cannot see an ANR, a native crash or a kill for memory. Add [`ispect_native`](https://pub.dev/packages/ispect_native), and the next launch says what happened:
+
+```dart
+final native = ISpectNative();
+
+void main() => ISpect.run(
+      () {
+        WidgetsFlutterBinding.ensureInitialized();
+        unawaited(native.start(ISpect.logger));
+        runApp(const MyApp());
+      },
+      logger: ISpectFlutter.init(fileHistory: const FileLogHistoryOptions()),
+    );
+```
+
+Then pass `ISpectOptions(launchEnds: native)` to `ISpectBuilder.wrap`.
+
+- **Log viewer:** the Sessions screen shows "Last launch" with the reason, and one tap opens the logs of that launch. This needs file history.
+- **Log:** each new end is logged once as `launch-end`, a failed step of the current session.
+- **Quiet exits:** a swipe from recents, a force stop, `exit()`, an update and a low-memory kill of an app in the background report nothing.
+- **Platforms:** Android 11 or later, and iOS 15 or later on a device. A kill for memory is reported on iOS 27 and later only.
+
+The [`ispect_native` README](https://pub.dev/packages/ispect_native) lists what is stored, the limits and the footprint.
+
 ## Compared to the obvious alternatives
 
 | Tool                    | What it does well                                                            | Where ISpect fits                                                                                                                   |
@@ -384,6 +411,12 @@ Release checklist:
 
 CI builds the same release twice, with and without the flag, and fails if the
 disabled build still contains ISpect code. [Quality gates](https://github.com/yelmuratoff/ispect/blob/main/docs/QUALITY.md#production-safety) lists what it checks.
+
+Native code is different. With `ispect_native`, an Android release without the
+flag has none of the code that reads exit reasons. iOS has no such gate: the
+plugin's native code stays in the app and subscribes to nothing. The
+[`ispect_native` README](https://pub.dev/packages/ispect_native) says how to keep
+it out of store builds.
 
 ## Requirements and policies
 

@@ -267,6 +267,7 @@
    "userActionLogDesc": "A tap or long press on a widget",
    "appLifecycleLogDesc": "The app moved to the background, returned, or was low on memory",
    "appChangeLogDesc": "A change ISpect made to the app",
+   "launchEndLogDesc": "How a previous launch of the app ended",
    "categoryUser": "User",
    "transitionPush": "Push",
    "transitionPop": "Pop",
@@ -623,6 +624,14 @@
    },
    "allLaunches": "All launches",
    "unknownLaunch": "Unknown launch",
+   "lastLaunch": "Last launch",
+   "launchEndNotResponding": "Stopped responding (ANR)",
+   "launchEndWatchdog": "Stopped by the system watchdog",
+   "launchEndCrash": "Crashed",
+   "launchEndNativeCrash": "Crashed in native code",
+   "launchEndLowMemory": "Killed: low memory",
+   "launchEndKilled": "Killed by the system",
+   "launchLogsMissing": "The logs of this launch are no longer stored",
    "openLogViewerWithNewErrors": "{count, plural, one{Open the log viewer, {count} new error} other{Open the log viewer, {count} new errors}}",
    "@openLogViewerWithNewErrors": {
       "placeholders": {

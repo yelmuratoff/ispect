@@ -870,6 +870,9 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get appChangeLogDesc => 'تغيير أجراه ISpect على التطبيق';
 
   @override
+  String get launchEndLogDesc => 'كيف انتهى التشغيل السابق للتطبيق';
+
+  @override
   String get categoryUser => 'المستخدم';
 
   @override
@@ -1565,6 +1568,30 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get unknownLaunch => 'تشغيل غير معروف';
+
+  @override
+  String get lastLaunch => 'آخر تشغيل';
+
+  @override
+  String get launchEndNotResponding => 'توقف عن الاستجابة (ANR)';
+
+  @override
+  String get launchEndWatchdog => 'أوقفه مراقب النظام';
+
+  @override
+  String get launchEndCrash => 'تعطّل';
+
+  @override
+  String get launchEndNativeCrash => 'تعطّل في الكود الأصلي';
+
+  @override
+  String get launchEndLowMemory => 'أُنهي: الذاكرة منخفضة';
+
+  @override
+  String get launchEndKilled => 'أنهاه النظام';
+
+  @override
+  String get launchLogsMissing => 'سجلات هذا التشغيل لم تعد مخزنة';
 
   @override
   String openLogViewerWithNewErrors(int count) {
