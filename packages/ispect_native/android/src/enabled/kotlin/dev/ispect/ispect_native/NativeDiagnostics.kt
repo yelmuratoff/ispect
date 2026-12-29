@@ -15,8 +15,10 @@ private const val MAX_EXITS = 16
 
 internal class NativeDiagnostics : FlutterPlugin {
     private var channel: MethodChannel? = null
+    private var requests: MethodChannel? = null
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        requests = NativeRequests.attach(binding.binaryMessenger)
         val context = binding.applicationContext
         channel = MethodChannel(binding.binaryMessenger, "ispect_native").apply {
             setMethodCallHandler { call, result ->
@@ -28,6 +30,8 @@ internal class NativeDiagnostics : FlutterPlugin {
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         channel?.setMethodCallHandler(null)
         channel = null
+        requests?.let(NativeRequests::detach)
+        requests = null
     }
 
     private fun open(context: Context, result: MethodChannel.Result) {
