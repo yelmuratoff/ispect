@@ -643,5 +643,16 @@
     "displayOn": "Ativado",
     "displayOff": "Desativado",
     "displayNoDarkTheme": "Este app não tem tema escuro, por isso as cores Material continuam claras",
-    "displayReducedMotionHint": "Só afeta animações que verificam este ajuste"
+    "displayReducedMotionHint": "Só afeta animações que verificam este ajuste",
+    "controls": "Controles",
+    "controlRun": "Executar",
+    "controlReadFailed": "O app não conseguiu ler este valor",
+    "controlWriteFailed": "O app não conseguiu alterar este valor",
+    "controlRunFailed": "A ação falhou",
+    "controlDecrease": "Diminuir",
+    "controlIncrease": "Aumentar",
+    "controlEnterNumber": "Digite um número",
+    "controlRange": "Digite um número de {min} a {max}",
+    "controlMin": "Digite um número de no mínimo {min}",
+    "controlMax": "Digite um número de no máximo {max}"
 }

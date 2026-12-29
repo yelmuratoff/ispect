@@ -2145,4 +2145,43 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get displayReducedMotionHint => '이 설정을 확인하는 애니메이션에만 적용됩니다';
+
+  @override
+  String get controls => '컨트롤';
+
+  @override
+  String get controlRun => '실행';
+
+  @override
+  String get controlReadFailed => '앱이 이 값을 읽을 수 없습니다';
+
+  @override
+  String get controlWriteFailed => '앱이 이 값을 변경할 수 없습니다';
+
+  @override
+  String get controlRunFailed => '작업에 실패했습니다';
+
+  @override
+  String get controlDecrease => '감소';
+
+  @override
+  String get controlIncrease => '증가';
+
+  @override
+  String get controlEnterNumber => '숫자를 입력하세요';
+
+  @override
+  String controlRange(String min, String max) {
+    return '$min에서 $max 사이의 숫자를 입력하세요';
+  }
+
+  @override
+  String controlMin(String min) {
+    return '$min 이상의 숫자를 입력하세요';
+  }
+
+  @override
+  String controlMax(String max) {
+    return '$max 이하의 숫자를 입력하세요';
+  }
 }

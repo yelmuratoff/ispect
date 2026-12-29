@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:draggable_panel/draggable_panel.dart';
 import 'package:ispect/src/common/models/action_item.dart';
+import 'package:ispect/src/common/models/ispect_control.dart';
 import 'package:ispect/src/common/plugins/inspector_plugin.dart';
 import 'package:ispect/src/common/widgets/builder/data_builder.dart';
 import 'package:ispect/src/core/res/ispect_callbacks.dart';
@@ -74,6 +75,7 @@ final class ISpectOptions {
     this.recordUserActions = false,
     this.recordScreen = false,
     this.displayOverrides = false,
+    this.controls = const [],
   });
 
   /// The locale setting for `ISpect`, defining the language and region preferences.
@@ -286,6 +288,11 @@ final class ISpectOptions {
   /// override. Off by default.
   final bool displayOverrides;
 
+  /// The flags, values and actions of the app that the Tools screen offers.
+  ///
+  /// The callbacks are not called without `ISPECT_ENABLED`.
+  final List<ISpectControl> controls;
+
   /// Creates a new `ISpectOptions` instance with updated values while retaining
   /// existing ones where not specified.
   ///
@@ -324,6 +331,7 @@ final class ISpectOptions {
     bool? recordUserActions,
     bool? recordScreen,
     bool? displayOverrides,
+    List<ISpectControl>? controls,
   }) => ISpectOptions(
     locale: locale ?? this.locale,
     observer: observer ?? this.observer,
@@ -349,6 +357,7 @@ final class ISpectOptions {
     recordUserActions: recordUserActions ?? this.recordUserActions,
     recordScreen: recordScreen ?? this.recordScreen,
     displayOverrides: displayOverrides ?? this.displayOverrides,
+    controls: controls ?? this.controls,
   );
 
   @override
@@ -380,7 +389,8 @@ final class ISpectOptions {
         other.onPickComposerFile == onPickComposerFile &&
         other.recordUserActions == recordUserActions &&
         other.recordScreen == recordScreen &&
-        other.displayOverrides == displayOverrides;
+        other.displayOverrides == displayOverrides &&
+        listEquals(other.controls, controls);
   }
 
   static const _deepEquality = DeepCollectionEquality();
@@ -411,6 +421,7 @@ final class ISpectOptions {
     recordUserActions,
     recordScreen,
     displayOverrides,
+    _deepEquality.hash(controls),
   ]);
 
   @override
@@ -440,5 +451,6 @@ final class ISpectOptions {
       recordUserActions: $recordUserActions,
       recordScreen: $recordScreen,
       displayOverrides: $displayOverrides,
+      controls: ${controls.length},
       )''';
 }

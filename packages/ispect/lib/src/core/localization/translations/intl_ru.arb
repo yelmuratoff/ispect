@@ -643,5 +643,16 @@
     "displayOn": "Вкл.",
     "displayOff": "Выкл.",
     "displayNoDarkTheme": "В приложении нет тёмной темы, поэтому его цвета Material остаются светлыми",
-    "displayReducedMotionHint": "Действует только на анимации, которые учитывают эту настройку"
+    "displayReducedMotionHint": "Действует только на анимации, которые учитывают эту настройку",
+    "controls": "Элементы управления",
+    "controlRun": "Запустить",
+    "controlReadFailed": "Приложение не смогло прочитать это значение",
+    "controlWriteFailed": "Приложение не смогло изменить это значение",
+    "controlRunFailed": "Действие не выполнено",
+    "controlDecrease": "Уменьшить",
+    "controlIncrease": "Увеличить",
+    "controlEnterNumber": "Введите число",
+    "controlRange": "Введите число от {min} до {max}",
+    "controlMin": "Введите число не меньше {min}",
+    "controlMax": "Введите число не больше {max}"
 }

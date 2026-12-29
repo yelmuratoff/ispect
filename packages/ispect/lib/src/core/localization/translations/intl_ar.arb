@@ -643,5 +643,16 @@
    "displayOn": "مفعّل",
    "displayOff": "متوقف",
    "displayNoDarkTheme": "لا يحتوي هذا التطبيق على سمة داكنة، لذا تبقى ألوان Material فيه فاتحة",
-   "displayReducedMotionHint": "يؤثر فقط في الرسوم المتحركة التي تتحقق من هذا الإعداد"
+   "displayReducedMotionHint": "يؤثر فقط في الرسوم المتحركة التي تتحقق من هذا الإعداد",
+   "controls": "عناصر التحكم",
+   "controlRun": "تشغيل",
+   "controlReadFailed": "تعذر على التطبيق قراءة هذه القيمة",
+   "controlWriteFailed": "تعذر على التطبيق تغيير هذه القيمة",
+   "controlRunFailed": "فشل الإجراء",
+   "controlDecrease": "إنقاص",
+   "controlIncrease": "زيادة",
+   "controlEnterNumber": "أدخل رقمًا",
+   "controlRange": "أدخل رقمًا من {min} إلى {max}",
+   "controlMin": "أدخل رقمًا لا يقل عن {min}",
+   "controlMax": "أدخل رقمًا لا يزيد عن {max}"
 }

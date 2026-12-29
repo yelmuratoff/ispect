@@ -3994,6 +3994,72 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Only affects animations that check this setting'**
   String get displayReducedMotionHint;
+
+  /// No description provided for @controls.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls'**
+  String get controls;
+
+  /// No description provided for @controlRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get controlRun;
+
+  /// No description provided for @controlReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not read this value'**
+  String get controlReadFailed;
+
+  /// No description provided for @controlWriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not change this value'**
+  String get controlWriteFailed;
+
+  /// No description provided for @controlRunFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The action failed'**
+  String get controlRunFailed;
+
+  /// No description provided for @controlDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get controlDecrease;
+
+  /// No description provided for @controlIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get controlIncrease;
+
+  /// No description provided for @controlEnterNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number'**
+  String get controlEnterNumber;
+
+  /// No description provided for @controlRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from {min} to {max}'**
+  String controlRange(String min, String max);
+
+  /// No description provided for @controlMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number of at least {min}'**
+  String controlMin(String min);
+
+  /// No description provided for @controlMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number of at most {max}'**
+  String controlMax(String max);
 }
 
 class _ISpectGeneratedLocalizationDelegate

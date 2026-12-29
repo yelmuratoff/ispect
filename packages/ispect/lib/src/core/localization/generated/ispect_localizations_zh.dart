@@ -2140,4 +2140,43 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get displayReducedMotionHint => '仅影响会检查此设置的动画';
+
+  @override
+  String get controls => '控制项';
+
+  @override
+  String get controlRun => '运行';
+
+  @override
+  String get controlReadFailed => '应用无法读取此值';
+
+  @override
+  String get controlWriteFailed => '应用无法更改此值';
+
+  @override
+  String get controlRunFailed => '操作失败';
+
+  @override
+  String get controlDecrease => '减小';
+
+  @override
+  String get controlIncrease => '增大';
+
+  @override
+  String get controlEnterNumber => '请输入数字';
+
+  @override
+  String controlRange(String min, String max) {
+    return '请输入 $min 到 $max 之间的数字';
+  }
+
+  @override
+  String controlMin(String min) {
+    return '请输入不小于 $min 的数字';
+  }
+
+  @override
+  String controlMax(String max) {
+    return '请输入不大于 $max 的数字';
+  }
 }

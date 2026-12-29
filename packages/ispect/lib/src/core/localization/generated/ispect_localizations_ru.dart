@@ -2237,4 +2237,43 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   @override
   String get displayReducedMotionHint =>
       'Действует только на анимации, которые учитывают эту настройку';
+
+  @override
+  String get controls => 'Элементы управления';
+
+  @override
+  String get controlRun => 'Запустить';
+
+  @override
+  String get controlReadFailed => 'Приложение не смогло прочитать это значение';
+
+  @override
+  String get controlWriteFailed => 'Приложение не смогло изменить это значение';
+
+  @override
+  String get controlRunFailed => 'Действие не выполнено';
+
+  @override
+  String get controlDecrease => 'Уменьшить';
+
+  @override
+  String get controlIncrease => 'Увеличить';
+
+  @override
+  String get controlEnterNumber => 'Введите число';
+
+  @override
+  String controlRange(String min, String max) {
+    return 'Введите число от $min до $max';
+  }
+
+  @override
+  String controlMin(String min) {
+    return 'Введите число не меньше $min';
+  }
+
+  @override
+  String controlMax(String max) {
+    return 'Введите число не больше $max';
+  }
 }

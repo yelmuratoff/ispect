@@ -643,5 +643,16 @@
     "displayOn": "开",
     "displayOff": "关",
     "displayNoDarkTheme": "此应用没有深色主题，因此其 Material 颜色保持浅色",
-    "displayReducedMotionHint": "仅影响会检查此设置的动画"
+    "displayReducedMotionHint": "仅影响会检查此设置的动画",
+    "controls": "控制项",
+    "controlRun": "运行",
+    "controlReadFailed": "应用无法读取此值",
+    "controlWriteFailed": "应用无法更改此值",
+    "controlRunFailed": "操作失败",
+    "controlDecrease": "减小",
+    "controlIncrease": "增大",
+    "controlEnterNumber": "请输入数字",
+    "controlRange": "请输入 {min} 到 {max} 之间的数字",
+    "controlMin": "请输入不小于 {min} 的数字",
+    "controlMax": "请输入不大于 {max} 的数字"
 }

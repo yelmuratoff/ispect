@@ -2145,4 +2145,43 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
 
   @override
   String get displayReducedMotionHint => 'この設定を確認するアニメーションにのみ影響します';
+
+  @override
+  String get controls => 'コントロール';
+
+  @override
+  String get controlRun => '実行';
+
+  @override
+  String get controlReadFailed => 'アプリはこの値を読み取れませんでした';
+
+  @override
+  String get controlWriteFailed => 'アプリはこの値を変更できませんでした';
+
+  @override
+  String get controlRunFailed => '操作に失敗しました';
+
+  @override
+  String get controlDecrease => '減らす';
+
+  @override
+  String get controlIncrease => '増やす';
+
+  @override
+  String get controlEnterNumber => '数値を入力してください';
+
+  @override
+  String controlRange(String min, String max) {
+    return '$minから$maxまでの数値を入力してください';
+  }
+
+  @override
+  String controlMin(String min) {
+    return '$min以上の数値を入力してください';
+  }
+
+  @override
+  String controlMax(String max) {
+    return '$max以下の数値を入力してください';
+  }
 }

@@ -5,6 +5,7 @@ import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
+import 'package:ispect/src/features/controls/controls_screen.dart';
 import 'package:ispect/src/features/display/display_overrides_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/daily_sessions.dart';
 import 'package:ispect/src/features/network_rules/controllers/network_rules_controller.dart';
@@ -102,6 +103,17 @@ class ToolsScreen extends StatelessWidget {
           description: l10n.networkRulesSetup,
           setup: networkRulesSetupLines,
         ),
+      if (tools.controls.controls.isNotEmpty) ...[
+        const Gap(8),
+        _ToolEntry(
+          identifier: 'ispect-tools-controls',
+          icon: Icons.toggle_on_outlined,
+          title: l10n.controls,
+          onTap: () => Navigator.of(context).push(
+            ControlsScreen.route(model: ISpect.read(context), tools: tools),
+          ),
+        ),
+      ],
       if (tools.options.displayOverrides) ...[
         const Gap(8),
         _ToolEntry(

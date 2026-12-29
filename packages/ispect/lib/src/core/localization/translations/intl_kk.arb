@@ -643,5 +643,16 @@
     "displayOn": "Қосулы",
     "displayOff": "Өшірулі",
     "displayNoDarkTheme": "Қолданбада қараңғы тақырып жоқ, сондықтан оның Material түстері ашық күйінде қалады",
-    "displayReducedMotionHint": "Тек осы параметрді тексеретін анимацияларға әсер етеді"
+    "displayReducedMotionHint": "Тек осы параметрді тексеретін анимацияларға әсер етеді",
+    "controls": "Басқару элементтері",
+    "controlRun": "Іске қосу",
+    "controlReadFailed": "Қолданба бұл мәнді оқи алмады",
+    "controlWriteFailed": "Қолданба бұл мәнді өзгерте алмады",
+    "controlRunFailed": "Әрекет орындалмады",
+    "controlDecrease": "Азайту",
+    "controlIncrease": "Көбейту",
+    "controlEnterNumber": "Сан енгізіңіз",
+    "controlRange": "{min} мен {max} аралығындағы санды енгізіңіз",
+    "controlMin": "Кемінде {min} болатын санды енгізіңіз",
+    "controlMax": "Ең көбі {max} болатын санды енгізіңіз"
 }

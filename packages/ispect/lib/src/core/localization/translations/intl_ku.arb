@@ -671,5 +671,16 @@
     "displayOn": "ڤێکرییە",
     "displayOff": "ڤەمراندییە",
     "displayNoDarkTheme": "ئەڤ ئەپە ڕووکارێ تاری نینە، لەوما ڕەنگێن Material تێدا ڕۆن دمینن",
-    "displayReducedMotionHint": "تەنێ کارتێکرنێ ل وان ئەنیمەیشنان دکەت یێن ڤێ ڕێکخستنێ دپشکنن"
+    "displayReducedMotionHint": "تەنێ کارتێکرنێ ل وان ئەنیمەیشنان دکەت یێن ڤێ ڕێکخستنێ دپشکنن",
+    "controls": "کۆنترۆل",
+    "controlRun": "ب کار بینە",
+    "controlReadFailed": "ئەپێ نەشیا ڤێ بەهایێ بخوینیت",
+    "controlWriteFailed": "ئەپێ نەشیا ڤێ بەهایێ بگوهۆڕیت",
+    "controlRunFailed": "کریار سەرنەکەفت",
+    "controlDecrease": "کێمکرن",
+    "controlIncrease": "زێدەکرن",
+    "controlEnterNumber": "ژمارەیەکێ بنڤیسە",
+    "controlRange": "ژمارەیەکێ ژ {min} هەتا {max} بنڤیسە",
+    "controlMin": "ژمارەیەکێ بنڤیسە کو کێمترین {min} بیت",
+    "controlMax": "ژمارەیەکێ بنڤیسە کو زێدەترین {max} بیت"
 }

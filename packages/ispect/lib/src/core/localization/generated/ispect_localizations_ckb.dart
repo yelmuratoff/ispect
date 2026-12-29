@@ -2219,4 +2219,43 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   @override
   String get displayReducedMotionHint =>
       'تەنها کار لەو ئەنیمەیشنانە دەکات کە ئەم ڕێکخستنە دەپشکنن';
+
+  @override
+  String get controls => 'کۆنترۆڵەکان';
+
+  @override
+  String get controlRun => 'جێبەجێکردن';
+
+  @override
+  String get controlReadFailed => 'ئەپەکە نەیتوانی ئەم بەهایە بخوێنێتەوە';
+
+  @override
+  String get controlWriteFailed => 'ئەپەکە نەیتوانی ئەم بەهایە بگۆڕێت';
+
+  @override
+  String get controlRunFailed => 'کردارەکە سەرکەوتوو نەبوو';
+
+  @override
+  String get controlDecrease => 'کەمکردنەوە';
+
+  @override
+  String get controlIncrease => 'زیادکردن';
+
+  @override
+  String get controlEnterNumber => 'ژمارەیەک بنووسە';
+
+  @override
+  String controlRange(String min, String max) {
+    return 'ژمارەیەک لە $min تا $max بنووسە';
+  }
+
+  @override
+  String controlMin(String min) {
+    return 'ژمارەیەک بنووسە کە لانیکەم $min بێت';
+  }
+
+  @override
+  String controlMax(String max) {
+    return 'ژمارەیەک بنووسە کە زۆرترین $max بێت';
+  }
 }

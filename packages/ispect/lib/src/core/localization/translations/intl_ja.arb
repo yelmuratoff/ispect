@@ -643,5 +643,16 @@
    "displayOn": "オン",
    "displayOff": "オフ",
    "displayNoDarkTheme": "このアプリにはダークテーマがないため、Materialの色は明るいままです",
-   "displayReducedMotionHint": "この設定を確認するアニメーションにのみ影響します"
+   "displayReducedMotionHint": "この設定を確認するアニメーションにのみ影響します",
+   "controls": "コントロール",
+   "controlRun": "実行",
+   "controlReadFailed": "アプリはこの値を読み取れませんでした",
+   "controlWriteFailed": "アプリはこの値を変更できませんでした",
+   "controlRunFailed": "操作に失敗しました",
+   "controlDecrease": "減らす",
+   "controlIncrease": "増やす",
+   "controlEnterNumber": "数値を入力してください",
+   "controlRange": "{min}から{max}までの数値を入力してください",
+   "controlMin": "{min}以上の数値を入力してください",
+   "controlMax": "{max}以下の数値を入力してください"
 }

@@ -2235,4 +2235,43 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   @override
   String get displayReducedMotionHint =>
       'Só afeta animações que verificam este ajuste';
+
+  @override
+  String get controls => 'Controles';
+
+  @override
+  String get controlRun => 'Executar';
+
+  @override
+  String get controlReadFailed => 'O app não conseguiu ler este valor';
+
+  @override
+  String get controlWriteFailed => 'O app não conseguiu alterar este valor';
+
+  @override
+  String get controlRunFailed => 'A ação falhou';
+
+  @override
+  String get controlDecrease => 'Diminuir';
+
+  @override
+  String get controlIncrease => 'Aumentar';
+
+  @override
+  String get controlEnterNumber => 'Digite um número';
+
+  @override
+  String controlRange(String min, String max) {
+    return 'Digite um número de $min a $max';
+  }
+
+  @override
+  String controlMin(String min) {
+    return 'Digite um número de no mínimo $min';
+  }
+
+  @override
+  String controlMax(String max) {
+    return 'Digite um número de no máximo $max';
+  }
 }

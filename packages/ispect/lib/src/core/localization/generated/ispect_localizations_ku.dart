@@ -2212,4 +2212,43 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   @override
   String get displayReducedMotionHint =>
       'تەنێ کارتێکرنێ ل وان ئەنیمەیشنان دکەت یێن ڤێ ڕێکخستنێ دپشکنن';
+
+  @override
+  String get controls => 'کۆنترۆل';
+
+  @override
+  String get controlRun => 'ب کار بینە';
+
+  @override
+  String get controlReadFailed => 'ئەپێ نەشیا ڤێ بەهایێ بخوینیت';
+
+  @override
+  String get controlWriteFailed => 'ئەپێ نەشیا ڤێ بەهایێ بگوهۆڕیت';
+
+  @override
+  String get controlRunFailed => 'کریار سەرنەکەفت';
+
+  @override
+  String get controlDecrease => 'کێمکرن';
+
+  @override
+  String get controlIncrease => 'زێدەکرن';
+
+  @override
+  String get controlEnterNumber => 'ژمارەیەکێ بنڤیسە';
+
+  @override
+  String controlRange(String min, String max) {
+    return 'ژمارەیەکێ ژ $min هەتا $max بنڤیسە';
+  }
+
+  @override
+  String controlMin(String min) {
+    return 'ژمارەیەکێ بنڤیسە کو کێمترین $min بیت';
+  }
+
+  @override
+  String controlMax(String max) {
+    return 'ژمارەیەکێ بنڤیسە کو زێدەترین $max بیت';
+  }
 }

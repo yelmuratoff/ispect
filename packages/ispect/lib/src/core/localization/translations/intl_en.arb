@@ -1066,5 +1066,40 @@
    "displayOn": "On",
    "displayOff": "Off",
    "displayNoDarkTheme": "This app has no dark theme, so its Material colors stay light",
-   "displayReducedMotionHint": "Only affects animations that check this setting"
+   "displayReducedMotionHint": "Only affects animations that check this setting",
+   "controls": "Controls",
+   "controlRun": "Run",
+   "controlReadFailed": "The app could not read this value",
+   "controlWriteFailed": "The app could not change this value",
+   "controlRunFailed": "The action failed",
+   "controlDecrease": "Decrease",
+   "controlIncrease": "Increase",
+   "controlEnterNumber": "Enter a number",
+   "controlRange": "Enter a number from {min} to {max}",
+   "@controlRange": {
+      "placeholders": {
+         "min": {
+            "type": "String"
+         },
+         "max": {
+            "type": "String"
+         }
+      }
+   },
+   "controlMin": "Enter a number of at least {min}",
+   "@controlMin": {
+      "placeholders": {
+         "min": {
+            "type": "String"
+         }
+      }
+   },
+   "controlMax": "Enter a number of at most {max}",
+   "@controlMax": {
+      "placeholders": {
+         "max": {
+            "type": "String"
+         }
+      }
+   }
 }

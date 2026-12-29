@@ -643,5 +643,16 @@
    "displayOn": "चालू",
    "displayOff": "बंद",
    "displayNoDarkTheme": "इस ऐप में डार्क थीम नहीं है, इसलिए इसके Material रंग हल्के रहते हैं",
-   "displayReducedMotionHint": "केवल उन एनिमेशन पर असर होता है जो यह सेटिंग देखते हैं"
+   "displayReducedMotionHint": "केवल उन एनिमेशन पर असर होता है जो यह सेटिंग देखते हैं",
+   "controls": "कंट्रोल",
+   "controlRun": "चलाएँ",
+   "controlReadFailed": "ऐप यह मान पढ़ नहीं सका",
+   "controlWriteFailed": "ऐप यह मान बदल नहीं सका",
+   "controlRunFailed": "कार्रवाई विफल रही",
+   "controlDecrease": "घटाएँ",
+   "controlIncrease": "बढ़ाएँ",
+   "controlEnterNumber": "कोई संख्या दर्ज करें",
+   "controlRange": "{min} से {max} तक की संख्या दर्ज करें",
+   "controlMin": "कम से कम {min} की संख्या दर्ज करें",
+   "controlMax": "अधिकतम {max} की संख्या दर्ज करें"
 }

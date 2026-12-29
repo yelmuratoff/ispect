@@ -2219,4 +2219,43 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   @override
   String get displayReducedMotionHint =>
       'केवल उन एनिमेशन पर असर होता है जो यह सेटिंग देखते हैं';
+
+  @override
+  String get controls => 'कंट्रोल';
+
+  @override
+  String get controlRun => 'चलाएँ';
+
+  @override
+  String get controlReadFailed => 'ऐप यह मान पढ़ नहीं सका';
+
+  @override
+  String get controlWriteFailed => 'ऐप यह मान बदल नहीं सका';
+
+  @override
+  String get controlRunFailed => 'कार्रवाई विफल रही';
+
+  @override
+  String get controlDecrease => 'घटाएँ';
+
+  @override
+  String get controlIncrease => 'बढ़ाएँ';
+
+  @override
+  String get controlEnterNumber => 'कोई संख्या दर्ज करें';
+
+  @override
+  String controlRange(String min, String max) {
+    return '$min से $max तक की संख्या दर्ज करें';
+  }
+
+  @override
+  String controlMin(String min) {
+    return 'कम से कम $min की संख्या दर्ज करें';
+  }
+
+  @override
+  String controlMax(String max) {
+    return 'अधिकतम $max की संख्या दर्ज करें';
+  }
 }

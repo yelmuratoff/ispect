@@ -2226,4 +2226,43 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   @override
   String get displayReducedMotionHint =>
       'Тек осы параметрді тексеретін анимацияларға әсер етеді';
+
+  @override
+  String get controls => 'Басқару элементтері';
+
+  @override
+  String get controlRun => 'Іске қосу';
+
+  @override
+  String get controlReadFailed => 'Қолданба бұл мәнді оқи алмады';
+
+  @override
+  String get controlWriteFailed => 'Қолданба бұл мәнді өзгерте алмады';
+
+  @override
+  String get controlRunFailed => 'Әрекет орындалмады';
+
+  @override
+  String get controlDecrease => 'Азайту';
+
+  @override
+  String get controlIncrease => 'Көбейту';
+
+  @override
+  String get controlEnterNumber => 'Сан енгізіңіз';
+
+  @override
+  String controlRange(String min, String max) {
+    return '$min мен $max аралығындағы санды енгізіңіз';
+  }
+
+  @override
+  String controlMin(String min) {
+    return 'Кемінде $min болатын санды енгізіңіз';
+  }
+
+  @override
+  String controlMax(String max) {
+    return 'Ең көбі $max болатын санды енгізіңіз';
+  }
 }

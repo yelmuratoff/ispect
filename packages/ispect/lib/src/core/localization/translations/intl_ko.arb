@@ -643,5 +643,16 @@
     "displayOn": "켜짐",
     "displayOff": "꺼짐",
     "displayNoDarkTheme": "이 앱에는 다크 테마가 없어 Material 색상은 밝게 유지됩니다",
-    "displayReducedMotionHint": "이 설정을 확인하는 애니메이션에만 적용됩니다"
+    "displayReducedMotionHint": "이 설정을 확인하는 애니메이션에만 적용됩니다",
+    "controls": "컨트롤",
+    "controlRun": "실행",
+    "controlReadFailed": "앱이 이 값을 읽을 수 없습니다",
+    "controlWriteFailed": "앱이 이 값을 변경할 수 없습니다",
+    "controlRunFailed": "작업에 실패했습니다",
+    "controlDecrease": "감소",
+    "controlIncrease": "증가",
+    "controlEnterNumber": "숫자를 입력하세요",
+    "controlRange": "{min}에서 {max} 사이의 숫자를 입력하세요",
+    "controlMin": "{min} 이상의 숫자를 입력하세요",
+    "controlMax": "{max} 이하의 숫자를 입력하세요"
 }

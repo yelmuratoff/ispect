@@ -643,5 +643,16 @@
    "displayOn": "Ein",
    "displayOff": "Aus",
    "displayNoDarkTheme": "Diese App hat kein dunkles Thema, ihre Material-Farben bleiben daher hell",
-   "displayReducedMotionHint": "Wirkt nur auf Animationen, die diese Einstellung prüfen"
+   "displayReducedMotionHint": "Wirkt nur auf Animationen, die diese Einstellung prüfen",
+   "controls": "Steuerelemente",
+   "controlRun": "Ausführen",
+   "controlReadFailed": "Die App konnte diesen Wert nicht lesen",
+   "controlWriteFailed": "Die App konnte diesen Wert nicht ändern",
+   "controlRunFailed": "Die Aktion ist fehlgeschlagen",
+   "controlDecrease": "Verringern",
+   "controlIncrease": "Erhöhen",
+   "controlEnterNumber": "Zahl eingeben",
+   "controlRange": "Zahl von {min} bis {max} eingeben",
+   "controlMin": "Zahl ab {min} eingeben",
+   "controlMax": "Zahl bis {max} eingeben"
 }

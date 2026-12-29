@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:ispect/ispect.dart';
+import 'package:ispect/src/features/controls/controls_controller.dart';
 import 'package:ispect/src/features/display/display_overrides_controller.dart';
 import 'package:ispect/src/features/network_rules/controllers/network_rules_controller.dart';
 import 'package:ispect/src/features/tools/controllers/active_changes.dart';
@@ -12,7 +13,8 @@ final class AppTools extends ChangeNotifier {
     List<ActiveChangesSource> sources = const [],
   }) : rules = NetworkRulesController(rules: rules),
        _options = options {
-    _sources = [this.rules, display, ...sources];
+    controls.controls = options.controls;
+    _sources = [this.rules, display, controls, ...sources];
     for (final source in _sources) {
       source.addListener(notifyListeners);
     }
@@ -22,6 +24,7 @@ final class AppTools extends ChangeNotifier {
 
   final NetworkRulesController rules;
   final DisplayOverridesController display = DisplayOverridesController();
+  final ControlsController controls = ControlsController();
   late final List<ActiveChangesSource> _sources;
 
   ISpectOptions _options;
@@ -32,6 +35,7 @@ final class AppTools extends ChangeNotifier {
   set options(ISpectOptions value) {
     _options = value;
     if (!value.displayOverrides) display.clear();
+    controls.controls = value.controls;
   }
 
   List<ActiveChange> get activeChanges => [
@@ -49,7 +53,10 @@ final class AppTools extends ChangeNotifier {
   }
 
   /// Whether the app has given ISpect something to change.
-  bool get isConfigured => rules.hasClients || options.displayOverrides;
+  bool get isConfigured =>
+      rules.hasClients ||
+      options.displayOverrides ||
+      controls.controls.isNotEmpty;
 
   /// Resets every source. Completes with false when one of them could not.
   Future<bool> resetAll() async {
@@ -81,6 +88,7 @@ final class AppTools extends ChangeNotifier {
     }
     rules.dispose();
     display.dispose();
+    controls.dispose();
     super.dispose();
   }
 }

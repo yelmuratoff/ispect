@@ -10,6 +10,7 @@ import 'package:ispect/src/features/display/display_overrides_host.dart';
 import 'package:ispect/src/features/replay/screen_recorder.dart';
 import 'package:ispect/src/features/screen_capture/ispect_mask.dart';
 import 'package:ispect/src/features/screen_capture/screen_capture.dart';
+import 'package:ispect/src/features/tools/controllers/app_tools.dart';
 import 'package:material_ui/material_ui.dart';
 
 final class _ProductionSafetyPlugin extends InspectorPlugin {
@@ -263,6 +264,36 @@ void main() {
     expect(controller.isEmpty, isTrue);
     expect(controller.activeChanges, isEmpty);
     expect(find.byType(Directionality), findsNothing);
+  }, skip: kISpectEnabled);
+
+  test('no control callback is called without the flag', () async {
+    var calls = 0;
+    final tools = AppTools(
+      options: ISpectOptions(
+        controls: [
+          ISpectToggleControl(
+            id: 'flag',
+            label: 'Flag',
+            read: () {
+              calls++;
+              return false;
+            },
+            write: (_) => calls++,
+          ),
+          ISpectActionControl(id: 'run', label: 'Run', run: () => calls++),
+        ],
+      ),
+    );
+    addTearDown(tools.dispose);
+
+    tools.controls.open();
+    await tools.controls.write('flag', true);
+    await tools.controls.run('run');
+    await tools.resetAll();
+
+    expect(calls, 0);
+    expect(tools.controls.controls, isEmpty);
+    expect(tools.isConfigured, isFalse);
   }, skip: kISpectEnabled);
 
   test('a bug report is neither written nor read without the flag', () async {

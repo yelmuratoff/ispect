@@ -643,5 +643,16 @@
    "displayOn": "Activé",
    "displayOff": "Désactivé",
    "displayNoDarkTheme": "Cette app n’a pas de thème sombre, ses couleurs Material restent donc claires",
-   "displayReducedMotionHint": "N’agit que sur les animations qui vérifient ce réglage"
+   "displayReducedMotionHint": "N’agit que sur les animations qui vérifient ce réglage",
+   "controls": "Contrôles",
+   "controlRun": "Exécuter",
+   "controlReadFailed": "L’app n’a pas pu lire cette valeur",
+   "controlWriteFailed": "L’app n’a pas pu modifier cette valeur",
+   "controlRunFailed": "L’action a échoué",
+   "controlDecrease": "Diminuer",
+   "controlIncrease": "Augmenter",
+   "controlEnterNumber": "Saisissez un nombre",
+   "controlRange": "Saisissez un nombre de {min} à {max}",
+   "controlMin": "Saisissez un nombre d’au moins {min}",
+   "controlMax": "Saisissez un nombre d’au plus {max}"
 }
