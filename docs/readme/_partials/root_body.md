@@ -89,6 +89,7 @@ flutter build apk
 | Plain `dart:io` `HttpClient` requests | [`ispectify_io`](https://pub.dev/packages/ispectify_io) |
 | WebSocket frames | [`ispectify_ws`](https://pub.dev/packages/ispectify_ws) |
 | Why the last launch ended (Android, iOS) | [`ispect_native`](https://pub.dev/packages/ispect_native) |
+| OkHttp and `URLSession` requests (Android, iOS) | [`ispect_native`](https://pub.dev/packages/ispect_native) |
 | Database or storage calls | [`ispectify_db`](https://pub.dev/packages/ispectify_db) |
 | BLoC and Cubit events | [`ispectify_bloc`](https://pub.dev/packages/ispectify_bloc) |
 | Riverpod providers | [`ispectify_riverpod`](https://pub.dev/packages/ispectify_riverpod) |
@@ -310,6 +311,20 @@ Then pass `ISpectOptions(launchEnds: native)` to `ISpectBuilder.wrap`.
 - **Platforms:** Android 11 or later, and iOS 15 or later on a device. A kill for memory is reported on iOS 27 and later only.
 
 The [`ispect_native` README](https://pub.dev/packages/ispect_native) lists what is stored, the limits and the footprint.
+
+## Requests of native clients
+
+With `ispect_native` started, add one hook to your own native client, and its requests appear in the same network log as your Dart requests:
+
+```kotlin
+OkHttpClient.Builder().addInterceptor(ISpectOkHttpInterceptor())
+```
+
+```swift
+URLSession(configuration: .default, delegate: ISpectURLSessionDelegate(), delegateQueue: nil)
+```
+
+Requests before `start` are not logged, and network rules and replay do not apply to them. The [`ispect_native` README](https://pub.dev/packages/ispect_native#native-requests) says which `URLSession` calls give a body and lists the other limits.
 
 ## Compared to the obvious alternatives
 

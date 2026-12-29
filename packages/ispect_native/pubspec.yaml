@@ -1,6 +1,6 @@
 name: ispect_native
-description: Reports why the last launch of a Flutter app ended, such as an ANR, a native crash or a low-memory kill, as ISpect logs on Android and iOS.
-version: 8.0.0-dev.14
+description: Logs why the last launch of a Flutter app ended, such as an ANR or a crash, and the OkHttp and URLSession requests, to ISpect on Android and iOS.
+version: 8.0.0-dev.15
 homepage: https://github.com/yelmuratoff/ispect
 repository: https://github.com/yelmuratoff/ispect
 issue_tracker: https://github.com/yelmuratoff/ispect/issues
@@ -22,7 +22,7 @@ dependency_overrides:
 dependencies:
   flutter:
     sdk: flutter
-  ispectify: ^8.0.0-dev.14
+  ispectify: ^8.0.0-dev.15
 
 dev_dependencies:
   flutter_test:

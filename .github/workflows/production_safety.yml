@@ -198,6 +198,7 @@ jobs:
                     "ispect-tools-reset-all"
                     "ispect-tools-storage-delete"
                     "launches.json"
+                    "ispect_native/requests"
                   )
                   for sentinel in "${sentinels[@]}"; do
                     if grep -Fq "$sentinel" "$scratch/disabled-strings.txt"; then
@@ -230,7 +231,7 @@ jobs:
                   echo "disabled_ispect_strings=$disabled_count" >> "$GITHUB_OUTPUT"
                   echo "enabled_ispect_strings=$enabled_count" >> "$GITHUB_OUTPUT"
 
-            - name: Check the native exit reader in both builds
+            - name: Check the native code in both builds
               working-directory: packages/ispect/example
               run: |
                   set -euo pipefail
@@ -238,7 +239,10 @@ jobs:
                   artifacts="artifacts/production-safety"
                   scratch="$(mktemp -d)"
                   trap 'rm -rf "$scratch"' EXIT
-                  call="getHistoricalProcessExitReasons"
+                  sentinels=(
+                    "getHistoricalProcessExitReasons"
+                    "ispect_native/requests"
+                  )
 
                   for variant in disabled enabled; do
                     unzip -p "$artifacts/$variant.apk" 'classes*.dex' \
@@ -249,14 +253,16 @@ jobs:
                     fi
                   done
 
-                  if grep -Faq "$call" "$scratch/disabled.dex"; then
-                    echo "Disabled APK retained $call" >&2
-                    exit 1
-                  fi
-                  if ! grep -Faq "$call" "$scratch/enabled.dex"; then
-                    echo "Enabled control is missing $call" >&2
-                    exit 1
-                  fi
+                  for sentinel in "${sentinels[@]}"; do
+                    if grep -Faq "$sentinel" "$scratch/disabled.dex"; then
+                      echo "Disabled APK retained $sentinel" >&2
+                      exit 1
+                    fi
+                    if ! grep -Faq "$sentinel" "$scratch/enabled.dex"; then
+                      echo "Enabled control is missing $sentinel" >&2
+                      exit 1
+                    fi
+                  done
 
             - name: Upload APK and symbols
               if: always()

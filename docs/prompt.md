@@ -100,7 +100,8 @@ Steps and bug reports, only if testers send reports:
   visible. Use `ISpectMask(masked: false)` only around static content. See
   `docs/SECURITY.md`.
 
-Why the last launch ended, on Android and iOS, only if the team wants it:
+Why the last launch ended and requests of native clients, on Android and iOS, only if the team
+wants it:
 
 - `packages/ispect_native/` (README). Keep one `ISpectNative()`, call
   `unawaited(native.start(ISpect.logger))` after the binding is initialized, and pass
@@ -108,6 +109,10 @@ Why the last launch ended, on Android and iOS, only if the team wants it:
   history.
 - If the app has a crash SDK that reads MetricKit, use
   `ISpectNative(useMetricKit: false)`.
+- If the app has its own OkHttp or `URLSession` clients, add `ISpectOkHttpInterceptor()` as
+  the last application interceptor, or `ISpectURLSessionDelegate(forwardingTo:)` as the
+  session delegate. Change no other client. The README says which `URLSession` calls give a
+  body.
 - Its iOS native code stays in builds without the flag. See the README before adding it
   to an app that ships to the store.
 

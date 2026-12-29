@@ -28,6 +28,10 @@ A developer switches the log viewer to the timeline to see requests on one time 
 
 A tester says the app closed or froze. With `ispect_native` started and `ISpectOptions(launchEnds: native)`, the next launch shows "Last launch" on the Sessions screen with the reason, such as "Crashed in native code" or "Stopped responding (ANR)", and one tap opens the logs of that launch. There is no stack trace: use a crash reporter for that.
 
+## Seeing what native code sends
+
+A part of the app, or an SDK client that the app builds itself, calls the server from Kotlin or Swift. With `ispect_native` started and its hook on that OkHttp client or `URLSession`, those requests appear in the same network log and timeline as the Dart requests, after the same redaction. Requests before `ISpectNative.start` are missing, and network rules do not reach them.
+
 ## Staging verification
 
 A team validates a staging release with metadata-only network capture, redaction on, and project-specific keys configured. Body capture stays off until a payload-level issue needs investigation.

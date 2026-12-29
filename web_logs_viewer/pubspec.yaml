@@ -29,13 +29,13 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  ispect: ^8.0.0-dev.14
-  ispectify: ^8.0.0-dev.14
-  ispectify_dio: ^8.0.0-dev.14
-  ispectify_http: ^8.0.0-dev.14
-  ispectify_bloc: ^8.0.0-dev.14
-  ispectify_ws: ^8.0.0-dev.14
-  ispectify_db: ^8.0.0-dev.14
+  ispect: ^8.0.0-dev.15
+  ispectify: ^8.0.0-dev.15
+  ispectify_dio: ^8.0.0-dev.15
+  ispectify_http: ^8.0.0-dev.15
+  ispectify_bloc: ^8.0.0-dev.15
+  ispectify_ws: ^8.0.0-dev.15
+  ispectify_db: ^8.0.0-dev.15
 
   iconsax_plus: ^1.0.0
 

@@ -48,7 +48,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.0
   cupertino_ui: ^1.1.6
-  ispect: ^8.0.0-dev.14
+  ispect: ^8.0.0-dev.15
 ```
 
 ISpect builds on `material_ui`, the standalone Material package that Flutter
@@ -112,6 +112,7 @@ flutter build apk
 | Plain `dart:io` `HttpClient` requests | [`ispectify_io`](https://pub.dev/packages/ispectify_io) |
 | WebSocket frames | [`ispectify_ws`](https://pub.dev/packages/ispectify_ws) |
 | Why the last launch ended (Android, iOS) | [`ispect_native`](https://pub.dev/packages/ispect_native) |
+| OkHttp and `URLSession` requests (Android, iOS) | [`ispect_native`](https://pub.dev/packages/ispect_native) |
 | Database or storage calls | [`ispectify_db`](https://pub.dev/packages/ispectify_db) |
 | BLoC and Cubit events | [`ispectify_bloc`](https://pub.dev/packages/ispectify_bloc) |
 | Riverpod providers | [`ispectify_riverpod`](https://pub.dev/packages/ispectify_riverpod) |
@@ -334,6 +335,20 @@ Then pass `ISpectOptions(launchEnds: native)` to `ISpectBuilder.wrap`.
 
 The [`ispect_native` README](https://pub.dev/packages/ispect_native) lists what is stored, the limits and the footprint.
 
+## Requests of native clients
+
+With `ispect_native` started, add one hook to your own native client, and its requests appear in the same network log as your Dart requests:
+
+```kotlin
+OkHttpClient.Builder().addInterceptor(ISpectOkHttpInterceptor())
+```
+
+```swift
+URLSession(configuration: .default, delegate: ISpectURLSessionDelegate(), delegateQueue: nil)
+```
+
+Requests before `start` are not logged, and network rules and replay do not apply to them. The [`ispect_native` README](https://pub.dev/packages/ispect_native#native-requests) says which `URLSession` calls give a body and lists the other limits.
+
 ## Compared to the obvious alternatives
 
 | Tool                    | What it does well                                                            | Where ISpect fits                                                                                                                   |
@@ -413,7 +428,7 @@ CI builds the same release twice, with and without the flag, and fails if the
 disabled build still contains ISpect code. [Quality gates](https://github.com/yelmuratoff/ispect/blob/main/docs/QUALITY.md#production-safety) lists what it checks.
 
 Native code is different. With `ispect_native`, an Android release without the
-flag has none of the code that reads exit reasons. iOS has no such gate: the
+flag has none of the code that reads exit reasons or captures requests. iOS has no such gate: the
 plugin's native code stays in the app and subscribes to nothing. The
 [`ispect_native` README](https://pub.dev/packages/ispect_native) says how to keep
 it out of store builds.
