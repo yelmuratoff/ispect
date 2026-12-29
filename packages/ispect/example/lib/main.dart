@@ -15,12 +15,16 @@
 //   • Environment metadata in exported logs - wired through metadataProvider.
 //   • App tools - controls, display overrides, a storage browser, deep links
 //     and pinned network rules.
+//   • Why the last launch ended, with package:ispect_native.
 //
 // For a deeper tour (custom themes, locales, Dio/HTTP/WS/DB interceptors,
 // Riverpod/Bloc observers, stress tests, compact network URLs, jank logging)
 // run `lib/complex_example.dart`.
 
+import 'dart:async';
+
 import 'package:ispect/ispect.dart';
+import 'package:ispect_native/ispect_native.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Forward ISpect events to your crash reporter / analytics.
@@ -61,11 +65,18 @@ final class MemoryStorage extends ISpectStorage {
 
 final _storage = MemoryStorage();
 
+// Tells why earlier launches ended: an ANR, a native crash, a low-memory kill.
+// Android and iOS only; elsewhere it does nothing.
+final _native = ISpectNative();
+
 void main() {
   // ISpect.run wraps the app in a guarded Zone and installs error handlers
   // (FlutterError, PlatformDispatcher, runZonedGuarded).
   ISpect.run(
     () async {
+      WidgetsFlutterBinding.ensureInitialized();
+      // Not awaited, so that it never delays the start of the app.
+      unawaited(_native.start(ISpect.logger));
       // Pinned network rules are restored before the first request. In a real
       // app pass a persistent storage, so that pins survive a restart.
       await ISpectNetworkRules.shared.restorePinned(_storage);
@@ -159,6 +170,8 @@ class _MyAppState extends State<MyApp> {
         // ),
         options: ISpectOptions(
           observer: _ispectObserver,
+          // The log viewer shows how the last launch ended and opens its logs.
+          launchEnds: _native,
           // Default locale of the ISpect UI.
           locale: const Locale('en'),
           // Toggle individual tools off if you don't need them.

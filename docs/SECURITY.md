@@ -260,6 +260,29 @@ where a frame is expensive.
   `ISpectMask(masked: false)`.
 - ISpect 7.2.0 imports a file with pictures but does not show them.
 
+## Why the last launch ended
+
+After `ISpectNative.start`, `ispect_native` reads how earlier launches ended:
+exit reasons on Android 11 or later, MetricKit reports on iOS 15 or later.
+
+- A journal in the no-backup directory (Android), or in Application Support and
+  excluded from backup (iOS), holds the newest 64 launches (launch id, process
+  id, start time) and the newest 64 bad ends.
+- An end is a reason, a time and a short detail from a closed set: a signal, a
+  watchdog kind such as `scene-update`, or a system ANR phrase such as
+  `Input dispatching timed out`.
+- No trace, stack, memory map, or text from an intent, a URL or a path is stored
+  or logged. The Android trace stream is never opened.
+- The end is logged as `launch-end`, so it leaves the device with exports and bug
+  reports like any other entry.
+- "Clear all sessions" and `ISpectNative.clear()` forget the ends. The list of
+  launches stays.
+- `ISpectNative(useMetricKit: false)` reads no MetricKit reports.
+
+Without `ISPECT_ENABLED` no channel is called. The Android release has none of
+the native code that reads exit reasons. On iOS the native code stays in the app
+and subscribes to nothing.
+
 ## Data minimization
 
 Defaults favor useful redacted diagnostics. Use the stricter presets when a

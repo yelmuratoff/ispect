@@ -1,18 +1,28 @@
+import 'dart:async';
+
 import 'package:ispect/ispect.dart';
 import 'package:ispect_layout/ispect_layout.dart';
+import 'package:ispect_native/ispect_native.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'production_safety_diagnostics.dart' show exerciseDiagnosticsApis;
 
 void main() {
   exerciseDiagnosticsApis();
+  final native = ISpectNative();
   ISpect.run(
-    () => runApp(const _ProductionSafetyProbe()),
+    () {
+      WidgetsFlutterBinding.ensureInitialized();
+      unawaited(native.start(ISpect.logger));
+      runApp(_ProductionSafetyProbe(native: native));
+    },
   );
 }
 
 final class _ProductionSafetyProbe extends StatelessWidget {
-  const _ProductionSafetyProbe();
+  const _ProductionSafetyProbe({required this.native});
+
+  final ISpectNative native;
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +32,7 @@ final class _ProductionSafetyProbe extends StatelessWidget {
         final app = child ?? const SizedBox.shrink();
         final diagnostics = ISpectBuilder.wrap(
           options: ISpectOptions(
+            launchEnds: native,
             displayOverrides: true,
             controls: [
               ISpectToggleControl(

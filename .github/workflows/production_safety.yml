@@ -197,6 +197,7 @@ jobs:
                     "ispect-replay-play"
                     "ispect-tools-reset-all"
                     "ispect-tools-storage-delete"
+                    "launches.json"
                   )
                   for sentinel in "${sentinels[@]}"; do
                     if grep -Fq "$sentinel" "$scratch/disabled-strings.txt"; then
@@ -229,6 +230,34 @@ jobs:
                   echo "disabled_ispect_strings=$disabled_count" >> "$GITHUB_OUTPUT"
                   echo "enabled_ispect_strings=$enabled_count" >> "$GITHUB_OUTPUT"
 
+            - name: Check the native exit reader in both builds
+              working-directory: packages/ispect/example
+              run: |
+                  set -euo pipefail
+
+                  artifacts="artifacts/production-safety"
+                  scratch="$(mktemp -d)"
+                  trap 'rm -rf "$scratch"' EXIT
+                  call="getHistoricalProcessExitReasons"
+
+                  for variant in disabled enabled; do
+                    unzip -p "$artifacts/$variant.apk" 'classes*.dex' \
+                      > "$scratch/$variant.dex"
+                    if [[ ! -s "$scratch/$variant.dex" ]]; then
+                      echo "classes.dex missing from $artifacts/$variant.apk" >&2
+                      exit 1
+                    fi
+                  done
+
+                  if grep -Faq "$call" "$scratch/disabled.dex"; then
+                    echo "Disabled APK retained $call" >&2
+                    exit 1
+                  fi
+                  if ! grep -Faq "$call" "$scratch/enabled.dex"; then
+                    echo "Enabled control is missing $call" >&2
+                    exit 1
+                  fi
+
             - name: Upload APK and symbols
               if: always()
               uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -237,3 +266,35 @@ jobs:
                   path: |
                       packages/ispect/example/artifacts/production-safety/
                       packages/ispect/example/build/production-safety/
+
+    ios-build:
+        name: "iOS release build"
+        runs-on: macos-latest
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - name: Setup Flutter
+              uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+              with:
+                  flutter-version-file: .fvmrc
+                  channel: stable
+                  cache: true
+
+            - name: Scaffold iOS platform code
+              working-directory: packages/ispect/example
+              run: flutter create --platforms=ios --org com.example .
+
+            - name: Install dependencies
+              working-directory: packages/ispect/example
+              run: flutter pub get
+
+            - name: Build the release probe
+              working-directory: packages/ispect/example
+              run: |
+                  flutter build ios \
+                    --release \
+                    --no-codesign \
+                    --target=lib/production_safety_probe.dart \
+                    --dart-define=ISPECT_ENABLED=true

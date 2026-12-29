@@ -1,5 +1,15 @@
 # Changelog
 
+## 8.0.0-dev.14
+
+### Improvements
+
+- **Why the last launch ended:** The new `ispect_native` package says at the next launch that the previous one ended with an ANR, a crash, a native crash, a watchdog kill or a kill by the system. Keep one `ISpectNative`, call `start(ISpect.logger)` without awaiting it, and pass it as `ISpectOptions.launchEnds`.
+- **Last launch in the log viewer:** The Sessions screen shows "Last launch" with the reason when the launch before this one ended badly, and one tap opens its logs. The Launches screen shows the reason next to its launch. Opening the logs needs file history.
+- **Launch end log:** Each new end is logged once as `launch-end` and is a failed step of the session. "Clear all sessions" forgets the reasons. In code, implement `LaunchEndSource` to show ends from your own source, or log one with `ISpectLogger.launchEnd`.
+- **What is stored:** Only the reason, the time and a short detail from a closed set, never a trace, a stack or a memory map.
+- **Limits:** Exit reasons need Android 11 or later. iOS reports need iOS 15 or later on a device, and a kill for memory needs iOS 27. A hang that the app survives is not reported. If a crash SDK reads MetricKit, use `ISpectNative(useMetricKit: false)`. The iOS native code stays in builds without `ISPECT_ENABLED`, where it subscribes to nothing.
+
 ## 8.0.0-dev.13
 
 ### Improvements
