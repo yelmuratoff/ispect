@@ -313,6 +313,10 @@ final class ISpectLogType {
     category: TraceCategoryIds.user,
     level: LogLevel.warning,
   );
+  static const nativeLog = ISpectLogType(
+    'native-log',
+    category: TraceCategoryIds.user,
+  );
 
   // ── Performance ────────────────────────────────────────────────────────────
   static const performanceJank = ISpectLogType(
@@ -388,6 +392,7 @@ final class ISpectLogType {
     appLifecycle,
     appChange,
     launchEnd,
+    nativeLog,
     performanceJank,
     performanceError,
   ];
@@ -476,6 +481,7 @@ final class ISpectLogType {
     'app-lifecycle': AnsiPen()..xterm(109),
     'app-change': AnsiPen()..xterm(180),
     'launch-end': AnsiPen()..xterm(167),
+    'native-log': AnsiPen()..xterm(108),
     'good': AnsiPen()..green(),
     'analytics': AnsiPen()..yellow(),
     'provider': AnsiPen()..rgb(r: 0.2, g: 0.8, b: 0.9),

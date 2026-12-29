@@ -2295,4 +2295,33 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get linksClear => '清除';
+
+  @override
+  String get nativeLogLogDesc => '应用原生代码写入的日志';
+
+  @override
+  String get nativeLogs => '原生日志';
+
+  @override
+  String get nativeLogsDesc => '添加原生代码写入的内容';
+
+  @override
+  String get nativeLogsStartFailed => '无法开启原生日志';
+
+  @override
+  String get readSystemLog => '读取系统日志';
+
+  @override
+  String systemLogAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已添加 $count 条',
+      zero: '没有新条目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get systemLogReadFailed => '无法读取系统日志';
 }

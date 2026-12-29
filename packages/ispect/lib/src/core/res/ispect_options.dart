@@ -82,6 +82,7 @@ final class ISpectOptions {
     this.storages = const [],
     this.onOpenLink,
     this.launchEnds,
+    this.nativeLogs,
   });
 
   /// The locale setting for `ISpect`, defining the language and region preferences.
@@ -317,6 +318,12 @@ final class ISpectOptions {
   /// Not called without `ISPECT_ENABLED`.
   final LaunchEndSource? launchEnds;
 
+  /// Captures what native code of the app writes to its log. The Tools screen
+  /// lets a tester turn it on.
+  ///
+  /// Not called without `ISPECT_ENABLED`.
+  final NativeLogSource? nativeLogs;
+
   /// Creates a new `ISpectOptions` instance with updated values while retaining
   /// existing ones where not specified.
   ///
@@ -359,6 +366,7 @@ final class ISpectOptions {
     List<ISpectStorage>? storages,
     FutureOr<void> Function(Uri link)? onOpenLink,
     LaunchEndSource? launchEnds,
+    NativeLogSource? nativeLogs,
   }) => ISpectOptions(
     locale: locale ?? this.locale,
     observer: observer ?? this.observer,
@@ -388,6 +396,7 @@ final class ISpectOptions {
     storages: storages ?? this.storages,
     onOpenLink: onOpenLink ?? this.onOpenLink,
     launchEnds: launchEnds ?? this.launchEnds,
+    nativeLogs: nativeLogs ?? this.nativeLogs,
   );
 
   @override
@@ -423,7 +432,8 @@ final class ISpectOptions {
         listEquals(other.controls, controls) &&
         listEquals(other.storages, storages) &&
         other.onOpenLink == onOpenLink &&
-        other.launchEnds == launchEnds;
+        other.launchEnds == launchEnds &&
+        other.nativeLogs == nativeLogs;
   }
 
   static const _deepEquality = DeepCollectionEquality();
@@ -458,6 +468,7 @@ final class ISpectOptions {
     _deepEquality.hash(storages),
     onOpenLink,
     launchEnds,
+    nativeLogs,
   ]);
 
   @override
@@ -491,5 +502,6 @@ final class ISpectOptions {
       storages: ${storages.length},
       onOpenLink: $onOpenLink,
       launchEnds: $launchEnds,
+      nativeLogs: $nativeLogs,
       )''';
 }

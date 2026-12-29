@@ -2300,4 +2300,33 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get linksClear => '지우기';
+
+  @override
+  String get nativeLogLogDesc => '앱의 네이티브 코드가 기록하는 로그';
+
+  @override
+  String get nativeLogs => '네이티브 로그';
+
+  @override
+  String get nativeLogsDesc => '네이티브 코드의 출력을 추가합니다';
+
+  @override
+  String get nativeLogsStartFailed => '네이티브 로그를 켜지 못했습니다';
+
+  @override
+  String get readSystemLog => '시스템 로그 읽기';
+
+  @override
+  String systemLogAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '항목 $count개를 추가했습니다',
+      zero: '새 항목이 없습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get systemLogReadFailed => '시스템 로그를 읽지 못했습니다';
 }

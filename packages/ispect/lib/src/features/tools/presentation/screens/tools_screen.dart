@@ -9,6 +9,7 @@ import 'package:ispect/src/features/controls/controls_screen.dart';
 import 'package:ispect/src/features/display/display_overrides_screen.dart';
 import 'package:ispect/src/features/links/links_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/daily_sessions.dart';
+import 'package:ispect/src/features/native_logs/native_logs_section.dart';
 import 'package:ispect/src/features/network_rules/controllers/network_rules_controller.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/network_rules_screen.dart';
 import 'package:ispect/src/features/network_rules/presentation/widgets/network_rule_switch.dart';
@@ -164,6 +165,11 @@ class ToolsScreen extends StatelessWidget {
           ),
         ),
       ),
+      if (kISpectEnabled)
+        if (tools.options.nativeLogs case final source?) ...[
+          const Gap(8),
+          NativeLogsSection(source: source),
+        ],
       if (history != null) ...[
         const Gap(8),
         _ToolEntry(

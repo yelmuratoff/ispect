@@ -690,5 +690,12 @@
    "linksInvalid": "Saisissez un lien complet ou un chemin commençant par /",
    "linksFailed": "L'application n'a pas pu ouvrir ce lien",
    "linksRecent": "Liens récents",
-   "linksClear": "Effacer"
+   "linksClear": "Effacer",
+   "nativeLogLogDesc": "Ce que le code natif de l’app journalise",
+   "nativeLogs": "Journaux natifs",
+   "nativeLogsDesc": "Ajoute ce qu’écrit le code natif",
+   "nativeLogsStartFailed": "Journaux natifs non activés",
+   "readSystemLog": "Lire le journal système",
+   "systemLogAdded": "{count, plural, =0{Aucune nouvelle entrée} one{{count} entrée ajoutée} other{{count} entrées ajoutées}}",
+   "systemLogReadFailed": "Journal système illisible"
 }

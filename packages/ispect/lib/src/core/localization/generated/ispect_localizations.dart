@@ -4276,6 +4276,48 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Clear'**
   String get linksClear;
+
+  /// No description provided for @nativeLogLogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'What native code of the app logs'**
+  String get nativeLogLogDesc;
+
+  /// No description provided for @nativeLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Native logs'**
+  String get nativeLogs;
+
+  /// No description provided for @nativeLogsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds what native code writes to the log'**
+  String get nativeLogsDesc;
+
+  /// No description provided for @nativeLogsStartFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Native logs could not be turned on'**
+  String get nativeLogsStartFailed;
+
+  /// No description provided for @readSystemLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Read system log'**
+  String get readSystemLog;
+
+  /// No description provided for @systemLogAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No new entries} one{{count} entry added} other{{count} entries added}}'**
+  String systemLogAdded(int count);
+
+  /// No description provided for @systemLogReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The system log could not be read'**
+  String get systemLogReadFailed;
 }
 
 class _ISpectGeneratedLocalizationDelegate

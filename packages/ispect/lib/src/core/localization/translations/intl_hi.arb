@@ -690,5 +690,12 @@
    "linksInvalid": "पूरा लिंक या / से शुरू होने वाला पाथ दर्ज करें",
    "linksFailed": "ऐप यह लिंक नहीं खोल सका",
    "linksRecent": "हाल के लिंक",
-   "linksClear": "साफ़ करें"
+   "linksClear": "साफ़ करें",
+   "nativeLogLogDesc": "ऐप का नेटिव कोड जो लॉग में लिखता है",
+   "nativeLogs": "नेटिव लॉग",
+   "nativeLogsDesc": "नेटिव कोड का लिखा लॉग जोड़ता है",
+   "nativeLogsStartFailed": "नेटिव लॉग चालू नहीं हो सके",
+   "readSystemLog": "सिस्टम लॉग पढ़ें",
+   "systemLogAdded": "{count, plural, =0{कोई नई प्रविष्टि नहीं} one{{count} प्रविष्टि जोड़ी गई} other{{count} प्रविष्टियाँ जोड़ी गईं}}",
+   "systemLogReadFailed": "सिस्टम लॉग पढ़ा नहीं जा सका"
 }

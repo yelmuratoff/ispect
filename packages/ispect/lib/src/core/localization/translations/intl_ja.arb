@@ -690,5 +690,12 @@
    "linksInvalid": "完全なリンクか、/で始まるパスを入力してください",
    "linksFailed": "アプリはこのリンクを開けませんでした",
    "linksRecent": "最近のリンク",
-   "linksClear": "クリア"
+   "linksClear": "クリア",
+   "nativeLogLogDesc": "アプリのネイティブコードが書き込むログ",
+   "nativeLogs": "ネイティブログ",
+   "nativeLogsDesc": "ネイティブコードの出力を追加します",
+   "nativeLogsStartFailed": "ネイティブログを有効にできませんでした",
+   "readSystemLog": "システムログを読み込む",
+   "systemLogAdded": "{count, plural, =0{新しいエントリはありません} other{{count}件のエントリを追加しました}}",
+   "systemLogReadFailed": "システムログを読み込めませんでした"
 }

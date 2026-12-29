@@ -718,5 +718,12 @@
     "linksInvalid": "لینکەکا تەمام یان ڕێڕەوەکێ کو ب / دەست پێ دکەت بنڤیسە",
     "linksFailed": "ئەپ نەشیا ڤێ لینکێ ڤەکەت",
     "linksRecent": "لینکێن دوماهیێ",
-    "linksClear": "پاقژکرن"
+    "linksClear": "پاقژکرن",
+    "nativeLogLogDesc": "تشتێ کودێ رەسەن یێ ئەپی دنڤیسیت",
+    "nativeLogs": "تومارێن رەسەن",
+    "nativeLogsDesc": "نڤیسینا کودێ رەسەن زێدە دکەت",
+    "nativeLogsStartFailed": "تومارێن رەسەن نەهاتنە کارپێکرن",
+    "readSystemLog": "خواندنا تومارا سیستەمی",
+    "systemLogAdded": "{count, plural, =0{چ تومارێن نوی نینن} one{{count} تومار هاتە زێدەکرن} other{{count} تومار هاتنە زێدەکرن}}",
+    "systemLogReadFailed": "تومارا سیستەمی نەهاتە خواندن"
 }

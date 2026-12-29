@@ -169,9 +169,17 @@ class ISpectLogger {
 
   /// Wraps each observer call in a try-catch so a single failing observer
   /// cannot break notification for the rest.
-  void _notifyObservers(void Function(ISpectObserver) notify) {
+  void _notifyObservers(
+    void Function(ISpectObserver) notify, {
+    required bool reportFailures,
+  }) {
     if (!_isActive || !_compileGateEnabled) return;
-    _observers.notify(notify, consoleLogger: _logger, options: _options);
+    _observers.notify(
+      notify,
+      consoleLogger: _logger,
+      options: _options,
+      reportFailures: reportFailures,
+    );
   }
 
   /// Replaces only the provided components; others retain their current values.
@@ -544,9 +552,12 @@ class ISpectLogger {
       final egressData = _prepareEgressData(data, redact: redact);
       if (!_pipeline.shouldProcess(egressData)) return;
       if (hasObservers) {
-        _notifyObservers((observer) {
-          data.notifyObserver(_RedactedObserverProxy(observer, egressData));
-        });
+        _notifyObservers(
+          (observer) {
+            data.notifyObserver(_RedactedObserverProxy(observer, egressData));
+          },
+          reportFailures: data.key != ISpectLogType.nativeLog.key,
+        );
       }
       _pipeline.dispatch(
         data,

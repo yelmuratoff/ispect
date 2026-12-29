@@ -2384,4 +2384,34 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
 
   @override
   String get linksClear => 'Тазалау';
+
+  @override
+  String get nativeLogLogDesc => 'Қолданбаның нативті коды жазатын лог';
+
+  @override
+  String get nativeLogs => 'Нативті логтар';
+
+  @override
+  String get nativeLogsDesc => 'Нативті код жазғанын қосады';
+
+  @override
+  String get nativeLogsStartFailed => 'Нативті логтарды қосу мүмкін болмады';
+
+  @override
+  String get readSystemLog => 'Жүйелік логты оқу';
+
+  @override
+  String systemLogAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count жазба қосылды',
+      one: '$count жазба қосылды',
+      zero: 'Жаңа жазба жоқ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get systemLogReadFailed => 'Жүйелік логты оқу мүмкін болмады';
 }

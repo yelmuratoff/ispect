@@ -2300,4 +2300,33 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
 
   @override
   String get linksClear => 'クリア';
+
+  @override
+  String get nativeLogLogDesc => 'アプリのネイティブコードが書き込むログ';
+
+  @override
+  String get nativeLogs => 'ネイティブログ';
+
+  @override
+  String get nativeLogsDesc => 'ネイティブコードの出力を追加します';
+
+  @override
+  String get nativeLogsStartFailed => 'ネイティブログを有効にできませんでした';
+
+  @override
+  String get readSystemLog => 'システムログを読み込む';
+
+  @override
+  String systemLogAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のエントリを追加しました',
+      zero: '新しいエントリはありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get systemLogReadFailed => 'システムログを読み込めませんでした';
 }

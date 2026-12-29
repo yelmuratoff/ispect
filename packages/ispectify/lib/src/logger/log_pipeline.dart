@@ -6,6 +6,7 @@ import 'package:ispectify/src/history/history.dart';
 import 'package:ispectify/src/logger/logger.dart';
 import 'package:ispectify/src/models/data.dart';
 import 'package:ispectify/src/models/log_level.dart';
+import 'package:ispectify/src/models/log_type.dart';
 import 'package:ispectify/src/options.dart';
 import 'package:ispectify/src/utils/safe_object_description.dart';
 import 'package:ispectify/src/utils/string_extension.dart';
@@ -111,6 +112,7 @@ final class LogPipeline {
     }
 
     if (!_options.useConsoleLogs) return;
+    if (data.key == ISpectLogType.nativeLog.key) return;
 
     try {
       final outboundData = consoleData ?? data;

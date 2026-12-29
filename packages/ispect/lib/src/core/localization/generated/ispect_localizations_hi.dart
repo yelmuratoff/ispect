@@ -2375,4 +2375,34 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
 
   @override
   String get linksClear => 'साफ़ करें';
+
+  @override
+  String get nativeLogLogDesc => 'ऐप का नेटिव कोड जो लॉग में लिखता है';
+
+  @override
+  String get nativeLogs => 'नेटिव लॉग';
+
+  @override
+  String get nativeLogsDesc => 'नेटिव कोड का लिखा लॉग जोड़ता है';
+
+  @override
+  String get nativeLogsStartFailed => 'नेटिव लॉग चालू नहीं हो सके';
+
+  @override
+  String get readSystemLog => 'सिस्टम लॉग पढ़ें';
+
+  @override
+  String systemLogAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टियाँ जोड़ी गईं',
+      one: '$count प्रविष्टि जोड़ी गई',
+      zero: 'कोई नई प्रविष्टि नहीं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get systemLogReadFailed => 'सिस्टम लॉग पढ़ा नहीं जा सका';
 }

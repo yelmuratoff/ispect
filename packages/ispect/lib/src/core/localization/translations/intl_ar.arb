@@ -690,5 +690,12 @@
    "linksInvalid": "أدخل رابطًا كاملًا أو مسارًا يبدأ بـ /",
    "linksFailed": "تعذّر على التطبيق فتح هذا الرابط",
    "linksRecent": "الروابط الأخيرة",
-   "linksClear": "مسح"
+   "linksClear": "مسح",
+   "nativeLogLogDesc": "ما يكتبه الكود الأصلي للتطبيق في السجل",
+   "nativeLogs": "السجلات الأصلية",
+   "nativeLogsDesc": "يضيف ما يكتبه الكود الأصلي",
+   "nativeLogsStartFailed": "تعذّر تشغيل السجلات الأصلية",
+   "readSystemLog": "قراءة سجل النظام",
+   "systemLogAdded": "{count, plural, =0{لا توجد إدخالات جديدة} one{أُضيف إدخال واحد} two{أُضيف إدخالان} few{أُضيفت {count} إدخالات} many{أُضيف {count} إدخالًا} other{أُضيف {count} إدخال}}",
+   "systemLogReadFailed": "تعذّرت قراءة سجل النظام"
 }

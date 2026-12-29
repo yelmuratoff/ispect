@@ -2419,4 +2419,34 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
 
   @override
   String get linksClear => 'Effacer';
+
+  @override
+  String get nativeLogLogDesc => 'Ce que le code natif de l’app journalise';
+
+  @override
+  String get nativeLogs => 'Journaux natifs';
+
+  @override
+  String get nativeLogsDesc => 'Ajoute ce qu’écrit le code natif';
+
+  @override
+  String get nativeLogsStartFailed => 'Journaux natifs non activés';
+
+  @override
+  String get readSystemLog => 'Lire le journal système';
+
+  @override
+  String systemLogAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entrées ajoutées',
+      one: '$count entrée ajoutée',
+      zero: 'Aucune nouvelle entrée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get systemLogReadFailed => 'Journal système illisible';
 }

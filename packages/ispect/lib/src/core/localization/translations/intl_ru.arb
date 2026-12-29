@@ -690,5 +690,12 @@
     "linksInvalid": "Введите полную ссылку или путь, начинающийся с /",
     "linksFailed": "Приложению не удалось открыть эту ссылку",
     "linksRecent": "Недавние ссылки",
-    "linksClear": "Очистить"
+    "linksClear": "Очистить",
+    "nativeLogLogDesc": "Что пишет в лог нативный код приложения",
+    "nativeLogs": "Нативные логи",
+    "nativeLogsDesc": "Добавляет то, что пишет нативный код",
+    "nativeLogsStartFailed": "Не удалось включить нативные логи",
+    "readSystemLog": "Прочитать системный лог",
+    "systemLogAdded": "{count, plural, =0{Новых записей нет} one{Добавлена {count} запись} few{Добавлено {count} записи} many{Добавлено {count} записей} other{Добавлено {count} записи}}",
+    "systemLogReadFailed": "Не удалось прочитать системный лог"
 }

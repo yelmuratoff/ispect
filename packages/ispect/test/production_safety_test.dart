@@ -8,6 +8,7 @@ import 'package:ispect/src/common/observers/transition.dart';
 import 'package:ispect/src/features/display/display_overrides_controller.dart';
 import 'package:ispect/src/features/display/display_overrides_host.dart';
 import 'package:ispect/src/features/log_viewer/presentation/launch_ends_controller.dart';
+import 'package:ispect/src/features/native_logs/native_logs_controller.dart';
 import 'package:ispect/src/features/replay/screen_recorder.dart';
 import 'package:ispect/src/features/screen_capture/ispect_mask.dart';
 import 'package:ispect/src/features/screen_capture/screen_capture.dart';
@@ -92,6 +93,34 @@ final class _ProductionSafetyStorage extends ISpectStorage {
 
   @override
   Future<void> delete(String key) async => calls++;
+}
+
+final class _ProductionSafetyNativeLogs implements NativeLogSource {
+  int calls = 0;
+
+  @override
+  bool get isCapturingLogs {
+    calls++;
+    return true;
+  }
+
+  @override
+  Stream<bool> get logCaptureChanges {
+    calls++;
+    return const Stream.empty();
+  }
+
+  @override
+  Future<void> setLogCapture({required bool enabled}) async => calls++;
+
+  @override
+  bool get canReadSystemLog {
+    calls++;
+    return true;
+  }
+
+  @override
+  Future<int> readSystemLog() async => calls++;
 }
 
 void main() {
@@ -365,6 +394,24 @@ void main() {
     expect(source.loadCalls, 0);
     expect(source.lastLaunchCalls, 0);
     expect(source.clearCalls, 0);
+  }, skip: kISpectEnabled);
+
+  testWidgets('no native log source is called without the flag', (
+    tester,
+  ) async {
+    final source = _ProductionSafetyNativeLogs();
+    final tools = AppTools(options: ISpectOptions(nativeLogs: source));
+    addTearDown(tools.dispose);
+    final controller = NativeLogsController(source);
+    addTearDown(controller.dispose);
+
+    await controller.setCapture(enabled: true);
+    await controller.readSystemLog();
+
+    expect(controller.isCapturing, isFalse);
+    expect(controller.canReadSystemLog, isFalse);
+    expect(tools.isConfigured, isFalse);
+    expect(source.calls, 0);
   }, skip: kISpectEnabled);
 
   test('a bug report is neither written nor read without the flag', () async {

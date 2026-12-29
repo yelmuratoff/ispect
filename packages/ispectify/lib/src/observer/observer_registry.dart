@@ -49,18 +49,20 @@ final class ObserverRegistry {
 
   /// Notifies all observers using [notify]. Any exception thrown by an
   /// observer callback is caught and reported by its runtime type via
-  /// [consoleLogger] when [options] enable console logs.
+  /// [consoleLogger] when [options] enable console logs and [reportFailures]
+  /// is true.
   void notify(
     void Function(ISpectObserver) notify, {
     required ISpectBaseLogger consoleLogger,
     required ISpectLoggerOptions options,
+    bool reportFailures = true,
   }) {
     if (_observers.isEmpty) return;
     for (final observer in _snapshot) {
       try {
         notify(observer);
       } catch (error) {
-        if (!options.useConsoleLogs) continue;
+        if (!reportFailures || !options.useConsoleLogs) continue;
         try {
           final type = describeRuntimeType(
             error,

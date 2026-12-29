@@ -66,7 +66,8 @@ final class AppTools extends ChangeNotifier {
       options.displayOverrides ||
       controls.controls.isNotEmpty ||
       storage.storages.isNotEmpty ||
-      links.onOpenLink != null;
+      links.onOpenLink != null ||
+      kISpectEnabled && options.nativeLogs != null;
 
   /// Resets every source. Completes with false when one of them could not.
   Future<bool> resetAll() async {
