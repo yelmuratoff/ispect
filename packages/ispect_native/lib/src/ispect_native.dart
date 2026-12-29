@@ -77,12 +77,17 @@ final class ISpectNative implements LaunchEndSource, NativeLogSource {
   bool get canReadSystemLog =>
       _isSupported && defaultTargetPlatform == TargetPlatform.iOS;
 
-  /// Throws a [StateError] before [start].
+  /// Logs what `Logger` and `os_log` wrote on iOS since the launch or the last
+  /// read, and returns how many entries that was. Android returns 0.
+  ///
+  /// Throws a [StateError] before [start], and a [PlatformException] or
+  /// [MissingPluginException] when the platform cannot read it.
   @override
   Future<int> readSystemLog() async {
     if (!_isSupported) return 0;
     _requireStarted();
-    return 0;
+    if (!canReadSystemLog) return 0;
+    return _logs.read();
   }
 
   @override

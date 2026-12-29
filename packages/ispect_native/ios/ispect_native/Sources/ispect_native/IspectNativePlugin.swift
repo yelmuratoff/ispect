@@ -10,9 +10,14 @@ public class IspectNativePlugin: NSObject, FlutterPlugin {
 
     private var requests: FlutterMethodChannel?
 
-    private init(channel: FlutterMethodChannel, requests: FlutterMethodChannel) {
+    private var logs: FlutterMethodChannel?
+
+    private init(
+        channel: FlutterMethodChannel, requests: FlutterMethodChannel, logs: FlutterMethodChannel
+    ) {
         self.channel = channel
         self.requests = requests
+        self.logs = logs
         super.init()
     }
 
@@ -21,7 +26,8 @@ public class IspectNativePlugin: NSObject, FlutterPlugin {
             name: "ispect_native", binaryMessenger: registrar.messenger())
         let plugin = IspectNativePlugin(
             channel: channel,
-            requests: NativeRequests.shared.attach(registrar.messenger()))
+            requests: NativeRequests.shared.attach(registrar.messenger()),
+            logs: NativeLogs.shared.attach(registrar.messenger()))
         registrar.addMethodCallDelegate(plugin, channel: channel)
         registrar.publish(plugin)
     }
@@ -29,6 +35,8 @@ public class IspectNativePlugin: NSObject, FlutterPlugin {
     public func detachFromEngine(for registrar: FlutterPluginRegistrar) {
         if let requests { NativeRequests.shared.detach(requests) }
         requests = nil
+        if let logs { NativeLogs.shared.detach(logs) }
+        logs = nil
     }
 
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {

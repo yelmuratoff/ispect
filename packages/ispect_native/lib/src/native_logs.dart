@@ -51,6 +51,25 @@ final class NativeLogs {
     if (_session == session) _setCapturing(true);
   });
 
+  /// Logs the new entries of the system log and returns how many there were.
+  Future<int> read() async {
+    final logger = _logger;
+    if (logger == null) return 0;
+    final response = await _channel.invokeMapMethod<String, Object?>('read');
+    if (response case {
+      'entries': final List<Object?> entries,
+      'dropped': final int dropped,
+    }) {
+      _reportDropped(logger, dropped);
+      var count = 0;
+      for (final entry in entries) {
+        if (_log(logger, entry)) count++;
+      }
+      return count;
+    }
+    throw const FormatException('Invalid ispect_native response');
+  }
+
   Future<void> _inOrder(Future<void> Function() call) {
     final result = _lastCall.then((_) => call());
     _lastCall = result.then<void>((_) {}, onError: (Object _) {});
@@ -80,9 +99,7 @@ final class NativeLogs {
           'dropped': final int dropped,
         }) {
           if (session != _session) return;
-          if (dropped > 0) {
-            logger.warning('ispect_native lost $dropped native log entries');
-          }
+          _reportDropped(logger, dropped);
           for (final entry in entries) {
             _log(logger, entry);
           }
@@ -98,7 +115,13 @@ final class NativeLogs {
     }
   }
 
-  void _log(ISpectLogger logger, Object? entry) {
+  void _reportDropped(ISpectLogger logger, int dropped) {
+    if (dropped > 0) {
+      logger.warning('ispect_native lost $dropped native log entries');
+    }
+  }
+
+  bool _log(ISpectLogger logger, Object? entry) {
     try {
       if (entry case [
         final int micros,
@@ -112,11 +135,12 @@ final class NativeLogs {
           level: LogLevel.values.byName(level),
           time: DateTime.fromMicrosecondsSinceEpoch(micros),
         );
-      } else {
-        throw const FormatException();
+        return true;
       }
+      throw const FormatException();
     } on Object catch (_, stackTrace) {
       _reportMalformed(logger, stackTrace);
+      return false;
     }
   }
 

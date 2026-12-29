@@ -136,6 +136,7 @@ void main() {
         if (call.method == 'start') {
           throw PlatformException(code: 'unavailable');
         }
+        return null;
       });
 
       await expectLater(
@@ -284,6 +285,74 @@ void main() {
       expect(native.canReadSystemLog, isFalse);
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       expect(native.canReadSystemLog, isTrue);
+    });
+
+    test('Android never reads the system log', () async {
+      await native.start(logger);
+
+      expect(await native.readSystemLog(), 0);
+      await pumpEventQueue();
+
+      expect(platform.logMethods, ['stop']);
+    });
+
+    Future<void> startOnIos(List<Object> entries, {int dropped = 0}) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      platform.answerLogs(
+        (call) async => call.method == 'read'
+            ? <String, Object?>{'entries': entries, 'dropped': dropped}
+            : null,
+      );
+      await native.start(logger);
+    }
+
+    test('reading logs the entries and returns their number', () async {
+      await startOnIos([
+        _entry('first', level: 'debug', source: 'dev.sdk/net'),
+        _entry('second', level: 'critical'),
+      ]);
+
+      expect(await native.readSystemLog(), 2);
+
+      expect(platform.logMethods, ['stop', 'read']);
+      expect(_nativeLogs(logger).map((entry) => entry.message), [
+        'first',
+        'second',
+      ]);
+      expect(native.isCapturingLogs, isFalse);
+    });
+
+    test('reading nothing returns 0', () async {
+      await startOnIos([]);
+
+      expect(await native.readSystemLog(), 0);
+      expect(logger.history, isEmpty);
+    });
+
+    test('entries lost by a read are reported', () async {
+      await startOnIos([_entry('kept')], dropped: 4);
+
+      expect(await native.readSystemLog(), 1);
+      expect(
+        _others(logger).single.message,
+        'ispect_native lost 4 native log entries',
+      );
+    });
+
+    test('a failed read reaches the caller', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      await native.start(logger);
+      platform.answerLogs((call) async {
+        if (call.method == 'read') {
+          throw PlatformException(code: 'unavailable');
+        }
+        return null;
+      });
+
+      await expectLater(
+        native.readSystemLog(),
+        throwsA(isA<PlatformException>()),
+      );
     });
   }, skip: kISpectEnabled ? false : 'Needs ISPECT_ENABLED.');
 }

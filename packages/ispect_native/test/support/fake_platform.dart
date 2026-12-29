@@ -77,12 +77,11 @@ final class FakePlatform {
 
   final List<MethodCall> logCalls = [];
 
-  /// Answers the calls of the logs channel after [answer] completes.
-  void answerLogs([Future<void> Function(MethodCall call)? answer]) =>
+  /// Answers the calls of the logs channel with what [answer] completes with.
+  void answerLogs([Future<Object?> Function(MethodCall call)? answer]) =>
       _messenger.setMockMethodCallHandler(logsChannel, (call) async {
         logCalls.add(call);
-        await answer?.call(call);
-        return null;
+        return answer?.call(call);
       });
 
   void unregisterLogs() =>
