@@ -10,6 +10,7 @@ import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_input.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
+import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/features/storage/storage_controller.dart';
 import 'package:ispect/src/features/tools/controllers/app_tools.dart';
 import 'package:ispect/src/features/tools/presentation/widgets/active_changes_bar.dart';
@@ -179,12 +180,17 @@ class _StorageEntryScreenState extends State<StorageEntryScreen> {
     final snackBar = messenger.showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
+        backgroundColor: ISpectConstants.toastBackgroundColor,
         duration: _kUndoDuration,
-        content: Text(l10n.storageDeleted(widget.entryKey)),
+        content: Text(
+          l10n.storageDeleted(widget.entryKey),
+          style: const TextStyle(color: Colors.white),
+        ),
         action: undo == null
             ? null
             : SnackBarAction(
                 label: l10n.screenshotEditorUndo,
+                textColor: Colors.white,
                 onPressed: () => unawaited(_undo(messenger, l10n, undo)),
               ),
       ),
@@ -327,6 +333,7 @@ class _StorageEntryScreenState extends State<StorageEntryScreen> {
               _Button(
                 identifier: 'ispect-tools-storage-delete',
                 label: l10n.storageDelete,
+                isDestructive: true,
                 onPressed: _busy ? null : () => unawaited(_delete(storage)),
               ),
           ],
@@ -341,23 +348,35 @@ class _Button extends StatelessWidget {
     required this.identifier,
     required this.label,
     required this.onPressed,
+    this.isDestructive = false,
   });
 
   final String identifier;
   final String label;
   final VoidCallback? onPressed;
+  final bool isDestructive;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    identifier: identifier,
-    child: FilledButton.tonal(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size.square(kMinInteractiveDimension),
-      ),
-      onPressed: onPressed,
-      child: Text(label),
-    ),
-  );
+  Widget build(BuildContext context) {
+    const minimumSize = Size.square(kMinInteractiveDimension);
+    return Semantics(
+      identifier: identifier,
+      child: isDestructive
+          ? TextButton(
+              style: TextButton.styleFrom(
+                minimumSize: minimumSize,
+                foregroundColor: context.appTheme.colorScheme.error,
+              ),
+              onPressed: onPressed,
+              child: Text(label),
+            )
+          : FilledButton.tonal(
+              style: FilledButton.styleFrom(minimumSize: minimumSize),
+              onPressed: onPressed,
+              child: Text(label),
+            ),
+    );
+  }
 }
 
 class _Editor extends StatefulWidget {

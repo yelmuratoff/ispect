@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/core/localization/generated/ispect_localizations_en.dart';
@@ -343,6 +344,47 @@ void main() {
 
     expect(storage.values['launches'], 3);
     expect(find.text('launches'), findsOneWidget);
+  });
+
+  testWidgets('keeps undo readable', (tester) async {
+    await pumpStorage(tester, [
+      _FakeStorage({'launches': 3}),
+    ]);
+    await tap(tester, 'launches');
+    await tap(tester, l10n.storageDelete);
+
+    final background = tester
+        .widget<Material>(
+          find
+              .descendant(
+                of: find.byType(SnackBar),
+                matching: find.byType(Material),
+              )
+              .first,
+        )
+        .color!;
+    for (final text in [
+      l10n.storageDeleted('launches'),
+      l10n.screenshotEditorUndo,
+    ]) {
+      final color = tester
+          .renderObject<RenderParagraph>(find.text(text))
+          .text
+          .style!
+          .color!;
+      final [low, high] = [
+        color.computeLuminance(),
+        background.computeLuminance(),
+      ]..sort();
+      expect(
+        (high + 0.05) / (low + 0.05),
+        greaterThanOrEqualTo(4.5),
+        reason: text,
+      );
+    }
+
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('offers undo for ten seconds', (tester) async {
