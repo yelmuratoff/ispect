@@ -2150,13 +2150,14 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String get screenshotEditorShorter => 'کورتترکردن';
 
   @override
-  String get screenshotEditorFailed => 'نەتوانرا گۆڕانکارییەکان پاشەکەوت بکرێن.';
+  String get screenshotEditorFailed =>
+      'نەتوانرا گۆڕانکارییەکان پاشەکەوت بکرێن.';
 
   @override
   String get screenshotEditorDiscardTitle => 'گۆڕانکارییەکان فڕێ بدرێن؟';
 
   @override
-  String get reportScreenshot =>'وێنەی شاشە';
+  String get reportScreenshot => 'وێنەی شاشە';
 
   @override
   String get reportImageInvalid => 'نەتوانرا ئەم وێنەیە پیشان بدرێت.';

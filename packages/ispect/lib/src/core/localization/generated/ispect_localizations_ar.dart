@@ -2151,7 +2151,7 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get screenshotEditorDiscardTitle => 'هل تريد تجاهل التغييرات؟';
 
   @override
-  String get reportScreenshot =>'لقطة الشاشة';
+  String get reportScreenshot => 'لقطة الشاشة';
 
   @override
   String get reportImageInvalid => 'تعذر عرض هذه الصورة.';

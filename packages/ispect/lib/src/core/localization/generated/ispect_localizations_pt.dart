@@ -2173,7 +2173,7 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   String get screenshotEditorDiscardTitle => 'Descartar as alterações?';
 
   @override
-  String get reportScreenshot =>'Captura de tela';
+  String get reportScreenshot => 'Captura de tela';
 
   @override
   String get reportImageInvalid => 'Não foi possível exibir esta imagem.';
@@ -2343,7 +2343,8 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   String get storageDeleteFailed => 'O app não conseguiu excluir este valor';
 
   @override
-  String get storageMasked => 'O valor está mascarado. Salvar vai substituí-lo.';
+  String get storageMasked =>
+      'O valor está mascarado. Salvar vai substituí-lo.';
 
   @override
   String get storageTruncated =>

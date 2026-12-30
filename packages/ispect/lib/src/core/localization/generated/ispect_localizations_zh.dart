@@ -2081,7 +2081,7 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get screenshotEditorDiscardTitle => '放弃更改？';
 
   @override
-  String get reportScreenshot =>'截图';
+  String get reportScreenshot => '截图';
 
   @override
   String get reportImageInvalid => '无法显示此图片。';
