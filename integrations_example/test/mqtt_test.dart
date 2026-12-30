@@ -7,16 +7,20 @@ import 'package:mqtt_client/mqtt_client.dart';
 
 const _secret = 'raw-secret-value';
 
+StreamController<List<MqttReceivedMessage<MqttMessage>>>
+_receivedController() => StreamController.broadcast(sync: true);
+
+StreamController<MqttPublishMessage> _sentController() =>
+    StreamController.broadcast(sync: true);
+
 class _Client extends Fake implements MqttClient {
-  final received =
-      StreamController<List<MqttReceivedMessage<MqttMessage>>>.broadcast(
-        sync: true,
-      );
-  final sent = StreamController<MqttPublishMessage>.broadcast(sync: true);
+  var received = _receivedController();
+  var sent = _sentController();
   bool connected = false;
+  bool broken = false;
 
   @override
-  String get server => 'broker.local';
+  String get server => broken ? throw StateError('no server') : 'broker.local';
 
   @override
   int get port => 1883;
@@ -50,6 +54,7 @@ void main() {
   late ISpectLogger logger;
   late _Client client;
   late List<String> calls;
+  late ISpectMqttDiagnostics diagnostics;
 
   setUp(() {
     logger = ISpectLogger(options: ISpectLoggerOptions(useConsoleLogs: false));
@@ -58,7 +63,7 @@ void main() {
     client
       ..onConnected = (() => calls.add('connected'))
       ..onDisconnected = (() => calls.add('disconnected'));
-    ISpectMqttDiagnostics(logger: logger).attach(client);
+    diagnostics = ISpectMqttDiagnostics(logger: logger)..attach(client);
     client
       ..connected = true
       ..onConnected!();
@@ -100,6 +105,39 @@ void main() {
     expect('${entries[3].additionalData}', contains('closed'));
     expect(dump(), contains('mqtt'));
     expect(calls, ['connected', 'disconnected']);
+  });
+
+  test('logs nothing after dispose and still calls the app', () async {
+    await diagnostics.dispose();
+    final logged = logger.history.length;
+    final oldReceived = client.received;
+    final oldSent = client.sent;
+    client
+      ..received = _receivedController()
+      ..sent = _sentController()
+      ..onConnected!()
+      ..onDisconnected!();
+    client.sent.add(_text('home/lamp', 'turn-on'));
+    client.received.add([
+      MqttReceivedMessage<MqttMessage>(
+        'home/door',
+        _text('home/door', 'opened'),
+      ),
+    ]);
+
+    expect(logger.history, hasLength(logged));
+    expect(calls, ['connected', 'connected', 'disconnected']);
+    await oldReceived.close();
+    await oldSent.close();
+  });
+
+  test('a failing capture does not stop the callbacks of the app', () {
+    client
+      ..broken = true
+      ..onConnected!()
+      ..onDisconnected!();
+
+    expect(calls, ['connected', 'connected', 'disconnected']);
   });
 
   test('redacts the payload', () {

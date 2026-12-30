@@ -25,6 +25,19 @@ Future<void> _fail(String directory) => Isolate.run(
   ),
 );
 
+/// Makes the history refuse the date that looks for [name].
+final class _Unreadable extends IOOverrides {
+  _Unreadable(this.name);
+
+  final String name;
+
+  @override
+  Future<FileSystemEntityType> fseGetType(String path, bool followLinks) =>
+      path.endsWith(name)
+      ? Future.value(FileSystemEntityType.directory)
+      : super.fseGetType(path, followLinks);
+}
+
 void main() {
   late ISpectLogger logger;
   late Directory directory;
@@ -86,6 +99,41 @@ void main() {
     await collect();
 
     expect(logger.history, hasLength(4));
+  });
+
+  test('a date that cannot be read logs nothing twice', () async {
+    await _sync(directory.path);
+    final first = directory.listSync().single as Directory;
+    await _sync(directory.path);
+    final second = directory.listSync().whereType<Directory>().singleWhere(
+      (run) => run.path != first.path,
+    );
+    final day = Directory(
+      '${second.path}/ispect_logs',
+    ).listSync().whereType<Directory>().single;
+    final tomorrow = DateTime.now()
+        .add(const Duration(days: 1))
+        .toIso8601String()
+        .substring(0, 10);
+    await day.rename('${first.path}/ispect_logs/$tomorrow');
+    await second.delete(recursive: true);
+
+    int started() => logger.history
+        .where((entry) => entry.message == 'Background task started: sync')
+        .length;
+
+    await IOOverrides.runWithIOOverrides(() async {
+      await collect();
+      await collect();
+    }, _Unreadable('logs_$tomorrow.json'));
+
+    expect(started(), 0);
+
+    await collect();
+    await collect();
+
+    expect(started(), 2);
+    expect(directory.listSync(), isEmpty);
   });
 
   test('leaves a running task alone until it is stale', () async {

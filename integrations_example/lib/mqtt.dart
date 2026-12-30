@@ -25,9 +25,12 @@ import 'package:mqtt_client/mqtt_client.dart'
 /// Logs what an [MqttClient] publishes and receives.
 final class ISpectMqttDiagnostics {
   ISpectMqttDiagnostics({required ISpectLogger logger})
-    : _diagnostics = WsDiagnostics(logger: logger, source: 'mqtt');
+    : _logger = logger,
+      _diagnostics = WsDiagnostics(logger: logger, source: 'mqtt');
 
+  final ISpectLogger _logger;
   final WsDiagnostics _diagnostics;
+  bool _disposed = false;
 
   Stream<List<MqttReceivedMessage<MqttMessage>>>? _updates;
   Stream<MqttPublishMessage>? _published;
@@ -65,22 +68,36 @@ final class ISpectMqttDiagnostics {
     _listen(client);
   }
 
-  /// Stops logging messages.
+  /// Stops logging messages and connection changes.
+  ///
+  /// The callbacks of the app are still called.
   Future<void> dispose() async {
+    _disposed = true;
     await _updatesSubscription?.cancel();
     await _publishedSubscription?.cancel();
   }
 
   void _opened(MqttClient client) {
+    if (_disposed) return;
     _diagnostics.newConnection();
     _changed(client, WsConnectionState.open);
     _listen(client);
   }
 
-  void _changed(MqttClient client, WsConnectionState state) =>
-      _diagnostics.onStateChanged(state, url: _url(client));
+  void _changed(MqttClient client, WsConnectionState state) {
+    if (_disposed) return;
+    _guard(() => _diagnostics.onStateChanged(state, url: _url(client)));
+  }
+
+  void _guard(void Function() capture) =>
+      guardDiagnostics(_logger, capture, what: 'mqtt capture');
 
   void _listen(MqttClient client) {
+    if (_disposed) return;
+    _guard(() => _subscribe(client));
+  }
+
+  void _subscribe(MqttClient client) {
     final updates = client.updates;
     if (updates != null && updates != _updates) {
       unawaited(_updatesSubscription?.cancel());
@@ -89,9 +106,11 @@ final class ISpectMqttDiagnostics {
         for (final received in messages) {
           final message = received.payload;
           if (message is! MqttPublishMessage) continue;
-          _diagnostics.onReceived(
-            _payload(message.payload.message),
-            url: _url(client, received.topic),
+          _guard(
+            () => _diagnostics.onReceived(
+              _payload(message.payload.message),
+              url: _url(client, received.topic),
+            ),
           );
         }
       }, onError: _failed);
@@ -102,9 +121,11 @@ final class ISpectMqttDiagnostics {
       unawaited(_publishedSubscription?.cancel());
       _published = published;
       _publishedSubscription = published.listen(
-        (message) => _diagnostics.onSent(
-          _payload(message.payload.message),
-          url: _url(client, message.variableHeader?.topicName),
+        (message) => _guard(
+          () => _diagnostics.onSent(
+            _payload(message.payload.message),
+            url: _url(client, message.variableHeader?.topicName),
+          ),
         ),
         onError: _failed,
       );

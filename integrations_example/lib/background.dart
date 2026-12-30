@@ -25,6 +25,7 @@ import 'package:ispect/ispect.dart';
 abstract final class ISpectBackgroundLog {
   static const _running = 'running-';
   static const _done = 'done-';
+  static const _collected = 'collected-';
 
   static Future<void> _collecting = Future<void>.value();
 
@@ -167,13 +168,21 @@ abstract final class ISpectBackgroundLog {
       ISpectLoggerOptions(useConsoleLogs: false),
       directoryProvider: () async => run.path,
     );
+    final entries = <ISpectLogData>[];
     try {
       for (final date in await history.getAvailableLogDates()) {
-        (await history.getLogsByDate(date)).forEach(logger.logData);
+        entries.addAll(await history.getLogsByDate(date));
       }
-      await run.delete(recursive: true);
     } finally {
       history.dispose();
     }
+    // Renamed before logging, so that a failed delete cannot log a run twice.
+    final path = run.path;
+    final start = path.lastIndexOf(Platform.pathSeparator) + 1;
+    final collected = await run.rename(
+      path.replaceRange(start, start, _collected),
+    );
+    entries.forEach(logger.logData);
+    await collected.delete(recursive: true);
   }
 }
