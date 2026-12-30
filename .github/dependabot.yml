@@ -74,6 +74,11 @@ updates:
       interval: "weekly"
 
   - package-ecosystem: "pub"
+    directory: "/integrations_example"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "pub"
     directory: "/web_logs_viewer"
     schedule:
       interval: "weekly"
