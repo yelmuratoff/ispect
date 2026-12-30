@@ -267,7 +267,7 @@ class _ViewModeButton extends StatelessWidget {
       child: PopupMenuButton<LogsViewMode>(
         icon: Icon(_icon(current), size: context.ispectAppBarIconSize),
         tooltip: l10n.logsViewCurrent(name(current)),
-        initialValue: current,
+        position: PopupMenuPosition.under,
         onSelected: controller.setViewMode,
         itemBuilder: (context) => [
           for (final mode in LogsViewMode.values)
@@ -277,11 +277,10 @@ class _ViewModeButton extends StatelessWidget {
                 identifier: 'ispect-logs-view-${mode.name}',
                 selected: mode == current,
                 child: Row(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(_icon(mode), size: 20),
                     const Gap(12),
-                    Flexible(child: Text(name(mode))),
+                    Expanded(child: Text(name(mode))),
                     const Gap(12),
                     Visibility.maintain(
                       visible: mode == current,

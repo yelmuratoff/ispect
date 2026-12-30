@@ -131,6 +131,50 @@ void main() {
 
   testWidgets('the menu opens from the keyboard', (tester) async {
     await pumpScreen(tester, size: _desktop);
+  testWidgets('the menu opens below its button', (tester) async {
+    await pumpScreen(tester);
+    final button = find.byTooltip(l10n.logsViewCurrent(l10n.logsViewList));
+    final bottom = tester.getRect(button).bottom;
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getRect(find.text(l10n.logsViewList)).top,
+      greaterThanOrEqualTo(bottom),
+    );
+  });
+
+  testWidgets('the menu marks the current view with a check only', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    await tester.tap(find.byTooltip(l10n.logsViewCurrent(l10n.logsViewList)));
+    await tester.pumpAndSettle();
+
+    final checks = find.byIcon(Icons.check_rounded);
+    expect(
+      find
+          .ancestor(of: checks, matching: find.byType(Visibility))
+          .evaluate()
+          .where((element) => (element.widget as Visibility).visible),
+      hasLength(1),
+    );
+    expect({
+      for (var i = 0; i < LogsViewMode.values.length; i++)
+        tester.getRect(checks.at(i)).right,
+    }, hasLength(1));
+    final highlight = Theme.of(
+      tester.element(find.text(l10n.logsViewList)),
+    ).highlightColor;
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is ColoredBox && widget.color == highlight,
+      ),
+      findsNothing,
+    );
+  });
+
 
     Focus.of(
       tester.element(find.byIcon(Icons.view_list_rounded)),
