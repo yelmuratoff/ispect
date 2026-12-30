@@ -17,6 +17,54 @@ class _ThrowingLogger extends ISpectLogger {
       throw StateError('logger');
 }
 
+class _Replacing extends ClientInterceptor {
+  _Replacing({required this.unary, required this.stream});
+
+  final ResponseFuture<Struct> Function() unary;
+  final ResponseStream<Struct> Function() stream;
+
+  @override
+  ResponseFuture<R> interceptUnary<Q, R>(
+    ClientMethod<Q, R> method,
+    Q request,
+    CallOptions options,
+    ClientUnaryInvoker<Q, R> invoker,
+  ) => unary() as ResponseFuture<R>;
+
+  @override
+  ResponseStream<R> interceptStreaming<Q, R>(
+    ClientMethod<Q, R> method,
+    Stream<Q> requests,
+    CallOptions options,
+    ClientStreamingInvoker<Q, R> invoker,
+  ) => stream() as ResponseStream<R>;
+}
+
+class _BareFuture implements ResponseFuture<Struct> {
+  _BareFuture(this._value);
+
+  final Struct _value;
+
+  @override
+  Future<S> then<S>(
+    FutureOr<S> Function(Struct value) onValue, {
+    Function? onError,
+  }) => Future.value(_value).then(onValue, onError: onError);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _BareStream extends StreamView<Struct> implements ResponseStream<Struct> {
+  _BareStream(super.stream);
+
+  @override
+  ResponseFuture<Struct> get single => throw UnimplementedError();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   late EchoServer server;
   late ISpectLogger logger;
@@ -290,6 +338,62 @@ void main() {
       expect(ends(method), hasLength(1));
     });
   }
+
+  test(
+    'an interceptor that throws after this one ends the call once',
+    () async {
+      final failing = EchoClient(
+        server.channel,
+        interceptors: [
+          ISpectGrpcInterceptor(logger: logger),
+          _Replacing(
+            unary: () => throw StateError('signed out'),
+            stream: () => throw StateError('signed out'),
+          ),
+        ],
+      );
+
+      expect(() => failing.unary('Unary', struct({})), throwsStateError);
+      expect(() => failing.stream('Down', values(['a'])), throwsStateError);
+      for (final method in ['Unary', 'Down']) {
+        final [end] = ends(method);
+        expect(end.key, ISpectLogType.grpcError.key);
+      }
+    },
+  );
+
+  test(
+    'a response without headers and trailers still gives its value',
+    () async {
+      final faked = EchoClient(
+        server.channel,
+        interceptors: [
+          ISpectGrpcInterceptor(logger: logger),
+          _Replacing(
+            unary: () => _BareFuture(struct({'name': 'fake'})),
+            stream: () => _BareStream(values(['fake'])),
+          ),
+        ],
+      );
+
+      expect(json(await faked.unary('Unary', struct({}))), {'name': 'fake'});
+      expect(await faked.stream('Down', values(['a'])).toList(), hasLength(1));
+      expect(ends('Unary'), hasLength(1));
+      expect(ends('Down'), hasLength(1));
+    },
+  );
+
+  test(
+    'a stream read twice throws as it does without the interceptor',
+    () async {
+      for (final client in [EchoClient(server.channel), client]) {
+        final call = client.stream('Up', values(['a']));
+        expect(json(await call.single), {'name': 'a'});
+        expect(() => call.listen(null), throwsStateError);
+      }
+      expect(ends('Up'), hasLength(1));
+    },
+  );
 
   test('the app gets the same value, error and trailers with and without the '
       'interceptor', () async {

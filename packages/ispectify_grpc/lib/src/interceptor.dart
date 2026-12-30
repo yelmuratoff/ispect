@@ -33,8 +33,9 @@ final class ISpectGrpcInterceptor extends ClientInterceptor {
     if (log == null) return invoker(method, request, options);
 
     log.start(request);
-    final response = invoker(method, request, log.observing(options));
-    log.watch(response.headers, response.trailers);
+    final response = log.run(
+      () => invoker(method, request, log.observing(options)),
+    );
     return _ObservedResponseFuture(response, log, onValue: log.succeed);
   }
 
@@ -50,15 +51,16 @@ final class ISpectGrpcInterceptor extends ClientInterceptor {
     if (log == null) return invoker(method, requests, options);
 
     log.start();
-    final response = invoker(
-      method,
-      requests.map((request) {
-        log.sent(request);
-        return request;
-      }),
-      log.observing(options),
+    final response = log.run(
+      () => invoker(
+        method,
+        requests.map((request) {
+          log.sent(request);
+          return request;
+        }),
+        log.observing(options),
+      ),
     );
-    log.watch(response.headers, response.trailers);
     return _ObservedResponseStream(response, log);
   }
 
@@ -134,43 +136,48 @@ final class _ObservedResponseFuture<R> implements ResponseFuture<R> {
       _result.whenComplete(action);
 }
 
-final class _ObservedResponseStream<R> extends StreamView<R>
+final class _ObservedResponseStream<R> extends Stream<R>
     implements ResponseStream<R> {
-  _ObservedResponseStream(this._call, this._log) : super(_watch(_call, _log));
+  _ObservedResponseStream(this._call, this._log)
+    : _observed = _call.transform(
+        StreamTransformer.fromHandlers(
+          handleData: (value, sink) {
+            _log.received(value);
+            sink.add(value);
+          },
+          handleError: (error, stackTrace, sink) {
+            _log.finish(error: error);
+            sink.addError(error, stackTrace);
+          },
+          handleDone: (sink) {
+            _log.finish();
+            sink.close();
+          },
+        ),
+      );
 
   final ResponseStream<R> _call;
   final GrpcCallLog _log;
+  final Stream<R> _observed;
 
-  static Stream<R> _watch<R>(Stream<R> source, GrpcCallLog log) {
-    late final StreamController<R> controller;
-    StreamSubscription<R>? subscription;
-    controller = StreamController<R>(
-      sync: true,
-      onListen: () {
-        subscription = source.listen(
-          (value) {
-            log.received(value);
-            controller.add(value);
-          },
-          onError: (Object error, StackTrace stackTrace) {
-            log.finish(error: error);
-            controller.addError(error, stackTrace);
-          },
-          onDone: () {
-            log.finish();
-            unawaited(controller.close());
-          },
-        );
-      },
-      onPause: () => subscription?.pause(),
-      onResume: () => subscription?.resume(),
-      onCancel: () {
-        log.cancelled();
-        return subscription?.cancel();
-      },
-    );
-    return controller.stream;
-  }
+  @override
+  bool get isBroadcast => _call.isBroadcast;
+
+  @override
+  StreamSubscription<R> listen(
+    void Function(R value)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) => _ObservedSubscription(
+    _observed.listen(
+      onData,
+      onError: onError,
+      onDone: onDone,
+      cancelOnError: cancelOnError,
+    ),
+    _log,
+  );
 
   @override
   ResponseFuture<R> get single => _ObservedResponseFuture(
@@ -192,4 +199,40 @@ final class _ObservedResponseStream<R> extends StreamView<R>
     _log.cancelled();
     return _call.cancel();
   }
+}
+
+final class _ObservedSubscription<R> implements StreamSubscription<R> {
+  _ObservedSubscription(this._subscription, this._log);
+
+  final StreamSubscription<R> _subscription;
+  final GrpcCallLog _log;
+
+  @override
+  Future<void> cancel() {
+    _log.cancelled();
+    return _subscription.cancel();
+  }
+
+  @override
+  bool get isPaused => _subscription.isPaused;
+
+  @override
+  void onData(void Function(R data)? handleData) =>
+      _subscription.onData(handleData);
+
+  @override
+  void onError(Function? handleError) => _subscription.onError(handleError);
+
+  @override
+  void onDone(void Function()? handleDone) => _subscription.onDone(handleDone);
+
+  @override
+  void pause([Future<void>? resumeSignal]) => _subscription.pause(resumeSignal);
+
+  @override
+  void resume() => _subscription.resume();
+
+  @override
+  Future<E> asFuture<E>([E? futureValue]) =>
+      _subscription.asFuture(futureValue);
 }

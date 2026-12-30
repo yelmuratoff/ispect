@@ -73,14 +73,22 @@ final class GrpcCallLog {
     CallOptions(providers: [(metadata, _) => _metadata = Map.of(metadata)]),
   );
 
-  void watch(
-    Future<Map<String, String>> headers,
-    Future<Map<String, String>> trailers,
-  ) {
-    _guard('metadata', () {
-      _observe(headers, (value) => _headers = value);
-      _observe(trailers, (value) => _trailers = value);
+  /// Runs [invoke] and ends the call if it throws.
+  T run<T extends Response>(T Function() invoke) {
+    final T response;
+    try {
+      response = invoke();
+    } catch (error) {
+      finish(error: error);
+      rethrow;
+    }
+    _guard('headers', () {
+      _observe(response.headers, (value) => _headers = value);
     });
+    _guard('trailers', () {
+      _observe(response.trailers, (value) => _trailers = value);
+    });
+    return response;
   }
 
   /// Logs the start of the call, with the [request] of a unary call.
