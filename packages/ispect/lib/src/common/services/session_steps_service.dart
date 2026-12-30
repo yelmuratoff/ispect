@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import 'package:collection/collection.dart';
 import 'package:ispect/ispect.dart';
+import 'package:ispect/src/common/services/screen_visits.dart';
 
 /// A row of the steps view.
 sealed class StepsRow {
@@ -200,7 +201,7 @@ class SessionStepsService {
       for (final (index, section) in sections.indexed) ...[
         if (section.isScreen)
           StepsScreenRow(
-            name: _redact(section.route),
+            name: redactScreenName(section.route),
             start: section.start,
             duration:
                 (sections.elementAtOrNull(index + 1)?.start ?? section.lastTime)
@@ -235,16 +236,6 @@ class SessionStepsService {
     final meta = log.additionalData?[TraceKeys.meta];
     final route = meta is Map ? meta['route'] : null;
     return route is String && route.isNotEmpty ? route : null;
-  }
-
-  static String? _redact(String? name) {
-    if (name == null || !ISpectRedaction.enabled) return name;
-    try {
-      final redacted = ISpectRedaction.resolveService().redactForExport(name);
-      return redacted is String ? redacted : defaultPlaceholder;
-    } on Object {
-      return defaultPlaceholder;
-    }
   }
 }
 
