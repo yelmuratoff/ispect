@@ -31,10 +31,10 @@ CI runs against the Flutter SDK that `.fvmrc` pins as the required signal, and a
 
 ## Release channels
 
-New work targets the `8.x` line, in prerelease as `8.0.0-dev.N`. It builds on
-`material_ui` and needs Flutter 3.47. The `7.x` line stays the stable channel on
-pub.dev for apps still on the framework Material library. `6.x` is the previous
-major line. Upgrade notes live in `CHANGELOG.md` and `docs/DEPRECATIONS.md`.
+`8.x` is the stable line. It builds on `material_ui` and needs Flutter 3.47.
+`7.x` and older lines get no more fixes; `7.2.0` is the last stable one for apps
+that stay on the framework Material library. Upgrade notes live in `CHANGELOG.md`
+and `docs/DEPRECATIONS.md`.
 
 ## Compatibility changes
 

@@ -1,254 +1,87 @@
 # Changelog
 
-## 8.0.0-dev.17
+## 8.0.0
 
-### Improvements
-
-- **gRPC calls:** The new `ispectify_grpc` package logs a gRPC client. Add `ISpectGrpcInterceptor(logger: ISpect.logger)` to the interceptors of your client to see unary and streaming calls with their method, metadata, messages, status and duration, redacted.
-- **gRPC in the log viewer:** A call is one row in the grouped list and one row in the timeline, and its response opens its request. A failed call is a failed step of the session, and a call that your app cancels is not an error.
-- **Tabs and nested navigators:** `ISpectNavigatorObserver.nested()` gives a nested navigator its own observer, and `recordTab` logs a tab switch as a `replace` transition. An event that two observers report is logged once.
-- **Integrations to copy:** [`integrations_example`](https://github.com/yelmuratoff/ispect/tree/main/integrations_example) holds one tested adapter each for GoRouter, AutoRoute, Sentry, Crashlytics, Supabase, MQTT, Firebase Auth, push notifications and background tasks. The [integration walkthroughs](https://github.com/yelmuratoff/ispect/blob/main/docs/INTEGRATION_GUIDES.md) describe each one.
-- **Limits of gRPC:** gRPC on web is not tested, and calls that skip interceptors are not logged. gRPC calls are not exported to HAR, replayed or changed by network rules.
-- **Limits of the adapters:** A GoRouter shell without a page name shows as "Unnamed Page". Requests of Firebase SDKs are made by native code and do not appear in the network log. Logs of a background isolate appear at the next start of the app. Firebase Storage and Remote Config have no adapter. Nothing was tested against a live Firebase, Sentry or Supabase project, a public MQTT broker, a real push message or a background task started by the system.
-
-### Bug Fixes
-
-- **AutoRoute example:** The showcase app no longer gives one observer to several navigators, which fails an assertion in debug mode.
-
-## 8.0.0-dev.16
-
-### Improvements
-
-- **Native logs:** With `ispect_native` started, pass it as `ISpectOptions(nativeLogs: native)`. A tester turns on "Native logs" in Tools, and what native code of your app writes to its log appears in the log viewer as `native-log`. Nothing is captured before that or after a restart of the app.
-- **What each platform shows:** Android shows `Log.*`, `System.out` and `System.err` of the app's own process with their level, tag and time, starting with the lines the system still holds. iOS shows `NSLog`, Swift `print` and stderr from that moment on, and "Read system log" adds what `Logger` and `os_log` wrote since the launch or the last read.
-- **Redaction and memory:** Each entry is redacted like any other log. At most 1,000 entries and 1 MB of text wait for Dart, and a warning says how many were lost.
-- **Your own source:** `ispectify` exports `NativeLogSource`, `ISpectLogger.nativeLog` and the `native-log` log type. A `native-log` entry is not printed to the console.
-- **Limits:** On Android the system can drop lines in a burst and cuts long messages, and lines of system frameworks in your process are included. iOS has no history before the switch. A read of its system log takes seconds, shows private arguments as `<private>` and has no debug level. The capture replaces stdout and stderr, so turning it off drops a redirection that another SDK made in between. Free text is redacted by known patterns, so a secret in an unusual form can stay. The iOS native code stays in builds without `ISPECT_ENABLED`, where it captures nothing.
-
-### Bug Fixes
-
-- **Native requests after a hot restart:** Requests of the run before the restart no longer appear in the new log.
-
-## 8.0.0-dev.15
-
-### Improvements
-
-- **Requests of native clients:** With `ispect_native` started, add `ISpectOkHttpInterceptor()` to an OkHttp client on Android, or make `ISpectURLSessionDelegate` the delegate of a `URLSession` on iOS. Their requests appear in the same network log as your Dart requests, and no other client is changed.
-- **Same redaction and settings:** `ISpectNative(requests: ISpectNativeRequestSettings(...))` chooses what is logged. Redaction is on by default and happens before the logger gets an entry.
-- **Response bodies on iOS:** A session delegate does not get the body of a completion handler or an `async` call. Use `dataTask(in:with:completionHandler:)` or `data(in:for:)` of the hook for those.
-- **Your own network adapter:** `ispectify` now exports `NetworkExchangeLog` and `CapturedBody`, which write the network entries of one HTTP exchange.
-- **Limits:** Requests before `ISpectNative.start` are not logged. On iOS downloads are logged without a response body, and upload tasks and requests with `httpBodyStream` without a request body. A stream is logged when it ends, and network rules and replay do not apply to native requests. The iOS native code stays in builds without `ISPECT_ENABLED`, where it captures nothing.
-
-## 8.0.0-dev.14
-
-### Improvements
-
-- **Why the last launch ended:** The new `ispect_native` package says at the next launch that the previous one ended with an ANR, a crash, a native crash, a watchdog kill or a kill by the system. Keep one `ISpectNative`, call `start(ISpect.logger)` without awaiting it, and pass it as `ISpectOptions.launchEnds`.
-- **Last launch in the log viewer:** The Sessions screen shows "Last launch" with the reason when the launch before this one ended badly, and one tap opens its logs. The Launches screen shows the reason next to its launch. Opening the logs needs file history.
-- **Launch end log:** Each new end is logged once as `launch-end` and is a failed step of the session. "Clear all sessions" forgets the reasons. In code, implement `LaunchEndSource` to show ends from your own source, or log one with `ISpectLogger.launchEnd`.
-- **What is stored:** Only the reason, the time and a short detail from a closed set, never a trace, a stack or a memory map.
-- **Limits:** Exit reasons need Android 11 or later. iOS reports need iOS 15 or later on a device, and a kill for memory needs iOS 27. A hang that the app survives is not reported. If a crash SDK reads MetricKit, use `ISpectNative(useMetricKit: false)`. The iOS native code stays in builds without `ISPECT_ENABLED`, where it subscribes to nothing.
-
-## 8.0.0-dev.13
-
-### Improvements
-
-- **Tools screen:** "Tools" in the ISpect panel holds everything that changes the app. It appears once the app registers something to change, and the log viewer menu always has it. It replaces the "Network rules" entry, which is now inside it.
-- **Flags and values:** Register `ISpectOptions.controls` to give testers toggles, choices, numbers and actions. Each one reads and writes through your callbacks, and ISpect keeps no copy of the value.
-- **Display settings:** With `ISpectOptions(displayOverrides: true)`, a tester changes the text size, theme, direction, bold text and reduced motion of your app. The ISpect screens stay as they are.
-- **Storage browser:** Extend `ISpectStorage` and pass it as `ISpectOptions.storages` to list keys and read masked values. Editing and deleting need `allowsChanges`, a delete can be undone, and a storage with `hidesValues` is never read. Adapters for SharedPreferences, Hive and secure storage are in the `ispectify_db` example.
-- **Deep links:** With `ISpectOptions.onOpenLink`, a tester opens a link in your app. Recent links show their parameters with sensitive ones masked.
-- **Pinned network rules:** Call `ISpectNetworkRules.shared.restorePinned` with a storage before the first request, and "Keep after restart" saves a rule. A pinned rule is saved as typed, including a token in a mock.
-- **Active changes:** The panel and the log viewer say what ISpect has changed, and "Reset all" puts it back. Changes are steps of the session and are listed in bug reports, without stored values. In code, record your own with `ISpectLogger.appChange`.
-- **Limits:** An app without `darkTheme` stays light, and a `Theme` or `MediaQuery` of your app below ISpect wins over an override. Reduced motion only reaches code that reads `MediaQuery`. An action or an opened link cannot be undone.
-
-## 8.0.0-dev.12
-
-### Improvements
-
-- **Screenshots in bug reports:** "Report a bug" can add a picture of the screen that was open. Tap "Add screenshot" to include it, then look at it, edit it or remove it. Text, images and custom painting are masked before the picture exists.
-- **Editing a screenshot:** Draw on the picture or hide more of it. The marks are part of the exported pixels, and the file holds no original.
-- **Screen replay:** Set `ISpectOptions(recordScreen: true)` to send a short replay with a report. It is off by default, takes at most one masked frame per second while the app draws, and slows down or stops on a device where a frame is expensive. The form says how many frames are included and lets you leave them out.
-- **Masking regions:** `ISpectMask` covers a region completely. `ISpectMask(masked: false)` shows static content in screenshots and replays. Text fields, platform views and textures are always covered.
-- **Watching a report:** `ISpectSessionScreen`, the log viewer and the web viewer show the screenshot and play the replay next to the steps. Nothing plays by itself.
-- **Session files:** Pictures have their own size budget and never push the texts of a report out of the file. A damaged or oversized picture is left out and the report still opens. ISpect 7.2.0 imports a file with pictures but does not show them.
-- **New logo:** The READMEs, the web log viewer and the example apps use a new ISpect logo, and the README opens with a shorter introduction.
-
-### Bug Fixes
-
-- **Keyboard focus on the web:** Focus returns to your app when its browser tab becomes active again. Before, ISpect took it, and a text field lost the cursor. The app also starts without a "RenderBox was not laid out" error.
-- **Performance overlay:** Turning it on or off no longer recreates the ISpect panel or reports a null check error on the web. The size limits of your app stay the same while it is on.
-
-## 8.0.0-dev.11
-
-### Improvements
-
-- **Steps:** The log viewer has a third view that lists screens, taps, app state changes, failed requests and errors in order. A step opens its log entry, the list copies as Markdown, and the current filters and search apply.
-- **Recording taps:** Set `ISpectOptions(recordUserActions: true)` to record taps, long presses, backgrounding and memory pressure. It is off by default. A tap keeps the widget type, a string `ValueKey` or `Semantics.identifier` and the route, never a label, typed text or position.
-- **Bug reports:** "Report a bug" in the ISpect panel asks what went wrong and what you expected, shows what will be included and sends a session file through `onShare`. Without `onShare`, and on web, the file is saved. ISpect 7.2.0 imports the file but does not show the report.
-- **Opening a report:** Paste or load the file in the log viewer, or open it in the web viewer, to see the report first with its steps and logs. In code, use `ISpectSessionScreen`.
-- **Steps for coding agents:** Read them from a running app with `ext.ispect.getSteps`, or from a session file with the `steps` command of the log reading skills.
-
-### Bug Fixes
-
-- **Paused requests:** A request no longer stays held when applying your edit fails. It continues as it was, and a request that a rule could not pause is no longer marked as caused by it.
-- **Rule names:** A rule saved without a name is named after what you filled in instead of `* *`.
-- **Screen readers:** A request that failed without a status is read as "Failed" instead of "Pending".
-
-## 8.0.0-dev.10
-
-### Improvements
-
-- **Offline and slow network:** Switch them on from the ISpect panel to see how the app behaves. The app gets the same kind of exception its client throws without a network. Add `ISpectDioRulesInterceptor` after `ISpectDioInterceptor`, or `ISpectHttpRulesClient` as the inner client of `InterceptedClient`. While a rule is active the panel and the log viewer say so, and "Reset all" removes every rule. Rules are gone after a restart.
-- **Mocks and paused requests:** "Mock this request" turns a captured request into a rule that fakes its response, with masked values left for you to fill in. A pause rule holds a request so you can edit, answer or fail it; it continues unchanged when its time runs out. Results that ISpect caused are marked in the log, the HAR export and exported sessions.
-- **Request timeline:** The log viewer shows requests on one time axis, with idle gaps collapsed and lanes for WebSocket and database entries. It uses the current filters and search.
-- **Frequent calls:** The timeline lists the same method and path called at least 5 times within 3 seconds, with the screen when it is known.
-- **Server-sent events:** The Dio and `http` adapters record events while the app reads the stream.
-- **`dart:io` capture:** The new `ispectify_io` package records `HttpClient` traffic, including libraries that take no interceptor. Install it with `ISpectHttpOverrides.install`. Not available on web.
-- **Trace context:** `ISpectDioTraceContextInterceptor` and `ISpectHttpTraceContextInterceptor` add a `traceparent` header for the hosts you list, none by default.
-
-## 8.0.0-dev.9
-
-### Improvements
-
-- **HAR export:** The log viewer exports HTTP requests as a HAR file that browser DevTools and other HTTP tools can open. Headers, query values and bodies are redacted as in other formats. The format appears when the logs contain an HTTP request. In code, use the new `HarExporter.export`.
-- **Logs for coding agents:** The `ispect-read-logs` and `ispectify-read-logs` skills now read exported log files without a running app and explain how to connect through the Dart MCP server.
-
-## 8.0.0-dev.8
-
-### Improvements
-
-- **Repeated logs in the log viewer:** Identical logs that follow each other now show as one row with a count and the time of the latest one. Open the row or its menu to list every log behind it. Log counts and exports still include them all. Turn it off with "Group identical logs" in the filter sheet or `ISpectSettingsState.groupRepeatedLogs`.
-- **Repeated requests in the log viewer:** Identical successful `GET` and `HEAD` requests that follow each other, such as polling, show as one row with a count and the range of their durations. A request that brought a different response, failed requests, requests that took a second or longer and requests that change data keep their own rows. The same setting turns it off.
-- **Jumping between errors:** Arrows at the bottom of the log viewer go to the next or previous error, show its position such as 2/7 and leave the logs around it in place. On desktop, press `E` or `Shift+E`.
-- **Time gaps in the log viewer:** A divider shows how much time passed when two rows are at least 10 seconds apart.
-- **Error summary:** A new item in the log viewer menu lists unique errors with a count and the first and last time each one happened. Exceptions are grouped by type and place in the code, failed requests by method, path and status. Ids and numbers don't split a group. It also works for saved and imported sessions.
-- **Log export and import:** The app stays responsive while the log viewer exports a long history in any format, on web too. The exported files are the same. In code, use `LogsJsonService` or the new `LogExporter.toTextAsync`, `toMarkdownAsync` and `toCsvAsync`.
-
-### Security
-
-- **Redaction during export and import:** Turning redaction off while `LogsJsonService` exports or imports logs no longer leaves the remaining logs unmasked. `ISpectRedaction.runWithPolicy` gives your own async work the same guarantee.
-
-### Bug Fixes
-
-- **Export sheet:** A failed share or download shows an error instead of closing silently. Changing the format during an export no longer saves the file with the wrong extension, and screen readers announce the progress bar.
-- **Stack traces on failed traces:** Errors logged through `ISpectLogger.trace` and by the BLoC, Riverpod, WebSocket and database packages keep their redacted stack trace. Before, it was dropped.
-- **New logs in the log viewer:** The "New logs" button and following the newest log keep working after the history reaches its size limit. The button no longer appears while the newest log is already in view.
-- **Search in the log viewer:** The selected match stays selected when new matches arrive.
-- **Request rows on desktop:** A right click opens the menu, the open request is highlighted and relative times keep updating. Buttons shown on hover no longer overflow in a narrow pane.
-- **Keyboard in the log viewer:** Enter on a focused button presses that button. Before, it opened the selected log.
-- **Accessibility of the log viewer:** Floating buttons have names, larger touch targets and stay above the system navigation bar. Status and duration labels are easier to read, scrolling follows the reduced motion setting, and screen readers no longer read some rows twice.
-- **Translations:** "New logs", "Slow" and "pending" follow the app's language.
-
-## 8.0.0-dev.7
+These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follow [Moving to 8.0](https://github.com/yelmuratoff/ispect/blob/main/docs/DEPRECATIONS.md#moving-to-80-material-from-material_ui) to upgrade.
 
 ### Breaking Changes
 
-The APIs deprecated for removal in 8.0.0 are gone. `docs/DEPRECATIONS.md` lists each one with its replacement.
-
-- **`ISpectBuilder`:** The constructor is private. Wrap the app with `ISpectBuilder.wrap`.
-- **`ispect` aliases and helpers:** `ISpectScopeController.of` is removed in favor of `ISpect.read`, `ISpectLogOptions` in favor of `ISpectErrorHandlerOptions`, and `LogPageController` in favor of `ISpectLogPageController`. `ISpectLocalizations.delegates()` is removed; list the Material, Cupertino and Widgets delegates yourself and add `ISpectLocalizations.delegate()`. Also removed: the `l10n` parameter of `ISpectToaster.showErrorToast`, `showInfoToast` and `showSuccessToast`, `ISpectSettingsState.isAllLogTypesEnabled`, and `StringBuffer.writelnIf`.
-- **Log export:** `LogsJsonService.shareLogsAsJsonFile`, `shareFilteredLogsAsJsonFile` and `saveFilteredLogsToDevice` are removed. Pass the output of `exportToJson` or `formatFilteredContent` to `LogsFileFactory.shareFile` or `saveToDevice`.
-- **Layout inspector:** `InspectorController` no longer takes `widgetInspectorShortcuts`, `widgetInspectAndCompareShortcuts`, `colorPickerShortcuts` or `zoomShortcuts`; use the matching `*ShortcutActivators` lists. `InspectorMode.inspectAndCompare` is removed; call `enterCompareMode()`.
-- **Network filters:** The per-callback `requestFilter`, `responseFilter` and `errorFilter` settings (`sentFilter` and `receivedFilter` for WebSocket) and their `with*Filter` builder methods are removed from `ispectify`, Dio, http and WebSocket. Use the request, response, error, sent and received chains. `HttpResponseData` no longer takes `preDecodedBody`.
-- **Redaction:** `kDefaultSensitiveKeys`, `redactedMask`, `JsonValueNormalizer.normalize(stringifyUnknown:)`, `ISpectLogData.header`, `RedactionContext.isSensitiveKeyLower`, and the static `RedactionService.redactTarget`, `redactWithStats`, `redactHeadersWithStats` and `redactExportString` are removed, along with the `RedactionResult` and `HeaderRedactionResult` types they returned. So are `NetworkLoggerMixin.shouldProcess`, the `asStringMap` helpers, and `NetworkPayloadSanitizer.headersOrNull`, `ensureMap`, `stringKeyMap` and `nullIfEmpty`.
-- **Database tracing:** The `DbLogKeys` that duplicated `TraceKeys` (`source`, `operation`, `target`, `durationMs`, `slow`, `success`, `meta`, `transactionId`, `error`), `dbReadOperations`, `DbTxnOps`, `ISpectDbCore.redact` and `redactIfNeeded`, `dbTransaction(meta:)` and `ISpectDbTxn.runInTransactionZone` are removed.
-- **BLoC and Riverpod:** The static `redact` helpers on the observer data classes, `redactAdditionalData`, `ISpectBlocSettings.formatEvent` and `ISpectRiverpodSettings.formatValue` are removed. Payloads go through `StateTracePreparer`.
-
-## 8.0.0-dev.6
-
-### Improvements
-
-- **Severity filter in the log viewer:** Tap the warning or error count under the log viewer title to show only those logs, and tap it again to show every log. The counts stay in place, so you can switch between warnings and errors.
-
-## 8.0.0-dev.5
-
-### Bug Fixes
-
-- **Saved logs on Android:** The file history now saves logs on Android. Android makes an app's cache directory writable by the app's own group, and ISpect refused it, so no log reached the disk and `sessionDirectory` threw a `StateError`. A directory that any user can write to, or one without an owner-only parent directory such as shared storage, is still refused.
-- **Accessibility tree:** While no ISpect page is open, the app's own elements stay available to TalkBack, VoiceOver and UI test tools such as Appium and Maestro. Before, they saw only the floating panel.
-- **Plugin screens that replace their route:** A screen a plugin opens with `pushReplacement` now takes taps and stays visible to screen readers. Before, it ignored touches and was hidden from the accessibility tree.
-
-## 8.0.0-dev.4
-
-### Improvements
-
-- **Launches in saved sessions:** A day with more than one app launch opens a list of its launches, with each launch's time span, log count and error count, so you can open the logs of the run that failed. `LaunchLogs.groupByLaunch` groups stored logs the same way in code.
-- **New errors on the panel:** The panel counts errors logged since the log viewer was last opened, as a badge on the panel and its Logs action and a red handle while parked. Custom panels read it from `ISpectPanelData.unseenErrorCount`.
-- **Response data converters:** `responseDataConverter` on the Dio and http settings and builders renders bodies ISpect cannot read on its own, such as protobuf or MessagePack. The converted value is bounded and redacted like any other body; when a converter throws, the response is still logged with a placeholder body.
-- **Logs from background isolates:** `package:ispectify/ispectify_isolate.dart` adds `ISpectIsolateLogReceiver` and `ISpectIsolateLogForwarder`, which carry logs from `Isolate.run`, background push handlers and WorkManager tasks into the main logger. Entries are redacted before they leave the background isolate.
-- **DevTools tab:** The new `ispect_devtools` package, added as a dev dependency, gives Flutter DevTools an ISpect tab that shows the running app's logs in ISpect's viewer.
-- **`ISpectLogsScreen`:** ISpect's log viewer as a public widget, for hosting it outside the floating panel.
-- **Full records from `ext.ispect.getLogs`:** `detail=full` returns each entry as a full redacted record, capped at the export size limit per page, and `getLog` now includes the entry `id`. `getSummary` reports protocol version 2.
-
-### Bug Fixes
-
-- **Saved logs without a launch ID:** Entries from legacy day files or with a malformed launch ID no longer read back as part of the current launch.
-
-### Breaking Changes
-
-- **Material from `material_ui`:** `ispect` and `ispect_layout` import Material from the standalone `material_ui` package instead of `package:flutter/material.dart`, which Flutter 3.50 deprecates. ISpect reads the theme and `MaterialLocalizations` through `material_ui`, so the app's `MaterialApp` and its Material and Cupertino localization delegates have to come from `material_ui` and `cupertino_ui` too. Run `dart fix --apply --code=migrate_design_widgets` in the app. Steps are in `docs/DEPRECATIONS.md`.
-- **Localization delegates:** Register ISpect's localizations with `ISpectLocalizations.delegate()` or `ISpectLocalization.localizationDelegates`. The generated `ISpectGeneratedLocalization.localizationsDelegates` still lists the framework Material and Cupertino delegates, which a `material_ui` app can't use.
-- **Minimum SDK:** `ispect` and `ispect_layout` require Flutter 3.47, the first release with `material_ui`, and with it Dart 3.13.
-- **Floating panel:** The panel is built on `draggable_panel` 5.0.0, its `material_ui` release. Its theme's `buttonStyle` and `closeButtonStyle` take a `material_ui` `ButtonStyle`.
-
-## 7.3.0-dev.5
-
-### Security
-
-- **HTTP composer:** A client base URL that carries credentials or a secret query parameter is no longer filled in for new requests, so it doesn't end up on screen. Plain base URLs are still filled in, and so is every base URL when redaction is off.
-
-### Improvements
-
-- **Custom panels:** `ISpectPanelData.isVisible` is `false` while an ISpect sheet or dialog is open; pass it to the panel's `visible` (`draggable_panel` 4.2.0).
-
-### Bug Fixes
-
-- **Hiding the panel during an ISpect sheet:** A panel the host hides while an ISpect sheet or dialog is open stays hidden after it closes. ISpect now steps the panel aside with `visible` instead of hiding and showing the host's controller.
-- **Log action buttons:** Screen readers announce the icon buttons on log cards, desktop rows and HTTP transaction cards once instead of reading their name twice.
-- **Clear all filters** shows in the filter sheet whenever the list is narrowed, including a Hide others search with no log types selected.
-- **Settings toggles in right-to-left languages:** The switch thumb moves toward the end edge when turned on.
-
-## 7.3.0-dev.4
+- **Flutter 3.47 and `material_ui`:** `ispect` and `ispect_layout` need Flutter 3.47 and import Material from the standalone `material_ui` package. Your `MaterialApp` and its Material and Cupertino localization delegates have to come from `material_ui` and `cupertino_ui` too. `dart fix --apply --code=migrate_design_widgets` changes the imports.
+- **Dependencies on the old Material library:** They still compile, but get the default light theme and no `MaterialLocalizations`. Put `MaterialUiCompatibilityBridge` around your app until they move.
+- **Localization delegates:** Register `ISpectLocalizations.delegate()` or `ISpectLocalization.localizationDelegates`. `ISpectLocalizations.delegates()` is removed, and the generated `ISpectGeneratedLocalization.localizationsDelegates` lists framework delegates that a `material_ui` app can't use.
+- **Removed APIs:** Everything deprecated for removal in 8.0.0 is gone, including the `ISpectBuilder` constructor, `ISpectScopeController.of`, the per-callback network filters and the `*Shortcuts` lists of `InspectorController`. `docs/DEPRECATIONS.md` lists each one with its replacement.
+- **Floating panel:** The panel is built on `draggable_panel` 5.0.0. Its theme's `buttonStyle` and `closeButtonStyle` take a `material_ui` `ButtonStyle`.
 
 ### Behavioral Changes
 
-- **Logs screen app bar:** Share opens the export sheet in one tap; the other actions moved to the More (`•••`) menu.
+- **Logs screen app bar:** Share opens the export sheet in one tap, and the other actions are in the More (`•••`) menu. "Log Viewer" is now "Import logs", and "Info about logs" is "Recorded log types".
 - **Display options** (order, HTTP grouping, expanded logs, relative time, compact URLs) moved from settings to the filter sheet.
+- **Repeated logs:** Identical logs and identical successful `GET` and `HEAD` requests that follow each other show as one row with a count. Turn it off with "Group identical logs" or `ISpectSettingsState.groupRepeatedLogs`.
+- **Log cards** show the log key, such as `auth-success`. Titles are in log details, filters and the context menu.
 - **Clear history** asks for confirmation.
-- **Logs panel button** can no longer be hidden from the in-app menu. Hosts still control it with `ISpectSettingsState.isLogPageEnabled`.
-- **Export sheet** is named Share when the host sets `onShare` and Export otherwise, and shows how many logs it exports.
-- **ISpect panel** hides while an ISpect sheet or dialog is open.
-- **Logs list** shows each log's key, such as `auth-success`, on every card, like the desktop table. Type titles stay in log details, filters and the context menu.
+- **Logs panel button** can no longer be hidden from the in-app menu. Control it with `ISpectSettingsState.isLogPageEnabled`.
+- **ISpect panel** hides while an ISpect sheet or dialog is open. A custom panel reads this from `ISpectPanelData.isVisible`.
 
-### Improvements
+### New Packages
 
-- **More menu:** Actions come first; recorded log types and advanced settings start collapsed.
-- **Settings on phones** use one column with full labels.
-- **Clearer names:** "Log Viewer" is now "Import logs", and "Info about logs" is now "Recorded log types".
-- **Log details:** The title shows the log time and level, one button expands or collapses the tree, and Share or Export is always there.
-- **HTTP log details:** Headers and the request copy start folded, and chips jump to Data, Headers and Query parameters.
-- **Edit & resend** is also in the log details app bar and says which redacted values it didn't copy.
-- **HTTP composer:** New requests start from the client's base URL, and `QUERY` and custom methods are available. `HttpClientRequestSender` takes `baseUrl:`; custom senders can implement `NetworkBaseUrlProvider`.
-- **Empty states:** Separate messages for no logs, no matching logs, and no saved sessions.
-- **Consistent screens:** Sessions, Navigation Flow, HTTP Composer and the JSON viewer share one title style.
-- **Filter sheet:** Log type chips show titles instead of raw keys, and the search modes are named Highlight and Hide others.
-- **Import logs dialogs** use the ISpect theme.
-- **Screen readers** announce settings toggles, filter chips, menu actions and collapsible sections once, with their state, and say when a toggle can't be changed.
-- **Input errors** wrap instead of being cut off.
-- **Log type titles:** Every built-in log type has a readable title in log details and filters, such as Info or Auth Success.
-- **HTTP cards** show the time with milliseconds and have a menu button, like other cards.
-- **Card buttons** are neutral and use full-size tap targets.
+- **`ispectify_io`:** Records `dart:io` `HttpClient` traffic, including libraries that take no interceptor. Install it with `ISpectHttpOverrides.install`. Not available on web.
+- **`ispectify_grpc`:** Logs unary and streaming gRPC calls with their method, metadata, messages, status and duration. Not tested on web.
+- **`ispect_native`:** Says why the last launch ended (ANR, crash, native crash, watchdog or a kill by the system), and brings requests of OkHttp and `URLSession` clients and native logs into the log viewer. Its iOS native code stays in builds without `ISPECT_ENABLED`, where it captures nothing. The README lists the limits of each platform.
+- **`ispect_devtools`:** A dev dependency that shows the running app's logs in a Flutter DevTools tab.
+- **Integrations to copy:** [`integrations_example`](https://github.com/yelmuratoff/ispect/tree/main/integrations_example) holds adapters for GoRouter, AutoRoute, Sentry, Crashlytics, Supabase, MQTT, Firebase Auth, push notifications and background tasks. Their tests use no live service.
+
+### Reports and Sessions
+
+- **Steps:** The log viewer lists screens, taps, app state changes, failed requests and errors in order. Set `ISpectOptions(recordUserActions: true)` to record taps, long presses, backgrounding and memory pressure. It is off by default and never keeps a label, typed text or position.
+- **Bug reports:** "Report a bug" in the panel collects what went wrong with the steps and logs in one session file, sent through `onShare` or saved. ISpect 7.2.0 imports the file but does not show the report.
+- **Screenshots and replay:** A report can include a picture of the open screen, which the tester can edit. `ISpectOptions(recordScreen: true)` adds a short replay and is off by default. Text, images and custom painting are masked before a picture exists. `ISpectMask` covers or uncovers a region.
+- **Launches:** A day with several launches opens as a list with the time span, log count and error count of each. `LaunchLogs.groupByLaunch` does the same in code.
+- **HAR export:** The log viewer exports HTTP requests as a HAR file with headers, query values and bodies redacted.
+
+### Changing the App While Testing
+
+- **Network rules:** Simulate offline or a slow network, mock a captured request, or pause one to edit, answer or fail it. Add `ISpectDioRulesInterceptor` or `ISpectHttpRulesClient`. Results that ISpect caused are marked in logs and exports. Rules are gone after a restart unless the tester pins them.
+- **Tools screen:** Testers switch the values you register as `ISpectOptions.controls`, open deep links through `onOpenLink`, browse storage through `ISpectStorage`, and change text size, theme and direction with `displayOverrides: true`.
+- **Active changes:** The panel and the log viewer say what ISpect has changed, and "Reset all" puts it back.
+
+### Log Viewer
+
+- **Request timeline:** Shows requests on one time axis with lanes for WebSocket and database entries, and lists calls that repeat too often.
+- **Errors:** Arrows go to the next or previous error, and an error summary lists unique errors with their counts. Tap the warning or error count to show only those logs. The panel counts errors that are not seen yet.
+- **HTTP composer:** New requests start from the client's base URL, and `QUERY` and custom methods are available.
+- **Hosting it yourself:** `ISpectLogsScreen` is the log viewer as a public widget.
+- **Screen readers:** Settings, filter chips, menus and floating buttons are announced once with their state, and touch targets are larger.
+- **Long histories:** The app stays responsive while the log viewer exports or imports them, on web too.
+
+### Capture
+
+- **Server-sent events:** The Dio and `http` adapters record events while the app reads the stream.
+- **Response data converters:** `responseDataConverter` renders bodies that ISpect cannot read on its own, such as protobuf or MessagePack.
+- **Trace context:** `ISpectDioTraceContextInterceptor` and `ISpectHttpTraceContextInterceptor` add a `traceparent` header for the hosts you list, none by default.
+- **Background isolates:** `package:ispectify/ispectify_isolate.dart` carries logs from background isolates into the main logger, redacted before they leave.
+- **Nested navigators and tabs:** `ISpectNavigatorObserver.nested()` gives a nested navigator its own observer, and `recordTab` logs a tab switch.
+- **Coding agents:** The log reading skills work with exported files too, and `ext.ispect.getLogs` returns full redacted records with `detail=full`.
+
+### Security
+
+- **Redaction during export and import:** Turning redaction off while logs are exported or imported no longer leaves the remaining logs unmasked. `ISpectRedaction.runWithPolicy` gives your own async work the same guarantee.
 
 ### Bug Fixes
 
-- **Edit & resend and Copy as cURL** were missing for Dio and http logs.
-- **Copy as cURL for Dio** dropped the query parameters passed in `queryParameters`.
-- **Closing sheets:** The close button works when the sheet sits under the parked panel.
+- **Saved logs on Android:** The file history saves logs again. ISpect refused the app's cache directory, so nothing reached the disk and `sessionDirectory` threw a `StateError`.
+- **Accessibility tree:** While no ISpect page is open, the app's own elements stay available to TalkBack, VoiceOver and UI test tools such as Appium and Maestro.
+- **Keyboard focus on the web:** Focus returns to your app when its browser tab becomes active again, and the app starts without a "RenderBox was not laid out" error.
+- **Performance overlay:** Turning it on or off no longer recreates the ISpect panel or reports a null check error on the web.
+- **Edit & resend and Copy as cURL** work for Dio and http logs, and Copy as cURL for Dio keeps `queryParameters`.
+- **Stack traces on failed traces:** Errors logged through `ISpectLogger.trace` and by the BLoC, Riverpod, WebSocket and database packages keep their redacted stack trace.
+- **Plugin screens that replace their route:** A screen opened with `pushReplacement` takes taps and stays visible to screen readers.
+- **Export sheet:** A failed share or download shows an error instead of closing silently.
+- **New logs in the log viewer:** The "New logs" button and following the newest log keep working after the history reaches its size limit.
+- **Search:** The selected match stays selected when new matches arrive, and Clear all filters also clears the search text.
+- **Keyboard in the log viewer:** Enter on a focused button presses that button, and Cmd/Ctrl+K opens search only while the logs pane has focus.
 - **Reopening the log viewer** after turning off a log type no longer throws "setState() called during build".
-- **Clear all filters** also clears the search text.
+- **Closing sheets:** The close button works when the sheet sits under the parked panel.
 - **Sessions folder:** A failing host `onOpenFile` is logged instead of throwing.
-- **Logs screen next to other panes:** Leaving search no longer takes focus back from another pane or text field, and Cmd/Ctrl+K opens search only while the logs pane has focus.
 
 ## 7.2.0
 

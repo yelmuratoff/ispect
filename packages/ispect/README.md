@@ -48,7 +48,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.0
   cupertino_ui: ^1.1.6
-  ispect: ^8.0.0-dev.17
+  ispect: ^8.0.0
 ```
 
 ISpect builds on `material_ui`, the standalone Material package that Flutter

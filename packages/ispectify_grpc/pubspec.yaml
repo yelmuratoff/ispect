@@ -1,6 +1,6 @@
 name: ispectify_grpc
 description: gRPC client interceptor for ISpect that logs unary and streaming calls with status, duration, and redacted metadata and messages.
-version: 8.0.0-dev.17
+version: 8.0.0
 homepage: https://github.com/yelmuratoff/ispect
 repository: https://github.com/yelmuratoff/ispect
 issue_tracker: https://github.com/yelmuratoff/ispect/issues
@@ -20,7 +20,7 @@ dependency_overrides:
 
 dependencies:
   grpc: ^5.2.1
-  ispectify: ^8.0.0-dev.17
+  ispectify: ^8.0.0
   protobuf: ^6.0.0
 
 dev_dependencies:

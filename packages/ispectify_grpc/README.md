@@ -38,9 +38,9 @@ gRPC on web is not tested. Calls that skip interceptors are not logged. gRPC cal
 
 ```yaml
 dependencies:
-  ispect: ^8.0.0-dev.17
-  ispectify: ^8.0.0-dev.17
-  ispectify_grpc: ^8.0.0-dev.17
+  ispect: ^8.0.0
+  ispectify: ^8.0.0
+  ispectify_grpc: ^8.0.0
 ```
 
 ## Quick start

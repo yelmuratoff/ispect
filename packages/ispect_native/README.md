@@ -37,9 +37,9 @@ Android and iOS. On other platforms and on web, `start` does nothing.
 
 ```yaml
 dependencies:
-  ispect: ^8.0.0-dev.17
-  ispectify: ^8.0.0-dev.17
-  ispect_native: ^8.0.0-dev.17
+  ispect: ^8.0.0
+  ispectify: ^8.0.0
+  ispect_native: ^8.0.0
 ```
 
 ## Quick start
