@@ -130,6 +130,11 @@ const List<ReadmeTarget> readmeTargets = [
     packageName: 'ispectify_dio',
   ),
   ReadmeTarget(
+    sourceName: 'ispectify_grpc',
+    outputPath: 'packages/ispectify_grpc/README.md',
+    packageName: 'ispectify_grpc',
+  ),
+  ReadmeTarget(
     sourceName: 'ispectify_http',
     outputPath: 'packages/ispectify_http/README.md',
     packageName: 'ispectify_http',

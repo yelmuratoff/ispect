@@ -128,6 +128,7 @@ jobs:
           - ispect_layout
           - ispect_native
           - ispectify_dio
+          - ispectify_grpc
           - ispectify_http
           - ispectify_io
           - ispectify_ws

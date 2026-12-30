@@ -26,6 +26,7 @@ need on demand instead of working from memorized API. Treat each package's expor
 - [ispectify_bloc](packages/ispectify_bloc/README.md): BLoC and Cubit observer for ISpect with event, transition, change, error, completion, and redacted metadata logging.
 - [ispectify_db](packages/ispectify_db/README.md): Passive database observability for ISpect with operation tracing, timings, slow-query logs, result projection, and redaction.
 - [ispectify_dio](packages/ispectify_dio/README.md): Dio interceptor for ISpect that captures correlated request, response, error, timing, and redacted payload diagnostics.
+- [ispectify_grpc](packages/ispectify_grpc/README.md): gRPC client interceptor for ISpect that logs unary and streaming calls with status, duration, and redacted metadata and messages.
 - [ispectify_http](packages/ispectify_http/README.md): http_interceptor integration for ISpect with correlated HTTP request, response, error, timing, and redacted payload logs.
 - [ispectify_io](packages/ispectify_io/README.md): dart:io HttpClient capture for ISpect with correlated request, response, error, timing, and redacted payload logs.
 - [ispectify_riverpod](packages/ispectify_riverpod/README.md): Riverpod ProviderObserver for ISpect with add, update, dispose, fail, and redacted metadata logging.
@@ -40,6 +41,7 @@ need on demand instead of working from memorized API. Treat each package's expor
 - [packages/ispectify_bloc/example/main.dart](packages/ispectify_bloc/example/main.dart): example wiring for `ispectify_bloc`.
 - [packages/ispectify_db/example/lib/main.dart](packages/ispectify_db/example/lib/main.dart): example wiring for `ispectify_db`.
 - [packages/ispectify_dio/example/lib/main.dart](packages/ispectify_dio/example/lib/main.dart): example wiring for `ispectify_dio`.
+- [packages/ispectify_grpc/example/lib/main.dart](packages/ispectify_grpc/example/lib/main.dart): example wiring for `ispectify_grpc`.
 - [packages/ispectify_http/example/main.dart](packages/ispectify_http/example/main.dart): example wiring for `ispectify_http`.
 - [packages/ispectify_io/example/lib/main.dart](packages/ispectify_io/example/lib/main.dart): example wiring for `ispectify_io`.
 - [packages/ispectify_riverpod/example/main.dart](packages/ispectify_riverpod/example/main.dart): example wiring for `ispectify_riverpod`.
