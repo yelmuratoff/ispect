@@ -176,6 +176,7 @@ class StepsList extends StatelessWidget {
         children: [
           if (gap != null) TimeGapDivider(gap: gap),
           StepTile(
+            number: index + 1,
             step: step,
             isSelected: viewController.activeData?.id == step.logId,
             isMatch: match == SearchMatchState.match,

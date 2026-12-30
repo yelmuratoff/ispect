@@ -340,6 +340,23 @@ void main() {
     );
   });
 
+  testWidgets('steps carry the numbers of the Markdown copy', (tester) async {
+    logTap('Tap "pay"');
+    logger.info('not a step');
+    logFailure();
+    await pumpScreen(tester);
+    await showSteps(tester);
+
+    for (final (index, number) in ['1', '2'].indexed) {
+      final tile = find.byType(StepTile).at(index);
+      expect(
+        find.descendant(of: tile, matching: find.text(number)),
+        findsOneWidget,
+      );
+    }
+    expect(find.bySemanticsLabel('1, 12:00:00, Tap "pay"'), findsOneWidget);
+  });
+
   testWidgets('copies the steps as Markdown', (tester) async {
     final copied = mockClipboard(tester);
     logTap('Tap "pay"');

@@ -142,8 +142,11 @@ class BugReportPreview extends StatelessWidget {
         if (isStepsExpanded)
           SliverList.builder(
             itemCount: contents.steps.length,
-            itemBuilder: (context, index) =>
-                StepTile(step: contents.steps[index], onTap: null),
+            itemBuilder: (context, index) => StepTile(
+              number: index + 1,
+              step: contents.steps[index],
+              onTap: null,
+            ),
           ),
       ],
     );

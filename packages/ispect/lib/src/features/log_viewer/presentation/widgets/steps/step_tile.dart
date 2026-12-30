@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// One [SessionStep] as a row.
 class StepTile extends StatelessWidget {
   const StepTile({
+    required this.number,
     required this.step,
     required this.onTap,
     this.isSelected = false,
@@ -15,6 +16,7 @@ class StepTile extends StatelessWidget {
     super.key,
   });
 
+  final int number;
   final SessionStep step;
   final VoidCallback? onTap;
   final bool isSelected;
@@ -46,6 +48,11 @@ class StepTile extends StatelessWidget {
             SessionStepKind.error => Icons.bug_report_rounded,
             SessionStepKind.change => Icons.tune_rounded,
           };
+    final metaStyle = TextStyle(
+      fontSize: 11,
+      color: theme.colorScheme.onSurfaceVariant,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
     final highlight = isFocusedMatch
         ? primary.withValues(alpha: 0.2)
         : isSelected
@@ -59,7 +66,7 @@ class StepTile extends StatelessWidget {
       container: true,
       button: onTap != null,
       selected: isSelected,
-      label: [time, step.text, ?failure].join(', '),
+      label: ['$number', time, step.text, ?failure].join(', '),
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
@@ -74,14 +81,18 @@ class StepTile extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 children: [
-                  Text(
-                    time,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: MediaQuery.textScalerOf(context).scale(20),
+                    ),
+                    child: Text(
+                      '$number',
+                      textAlign: TextAlign.end,
+                      style: metaStyle,
                     ),
                   ),
+                  const Gap(10),
+                  Text(time, style: metaStyle),
                   const Gap(10),
                   Icon(
                     icon,

@@ -100,7 +100,11 @@ class SessionReportView extends StatelessWidget {
           itemCount: report.steps.length,
           itemBuilder: (context, index) {
             final step = report.steps[index];
-            return StepTile(step: step, onTap: _openStep(step));
+            return StepTile(
+              number: index + 1,
+              step: step,
+              onTap: _openStep(step),
+            );
           },
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 12)),

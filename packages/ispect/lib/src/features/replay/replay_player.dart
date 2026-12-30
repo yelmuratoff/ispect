@@ -449,6 +449,7 @@ class _ReplayLayoutState extends State<ReplayLayout> {
                 return ListenableBuilder(
                   listenable: _controller,
                   builder: (context, _) => StepTile(
+                    number: index + 1,
                     step: step,
                     isSelected: _controller.stepIndex == index,
                     onTap: widget.onOpenStep?.call(step),
