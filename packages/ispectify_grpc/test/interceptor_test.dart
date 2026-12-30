@@ -260,6 +260,37 @@ void main() {
     );
   });
 
+  for (final (name, method, call) in [
+    (
+      'unary call',
+      'Fail',
+      (EchoClient client) => client.unary('Fail', struct({})),
+    ),
+    (
+      'client streaming call',
+      'Missing',
+      (EchoClient client) => client.stream('Missing', values(['a'])).single,
+    ),
+  ]) {
+    test('the error of a $name that the app ignores stays unhandled', () async {
+      Future<Object> unhandled(EchoClient client) {
+        final error = Completer<Object>();
+        runZonedGuarded(
+          () => unawaited(call(client)),
+          (failure, _) => error.complete(failure),
+        );
+        return error.future.timeout(
+          const Duration(seconds: 5),
+          onTimeout: () => 'no unhandled error',
+        );
+      }
+
+      expect(await unhandled(EchoClient(server.channel)), isA<GrpcError>());
+      expect(await unhandled(client), isA<GrpcError>());
+      expect(ends(method), hasLength(1));
+    });
+  }
+
   test('the app gets the same value, error and trailers with and without the '
       'interceptor', () async {
     Future<List<Object?>> observe(EchoClient client) async {

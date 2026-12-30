@@ -35,13 +35,7 @@ final class ISpectGrpcInterceptor extends ClientInterceptor {
     log.start(request);
     final response = invoker(method, request, log.observing(options));
     log.watch(response.headers, response.trailers);
-    unawaited(
-      response.then<void>(
-        log.succeed,
-        onError: (Object error) => log.finish(error: error),
-      ),
-    );
-    return response;
+    return _ObservedResponseFuture(response, log, onValue: log.succeed);
   }
 
   @override
@@ -83,6 +77,63 @@ final class ISpectGrpcInterceptor extends ClientInterceptor {
   }
 }
 
+final class _ObservedResponseFuture<R> implements ResponseFuture<R> {
+  _ObservedResponseFuture(
+    this._call,
+    GrpcCallLog log, {
+    required void Function(R value) onValue,
+  }) : _result = _watch(_call, log, onValue);
+
+  final ResponseFuture<R> _call;
+  final Future<R> _result;
+
+  static Future<R> _watch<R>(
+    Future<R> source,
+    GrpcCallLog log,
+    void Function(R value) onValue,
+  ) async {
+    final R value;
+    try {
+      value = await source;
+    } catch (error) {
+      log.finish(error: error);
+      rethrow;
+    }
+    onValue(value);
+    return value;
+  }
+
+  @override
+  Future<Map<String, String>> get headers => _call.headers;
+
+  @override
+  Future<Map<String, String>> get trailers => _call.trailers;
+
+  @override
+  Future<void> cancel() => _call.cancel();
+
+  @override
+  Stream<R> asStream() => _result.asStream();
+
+  @override
+  Future<R> catchError(Function onError, {bool Function(Object error)? test}) =>
+      _result.catchError(onError, test: test);
+
+  @override
+  Future<S> then<S>(
+    FutureOr<S> Function(R value) onValue, {
+    Function? onError,
+  }) => _result.then(onValue, onError: onError);
+
+  @override
+  Future<R> timeout(Duration timeLimit, {FutureOr<R> Function()? onTimeout}) =>
+      _result.timeout(timeLimit, onTimeout: onTimeout);
+
+  @override
+  Future<R> whenComplete(FutureOr<void> Function() action) =>
+      _result.whenComplete(action);
+}
+
 final class _ObservedResponseStream<R> extends StreamView<R>
     implements ResponseStream<R> {
   _ObservedResponseStream(this._call, this._log) : super(_watch(_call, _log));
@@ -122,17 +173,13 @@ final class _ObservedResponseStream<R> extends StreamView<R>
   }
 
   @override
-  ResponseFuture<R> get single {
-    final response = _call.single;
-    unawaited(
-      response.then<void>((value) {
-        _log
-          ..received(value)
-          ..finish();
-      }, onError: (Object error) => _log.finish(error: error)),
-    );
-    return response;
-  }
+  ResponseFuture<R> get single => _ObservedResponseFuture(
+    _call.single,
+    _log,
+    onValue: (value) => _log
+      ..received(value)
+      ..finish(),
+  );
 
   @override
   Future<Map<String, String>> get headers => _call.headers;
