@@ -698,5 +698,15 @@
    "nativeLogsStartFailed": "Native Protokolle nicht aktiviert",
    "readSystemLog": "Systemprotokoll lesen",
    "systemLogAdded": "{count, plural, =0{Keine neuen Einträge} one{{count} Eintrag hinzugefügt} other{{count} Einträge hinzugefügt}}",
-   "systemLogReadFailed": "Systemprotokoll nicht lesbar"
+   "systemLogReadFailed": "Systemprotokoll nicht lesbar",
+   "durationMilliseconds": "{count} ms",
+   "durationSeconds": "{seconds} s",
+   "durationMinutes": "{count} min",
+   "durationMinutesSeconds": "{minutes} min {seconds} s",
+   "durationHours": "{count} h",
+   "durationHoursMinutes": "{hours} h {minutes} min",
+   "timelineNoRequests": "{duration} keine Anfragen",
+   "requestCount": "{count, plural, one{{count} Anfrage} other{{count} Anfragen}}",
+   "screenCount": "{count, plural, one{{count} Bildschirm} other{{count} Bildschirme}}",
+   "stepsUnnamedScreen": "Unbenannter Bildschirm"
 }

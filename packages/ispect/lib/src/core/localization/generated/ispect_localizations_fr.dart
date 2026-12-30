@@ -2460,4 +2460,64 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => 'Journal système illisible';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '$count ms';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes min $seconds s';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count h';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String timelineNoRequests(String duration) {
+    return 'Aucune requête pendant $duration';
+  }
+
+  @override
+  String requestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requêtes',
+      one: '$count requête',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count écrans',
+      one: '$count écran',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => 'Écran sans nom';
 }

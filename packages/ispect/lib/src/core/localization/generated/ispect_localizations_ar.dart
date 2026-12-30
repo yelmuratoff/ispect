@@ -2417,4 +2417,72 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => 'تعذّرت قراءة سجل النظام';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '$count م.ث';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds ث';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count د';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes د و$seconds ث';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count س';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours س و$minutes د';
+  }
+
+  @override
+  String timelineNoRequests(String duration) {
+    return 'لا توجد طلبات لمدة $duration';
+  }
+
+  @override
+  String requestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب',
+      many: '$count طلبًا',
+      few: '$count طلبات',
+      two: 'طلبان',
+      one: 'طلب واحد',
+      zero: '$count طلب',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شاشة',
+      many: '$count شاشة',
+      few: '$count شاشات',
+      two: 'شاشتان',
+      one: 'شاشة واحدة',
+      zero: '$count شاشة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => 'شاشة بلا اسم';
 }

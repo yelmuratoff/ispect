@@ -2439,4 +2439,68 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => 'Не удалось прочитать системный лог';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '$count мс';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count мин';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes мин $seconds с';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count ч';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours ч $minutes мин';
+  }
+
+  @override
+  String timelineNoRequests(String duration) {
+    return 'Нет запросов $duration';
+  }
+
+  @override
+  String requestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count запроса',
+      many: '$count запросов',
+      few: '$count запроса',
+      one: '$count запрос',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count экрана',
+      many: '$count экранов',
+      few: '$count экрана',
+      one: '$count экран',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => 'Экран без имени';
 }

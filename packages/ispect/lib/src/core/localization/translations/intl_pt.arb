@@ -698,5 +698,15 @@
     "nativeLogsStartFailed": "Registros nativos não foram ativados",
     "readSystemLog": "Ler registro do sistema",
     "systemLogAdded": "{count, plural, =0{Nenhuma entrada nova} one{{count} entrada adicionada} other{{count} entradas adicionadas}}",
-    "systemLogReadFailed": "Não foi possível ler o registro"
+    "systemLogReadFailed": "Não foi possível ler o registro",
+    "durationMilliseconds": "{count} ms",
+    "durationSeconds": "{seconds} s",
+    "durationMinutes": "{count} min",
+    "durationMinutesSeconds": "{minutes} min {seconds} s",
+    "durationHours": "{count} h",
+    "durationHoursMinutes": "{hours} h {minutes} min",
+    "timelineNoRequests": "Nenhuma requisição por {duration}",
+    "requestCount": "{count, plural, one{{count} requisição} other{{count} requisições}}",
+    "screenCount": "{count, plural, one{{count} tela} other{{count} telas}}",
+    "stepsUnnamedScreen": "Tela sem nome"
 }

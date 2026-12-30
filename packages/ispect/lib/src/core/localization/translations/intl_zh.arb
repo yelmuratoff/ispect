@@ -698,5 +698,15 @@
     "nativeLogsStartFailed": "无法开启原生日志",
     "readSystemLog": "读取系统日志",
     "systemLogAdded": "{count, plural, =0{没有新条目} other{已添加 {count} 条}}",
-    "systemLogReadFailed": "无法读取系统日志"
+    "systemLogReadFailed": "无法读取系统日志",
+    "durationMilliseconds": "{count} 毫秒",
+    "durationSeconds": "{seconds} 秒",
+    "durationMinutes": "{count} 分钟",
+    "durationMinutesSeconds": "{minutes} 分钟 {seconds} 秒",
+    "durationHours": "{count} 小时",
+    "durationHoursMinutes": "{hours} 小时 {minutes} 分钟",
+    "timelineNoRequests": "{duration}内没有请求",
+    "requestCount": "{count, plural, other{{count} 个请求}}",
+    "screenCount": "{count, plural, other{{count} 个页面}}",
+    "stepsUnnamedScreen": "未命名页面"
 }

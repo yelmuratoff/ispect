@@ -2416,4 +2416,64 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => 'सिस्टम लॉग पढ़ा नहीं जा सका';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '$count मि.से.';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds से.';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count मिनट';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes मिनट $seconds से.';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count घंटे';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours घंटे $minutes मिनट';
+  }
+
+  @override
+  String timelineNoRequests(String duration) {
+    return '$duration तक कोई अनुरोध नहीं';
+  }
+
+  @override
+  String requestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count अनुरोध',
+      one: '$count अनुरोध',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count स्क्रीन',
+      one: '$count स्क्रीन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => 'बिना नाम की स्क्रीन';
 }

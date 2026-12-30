@@ -698,5 +698,15 @@
    "nativeLogsStartFailed": "नेटिव लॉग चालू नहीं हो सके",
    "readSystemLog": "सिस्टम लॉग पढ़ें",
    "systemLogAdded": "{count, plural, =0{कोई नई प्रविष्टि नहीं} one{{count} प्रविष्टि जोड़ी गई} other{{count} प्रविष्टियाँ जोड़ी गईं}}",
-   "systemLogReadFailed": "सिस्टम लॉग पढ़ा नहीं जा सका"
+   "systemLogReadFailed": "सिस्टम लॉग पढ़ा नहीं जा सका",
+   "durationMilliseconds": "{count} मि.से.",
+   "durationSeconds": "{seconds} से.",
+   "durationMinutes": "{count} मिनट",
+   "durationMinutesSeconds": "{minutes} मिनट {seconds} से.",
+   "durationHours": "{count} घंटे",
+   "durationHoursMinutes": "{hours} घंटे {minutes} मिनट",
+   "timelineNoRequests": "{duration} तक कोई अनुरोध नहीं",
+   "requestCount": "{count, plural, one{{count} अनुरोध} other{{count} अनुरोध}}",
+   "screenCount": "{count, plural, one{{count} स्क्रीन} other{{count} स्क्रीन}}",
+   "stepsUnnamedScreen": "बिना नाम की स्क्रीन"
 }

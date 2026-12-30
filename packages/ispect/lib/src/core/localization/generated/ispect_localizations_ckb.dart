@@ -2418,4 +2418,64 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => 'تۆماری سیستەم نەخوێندرایەوە';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '$count ملچ';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds چرکە';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count خولەک';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes خولەک و $seconds چرکە';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count کاتژمێر';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours کاتژمێر و $minutes خولەک';
+  }
+
+  @override
+  String timelineNoRequests(String duration) {
+    return 'بۆ $duration هیچ داواکارییەک نییە';
+  }
+
+  @override
+  String requestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count داواکاری',
+      one: '$count داواکاری',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شاشە',
+      one: '$count شاشە',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => 'شاشەی بێ ناو';
 }

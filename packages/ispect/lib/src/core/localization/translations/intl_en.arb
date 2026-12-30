@@ -1193,5 +1193,84 @@
          }
       }
    },
-   "systemLogReadFailed": "The system log could not be read"
+   "systemLogReadFailed": "The system log could not be read",
+   "durationMilliseconds": "{count} ms",
+   "@durationMilliseconds": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "durationSeconds": "{seconds} s",
+   "@durationSeconds": {
+      "placeholders": {
+         "seconds": {
+            "type": "String"
+         }
+      }
+   },
+   "durationMinutes": "{count} min",
+   "@durationMinutes": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "durationMinutesSeconds": "{minutes} min {seconds} s",
+   "@durationMinutesSeconds": {
+      "placeholders": {
+         "minutes": {
+            "type": "int"
+         },
+         "seconds": {
+            "type": "int"
+         }
+      }
+   },
+   "durationHours": "{count} h",
+   "@durationHours": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "durationHoursMinutes": "{hours} h {minutes} min",
+   "@durationHoursMinutes": {
+      "placeholders": {
+         "hours": {
+            "type": "int"
+         },
+         "minutes": {
+            "type": "int"
+         }
+      }
+   },
+   "timelineNoRequests": "No requests for {duration}",
+   "@timelineNoRequests": {
+      "placeholders": {
+         "duration": {
+            "type": "String"
+         }
+      }
+   },
+   "requestCount": "{count, plural, one{{count} request} other{{count} requests}}",
+   "@requestCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "screenCount": "{count, plural, one{{count} screen} other{{count} screens}}",
+   "@screenCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "stepsUnnamedScreen": "Unnamed screen"
 }

@@ -2334,4 +2334,62 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => '无法读取系统日志';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '$count 毫秒';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count 分钟';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes 分钟 $seconds 秒';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count 小时';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours 小时 $minutes 分钟';
+  }
+
+  @override
+  String timelineNoRequests(String duration) {
+    return '$duration内没有请求';
+  }
+
+  @override
+  String requestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个请求',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个页面',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => '未命名页面';
 }

@@ -698,5 +698,15 @@
    "nativeLogsStartFailed": "Journaux natifs non activés",
    "readSystemLog": "Lire le journal système",
    "systemLogAdded": "{count, plural, =0{Aucune nouvelle entrée} one{{count} entrée ajoutée} other{{count} entrées ajoutées}}",
-   "systemLogReadFailed": "Journal système illisible"
+   "systemLogReadFailed": "Journal système illisible",
+   "durationMilliseconds": "{count} ms",
+   "durationSeconds": "{seconds} s",
+   "durationMinutes": "{count} min",
+   "durationMinutesSeconds": "{minutes} min {seconds} s",
+   "durationHours": "{count} h",
+   "durationHoursMinutes": "{hours} h {minutes} min",
+   "timelineNoRequests": "Aucune requête pendant {duration}",
+   "requestCount": "{count, plural, one{{count} requête} other{{count} requêtes}}",
+   "screenCount": "{count, plural, one{{count} écran} other{{count} écrans}}",
+   "stepsUnnamedScreen": "Écran sans nom"
 }

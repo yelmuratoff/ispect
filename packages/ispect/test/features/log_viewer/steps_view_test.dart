@@ -9,8 +9,8 @@ import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/filter_button.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/steps_screen_header.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/steps_view.dart';
-import 'package:ispect/src/features/log_viewer/presentation/widgets/time_gap_divider.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _phone = Size(360, 800);
@@ -31,11 +31,22 @@ void main() {
     addTearDown(controller.dispose);
   });
 
-  void logTap(String text, {int seconds = 0}) => logger.logData(
+  void logTap(String text, {int seconds = 0, String? route}) => logger.logData(
     ISpectLogData(
       text,
       time: t0.add(Duration(seconds: seconds)),
       key: ISpectLogType.userAction.key,
+      additionalData: {
+        if (route != null) TraceKeys.meta: {'route': route},
+      },
+    ),
+  );
+
+  void logRoute(String message, {int seconds = 0}) => logger.logData(
+    ISpectLogData(
+      message,
+      time: t0.add(Duration(seconds: seconds)),
+      key: ISpectLogType.route.key,
     ),
   );
 
@@ -226,7 +237,7 @@ void main() {
     expect(focused(), [false, true]);
   });
 
-  testWidgets('a failure has an icon and the word', (tester) async {
+  testWidgets('a failure has an icon and is read as one', (tester) async {
     logFailure();
     await pumpScreen(tester);
     await showSteps(tester);
@@ -240,7 +251,9 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: tile, matching: find.text(l10n.requestFailed)),
+      find.bySemanticsLabel(
+        '1, 12:00:01, FormatException, ${l10n.requestFailed}',
+      ),
       findsOneWidget,
     );
     expect(
@@ -314,29 +327,142 @@ void main() {
     );
   });
 
-  testWidgets('a pause between steps is shown', (tester) async {
-    logTap('Tap "cart"');
+  testWidgets('steps stand under the screen they happened on', (tester) async {
+    logRoute('Push | / (Page) → /home (Page)');
+    logTap('Tap "cart"', seconds: 5);
+    logRoute('Push | /home (Page) → /cart (Page)', seconds: 6);
     logTap('Tap "pay"', seconds: 9);
-    logTap('Tap "done"', seconds: 84);
+    logFailure(seconds: 84);
     await pumpScreen(tester);
     await showSteps(tester);
 
-    final gap = find.byType(TimeGapDivider);
-    expect(gap, findsOneWidget);
+    final headers = find.byType(StepsScreenHeader);
+    expect(headers, findsNWidgets(2));
     expect(
-      find.descendant(
-        of: gap,
-        matching: find.text(l10n.timeGapMinutesSeconds(1, 15)),
-      ),
+      find.descendant(of: headers.first, matching: find.text('/home')),
       findsOneWidget,
     );
     expect(
-      tester.getRect(gap).top,
-      greaterThan(tester.getRect(find.byType(StepTile).at(1)).top),
+      find.descendant(
+        of: headers.last,
+        matching: find.text('12:00:06 · 1 min 18 s'),
+      ),
+      findsOneWidget,
+    );
+    expect(stepTexts(tester), ['Tap "cart"', 'Tap "pay"', 'FormatException']);
+    expect(find.text('+5 s'), findsOneWidget);
+    expect(find.text('+3 s'), findsOneWidget);
+    expect(find.text('+1 min 18 s'), findsOneWidget);
+    expect(find.text('5 steps · 2 screens'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('1, Opened /home, 12:00:00 · 6 s'),
+      findsOneWidget,
     );
     expect(
-      tester.getRect(gap).bottom,
-      lessThanOrEqualTo(tester.getRect(find.byType(StepTile).at(2)).top),
+      find.descendant(of: find.byType(StepTile).last, matching: find.text('5')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a screen header opens its navigation entry', (tester) async {
+    logRoute('Push | / (Page) → /home (Page)');
+    await pumpScreen(tester, size: _desktop);
+    await showSteps(tester);
+
+    await tester.tap(find.byType(StepsScreenHeader));
+    await tester.pumpAndSettle();
+
+    expect(controller.detailData, same(logger.history.single));
+    expect(
+      tester
+          .widget<StepsScreenHeader>(find.byType(StepsScreenHeader))
+          .isSelected,
+      isTrue,
+    );
+  });
+
+  testWidgets('search stops on a screen header', (tester) async {
+    logRoute('Push | / (Page) → /home (Page)');
+    logTap('Tap "pay"', seconds: 1);
+    await pumpScreen(tester, size: _desktop);
+    await showSteps(tester);
+
+    await tester.enterText(find.byType(SearchBar), '/home');
+    await tester.pump(const Duration(milliseconds: 301));
+    await tester.pump(const Duration(milliseconds: 301));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<StepsScreenHeader>(find.byType(StepsScreenHeader))
+          .isFocusedMatch,
+      isTrue,
+    );
+  });
+
+  testWidgets('equal steps in a row share one row', (tester) async {
+    logFailure();
+    logFailure(seconds: 2);
+    logFailure(seconds: 9);
+    await pumpScreen(tester);
+    await showSteps(tester);
+
+    expect(stepTexts(tester), ['FormatException', 'FormatException']);
+    expect(find.text('×2'), findsOneWidget);
+    expect(find.text(l10n.stepCount(3)), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(StepTile).last, matching: find.text('3')),
+      findsOneWidget,
+    );
+  });
+
+  test('a tap on another route starts a screen of its own', () {
+    logTap('Tap "a"', route: '/home');
+    logTap('Tap "b"', seconds: 1, route: '/home');
+    logTap('Tap "c"', seconds: 2, route: '/cart');
+    final logs = logger.history;
+
+    final list = SessionStepsService().build(logs, source: logs);
+
+    expect(
+      [
+        for (final row in list.rows)
+          if (row is StepsScreenRow) row.name else '-',
+      ],
+      ['/home', '-', '-', '/cart', '-'],
+    );
+    expect(list.screenCount, 2);
+    expect(list.rows.whereType<StepsScreenRow>().first.number, isNull);
+  });
+
+  test('steps after a route without a name do not join the last screen', () {
+    logRoute('Push | / (Page) → /home (Page)');
+    logRoute('Push | /home (Page) → Unknown (Page)', seconds: 3);
+    logTap('Tap "a"', seconds: 5);
+    logRoute('Pop | Unknown (Page) → /home (Page)', seconds: 6);
+    final logs = logger.history;
+
+    final list = SessionStepsService().build(logs, source: logs);
+    final screens = list.rows.whereType<StepsScreenRow>().toList();
+
+    expect(screens.map((row) => row.name), ['/home', null, '/home']);
+    expect(screens.map((row) => row.isReturn), [false, false, true]);
+    expect(screens[1].duration, const Duration(seconds: 3));
+    expect(
+      list.rows.whereType<StepsEntryRow>().single.offset,
+      const Duration(seconds: 2),
+    );
+  });
+
+  test('a secret in a route name is masked in the header', () {
+    logRoute('Push | / (Page) → /reset?password=hunter2 (Page)');
+    final logs = logger.history;
+
+    final list = SessionStepsService().build(logs, source: logs);
+
+    expect(
+      (list.rows.single as StepsScreenRow).name,
+      isNot(contains('hunter2')),
     );
   });
 
@@ -447,6 +573,7 @@ void main() {
   ]) {
     for (final recording in [true, false]) {
       testWidgets('fits $name, recording: $recording', (tester) async {
+        logRoute('Push | / (Page) → /a/very/long/name/of/a/screen (Page)');
         logTap('Tap FilledButton "a_very_long_identifier_of_a_button" /cart');
         logFailure();
         await pumpScreen(
@@ -496,7 +623,7 @@ void main() {
 
     expect(find.text(arabic.stepCount(1)), findsOneWidget);
     expect(find.byTooltip(arabic.stepsCopyMarkdown), findsOneWidget);
-    expect(find.text(arabic.requestFailed), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(arabic.requestFailed)), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -2425,4 +2425,64 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => 'Жүйелік логты оқу мүмкін болмады';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '$count мс';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds сек';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count мин';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes мин $seconds сек';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count сағ';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours сағ $minutes мин';
+  }
+
+  @override
+  String timelineNoRequests(String duration) {
+    return '$duration бойы сұрау жоқ';
+  }
+
+  @override
+  String requestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count сұрау',
+      one: '$count сұрау',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count экран',
+      one: '$count экран',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => 'Атаусыз экран';
 }

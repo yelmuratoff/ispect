@@ -698,5 +698,15 @@
    "nativeLogsStartFailed": "تعذّر تشغيل السجلات الأصلية",
    "readSystemLog": "قراءة سجل النظام",
    "systemLogAdded": "{count, plural, =0{لا توجد إدخالات جديدة} one{أُضيف إدخال واحد} two{أُضيف إدخالان} few{أُضيفت {count} إدخالات} many{أُضيف {count} إدخالًا} other{أُضيف {count} إدخال}}",
-   "systemLogReadFailed": "تعذّرت قراءة سجل النظام"
+   "systemLogReadFailed": "تعذّرت قراءة سجل النظام",
+   "durationMilliseconds": "{count} م.ث",
+   "durationSeconds": "{seconds} ث",
+   "durationMinutes": "{count} د",
+   "durationMinutesSeconds": "{minutes} د و{seconds} ث",
+   "durationHours": "{count} س",
+   "durationHoursMinutes": "{hours} س و{minutes} د",
+   "timelineNoRequests": "لا توجد طلبات لمدة {duration}",
+   "requestCount": "{count, plural, zero{{count} طلب} one{طلب واحد} two{طلبان} few{{count} طلبات} many{{count} طلبًا} other{{count} طلب}}",
+   "screenCount": "{count, plural, zero{{count} شاشة} one{شاشة واحدة} two{شاشتان} few{{count} شاشات} many{{count} شاشة} other{{count} شاشة}}",
+   "stepsUnnamedScreen": "شاشة بلا اسم"
 }

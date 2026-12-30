@@ -2339,4 +2339,62 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => '시스템 로그를 읽지 못했습니다';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '${count}ms';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds초';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count분';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes분 $seconds초';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count시간';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours시간 $minutes분';
+  }
+
+  @override
+  String timelineNoRequests(String duration) {
+    return '$duration 동안 요청 없음';
+  }
+
+  @override
+  String requestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '요청 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '화면 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => '이름 없는 화면';
 }

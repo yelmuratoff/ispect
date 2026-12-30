@@ -698,5 +698,15 @@
     "nativeLogsStartFailed": "Нативті логтарды қосу мүмкін болмады",
     "readSystemLog": "Жүйелік логты оқу",
     "systemLogAdded": "{count, plural, =0{Жаңа жазба жоқ} one{{count} жазба қосылды} other{{count} жазба қосылды}}",
-    "systemLogReadFailed": "Жүйелік логты оқу мүмкін болмады"
+    "systemLogReadFailed": "Жүйелік логты оқу мүмкін болмады",
+    "durationMilliseconds": "{count} мс",
+    "durationSeconds": "{seconds} сек",
+    "durationMinutes": "{count} мин",
+    "durationMinutesSeconds": "{minutes} мин {seconds} сек",
+    "durationHours": "{count} сағ",
+    "durationHoursMinutes": "{hours} сағ {minutes} мин",
+    "timelineNoRequests": "{duration} бойы сұрау жоқ",
+    "requestCount": "{count, plural, one{{count} сұрау} other{{count} сұрау}}",
+    "screenCount": "{count, plural, one{{count} экран} other{{count} экран}}",
+    "stepsUnnamedScreen": "Атаусыз экран"
 }

@@ -4324,6 +4324,66 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'The system log could not be read'**
   String get systemLogReadFailed;
+
+  /// No description provided for @durationMilliseconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ms'**
+  String durationMilliseconds(int count);
+
+  /// No description provided for @durationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String durationSeconds(String seconds);
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String durationMinutes(int count);
+
+  /// No description provided for @durationMinutesSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min {seconds} s'**
+  String durationMinutesSeconds(int minutes, int seconds);
+
+  /// No description provided for @durationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String durationHours(int count);
+
+  /// No description provided for @durationHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String durationHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @timelineNoRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests for {duration}'**
+  String timelineNoRequests(String duration);
+
+  /// No description provided for @requestCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} request} other{{count} requests}}'**
+  String requestCount(int count);
+
+  /// No description provided for @screenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} screen} other{{count} screens}}'**
+  String screenCount(int count);
+
+  /// No description provided for @stepsUnnamedScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed screen'**
+  String get stepsUnnamedScreen;
 }
 
 class _ISpectGeneratedLocalizationDelegate

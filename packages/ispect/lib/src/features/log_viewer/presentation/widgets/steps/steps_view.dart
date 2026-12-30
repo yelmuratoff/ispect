@@ -3,18 +3,18 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/session_steps_service.dart';
 import 'package:ispect/src/common/utils/copy_clipboard.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
+import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
-import 'package:ispect/src/features/log_viewer/controllers/logs_view_pipeline.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
-import 'package:ispect/src/features/log_viewer/presentation/widgets/time_gap_divider.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/steps_screen_header.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
 /// The line of code that turns tap recording on.
 const stepsSetupLine = 'ISpectOptions(recordUserActions: true)';
 
-/// The number of steps and a button that copies them.
+/// The number of steps and screens, and a button that copies the steps.
 class StepsActions extends StatelessWidget {
   const StepsActions({
     required this.steps,
@@ -22,7 +22,7 @@ class StepsActions extends StatelessWidget {
     super.key,
   });
 
-  final List<SessionStep> steps;
+  final SessionStepList steps;
   final Color backgroundColor;
 
   @override
@@ -37,7 +37,11 @@ class StepsActions extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                l10n.stepCount(steps.length),
+                [
+                  l10n.stepCount(steps.steps.length),
+                  if (steps.screenCount > 0)
+                    l10n.screenCount(steps.screenCount),
+                ].join(' · '),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
@@ -58,7 +62,7 @@ class StepsActions extends StatelessWidget {
                   ),
                   onPressed: () => copyClipboard(
                     context,
-                    value: SessionSteps.toMarkdown(steps),
+                    value: SessionSteps.toMarkdown(steps.steps),
                     showValue: false,
                   ),
                   icon: const Icon(Icons.copy_rounded, size: 18),
@@ -140,7 +144,7 @@ class StepsSetupLine extends StatelessWidget {
   );
 }
 
-/// The steps as a lazy list.
+/// The steps under their screens as a lazy list.
 class StepsList extends StatelessWidget {
   const StepsList({
     required this.steps,
@@ -156,34 +160,49 @@ class StepsList extends StatelessWidget {
   final ValueChanged<ISpectLogData> onOpen;
 
   @override
-  Widget build(BuildContext context) => SuperSliverList.builder(
-    listController: listController,
-    itemCount: steps.steps.length,
-    findChildIndexCallback: (key) =>
-        key is ValueKey<String> ? steps.rowOf(key.value) : null,
-    itemBuilder: (context, index) {
-      final step = steps.steps[index];
-      final log = steps.logOf(step.logId);
-      final match = log == null
-          ? SearchMatchState.none
-          : viewController.matchStateForRow(log);
-      final gap = steps.gapBefore(index, atLeast: LogsViewPipeline.minTimeGap);
-      return Column(
-        key: ValueKey(step.logId),
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (gap != null) TimeGapDivider(gap: gap),
-          StepTile(
-            number: index + 1,
-            step: step,
-            isSelected: viewController.activeData?.id == step.logId,
-            isMatch: match == SearchMatchState.match,
-            isFocusedMatch: match == SearchMatchState.focused,
-            onTap: log == null ? null : () => onOpen(log),
+  Widget build(BuildContext context) {
+    final l10n = context.ispectL10n;
+    final activeId = viewController.activeData?.id;
+    final activeRow = activeId == null ? null : steps.rowOf(activeId);
+    return SuperSliverList.builder(
+      listController: listController,
+      itemCount: steps.rows.length,
+      findChildIndexCallback: (key) =>
+          key is ValueKey<String> ? steps.rowOfKey(key.value) : null,
+      itemBuilder: (context, index) {
+        final row = steps.rows[index];
+        final logs = [for (final id in row.logIds) ?steps.logOf(id)];
+        final log = logs.firstOrNull;
+        final matches = logs.map(viewController.matchStateForRow).toSet();
+        final isFocusedMatch = matches.contains(SearchMatchState.focused);
+        final isMatch =
+            !isFocusedMatch && matches.contains(SearchMatchState.match);
+        final onTap = log == null ? null : () => onOpen(log);
+        final key = ValueKey(row.key);
+        return switch (row) {
+          StepsScreenRow() => StepsScreenHeader(
+            key: key,
+            screen: row,
+            isSelected: activeRow == index,
+            isMatch: isMatch,
+            isFocusedMatch: isFocusedMatch,
+            onTap: onTap,
           ),
-        ],
-      );
-    },
-  );
+          StepsEntryRow(:final step, :final offset) => StepTile(
+            key: key,
+            number: row.number,
+            step: step,
+            repeats: row.repeats,
+            trailing: offset == null
+                ? formatStepTime(step.time)
+                : '+${l10n.durationLabel(offset, inSeconds: true)}',
+            isSelected: activeRow == index,
+            isMatch: isMatch,
+            isFocusedMatch: isFocusedMatch,
+            onTap: onTap,
+          ),
+        };
+      },
+    );
+  }
 }

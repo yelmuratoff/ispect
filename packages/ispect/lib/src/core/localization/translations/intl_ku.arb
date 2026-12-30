@@ -726,5 +726,15 @@
     "nativeLogsStartFailed": "تومارێن رەسەن نەهاتنە کارپێکرن",
     "readSystemLog": "خواندنا تومارا سیستەمی",
     "systemLogAdded": "{count, plural, =0{چ تومارێن نوی نینن} one{{count} تومار هاتە زێدەکرن} other{{count} تومار هاتنە زێدەکرن}}",
-    "systemLogReadFailed": "تومارا سیستەمی نەهاتە خواندن"
+    "systemLogReadFailed": "تومارا سیستەمی نەهاتە خواندن",
+    "durationMilliseconds": "{count} ملچ",
+    "durationSeconds": "{seconds} چرکە",
+    "durationMinutes": "{count} خولەک",
+    "durationMinutesSeconds": "{minutes} خولەک و {seconds} چرکە",
+    "durationHours": "{count} کاتژمێر",
+    "durationHoursMinutes": "{hours} کاتژمێر و {minutes} خولەک",
+    "timelineNoRequests": "بۆ {duration} چ داخوازی نینن",
+    "requestCount": "{count, plural, one{{count} داخوازی} other{{count} داخوازی}}",
+    "screenCount": "{count, plural, one{{count} شاشە} other{{count} شاشە}}",
+    "stepsUnnamedScreen": "شاشەیا بێ ناڤ"
 }

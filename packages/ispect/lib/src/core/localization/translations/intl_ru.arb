@@ -698,5 +698,15 @@
     "nativeLogsStartFailed": "Не удалось включить нативные логи",
     "readSystemLog": "Прочитать системный лог",
     "systemLogAdded": "{count, plural, =0{Новых записей нет} one{Добавлена {count} запись} few{Добавлено {count} записи} many{Добавлено {count} записей} other{Добавлено {count} записи}}",
-    "systemLogReadFailed": "Не удалось прочитать системный лог"
+    "systemLogReadFailed": "Не удалось прочитать системный лог",
+    "durationMilliseconds": "{count} мс",
+    "durationSeconds": "{seconds} с",
+    "durationMinutes": "{count} мин",
+    "durationMinutesSeconds": "{minutes} мин {seconds} с",
+    "durationHours": "{count} ч",
+    "durationHoursMinutes": "{hours} ч {minutes} мин",
+    "timelineNoRequests": "Нет запросов {duration}",
+    "requestCount": "{count, plural, one{{count} запрос} few{{count} запроса} many{{count} запросов} other{{count} запроса}}",
+    "screenCount": "{count, plural, one{{count} экран} few{{count} экрана} many{{count} экранов} other{{count} экрана}}",
+    "stepsUnnamedScreen": "Экран без имени"
 }

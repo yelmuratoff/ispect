@@ -574,7 +574,7 @@ class _MainLogsViewState extends State<MainLogsView> {
       if (steps.steps.isNotEmpty) ...[
         PinnedHeaderSliver(
           key: const ValueKey('steps-actions'),
-          child: StepsActions(steps: steps.steps, backgroundColor: background),
+          child: StepsActions(steps: steps, backgroundColor: background),
         ),
         if (!recordsTaps && !_isTapsNoticeDismissed)
           SliverToBoxAdapter(
