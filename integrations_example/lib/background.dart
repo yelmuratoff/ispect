@@ -51,6 +51,10 @@ abstract final class ISpectBackgroundLog {
         '$_running${DateTime.now().microsecondsSinceEpoch}-',
       );
       runDirectory = created;
+      // dart-lang/sdk@c9546bfb21: on Linux the umask opens it to other users.
+      if (Platform.isLinux) {
+        await Process.run('/bin/chmod', ['0700', created.path]);
+      }
       history = RollingFileLogHistory(
         options,
         directoryProvider: () async => created.path,
