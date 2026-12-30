@@ -1882,7 +1882,7 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'تظهر هنا الطلبات وإدخالات قاعدة البيانات ورسائل WebSocket بالترتيب الزمني.';
+      'تظهر هنا الطلبات وإدخالات قاعدة البيانات ورسائل WebSocket وSSE وأخطاء التطبيق بالترتيب الزمني.';
 
   @override
   String timelineRowSemantics(

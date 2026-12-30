@@ -61,6 +61,86 @@ ISpectLogData _route(String title, int ms) => ISpectLogData(
   key: ISpectLogType.route.key,
 );
 
+ISpectLogData _trace(
+  String key,
+  int endMs, {
+  required String category,
+  required String operation,
+  String? target,
+  int? durationMs,
+  String? eventType,
+}) => ISpectLogData(
+  '→ $operation $target',
+  id: '$operation-$endMs',
+  time: _at(endMs),
+  key: key,
+  additionalData: <String, dynamic>{
+    TraceKeys.category: category,
+    TraceKeys.operation: operation,
+    TraceKeys.target: ?target,
+    TraceKeys.durationMs: ?durationMs,
+    TraceKeys.meta: <String, dynamic>{'eventType': ?eventType},
+  },
+);
+
+ISpectLogData _sse(int ms, {String operation = 'event', String? type}) =>
+    _trace(
+      ISpectLogType.sseReceived.key,
+      ms,
+      category: TraceCategoryIds.sse,
+      operation: operation,
+      target: 'https://api.example.com/stream',
+      eventType: type,
+    );
+
+ISpectLogData _graphql(
+  String name,
+  int endMs, {
+  required int durationMs,
+  bool isError = false,
+}) => _trace(
+  isError ? ISpectLogType.graphqlError.key : ISpectLogType.graphqlResponse.key,
+  endMs,
+  category: TraceCategoryIds.graphql,
+  operation: 'query',
+  target: name,
+  durationMs: durationMs,
+);
+
+List<ISpectLogData> _graphqlCall(
+  String id,
+  String name,
+  int start,
+  int duration,
+) => [
+  ISpectLogData(
+    'request $id',
+    id: 'req-$id',
+    time: _at(start),
+    key: ISpectLogType.httpRequest.key,
+    additionalData: <String, dynamic>{
+      TraceKeys.category: TraceCategoryIds.network,
+      TraceKeys.operation: 'POST',
+      TraceKeys.target: 'https://api.example.com/graphql',
+      TraceKeys.meta: <String, dynamic>{
+        'requestId': id,
+        NetworkJsonKeys.requestData: {
+          NetworkJsonKeys.data: {'operationName': name},
+        },
+      },
+    },
+  ),
+  _response(id, start + duration, durationMs: duration),
+];
+
+ISpectLogData _error(String message, int ms) => ISpectLogData(
+  message,
+  id: 'error-$ms',
+  time: _at(ms),
+  key: ISpectLogType.error.key,
+  logLevel: LogLevel.error,
+);
+
 /// The rows in short words, such as `/home`, `pause 4000` or `bar a`.
 List<String> _outline(NetworkTimeline timeline) => [
   for (final row in timeline.rows)
@@ -72,7 +152,8 @@ List<String> _outline(NetworkTimeline timeline) => [
       TimelineRequest(:final transaction) => transaction.requestId,
       TimelineEvent(:final source, :final isNested) =>
         '${isNested ? '- ' : ''}${source.name}',
-      TimelineMessages(:final logs) => 'messages ${logs.length}',
+      TimelineRun(:final logs, :final source) =>
+        '${source.name} x${logs.length}',
     },
 ];
 
@@ -150,7 +231,7 @@ void main() {
       'pause 4000',
       'burst 5000 x3',
       'b',
-      'messages 2',
+      'webSocket x2',
     ]);
   });
 
@@ -234,21 +315,21 @@ void main() {
     ]);
   });
 
-  test('messages do not stretch the scale of requests', () {
+  test('webSocket xdo not stretch the scale of requests', () {
     final timeline = _build([
       ..._call('a', 0, 1000),
       for (var i = 0; i < 20; i++) _frame(500 + i * 1000),
     ]);
 
     expect(timeline.requests.single.bar?.to, 1);
-    expect(timeline.rows.whereType<TimelineMessages>().single.bar, (
+    expect(timeline.rows.whereType<TimelineRun>().single.bar, (
       from: 0.5,
       to: 1,
       isCut: true,
     ));
   });
 
-  test('messages in a row share a row until it is expanded', () {
+  test('webSocket xin a row share a row until it is expanded', () {
     final logs = [
       _frame(0),
       _mark(ISpectLogType.wsSent.key, 100),
@@ -257,7 +338,7 @@ void main() {
     ];
     final service = NetworkTimelineService();
     final timeline = service.build(logs, source: logs);
-    expect(_outline(timeline).skip(1), ['messages 2', 'a', 'webSocket']);
+    expect(_outline(timeline).skip(1), ['webSocket x2', 'a', 'webSocket']);
     expect(timeline.rowOf('${ISpectLogType.wsSent.key}-100'), 1);
 
     final expanded = service.build(
@@ -267,7 +348,7 @@ void main() {
     );
 
     expect(_outline(expanded).skip(1), [
-      'messages 2',
+      'webSocket x2',
       '- webSocket',
       '- webSocket',
       'a',
@@ -285,7 +366,7 @@ void main() {
       _frame(300),
     ]);
 
-    expect(timeline.rows.whereType<TimelineMessages>(), isEmpty);
+    expect(timeline.rows.whereType<TimelineRun>(), isEmpty);
     expect(
       [
         for (final event in timeline.rows.whereType<TimelineEvent>())
@@ -413,5 +494,174 @@ void main() {
 
     expect(service.build(logs, source: logs), same(first));
     expect(service.build([...logs], source: logs), isNot(same(first)));
+  });
+
+  group('server-sent events', () {
+    test('in a row share a row, the connection keeps its own', () {
+      final timeline = _build([
+        _sse(0, operation: 'connect'),
+        _sse(10, type: 'update'),
+        _sse(20, type: 'ping'),
+        _sse(30),
+        _sse(40, operation: 'events-omitted'),
+      ]);
+
+      expect(_outline(timeline), ['burst 0 x5', 'sse', 'sse x3', 'sse']);
+    });
+
+    test('are told by their type, the connection by its path', () {
+      final logs = [
+        _sse(0, operation: 'connect'),
+        _sse(10, type: 'update'),
+        _sse(20, type: 'ping'),
+      ];
+      final run = _build(logs).rows.whereType<TimelineRun>().single;
+      final timeline = NetworkTimelineService().build(
+        logs,
+        source: logs,
+        expanded: {run.key},
+      );
+
+      expect(
+        [for (final row in timeline.rows.whereType<TimelineEvent>()) row.text],
+        ['connect /stream', 'update', 'ping'],
+      );
+    });
+
+    test('do not mix with WebSocket messages', () {
+      final timeline = _build([_sse(0), _sse(10), _frame(20), _frame(30)]);
+
+      expect(_outline(timeline), ['burst 0 x4', 'sse x2', 'webSocket x2']);
+    });
+  });
+
+  group('a GraphQL operation', () {
+    test('has the duration it reports', () {
+      final timeline = _build([
+        _request('a', 0),
+        _graphql('GetUser', 150, durationMs: 100),
+      ]);
+
+      final row = timeline.rows.whereType<TimelineEvent>().single;
+      expect(row.source, TimelineSource.graphql);
+      expect(row.start, _at(50));
+      expect(row.duration, const Duration(milliseconds: 100));
+      expect(row.text, 'query GetUser');
+    });
+
+    test('shares the row of the request that carried it out', () {
+      final operation = _graphql('GetUser', 120, durationMs: 120);
+      final timeline = _build([
+        ..._graphqlCall('a', 'GetUser', 5, 100),
+        operation,
+      ]);
+
+      expect(_outline(timeline), ['burst 0 x1', 'a']);
+      final request = timeline.requests.single;
+      expect(request.operationName, 'GetUser');
+      expect(request.operationLog, same(operation));
+      expect(timeline.rowOf(operation.id), timeline.rowOf('req-a'));
+    });
+
+    test('keeps its row when it failed or no request matches', () {
+      for (final operation in [
+        _graphql('GetUser', 120, durationMs: 120, isError: true),
+        _graphql('GetCart', 120, durationMs: 120),
+        _graphql('GetUser', 320, durationMs: 120),
+      ]) {
+        final timeline = _build([
+          ..._graphqlCall('a', 'GetUser', 5, 100),
+          operation,
+        ]);
+
+        expect(timeline.rows.whereType<TimelineEvent>(), hasLength(1));
+        expect(timeline.requests.single.operationLog, isNull);
+      }
+    });
+
+    test('takes one request when the same operation runs twice', () {
+      final timeline = _build([
+        ..._graphqlCall('a', 'GetUser', 5, 100),
+        _graphql('GetUser', 120, durationMs: 120),
+        _graphql('GetUser', 121, durationMs: 121),
+      ]);
+
+      expect(timeline.requests, hasLength(1));
+      expect(timeline.rows.whereType<TimelineEvent>(), hasLength(1));
+    });
+  });
+
+  group('app errors', () {
+    test('stand between the entries, other logs do not', () {
+      final timeline = _build([
+        ..._call('a', 0, 50),
+        _error('Cart is empty', 60),
+        _mark(ISpectLogType.info.key, 65),
+        ..._call('b', 70, 50),
+      ]);
+
+      expect(_outline(timeline), ['burst 0 x3', 'a', 'appError', 'b']);
+      final error = timeline.rows.whereType<TimelineEvent>().single;
+      expect(error.text, 'Cart is empty');
+      expect(error.isError, isTrue);
+    });
+
+    test('that are equal share a row until something else happens', () {
+      final timeline = _build([
+        for (var ms = 0; ms < 50; ms += 10) _error('Overflow', ms),
+        _error('Cart is empty', 50),
+        _error('Overflow', 60),
+      ]);
+
+      expect(_outline(timeline), [
+        'burst 0 x7',
+        'appError x5',
+        'appError',
+        'appError',
+      ]);
+      expect(
+        timeline.rows.whereType<TimelineRun>().single.errorText,
+        'Overflow',
+      );
+    });
+
+    test('that end last are not cut', () {
+      final timeline = _build([
+        ..._call('a', 0, 100),
+        _error('Overflow', 100),
+        _error('Overflow', 180),
+      ]);
+
+      final run = timeline.rows.whereType<TimelineRun>().single;
+      expect(run.bar?.to, 1);
+      expect(run.bar?.isCut, isFalse);
+    });
+
+    test('that are equal but far apart keep the pause', () {
+      final timeline = _build([
+        _error('Overflow', 0),
+        _error('Overflow', 5000),
+      ]);
+
+      expect(timeline.rows.whereType<TimelinePause>(), hasLength(1));
+    });
+
+    test('of a failed request are told by the request alone', () {
+      final timeline = _build([
+        _request('a', 0),
+        ISpectLogData(
+          'failed',
+          time: _at(50),
+          key: ISpectLogType.httpError.key,
+          logLevel: LogLevel.error,
+          additionalData: const <String, dynamic>{
+            TraceKeys.category: TraceCategoryIds.network,
+            TraceKeys.meta: <String, dynamic>{'requestId': 'a'},
+          },
+        ),
+      ]);
+
+      expect(_outline(timeline), ['burst 0 x1', 'a']);
+    });
   });
 }

@@ -548,7 +548,7 @@
     "requestFailed": "Ошибка",
     "timelineSuccess": "Успешно",
     "timelineEmpty": "Нет запросов для показа",
-    "timelineEmptyHint": "Здесь по порядку времени показаны запросы, записи базы данных и сообщения WebSocket.",
+    "timelineEmptyHint": "Здесь по порядку времени показаны запросы, записи базы данных, сообщения WebSocket и SSE и ошибки приложения.",
     "timelineRowSemantics": "{method} {path}, {status}, начало на {offset}, длительность {duration}",
     "frequentCalls": "Частые вызовы",
     "frequentCallsCount": "Вызовов: {count} за {duration}",

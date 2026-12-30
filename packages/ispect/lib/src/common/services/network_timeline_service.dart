@@ -7,8 +7,8 @@ import 'package:ispect/src/common/services/screen_visits.dart';
 import 'package:ispect/src/common/utils/severity_bar.dart';
 import 'package:ispectify/ispectify.dart';
 
-/// Requests, database entries and WebSocket messages in time order, under the
-/// screens that were open.
+/// Requests, database entries, stream messages and app errors in time order,
+/// under the screens that were open.
 final class NetworkTimeline {
   NetworkTimeline._({
     required this.rows,
@@ -161,6 +161,7 @@ final class TimelineRequest extends TimelineEntry {
     required super.start,
     required super.duration,
     required super.bar,
+    this.operationLog,
   }) : super(
          key: transaction.request.id,
          logIds: [
@@ -168,12 +169,19 @@ final class TimelineRequest extends TimelineEntry {
              transaction.request,
              ?transaction.response,
              ?transaction.error,
+             ?operationLog,
            })
              log.id,
          ],
        );
 
   final NetworkTransaction transaction;
+
+  /// The entry of the GraphQL operation that the request carried out.
+  final ISpectLogData? operationLog;
+
+  /// The GraphQL operation name in the request body.
+  late final String? operationName = _operationNameOf(transaction);
 
   late final String method = transaction.method ?? 'HTTP';
 
@@ -197,6 +205,13 @@ final class TimelineRequest extends TimelineEntry {
 
   static final _origin = RegExp(r'^[a-zA-Z][a-zA-Z0-9+.\-]*://[^/]*');
 
+  static String? _operationNameOf(NetworkTransaction transaction) =>
+      transaction.method?.toUpperCase() == 'POST'
+      ? graphqlOperationName(
+          NetworkLogRenderer.requestPayload(transaction.request)?.body,
+        )
+      : null;
+
   static String _pathOf(String url) {
     final query = url.indexOf('?');
     final base = query < 0 ? url : url.substring(0, query);
@@ -206,9 +221,9 @@ final class TimelineRequest extends TimelineEntry {
 }
 
 /// Where a [TimelineEvent] comes from.
-enum TimelineSource { database, webSocket }
+enum TimelineSource { database, webSocket, sse, graphql, appError }
 
-/// One database entry or WebSocket message.
+/// One entry that is not a request.
 final class TimelineEvent extends TimelineEntry {
   TimelineEvent._({
     required this.log,
@@ -217,19 +232,48 @@ final class TimelineEvent extends TimelineEntry {
     required super.duration,
     required super.bar,
     this.isNested = false,
-  }) : super(key: log.id, logIds: [log.id]);
+    String? text,
+  }) : _text = text,
+       super(key: log.id, logIds: [log.id]);
 
   final ISpectLogData log;
   final TimelineSource source;
+  final String? _text;
 
-  /// Whether the row belongs to the [TimelineMessages] above it.
+  /// Whether the row belongs to the [TimelineRun] above it.
   final bool isNested;
 
   late final bool isError = classifySeverity(log) == LogSeverity.error;
 
-  late final String text = _textOf(log);
+  late final String text =
+      _text ??
+      (source == TimelineSource.sse ? _sseTextOf(log, isNested) : null) ??
+      _textOf(log);
 
   static final _spaces = RegExp(r'\s+');
+
+  static String? _sseTextOf(ISpectLogData log, bool isNested) {
+    final name = isNested ? _eventNameOf(log) : null;
+    if (name != null) return name;
+    final operation = log.additionalData?[TraceKeys.operation];
+    final url = log.additionalData?[TraceKeys.target];
+    return operation is String && url is String
+        ? '$operation ${TimelineRequest._pathOf(url)}'
+        : null;
+  }
+
+  static String? _eventNameOf(ISpectLogData log) {
+    final type = _eventTypeOf(log);
+    if (type == null) return null;
+    final id = log.additionalData?[TraceKeys.key];
+    return id is String && id.isNotEmpty ? '$type · $id' : type;
+  }
+
+  static String? _eventTypeOf(ISpectLogData log) {
+    final meta = log.additionalData?[TraceKeys.meta];
+    final type = meta is Map ? meta['eventType'] : null;
+    return type is String && type.isNotEmpty ? type : null;
+  }
 
   static String _textOf(ISpectLogData log) {
     final meta = log.additionalData?[TraceKeys.meta];
@@ -246,10 +290,12 @@ final class TimelineEvent extends TimelineEntry {
   }
 }
 
-/// WebSocket messages with nothing between them.
-final class TimelineMessages extends TimelineEntry {
-  TimelineMessages._({
+/// Messages of one kind, or equal errors, with nothing between them.
+final class TimelineRun extends TimelineEntry {
+  TimelineRun._({
     required this.logs,
+    required this.source,
+    required this.errorText,
     required this.isExpanded,
     required super.start,
     required super.duration,
@@ -260,17 +306,22 @@ final class TimelineMessages extends TimelineEntry {
        );
 
   final List<ISpectLogData> logs;
+  final TimelineSource source;
 
-  /// Whether the messages follow as rows of their own.
+  /// What every error says, or null when the entries are messages.
+  final String? errorText;
+
+  /// Whether the entries follow as rows of their own.
   final bool isExpanded;
 
-  static String _keyOf(List<ISpectLogData> logs) => 'messages-${logs.first.id}';
+  static String _keyOf(List<ISpectLogData> logs) => 'run-${logs.first.id}';
 }
 
 /// Builds a [NetworkTimeline] from the logs that the viewer shows.
 class NetworkTimelineService {
   static const idleThreshold = Duration(seconds: 2);
   static const maxBarDuration = Duration(seconds: 10);
+  static const _operationSlack = Duration(milliseconds: 10);
 
   NetworkTimeline? _cached;
   List<ISpectLogData>? _cachedLogs;
@@ -278,11 +329,12 @@ class NetworkTimelineService {
   Set<String>? _cachedExpanded;
   int _generation = -1;
 
-  /// Puts the requests, messages and queries of [filtered] in time order.
+  /// Puts the requests, messages, queries and errors of [filtered] in time
+  /// order.
   ///
   /// Requests are assembled from [source], which also gives the screens and
-  /// the newest entry that a pending request runs to. The messages of a row
-  /// whose key is in [expanded] get rows of their own.
+  /// the newest entry that a pending request runs to. The entries of a
+  /// [TimelineRun] whose key is in [expanded] get rows of their own.
   NetworkTimeline build(
     List<ISpectLogData> filtered, {
     required List<ISpectLogData> source,
@@ -370,16 +422,36 @@ class NetworkTimelineService {
     final grouped = NetworkTransactionService()
         .getGroupedEntries(filtered, 0, source: source)
         .entries;
-    final drafts = <_Draft>[
-      for (final entry in grouped)
-        if (entry is NetworkTransaction)
-          _RequestDraft(entry, newest: newest!, visits: visits),
-      for (final log in filtered)
-        if (_sourceOf(log) case final kind?)
-          _EventDraft(log, kind, visits: visits),
-    ];
+    final drafts = <_Draft>[];
+    final errors = <String, ISpectLogData>{};
+    for (final entry in grouped) {
+      if (entry is NetworkTransaction) {
+        drafts.add(_RequestDraft(entry, newest: newest!, visits: visits));
+      } else if (entry is ISpectLogData) {
+        if (_sourceOf(entry) case final kind?) {
+          drafts.add(_EventDraft(entry, kind, visits: visits));
+        } else if (entry.isError) {
+          errors[entry.id] = entry;
+        }
+      }
+    }
+    for (final step in SessionSteps.of(errors.values)) {
+      if (step.kind != SessionStepKind.error &&
+          step.kind != SessionStepKind.request) {
+        continue;
+      }
+      drafts.add(
+        _EventDraft(
+          errors[step.logId]!,
+          TimelineSource.appError,
+          visits: visits,
+          errorText: step.text,
+        ),
+      );
+    }
+    _joinOperations(drafts);
     mergeSort<_Draft>(drafts, compare: (a, b) => a.start.compareTo(b.start));
-    return _withMessagesJoined(drafts);
+    return _withRunsJoined(drafts);
   }
 
   static TimelineSource? _sourceOf(ISpectLogData log) {
@@ -388,20 +460,61 @@ class NetworkTimelineService {
     if (category == TraceCategoryIds.ws || key.startsWith('ws-')) {
       return TimelineSource.webSocket;
     }
+    if (category == TraceCategoryIds.sse || key.startsWith('sse-')) {
+      return TimelineSource.sse;
+    }
+    if (category == TraceCategoryIds.graphql || key.startsWith('graphql-')) {
+      return TimelineSource.graphql;
+    }
     return category == TraceCategoryIds.db || key.startsWith('db-')
         ? TimelineSource.database
         : null;
   }
 
-  static List<_Draft> _withMessagesJoined(List<_Draft> drafts) {
+  /// Leaves one row for a GraphQL operation and the request that carried it
+  /// out. A failed operation keeps its row, as its request often succeeds.
+  static void _joinOperations(List<_Draft> drafts) {
+    final operations = [
+      for (final draft in drafts)
+        if (draft is _EventDraft &&
+            draft.source == TimelineSource.graphql &&
+            draft.duration != null &&
+            draft.isData)
+          draft,
+    ];
+    if (operations.isEmpty) return;
+    final requests = <String, List<_RequestDraft>>{};
+    for (final draft in drafts.whereType<_RequestDraft>()) {
+      final name = TimelineRequest._operationNameOf(draft.transaction);
+      if (name != null) (requests[name] ??= []).add(draft);
+    }
+    final joined = <_Draft>{};
+    for (final operation in operations) {
+      final log = operation.logs.single;
+      final from = operation.start.subtract(_operationSlack);
+      final to = operation.end.add(_operationSlack);
+      final request = requests[log.additionalData?[TraceKeys.target]]
+          ?.firstWhereOrNull(
+            (request) =>
+                request.operationLog == null &&
+                !request.isOpenEnded &&
+                !request.start.isBefore(from) &&
+                !request.end.isAfter(to),
+          );
+      if (request == null) continue;
+      request.operationLog = log;
+      joined.add(operation);
+    }
+    drafts.removeWhere(joined.contains);
+  }
+
+  static List<_Draft> _withRunsJoined(List<_Draft> drafts) {
     final joined = <_Draft>[];
     for (final draft in drafts) {
       final previous = joined.lastOrNull;
       if (draft is _EventDraft &&
-          draft.isMessage &&
           previous is _EventDraft &&
-          previous.isMessage &&
-          identical(previous.visit, draft.visit)) {
+          previous.continuesWith(draft)) {
         previous.join(draft);
       } else {
         joined.add(draft);
@@ -512,24 +625,28 @@ class NetworkTimelineService {
             start: draft.start,
             duration: draft.duration,
             bar: bar(draft.start, draft.end),
+            operationLog: draft.operationLog,
           ),
         ];
-      case _EventDraft(:final logs, :final source):
+      case _EventDraft(:final logs, :final source, :final errorText):
         if (logs.length == 1) {
           return [
             TimelineEvent._(
               log: logs.single,
               source: source,
+              text: errorText,
               start: draft.start,
               duration: draft.duration,
               bar: bar(draft.start, draft.end),
             ),
           ];
         }
-        final isExpanded = expanded.contains(TimelineMessages._keyOf(logs));
+        final isExpanded = expanded.contains(TimelineRun._keyOf(logs));
         return [
-          TimelineMessages._(
+          TimelineRun._(
             logs: List.unmodifiable(logs),
+            source: source,
+            errorText: errorText,
             isExpanded: isExpanded,
             start: draft.start,
             duration: draft.end.difference(draft.start),
@@ -540,6 +657,7 @@ class NetworkTimelineService {
               TimelineEvent._(
                 log: log,
                 source: source,
+                text: errorText,
                 start: log.time,
                 duration: null,
                 bar: bar(log.time, log.time),
@@ -671,6 +789,7 @@ final class _RequestDraft extends _Draft {
 
   final NetworkTransaction transaction;
   final Duration? duration;
+  ISpectLogData? operationLog;
 
   @override
   List<ISpectLogData> get logs => [transaction.request];
@@ -690,10 +809,12 @@ final class _EventDraft extends _Draft {
     ISpectLogData log,
     TimelineSource source, {
     required ScreenVisits visits,
+    String? errorText,
   }) {
     final reported = switch (log.additionalData?[TraceKeys.durationMs]) {
-      final num value when source == TimelineSource.database && value >= 0 =>
-        Duration(milliseconds: value.round()),
+      final num value when _hasDuration(source) && value >= 0 => Duration(
+        milliseconds: value.round(),
+      ),
       _ => null,
     };
     final start = log.time.subtract(reported ?? Duration.zero);
@@ -704,12 +825,14 @@ final class _EventDraft extends _Draft {
       start: start,
       end: log.time,
       visit: visits.at(start),
+      errorText: errorText,
     );
   }
 
   _EventDraft._(
     this.logs, {
     required this.source,
+    required this.errorText,
     required this.duration,
     required super.start,
     required super.end,
@@ -719,12 +842,38 @@ final class _EventDraft extends _Draft {
   @override
   final List<ISpectLogData> logs;
   final TimelineSource source;
+  final String? errorText;
   final Duration? duration;
 
-  late final bool isMessage =
-      source == TimelineSource.webSocket &&
-      logs.first.key != ISpectLogType.wsState.key &&
+  late final bool _isMessage =
+      switch (source) {
+        TimelineSource.webSocket => logs.first.key != ISpectLogType.wsState.key,
+        TimelineSource.sse =>
+          _isStreamEvent || TimelineEvent._eventTypeOf(logs.first) != null,
+        TimelineSource.graphql => _isStreamEvent,
+        TimelineSource.database || TimelineSource.appError => false,
+      } &&
       classifySeverity(logs.first) != LogSeverity.error;
+
+  bool get _isStreamEvent =>
+      switch (logs.first.additionalData?[TraceKeys.operation]) {
+        final String operation =>
+          operation == 'event' || operation.endsWith('.event'),
+        _ => false,
+      };
+
+  static bool _hasDuration(TimelineSource source) =>
+      source == TimelineSource.database || source == TimelineSource.graphql;
+
+  /// Whether [next] belongs to the same [TimelineRun].
+  bool continuesWith(_EventDraft next) {
+    if (source != next.source || !identical(visit, next.visit)) return false;
+    if (source != TimelineSource.appError) {
+      return _isMessage && next._isMessage;
+    }
+    return errorText == next.errorText &&
+        next.start.difference(end) <= NetworkTimelineService.idleThreshold;
+  }
 
   void join(_EventDraft next) {
     logs.addAll(next.logs);
@@ -736,9 +885,14 @@ final class _EventDraft extends _Draft {
 
   @override
   bool get isData =>
-      source == TimelineSource.database &&
+      _hasDuration(source) &&
+      !_isMessage &&
       classifySeverity(logs.first) != LogSeverity.error;
 
   @override
-  bool get isOpenEnded => source == TimelineSource.webSocket;
+  bool get isOpenEnded => switch (source) {
+    TimelineSource.webSocket || TimelineSource.sse => true,
+    TimelineSource.graphql => _isMessage,
+    TimelineSource.database || TimelineSource.appError => false,
+  };
 }

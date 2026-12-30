@@ -17,7 +17,7 @@ class NetworkTimelineList extends StatelessWidget {
     required this.viewController,
     required this.onOpenRequest,
     required this.onOpenLog,
-    required this.onToggleMessages,
+    required this.onToggleRun,
     super.key,
   });
 
@@ -27,17 +27,18 @@ class NetworkTimelineList extends StatelessWidget {
   final ValueChanged<NetworkTransaction> onOpenRequest;
   final ValueChanged<ISpectLogData> onOpenLog;
 
-  /// Shows or hides the messages of the row with the given key.
-  final ValueChanged<String> onToggleMessages;
+  /// Shows or hides the entries of the [TimelineRun] with the given key.
+  final ValueChanged<String> onToggleRun;
 
   SearchMatchState _matchStateOf(TimelineEntry entry) {
     final states = switch (entry) {
-      TimelineRequest(:final transaction) => {
+      TimelineRequest(:final transaction, :final operationLog) => {
         viewController.matchStateForRow(transaction),
+        if (operationLog != null) viewController.matchStateForRow(operationLog),
       },
       TimelineEvent(:final log) => {viewController.matchStateForRow(log)},
-      TimelineMessages(isExpanded: true) => const <SearchMatchState>{},
-      TimelineMessages(:final logs) =>
+      TimelineRun(isExpanded: true) => const <SearchMatchState>{},
+      TimelineRun(:final logs) =>
         logs.map(viewController.matchStateForRow).toSet(),
     };
     return states.contains(SearchMatchState.focused)
@@ -94,7 +95,7 @@ class NetworkTimelineList extends StatelessWidget {
                   transaction,
                 ),
                 TimelineEvent(:final log) => onOpenLog(log),
-                TimelineMessages(:final key) => onToggleMessages(key),
+                TimelineRun(:final key) => onToggleRun(key),
               },
             );
         }

@@ -548,7 +548,7 @@
     "requestFailed": "실패",
     "timelineSuccess": "성공",
     "timelineEmpty": "표시할 요청이 없습니다",
-    "timelineEmptyHint": "요청, 데이터베이스 기록, WebSocket 메시지가 시간순으로 여기에 표시됩니다.",
+    "timelineEmptyHint": "요청, 데이터베이스 기록, WebSocket 및 SSE 메시지, 앱 오류가 시간순으로 여기에 표시됩니다.",
     "timelineRowSemantics": "{method} {path}, {status}, 시작 {offset}, 소요 시간 {duration}",
     "frequentCalls": "잦은 호출",
     "frequentCallsCount": "호출: {duration} 이내 {count}회",

@@ -576,7 +576,7 @@
     "requestFailed": "سەرنەکەت",
     "timelineSuccess": "سەرکەفتی",
     "timelineEmpty": "چ داخوازی نینن بۆ نیشاندانێ",
-    "timelineEmptyHint": "داخوازی، تۆمارێن بنکەدراوی و پەیامێن WebSocket ل ڤێرێ ل دویڤ ڕێزبەندیا دەمی دیار دبن.",
+    "timelineEmptyHint": "داخوازی، تۆمارێن بنکەدراوی، پەیامێن WebSocket و SSE و خەلەتیێن ئەپی ل ڤێرێ ل دویڤ ڕێزبەندیا دەمی دیار دبن.",
     "timelineRowSemantics": "{method} {path}، {status}، ل {offset} دەستپێدکەت، ماوە {duration}",
     "frequentCalls": "بانگکرنێن زێدە",
     "frequentCallsCount": "بانگکرن: {count} د ناڤا {duration}",

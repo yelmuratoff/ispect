@@ -1891,7 +1891,7 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'Мұнда сұраулар, дерекқор жазбалары және WebSocket хабарлары уақыт ретімен көрсетіледі.';
+      'Мұнда сұраулар, дерекқор жазбалары, WebSocket пен SSE хабарлары және қолданба қателері уақыт ретімен көрсетіледі.';
 
   @override
   String timelineRowSemantics(

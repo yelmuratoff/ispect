@@ -548,7 +548,7 @@
     "requestFailed": "Falhou",
     "timelineSuccess": "Sucesso",
     "timelineEmpty": "Nenhuma requisição para mostrar",
-    "timelineEmptyHint": "As requisições, as entradas do banco de dados e as mensagens WebSocket aparecem aqui em ordem cronológica.",
+    "timelineEmptyHint": "As requisições, as entradas do banco de dados, as mensagens WebSocket e SSE e os erros do app aparecem aqui em ordem cronológica.",
     "timelineRowSemantics": "{method} {path}, {status}, começa em {offset}, duração {duration}",
     "frequentCalls": "Chamadas frequentes",
     "frequentCallsCount": "Chamadas: {count} em {duration}",

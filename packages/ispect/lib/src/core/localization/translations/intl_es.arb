@@ -548,7 +548,7 @@
    "requestFailed": "Fallida",
    "timelineSuccess": "Correcto",
    "timelineEmpty": "No hay solicitudes que mostrar",
-   "timelineEmptyHint": "Las solicitudes, las entradas de la base de datos y los mensajes WebSocket aparecen aquí en orden cronológico.",
+   "timelineEmptyHint": "Las solicitudes, las entradas de la base de datos, los mensajes WebSocket y SSE y los errores de la app aparecen aquí en orden cronológico.",
    "timelineRowSemantics": "{method} {path}, {status}, comienza en {offset}, duración {duration}",
    "frequentCalls": "Llamadas frecuentes",
    "frequentCallsCount": "Llamadas: {count} en {duration}",

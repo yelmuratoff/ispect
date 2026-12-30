@@ -548,7 +548,7 @@
    "requestFailed": "فشل",
    "timelineSuccess": "نجاح",
    "timelineEmpty": "لا توجد طلبات لعرضها",
-   "timelineEmptyHint": "تظهر هنا الطلبات وإدخالات قاعدة البيانات ورسائل WebSocket بالترتيب الزمني.",
+   "timelineEmptyHint": "تظهر هنا الطلبات وإدخالات قاعدة البيانات ورسائل WebSocket وSSE وأخطاء التطبيق بالترتيب الزمني.",
    "timelineRowSemantics": "{method} {path}، {status}، يبدأ عند {offset}، المدة {duration}",
    "frequentCalls": "استدعاءات متكررة",
    "frequentCallsCount": "الاستدعاءات: {count} خلال {duration}",

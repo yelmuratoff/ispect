@@ -1899,7 +1899,7 @@ class ISpectGeneratedLocalizationEs extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'Las solicitudes, las entradas de la base de datos y los mensajes WebSocket aparecen aquí en orden cronológico.';
+      'Las solicitudes, las entradas de la base de datos, los mensajes WebSocket y SSE y los errores de la app aparecen aquí en orden cronológico.';
 
   @override
   String timelineRowSemantics(

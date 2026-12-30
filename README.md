@@ -260,7 +260,7 @@ cd packages/ispectify_riverpod/example && dart run -DISPECT_ENABLED=true main.da
 ## Network workspace
 
 - **Network rules:** switch the app "Offline" or to a "Slow network" from the panel, turn a captured request into a mock with "Mock this request", or pause a request and edit it before it continues. ISpect marks every result it caused, and "Reset all" removes the rules.
-- **Timeline:** the log viewer lists requests, database entries and WebSocket messages in time order under the screen that was open, with a bar for each duration. It also lists frequent calls, at least 5 of the same method and path within 3 seconds.
+- **Timeline:** the log viewer lists requests, GraphQL operations, database entries, WebSocket and SSE messages and app errors in time order under the screen that was open, with a bar for each duration. It also lists frequent calls, at least 5 of the same method and path within 3 seconds.
 - **Capture:** server-sent events through `ispectify_dio` and `ispectify_http`, and `HttpClient` traffic through `ispectify_io`.
 - **Trace context:** `traceparent` for the hosts you list, none by default.
 - **gRPC:** with [`ispectify_grpc`](https://pub.dev/packages/ispectify_grpc), a call is one row in the grouped list and the timeline. It is not exported to HAR or replayed.

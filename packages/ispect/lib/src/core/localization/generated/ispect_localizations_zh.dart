@@ -1818,7 +1818,8 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get timelineEmpty => '没有可显示的请求';
 
   @override
-  String get timelineEmptyHint => '请求、数据库记录和 WebSocket 消息将按时间顺序显示在此处。';
+  String get timelineEmptyHint =>
+      '请求、数据库记录、WebSocket 和 SSE 消息以及应用错误将按时间顺序显示在此处。';
 
   @override
   String timelineRowSemantics(

@@ -78,7 +78,7 @@ class _MainLogsViewState extends State<MainLogsView> {
   List<RepeatedRequestFinding> _findings = const [];
   RepeatedRequestFinding? _narrowedTo;
   List<ISpectLogData>? _searchMatches;
-  Set<String> _expandedMessages = const {};
+  Set<String> _expandedRuns = const {};
   final _stepsService = SessionStepsService();
   final _stepsListController = ListController();
   SessionStepList? _steps;
@@ -155,7 +155,7 @@ class _MainLogsViewState extends State<MainLogsView> {
             ? state.filtered
             : _repeatedRequestsService.logsOf(narrowedTo, state.filtered),
         source: widget.logsData,
-        expanded: _expandedMessages,
+        expanded: _expandedRuns,
         generation: generation,
       );
     }
@@ -278,11 +278,11 @@ class _MainLogsViewState extends State<MainLogsView> {
     });
   }
 
-  void _toggleTimelineMessages(String key) {
+  void _toggleTimelineRun(String key) {
     setState(() {
-      _expandedMessages = _expandedMessages.contains(key)
-          ? _expandedMessages.difference({key})
-          : {..._expandedMessages, key};
+      _expandedRuns = _expandedRuns.contains(key)
+          ? _expandedRuns.difference({key})
+          : {..._expandedRuns, key};
       _refreshState();
     });
   }
@@ -541,7 +541,7 @@ class _MainLogsViewState extends State<MainLogsView> {
           isDesktop: isDesktop,
         ),
         onOpenLog: (log) => _openLog(log, isDesktop: isDesktop),
-        onToggleMessages: _toggleTimelineMessages,
+        onToggleRun: _toggleTimelineRun,
       ),
     ];
   }

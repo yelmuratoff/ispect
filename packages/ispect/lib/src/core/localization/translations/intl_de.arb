@@ -548,7 +548,7 @@
    "requestFailed": "Fehlgeschlagen",
    "timelineSuccess": "Erfolgreich",
    "timelineEmpty": "Keine Anfragen vorhanden",
-   "timelineEmptyHint": "Anfragen, Datenbankeinträge und WebSocket-Nachrichten erscheinen hier in zeitlicher Reihenfolge.",
+   "timelineEmptyHint": "Anfragen, Datenbankeinträge, WebSocket- und SSE-Nachrichten sowie App-Fehler erscheinen hier in zeitlicher Reihenfolge.",
    "timelineRowSemantics": "{method} {path}, {status}, Beginn bei {offset}, Dauer {duration}",
    "frequentCalls": "Häufige Aufrufe",
    "frequentCallsCount": "Aufrufe: {count} innerhalb von {duration}",

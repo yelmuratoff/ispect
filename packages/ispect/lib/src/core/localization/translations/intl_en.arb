@@ -839,7 +839,7 @@
    "requestFailed": "Failed",
    "timelineSuccess": "Success",
    "timelineEmpty": "No requests to show",
-   "timelineEmptyHint": "Requests, database entries and WebSocket messages appear here in time order.",
+   "timelineEmptyHint": "Requests, database entries, WebSocket and SSE messages and app errors appear here in time order.",
    "timelineRowSemantics": "{method} {path}, {status}, starts at {offset}, duration {duration}",
    "@timelineRowSemantics": {
       "placeholders": {

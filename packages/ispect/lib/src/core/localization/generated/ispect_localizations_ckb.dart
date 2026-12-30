@@ -1883,7 +1883,7 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'داواکارییەکان، تۆمارەکانی بنکەدراوە و پەیامەکانی WebSocket لێرە بە ڕیزبەندی کات دەردەکەون.';
+      'داواکارییەکان، تۆمارەکانی بنکەدراوە، پەیامەکانی WebSocket و SSE و هەڵەکانی ئەپ لێرە بە ڕیزبەندی کات دەردەکەون.';
 
   @override
   String timelineRowSemantics(

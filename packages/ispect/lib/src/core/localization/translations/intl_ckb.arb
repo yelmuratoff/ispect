@@ -576,7 +576,7 @@
    "requestFailed": "شکستی هێنا",
    "timelineSuccess": "سەرکەوتوو",
    "timelineEmpty": "هیچ داواکارییەک نییە بۆ پیشاندان",
-   "timelineEmptyHint": "داواکارییەکان، تۆمارەکانی بنکەدراوە و پەیامەکانی WebSocket لێرە بە ڕیزبەندی کات دەردەکەون.",
+   "timelineEmptyHint": "داواکارییەکان، تۆمارەکانی بنکەدراوە، پەیامەکانی WebSocket و SSE و هەڵەکانی ئەپ لێرە بە ڕیزبەندی کات دەردەکەون.",
    "timelineRowSemantics": "{method} {path}، {status}، دەستپێدەکات لە {offset}، ماوە {duration}",
    "frequentCalls": "بانگکردنە زۆرەکان",
    "frequentCallsCount": "بانگکردنەکان: {count} لە ماوەی {duration}",

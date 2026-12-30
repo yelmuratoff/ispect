@@ -140,6 +140,20 @@ class JsonColors {
       ? const Color(0xFF4DD0E1)
       : const Color(0xFF00697A);
 
+  /// Returns the color that marks server-sent events on the given
+  /// [brightness].
+  static Color sseColorFor(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? const Color(0xFF80CBC4)
+      : const Color(0xFF00695C);
+
+  /// Returns the color that marks GraphQL operations on the given
+  /// [brightness].
+  static Color graphqlColorFor(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? const Color(0xFFF48FB1)
+      : const Color(0xFFAD1457);
+
   /// Semantic status palette (`base` / `dark` pairs) shared by network badges,
   /// status indicators, and slow-call warnings.
   static const Color statusSuccess = Color(0xFF4CAF50);

@@ -548,7 +548,7 @@
    "requestFailed": "विफल",
    "timelineSuccess": "सफल",
    "timelineEmpty": "दिखाने के लिए कोई अनुरोध नहीं",
-   "timelineEmptyHint": "अनुरोध, डेटाबेस प्रविष्टियाँ और WebSocket संदेश यहाँ समय के क्रम में दिखते हैं।",
+   "timelineEmptyHint": "अनुरोध, डेटाबेस प्रविष्टियाँ, WebSocket और SSE संदेश और ऐप की त्रुटियाँ यहाँ समय के क्रम में दिखती हैं।",
    "timelineRowSemantics": "{method} {path}, {status}, {offset} पर शुरू, अवधि {duration}",
    "frequentCalls": "बार-बार की कॉल",
    "frequentCallsCount": "कॉल: {duration} के भीतर {count}",

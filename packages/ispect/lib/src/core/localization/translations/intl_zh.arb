@@ -548,7 +548,7 @@
     "requestFailed": "失败",
     "timelineSuccess": "成功",
     "timelineEmpty": "没有可显示的请求",
-    "timelineEmptyHint": "请求、数据库记录和 WebSocket 消息将按时间顺序显示在此处。",
+    "timelineEmptyHint": "请求、数据库记录、WebSocket 和 SSE 消息以及应用错误将按时间顺序显示在此处。",
     "timelineRowSemantics": "{method} {path}，{status}，开始于 {offset}，耗时 {duration}",
     "frequentCalls": "频繁调用",
     "frequentCallsCount": "调用：{duration}内 {count} 次",

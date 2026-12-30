@@ -1883,7 +1883,7 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'अनुरोध, डेटाबेस प्रविष्टियाँ और WebSocket संदेश यहाँ समय के क्रम में दिखते हैं।';
+      'अनुरोध, डेटाबेस प्रविष्टियाँ, WebSocket और SSE संदेश और ऐप की त्रुटियाँ यहाँ समय के क्रम में दिखती हैं।';
 
   @override
   String timelineRowSemantics(

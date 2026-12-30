@@ -1918,7 +1918,7 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'Anfragen, Datenbankeinträge und WebSocket-Nachrichten erscheinen hier in zeitlicher Reihenfolge.';
+      'Anfragen, Datenbankeinträge, WebSocket- und SSE-Nachrichten sowie App-Fehler erscheinen hier in zeitlicher Reihenfolge.';
 
   @override
   String timelineRowSemantics(

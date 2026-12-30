@@ -548,7 +548,7 @@
    "requestFailed": "失敗",
    "timelineSuccess": "成功",
    "timelineEmpty": "表示するリクエストはありません",
-   "timelineEmptyHint": "リクエスト、データベースの記録、WebSocketメッセージが時刻順にここに表示されます。",
+   "timelineEmptyHint": "リクエスト、データベースの記録、WebSocketとSSEのメッセージ、アプリのエラーが時刻順にここに表示されます。",
    "timelineRowSemantics": "{method} {path}、{status}、開始 {offset}、所要時間 {duration}",
    "frequentCalls": "頻繁な呼び出し",
    "frequentCallsCount": "呼び出し: {duration}以内に{count}回",

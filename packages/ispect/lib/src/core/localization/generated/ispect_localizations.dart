@@ -3416,7 +3416,7 @@ abstract class ISpectGeneratedLocalization {
   /// No description provided for @timelineEmptyHint.
   ///
   /// In en, this message translates to:
-  /// **'Requests, database entries and WebSocket messages appear here in time order.'**
+  /// **'Requests, database entries, WebSocket and SSE messages and app errors appear here in time order.'**
   String get timelineEmptyHint;
 
   /// No description provided for @timelineRowSemantics.

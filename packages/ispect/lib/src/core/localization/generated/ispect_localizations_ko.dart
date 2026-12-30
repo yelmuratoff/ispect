@@ -1821,7 +1821,7 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      '요청, 데이터베이스 기록, WebSocket 메시지가 시간순으로 여기에 표시됩니다.';
+      '요청, 데이터베이스 기록, WebSocket 및 SSE 메시지, 앱 오류가 시간순으로 여기에 표시됩니다.';
 
   @override
   String timelineRowSemantics(

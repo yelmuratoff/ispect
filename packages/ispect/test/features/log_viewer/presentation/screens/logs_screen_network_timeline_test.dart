@@ -275,6 +275,63 @@ void main() {
     }
   });
 
+  testWidgets('equal errors share a row that opens them', (tester) async {
+    for (var ms = 0; ms < 30; ms += 10) {
+      logger.logData(
+        ISpectLogData(
+          'Overflow',
+          time: t0.add(Duration(milliseconds: ms)),
+          key: ISpectLogType.error.key,
+          logLevel: LogLevel.error,
+        ),
+      );
+    }
+    await pumpScreen(tester, size: _desktop);
+    await showTimeline(tester);
+    final rows = find.byType(TimelineEntryRow);
+    expect(rows, findsOneWidget);
+    expect(find.text('ERR'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('^${l10n.error}, Overflow, ×3, ')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('×3'));
+    await tester.pumpAndSettle();
+    expect(rows, findsNWidgets(4));
+
+    await tester.tap(rows.last);
+    await tester.pumpAndSettle();
+    expect(controller.detailData?.messageText, 'Overflow');
+  });
+
+  testWidgets('a GraphQL request shows the name of its operation', (
+    tester,
+  ) async {
+    logger.logData(
+      ISpectLogData(
+        'request',
+        time: t0,
+        key: ISpectLogType.httpRequest.key,
+        additionalData: const <String, dynamic>{
+          TraceKeys.category: TraceCategoryIds.network,
+          TraceKeys.operation: 'POST',
+          TraceKeys.target: 'https://api.example.com/graphql',
+          TraceKeys.meta: <String, dynamic>{
+            'requestId': 'a',
+            NetworkJsonKeys.requestData: {
+              NetworkJsonKeys.data: {'operationName': 'GetUser'},
+            },
+          },
+        },
+      ),
+    );
+    await pumpScreen(tester);
+    await showTimeline(tester);
+
+    expect(find.text('/graphql · GetUser'), findsOneWidget);
+  });
+
   testWidgets('the slowest request is told apart', (tester) async {
     final semantics = tester.ensureSemantics();
     logCall('users', startMs: 0);

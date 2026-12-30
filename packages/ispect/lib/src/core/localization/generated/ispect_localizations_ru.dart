@@ -1901,7 +1901,7 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'Здесь по порядку времени показаны запросы, записи базы данных и сообщения WebSocket.';
+      'Здесь по порядку времени показаны запросы, записи базы данных, сообщения WebSocket и SSE и ошибки приложения.';
 
   @override
   String timelineRowSemantics(

@@ -1877,7 +1877,7 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'داخوازی، تۆمارێن بنکەدراوی و پەیامێن WebSocket ل ڤێرێ ل دویڤ ڕێزبەندیا دەمی دیار دبن.';
+      'داخوازی، تۆمارێن بنکەدراوی، پەیامێن WebSocket و SSE و خەلەتیێن ئەپی ل ڤێرێ ل دویڤ ڕێزبەندیا دەمی دیار دبن.';
 
   @override
   String timelineRowSemantics(

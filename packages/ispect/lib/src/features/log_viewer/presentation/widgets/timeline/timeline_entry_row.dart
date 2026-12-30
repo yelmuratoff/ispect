@@ -23,8 +23,8 @@ double? _barColumnOf(BuildContext context, double width) =>
     ? (width - 2 * _horizontalPadding) * _barColumnShare
     : null;
 
-/// One request, database entry or WebSocket message, or several messages in a
-/// row, with its bar beside or below the text.
+/// One entry of the timeline, or several in a row, with its bar beside or
+/// below the text.
 class TimelineEntryRow extends StatelessWidget {
   const TimelineEntryRow({
     required this.entry,
@@ -51,7 +51,7 @@ class TimelineEntryRow extends StatelessWidget {
       container: true,
       button: true,
       selected: isSelected,
-      expanded: entry is TimelineMessages ? entry.isExpanded : null,
+      expanded: entry is TimelineRun ? entry.isExpanded : null,
       label: look.label,
       excludeSemantics: true,
       onTap: onTap,
@@ -112,8 +112,19 @@ final class _EntryLook {
       JsonColors.statusError,
       brightness,
     );
-    final databaseColor = JsonColors.databaseColorFor(brightness);
-    final webSocketColor = JsonColors.webSocketColorFor(brightness);
+    (String, Color) markOf(TimelineSource source) => switch (source) {
+      TimelineSource.database => (
+        'DB',
+        JsonColors.databaseColorFor(brightness),
+      ),
+      TimelineSource.webSocket => (
+        'WS',
+        JsonColors.webSocketColorFor(brightness),
+      ),
+      TimelineSource.sse => ('SSE', JsonColors.sseColorFor(brightness)),
+      TimelineSource.graphql => ('GQL', JsonColors.graphqlColorFor(brightness)),
+      TimelineSource.appError => ('ERR', errorText),
+    };
     switch (entry) {
       case final TimelineRequest request:
         return _EntryLook._ofRequest(
@@ -124,36 +135,47 @@ final class _EntryLook {
           duration: duration,
         );
       case TimelineEvent(:final source, :final text, :final isError):
-        final (type, color) = switch (source) {
-          TimelineSource.database => ('DB', databaseColor),
-          TimelineSource.webSocket => ('WS', webSocketColor),
-        };
+        final (type, color) = markOf(source);
+        final isAppError = source == TimelineSource.appError;
         return _EntryLook(
           type: type,
           typeColor: isError ? errorText : color,
           text: text,
-          status: isError ? l10n.error : null,
+          status: isError && !isAppError ? l10n.error : null,
           outcomeColor: isError ? errorText : null,
           isFailure: isError,
           duration: duration,
           barColor: isError ? JsonColors.statusError : color,
           label: [
-            type,
-            text,
+            if (!isAppError) type,
             if (isError) l10n.error,
+            text,
             offset,
             ?duration,
           ].join(', '),
         );
-      case TimelineMessages(:final logs):
+      case TimelineRun(:final logs, :final source, errorText: final text?):
+        final repeats = '×${logs.length}';
+        return _EntryLook(
+          type: markOf(source).$1,
+          typeColor: errorText,
+          text: text,
+          status: repeats,
+          outcomeColor: errorText,
+          isFailure: true,
+          barColor: JsonColors.statusError,
+          label: [l10n.error, text, repeats, offset].join(', '),
+        );
+      case TimelineRun(:final logs, :final source):
+        final (type, color) = markOf(source);
         final text = l10n.timelineMessageCount(logs.length);
         return _EntryLook(
-          type: 'WS',
-          typeColor: webSocketColor,
+          type: type,
+          typeColor: color,
           text: text,
           duration: duration,
-          barColor: webSocketColor.withValues(alpha: 0.45),
-          label: ['WS', text, offset, ?duration].join(', '),
+          barColor: color.withValues(alpha: 0.45),
+          label: [type, text, offset, ?duration].join(', '),
         );
     }
   }
@@ -177,14 +199,16 @@ final class _EntryLook {
     final isPending = request.status == TimelineStatus.pending;
     final isSlowest = identical(request, timeline.slowest);
     final action = request.networkRuleAction;
+    final shownPath = timeline.sharedPath.isEmpty
+        ? request.path
+        : '…${request.path.substring(timeline.sharedPath.length)}';
+    final operation = request.operationName;
     return _EntryLook(
       type: request.method,
       typeColor:
           JsonColors.methodColorFor(request.method, theme.brightness) ??
           theme.textColor,
-      text: timeline.sharedPath.isEmpty
-          ? request.path
-          : '…${request.path.substring(timeline.sharedPath.length)}',
+      text: [shownPath, ?operation].join(' · '),
       status: status,
       outcomeColor: isFailure || isPending
           ? JsonColors.statusTextColorFor(
@@ -208,6 +232,7 @@ final class _EntryLook {
           offset,
           duration ?? l10n.pending,
         ),
+        ?operation,
         if (isSlowest) l10n.timelineSlowest,
         if (action != null) _ruleLabelOf(l10n, action),
       ].join(', '),
@@ -351,7 +376,7 @@ class _EntryText extends StatelessWidget {
     final muted = textColor.withValues(alpha: 0.7);
     final textScaler = MediaQuery.textScalerOf(context);
     final stacksTimes = StepTile.stacksTimes(context) && !isTable;
-    final isCount = entry is TimelineMessages;
+    final isCount = entry is TimelineRun && entry.errorText == null;
     final text = Text(
       look.text,
       maxLines: 2,
@@ -390,7 +415,7 @@ class _EntryText extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: isCount
+              child: entry is TimelineRun
                   ? Row(
                       children: [
                         Flexible(child: text),

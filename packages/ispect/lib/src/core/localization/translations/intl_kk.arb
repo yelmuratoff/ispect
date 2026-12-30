@@ -548,7 +548,7 @@
     "requestFailed": "Сәтсіз",
     "timelineSuccess": "Сәтті",
     "timelineEmpty": "Көрсететін сұраулар жоқ",
-    "timelineEmptyHint": "Мұнда сұраулар, дерекқор жазбалары және WebSocket хабарлары уақыт ретімен көрсетіледі.",
+    "timelineEmptyHint": "Мұнда сұраулар, дерекқор жазбалары, WebSocket пен SSE хабарлары және қолданба қателері уақыт ретімен көрсетіледі.",
     "timelineRowSemantics": "{method} {path}, {status}, басталуы {offset}, ұзақтығы {duration}",
     "frequentCalls": "Жиі шақырулар",
     "frequentCallsCount": "Шақырулар: {duration} ішінде {count}",
