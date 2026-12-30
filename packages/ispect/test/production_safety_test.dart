@@ -216,6 +216,21 @@ void main() {
     skip: kISpectEnabled,
   );
 
+  test('nested() and recordTab do nothing without ISPECT_ENABLED', () {
+    addTearDown(ISpect.dispose);
+    final extra = NavigatorObserver();
+    final observer = ISpectNavigatorObserver()
+      ..recordTab(name: 'Profile', previous: 'Home');
+
+    expect(
+      ISpectNavigatorObserver.nested(parent: observer, additional: [extra]),
+      [same(extra)],
+    );
+    expect(ISpectNavigatorObserver.nested(), isEmpty);
+    expect(observer.transitions, isEmpty);
+    expect(ISpect.logger.history, isEmpty);
+  }, skip: kISpectEnabled);
+
   testWidgets('recording user actions records nothing without the flag', (
     tester,
   ) async {

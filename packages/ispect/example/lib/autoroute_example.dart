@@ -43,7 +43,10 @@ class NestedNavigationApp extends StatelessWidget {
         ...ISpectLocalizations.delegate(),
       ],
       routerConfig: nestedRouter.config(
-        navigatorObservers: () => [nestedRouter.observer, observer],
+        navigatorObservers: () => [
+          nestedRouter.observer,
+          ...ISpectNavigatorObserver.nested(parent: observer),
+        ],
       ),
       builder: (context, child) {
         return ISpectBuilder.wrap(
