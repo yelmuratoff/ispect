@@ -34,7 +34,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 
 ### Reports and Sessions
 
-- **Steps:** The log viewer lists screens, taps, app state changes, failed requests and errors in order. Set `ISpectOptions(recordUserActions: true)` to record taps, long presses, backgrounding and memory pressure. It is off by default and never keeps a label, typed text or position.
+- **Steps:** The log viewer lists taps, app state changes, failed requests and errors in order, under the screen they happened on. Set `ISpectOptions(recordUserActions: true)` to record taps, long presses, backgrounding and memory pressure. It is off by default and never keeps a label, typed text or position.
 - **Bug reports:** "Report a bug" in the panel collects what went wrong with the steps and logs in one session file, sent through `onShare` or saved. ISpect 7.2.0 imports the file but does not show the report.
 - **Screenshots and replay:** A report can include a picture of the open screen, which the tester can edit. `ISpectOptions(recordScreen: true)` adds a short replay and is off by default. Text, images and custom painting are masked before a picture exists. `ISpectMask` covers or uncovers a region.
 - **Launches:** A day with several launches opens as a list with the time span, log count and error count of each. `LaunchLogs.groupByLaunch` does the same in code.
@@ -48,7 +48,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 
 ### Log Viewer
 
-- **Request timeline:** Shows requests on one time axis with lanes for WebSocket and database entries, and lists calls that repeat too often.
+- **Request timeline:** Shows requests on one time axis with lanes for WebSocket and database entries, says how long there were no requests, and lists calls that repeat too often.
 - **Errors:** Arrows go to the next or previous error, and an error summary lists unique errors with their counts. Tap the warning or error count to show only those logs. The panel counts errors that are not seen yet.
 - **HTTP composer:** New requests start from the client's base URL, and `QUERY` and custom methods are available.
 - **Hosting it yourself:** `ISpectLogsScreen` is the log viewer as a public widget.
