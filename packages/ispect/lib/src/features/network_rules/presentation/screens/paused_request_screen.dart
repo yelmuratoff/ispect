@@ -1,5 +1,6 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
@@ -165,7 +166,7 @@ class _PausedRequestScreenState extends State<PausedRequestScreen> {
           padding: const EdgeInsets.all(12),
           child: FilledButton(
             style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
+              minimumSize: Size.fromHeight(context.ispectMinButtonSize.height),
             ),
             onPressed: _submit,
             child: Text(switch (choice) {
@@ -251,7 +252,7 @@ class _PausedRequestScreenState extends State<PausedRequestScreen> {
           ChoiceChip(
             label: Text(label(value), softWrap: true),
             selected: value == selected,
-            materialTapTargetSize: MaterialTapTargetSize.padded,
+            materialTapTargetSize: context.ispectTapTargetSize,
             onSelected: (_) => onSelected(value),
           ),
       ],

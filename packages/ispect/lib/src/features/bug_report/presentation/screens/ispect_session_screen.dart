@@ -1,5 +1,6 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/json_input_preflight.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
@@ -158,8 +159,8 @@ class _ISpectSessionScreenState extends State<ISpectSessionScreen> {
                   identifier: 'ispect-session-open-logs',
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(
-                        kMinInteractiveDimension,
+                      minimumSize: Size.fromHeight(
+                        context.ispectMinButtonSize.height,
                       ),
                     ),
                     onPressed: _openLogs,

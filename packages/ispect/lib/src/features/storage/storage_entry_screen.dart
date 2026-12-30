@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/adaptive_sheet.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_alert_dialog.dart';
@@ -358,7 +359,7 @@ class _Button extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const minimumSize = Size.square(kMinInteractiveDimension);
+    final minimumSize = context.ispectMinButtonSize;
     return Semantics(
       identifier: identifier,
       child: isDestructive

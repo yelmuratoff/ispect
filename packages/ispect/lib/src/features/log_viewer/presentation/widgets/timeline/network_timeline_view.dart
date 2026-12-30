@@ -1,5 +1,6 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/network_timeline_service.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_badges.dart';
@@ -162,7 +163,7 @@ class _LaneToggle extends StatelessWidget {
       side: BorderSide(color: context.ispectSubtleBorderColor),
       selected: selected,
       onSelected: (_) => onPressed(),
-      materialTapTargetSize: MaterialTapTargetSize.padded,
+      materialTapTargetSize: context.ispectTapTargetSize,
       visualDensity: VisualDensity.standard,
     );
   }
@@ -388,8 +389,8 @@ class NetworkTimelineRow extends StatelessWidget {
             child: InkWell(
               onTap: onTap,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: kMinInteractiveDimension,
+                constraints: BoxConstraints(
+                  minHeight: context.ispectMinTargetSize,
                 ),
                 child: content,
               ),

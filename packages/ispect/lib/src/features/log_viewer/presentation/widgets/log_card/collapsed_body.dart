@@ -142,7 +142,7 @@ class CollapsedBody extends StatelessWidget {
               tooltip: expanded
                   ? context.ispectL10n.collapseLogs
                   : context.ispectL10n.expandLogs,
-              chipPadding: SquareIconButton.leadPadding,
+              chipPlacement: ChipPlacement.lead,
               onPressed: onToggleExpanded,
             ),
           )
@@ -151,14 +151,14 @@ class CollapsedBody extends StatelessWidget {
             icon: Icons.open_in_full_rounded,
             color: context.ispectActionColor,
             tooltip: context.ispectL10n.open,
-            chipPadding: SquareIconButton.leadPadding,
+            chipPlacement: ChipPlacement.lead,
             onPressed: onExpandTap,
           ),
         SquareIconButton(
           icon: Icons.more_vert_rounded,
           color: context.ispectActionColor,
           tooltip: context.ispectL10n.actions,
-          chipPadding: SquareIconButton.trailPadding,
+          chipPlacement: ChipPlacement.trail,
           onPressed: onMenuTap,
         ),
       ],
@@ -204,6 +204,12 @@ class _CollapsedMessage extends StatelessWidget {
   }
 }
 
+/// Where the chip of a [SquareIconButton] sits inside its tap target.
+///
+/// [lead] and [trail] let two targets tile at the end of a row while their
+/// chips keep a tight gap and a narrow end margin.
+enum ChipPlacement { center, lead, trail }
+
 class SquareIconButton extends StatelessWidget {
   const SquareIconButton({
     required this.icon,
@@ -211,7 +217,7 @@ class SquareIconButton extends StatelessWidget {
     required this.onPressed,
     this.tooltip,
     this.dense = false,
-    this.chipPadding,
+    this.chipPlacement = ChipPlacement.center,
     super.key,
   });
 
@@ -224,34 +230,27 @@ class SquareIconButton extends StatelessWidget {
   /// so action-row controls sit tight instead of spreading across fixed squares.
   final bool dense;
 
-  /// Where the chip sits inside its full-size tap target; centered when null.
-  ///
-  /// [leadPadding] and [trailPadding] let two targets tile at the end of a
-  /// row while their chips keep a tight gap and a narrow end margin.
-  final EdgeInsetsDirectional? chipPadding;
-
-  static const double _targetSlack =
-      kMinInteractiveDimension - ISpectConstants.actionControlHeight;
-
-  static const EdgeInsetsDirectional leadPadding = EdgeInsetsDirectional.only(
-    start: _targetSlack,
-  );
-
-  static const EdgeInsetsDirectional trailPadding = EdgeInsetsDirectional.only(
-    start: _targetSlack - ISpectConstants.standardGap,
-    end: ISpectConstants.standardGap,
-  );
+  final ChipPlacement chipPlacement;
 
   @override
   Widget build(BuildContext context) {
-    const feedbackInset =
-        (kMinInteractiveDimension - ISpectConstants.actionControlHeight) / 2;
-    final horizontal =
-        (chipPadding ??
-                const EdgeInsetsDirectional.symmetric(
-                  horizontal: feedbackInset,
-                ))
-            .resolve(Directionality.of(context));
+    final target = context.ispectMinTargetSize;
+    final slack = target - ISpectConstants.actionControlHeight;
+    final feedbackInset = slack / 2;
+    final trail = math.min(slack, ISpectConstants.standardGap);
+    final gap = math.max<double>(
+      0,
+      ISpectConstants.standardGap - (slack - trail),
+    );
+    final end = switch (chipPlacement) {
+      ChipPlacement.center => feedbackInset,
+      ChipPlacement.lead => math.min(slack, gap),
+      ChipPlacement.trail => trail,
+    };
+    final horizontal = EdgeInsetsDirectional.only(
+      start: slack - end,
+      end: end,
+    ).resolve(Directionality.of(context));
     final chip = SizedBox.square(
       dimension: ISpectConstants.actionControlHeight,
       child: Ink(
@@ -276,7 +275,7 @@ class SquareIconButton extends StatelessWidget {
           customBorder: ISpectSquircle.insetBorder(
             radius: ISpectConstants.mediumBorderRadius,
             insets: dense
-                ? const EdgeInsets.symmetric(vertical: feedbackInset)
+                ? EdgeInsets.symmetric(vertical: feedbackInset)
                 : horizontal.copyWith(
                     top: feedbackInset,
                     bottom: feedbackInset,
@@ -285,14 +284,12 @@ class SquareIconButton extends StatelessWidget {
           onTap: onPressed,
           child: dense
               ? ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: kMinInteractiveDimension,
-                  ),
+                  constraints: BoxConstraints(minHeight: target),
                   child: Center(widthFactor: 1, child: chip),
                 )
               : SizedBox(
-                  width: kMinInteractiveDimension,
-                  height: kMinInteractiveDimension,
+                  width: target,
+                  height: target,
                   child: Padding(
                     padding: horizontal.copyWith(
                       top: feedbackInset,

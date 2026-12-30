@@ -389,7 +389,7 @@ class _MobileHeader extends StatelessWidget {
             tooltip: expanded
                 ? context.ispectL10n.collapseLogs
                 : context.ispectL10n.expandLogs,
-            chipPadding: SquareIconButton.leadPadding,
+            chipPlacement: ChipPlacement.lead,
             onPressed: onToggleExpanded,
           ),
         ),
@@ -397,7 +397,7 @@ class _MobileHeader extends StatelessWidget {
           icon: Icons.more_vert_rounded,
           color: context.ispectActionColor,
           tooltip: context.ispectL10n.actions,
-          chipPadding: SquareIconButton.trailPadding,
+          chipPlacement: ChipPlacement.trail,
           onPressed: onMenuTap,
         ),
       ],

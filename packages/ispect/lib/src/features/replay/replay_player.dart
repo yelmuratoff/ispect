@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
@@ -283,8 +284,8 @@ class _ReplayPlayerState extends State<ReplayPlayer> {
     identifier: identifier,
     child: IconButton(
       style: IconButton.styleFrom(
-        minimumSize: const Size.square(kMinInteractiveDimension),
-        tapTargetSize: MaterialTapTargetSize.padded,
+        minimumSize: Size.square(context.ispectMinTargetSize),
+        tapTargetSize: context.ispectTapTargetSize,
         visualDensity: VisualDensity.standard,
         foregroundColor: context.appTheme.textColor,
       ),

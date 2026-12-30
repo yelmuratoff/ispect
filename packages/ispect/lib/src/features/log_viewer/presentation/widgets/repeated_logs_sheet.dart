@@ -1,6 +1,7 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/error_summary_service.dart';
 import 'package:ispect/src/common/services/repeated_logs_service.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/adaptive_sheet.dart';
 import 'package:ispect/src/common/widgets/bottom_sheet_header.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
@@ -165,8 +166,8 @@ class _RepeatTile extends StatelessWidget {
         semanticsIdentifier: 'ispect-repeat-$number',
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: kMinInteractiveDimension - 8,
+          constraints: BoxConstraints(
+            minHeight: context.ispectMinTargetSize - 8,
           ),
           child: Row(
             children: [

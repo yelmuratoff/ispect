@@ -2,6 +2,7 @@ import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/session_steps_service.dart';
 import 'package:ispect/src/common/utils/copy_clipboard.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/controllers/logs_view_pipeline.dart';
@@ -51,7 +52,7 @@ class StepsActions extends StatelessWidget {
                 message: l10n.stepsCopyMarkdown,
                 child: TextButton.icon(
                   style: TextButton.styleFrom(
-                    minimumSize: const Size.square(kMinInteractiveDimension),
+                    minimumSize: context.ispectMinButtonSize,
                     padding: const EdgeInsetsDirectional.only(start: 12),
                     foregroundColor: colorScheme.onSurface,
                   ),
@@ -129,9 +130,7 @@ class StepsSetupLine extends StatelessWidget {
       Semantics(
         identifier: 'ispect-steps-setup-copy',
         child: TextButton.icon(
-          style: TextButton.styleFrom(
-            minimumSize: const Size.square(kMinInteractiveDimension),
-          ),
+          style: TextButton.styleFrom(minimumSize: context.ispectMinButtonSize),
           onPressed: () => copyClipboard(context, value: stepsSetupLine),
           icon: const Icon(Icons.copy_rounded, size: 18),
           label: Text(context.ispectL10n.copy),

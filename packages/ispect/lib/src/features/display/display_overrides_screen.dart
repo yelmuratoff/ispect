@@ -1,5 +1,6 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
@@ -180,7 +181,7 @@ class _ChoiceSetting<T> extends StatelessWidget {
                     label: Text(choice.label),
                     selected: choice.value == selected,
                     showCheckmark: true,
-                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                    materialTapTargetSize: context.ispectTapTargetSize,
                     onSelected: (_) => onSelected(choice.value),
                   ),
                 ),

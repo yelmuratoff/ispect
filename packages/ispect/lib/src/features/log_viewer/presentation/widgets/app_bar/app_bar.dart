@@ -463,11 +463,7 @@ class _SeverityCountButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hitPadding = context.screenSizeWhen(
-      phone: () => 8.0,
-      tablet: () => 8.0,
-      desktop: () => 4.0,
-    );
+    final hitPadding = context.isIspectCompact ? 4.0 : 8.0;
 
     return Semantics(
       identifier: identifier,

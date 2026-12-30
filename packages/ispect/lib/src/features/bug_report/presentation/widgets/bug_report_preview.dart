@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_setup_line.dart';
@@ -59,9 +60,7 @@ class BugReportPreview extends StatelessWidget {
                     identifier: 'ispect-bug-report-longer-window',
                     child: TextButton(
                       style: TextButton.styleFrom(
-                        minimumSize: const Size.square(
-                          kMinInteractiveDimension,
-                        ),
+                        minimumSize: context.ispectMinButtonSize,
                       ),
                       onPressed: controller.isSending
                           ? null
@@ -83,7 +82,7 @@ class BugReportPreview extends StatelessWidget {
                   identifier: 'ispect-bug-report-replay-play',
                   child: TextButton.icon(
                     style: TextButton.styleFrom(
-                      minimumSize: const Size.square(kMinInteractiveDimension),
+                      minimumSize: context.ispectMinButtonSize,
                       foregroundColor: color,
                     ),
                     onPressed: () => _play(context),
@@ -124,7 +123,7 @@ class BugReportPreview extends StatelessWidget {
               expanded: isStepsExpanded,
               child: TextButton.icon(
                 style: TextButton.styleFrom(
-                  minimumSize: const Size.square(kMinInteractiveDimension),
+                  minimumSize: context.ispectMinButtonSize,
                   alignment: AlignmentDirectional.centerStart,
                   foregroundColor: color,
                 ),

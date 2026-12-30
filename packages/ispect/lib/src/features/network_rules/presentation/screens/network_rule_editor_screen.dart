@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/adaptive_sheet.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_alert_dialog.dart';
@@ -253,7 +254,9 @@ class _NetworkRuleEditorScreenState extends State<NetworkRuleEditorScreen> {
                   padding: const EdgeInsets.all(12),
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
+                      minimumSize: Size.fromHeight(
+                        context.ispectMinButtonSize.height,
+                      ),
                     ),
                     onPressed: _save,
                     child: Text(l10n.networkRuleSave),
@@ -336,7 +339,7 @@ class _NetworkRuleEditorScreenState extends State<NetworkRuleEditorScreen> {
           ChoiceChip(
             label: Text(label(value), softWrap: true),
             selected: value == selected,
-            materialTapTargetSize: MaterialTapTargetSize.padded,
+            materialTapTargetSize: context.ispectTapTargetSize,
             onSelected: (_) => onSelected(value),
           ),
       ],

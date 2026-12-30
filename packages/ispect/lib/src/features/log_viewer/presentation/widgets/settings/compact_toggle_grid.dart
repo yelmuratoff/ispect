@@ -1,4 +1,5 @@
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
@@ -82,9 +83,7 @@ class CompactToggleRow extends StatelessWidget {
         onTap: onTap,
         excludeSemantics: true,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: kMinInteractiveDimension,
-          ),
+          constraints: BoxConstraints(minHeight: context.ispectMinTargetSize),
           child: ISpectBorderedSurface(
             onTap: onTap,
             backgroundColor: enabled

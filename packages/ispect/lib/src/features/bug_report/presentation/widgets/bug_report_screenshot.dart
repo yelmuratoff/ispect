@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:ispect/src/features/bug_report/presentation/screens/screenshot_editor_screen.dart';
@@ -34,6 +35,7 @@ class BugReportScreenshot extends StatelessWidget {
           spacing: 8,
           children: [
             _action(
+              context,
               identifier: 'ispect-bug-report-edit-screenshot',
               icon: Icons.edit_outlined,
               label: l10n.bugReportEditScreenshot,
@@ -42,6 +44,7 @@ class BugReportScreenshot extends StatelessWidget {
                   : () => unawaited(_edit(context, screenshot)),
             ),
             _action(
+              context,
               identifier: 'ispect-bug-report-remove-screenshot',
               icon: Icons.delete_outline_rounded,
               label: l10n.bugReportRemoveScreenshot,
@@ -49,6 +52,7 @@ class BugReportScreenshot extends StatelessWidget {
             ),
             if (controller.canUseCurrentScreen)
               _action(
+                context,
                 identifier: 'ispect-bug-report-use-current-screen',
                 icon: Icons.refresh_rounded,
                 label: l10n.bugReportUseCurrentScreen,
@@ -87,7 +91,7 @@ class BugReportScreenshot extends StatelessWidget {
               identifier: 'ispect-bug-report-add-screenshot',
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.square(kMinInteractiveDimension),
+                  minimumSize: context.ispectMinButtonSize,
                 ),
                 onPressed: isSending ? null : controller.attachScreenshot,
                 icon: const Icon(Icons.add_photo_alternate_outlined),
@@ -121,7 +125,8 @@ class BugReportScreenshot extends StatelessWidget {
     if (edited != null) controller.replaceScreenshot(edited);
   }
 
-  Widget _action({
+  Widget _action(
+    BuildContext context, {
     required String identifier,
     required IconData icon,
     required String label,
@@ -129,9 +134,7 @@ class BugReportScreenshot extends StatelessWidget {
   }) => Semantics(
     identifier: identifier,
     child: TextButton.icon(
-      style: TextButton.styleFrom(
-        minimumSize: const Size.square(kMinInteractiveDimension),
-      ),
+      style: TextButton.styleFrom(minimumSize: context.ispectMinButtonSize),
       onPressed: onPressed,
       icon: Icon(icon),
       label: Text(label),

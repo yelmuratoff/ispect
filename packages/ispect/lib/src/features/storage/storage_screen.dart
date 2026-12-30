@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
@@ -190,7 +191,7 @@ class _KeyListState extends State<_KeyList> {
               identifier: 'ispect-tools-storage-try-again',
               child: FilledButton.tonal(
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size.square(kMinInteractiveDimension),
+                  minimumSize: context.ispectMinButtonSize,
                 ),
                 onPressed: () => unawaited(_keys.load()),
                 child: Text(l10n.storageTryAgain),

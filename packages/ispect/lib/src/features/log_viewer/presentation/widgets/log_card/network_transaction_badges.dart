@@ -1,5 +1,6 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
@@ -334,8 +335,8 @@ class DetailChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const feedbackInset =
-        (kMinInteractiveDimension - ISpectConstants.actionControlHeight) / 2;
+    final feedbackInset =
+        (context.ispectMinTargetSize - ISpectConstants.actionControlHeight) / 2;
     final content = Padding(
       padding: iconOnly
           ? const EdgeInsets.all(4)
@@ -400,7 +401,7 @@ class DetailChip extends StatelessWidget {
             radius: ISpectConstants.mediumBorderRadius,
             insets: iconOnly || dense
                 ? EdgeInsets.zero
-                : const EdgeInsets.symmetric(vertical: feedbackInset),
+                : EdgeInsets.symmetric(vertical: feedbackInset),
           ),
           onTap: onTap,
           child: iconOnly
@@ -408,8 +409,8 @@ class DetailChip extends StatelessWidget {
               : dense
               ? chip
               : ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: kMinInteractiveDimension,
+                  constraints: BoxConstraints(
+                    minHeight: context.ispectMinTargetSize,
                   ),
                   child: Center(widthFactor: 1, child: chip),
                 ),

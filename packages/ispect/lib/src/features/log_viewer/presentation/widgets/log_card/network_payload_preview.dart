@@ -1,5 +1,6 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
@@ -220,8 +221,8 @@ class _HeadersDisclosureState extends State<_HeadersDisclosure> {
                 customBorder: shape,
                 onTap: _toggle,
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: kMinInteractiveDimension,
+                  constraints: BoxConstraints(
+                    minHeight: context.ispectMinTargetSize,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),

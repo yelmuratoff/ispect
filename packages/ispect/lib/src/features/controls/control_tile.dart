@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/features/controls/controls_controller.dart';
@@ -86,7 +87,7 @@ class ControlTile extends StatelessWidget {
                       label: Text(controller.valueText(control, choice)),
                       selected: choice == value,
                       showCheckmark: true,
-                      materialTapTargetSize: MaterialTapTargetSize.padded,
+                      materialTapTargetSize: context.ispectTapTargetSize,
                       onSelected: enabled
                           ? (_) =>
                                 unawaited(controller.write(control.id, choice))
@@ -126,7 +127,7 @@ class ControlTile extends StatelessWidget {
                 identifier: '$_identifier-run',
                 child: FilledButton.tonal(
                   style: FilledButton.styleFrom(
-                    minimumSize: const Size.square(kMinInteractiveDimension),
+                    minimumSize: context.ispectMinButtonSize,
                   ),
                   onPressed: state.isBusy
                       ? null

@@ -473,7 +473,7 @@ void main() {
       expect(target(0).size, const Size.square(kMinInteractiveDimension));
       expect(target(1).size, const Size.square(kMinInteractiveDimension));
       expect(target(0).right, lessThanOrEqualTo(target(1).left));
-      expect(chip(1).left - chip(0).right, SquareIconButton.trailPadding.start);
+      expect(chip(1).left - chip(0).right, 14);
     });
 
     testWidgets('SquareIconButton confines its ripple to the visual surface', (

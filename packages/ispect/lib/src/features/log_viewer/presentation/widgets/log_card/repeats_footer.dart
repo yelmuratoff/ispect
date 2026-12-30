@@ -1,5 +1,6 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/repeated_logs_service.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispectify/ispectify.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,7 +42,7 @@ class RepeatsFooter extends StatelessWidget {
             onPressed: onShowRepeats,
             style: TextButton.styleFrom(
               foregroundColor: context.ispectPrimaryColor,
-              minimumSize: const Size.square(kMinInteractiveDimension),
+              minimumSize: context.ispectMinButtonSize,
             ),
             icon: const Icon(Icons.repeat_rounded, size: 16),
             label: Text(context.ispectL10n.showAllRepeats(count)),

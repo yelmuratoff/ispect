@@ -1,5 +1,6 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/repeated_requests_service.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
@@ -64,7 +65,7 @@ class _RepeatedRequestsSectionState extends State<RepeatedRequestsSection> {
               child: TextButton.icon(
                 onPressed: widget.onShowAll,
                 style: TextButton.styleFrom(
-                  minimumSize: const Size.square(kMinInteractiveDimension),
+                  minimumSize: context.ispectMinButtonSize,
                 ),
                 icon: const Icon(Icons.arrow_back_rounded, size: 18),
                 label: Text(l10n.frequentCallsShowAll),
@@ -79,8 +80,8 @@ class _RepeatedRequestsSectionState extends State<RepeatedRequestsSection> {
                 child: InkWell(
                   onTap: _toggle,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: kMinInteractiveDimension,
+                    constraints: BoxConstraints(
+                      minHeight: context.ispectMinTargetSize,
                     ),
                     child: Row(
                       children: [
@@ -153,8 +154,8 @@ class _FindingTile extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: kMinInteractiveDimension,
+              constraints: BoxConstraints(
+                minHeight: context.ispectMinTargetSize,
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(

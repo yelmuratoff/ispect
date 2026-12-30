@@ -1,4 +1,5 @@
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
@@ -201,9 +202,9 @@ class _SelectAllLink extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minHeight: kMinInteractiveDimension,
-          minWidth: kMinInteractiveDimension,
+        constraints: BoxConstraints(
+          minHeight: context.ispectMinTargetSize,
+          minWidth: context.ispectMinTargetSize,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),

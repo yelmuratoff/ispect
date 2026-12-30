@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
@@ -155,7 +156,7 @@ class _LinksScreenState extends State<LinksScreen> {
         identifier: 'ispect-tools-links-open',
         child: FilledButton(
           style: FilledButton.styleFrom(
-            minimumSize: const Size.square(kMinInteractiveDimension),
+            minimumSize: context.ispectMinButtonSize,
           ),
           onPressed: _submit,
           child: Text(l10n.open),
@@ -183,7 +184,7 @@ class _LinksScreenState extends State<LinksScreen> {
             identifier: 'ispect-tools-links-clear',
             child: TextButton(
               style: TextButton.styleFrom(
-                minimumSize: const Size.square(kMinInteractiveDimension),
+                minimumSize: context.ispectMinButtonSize,
               ),
               onPressed: widget.tools.links.clear,
               child: Text(l10n.linksClear),

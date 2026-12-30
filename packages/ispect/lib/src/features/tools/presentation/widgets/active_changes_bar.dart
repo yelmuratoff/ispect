@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/paused_request_screen.dart';
@@ -58,7 +59,7 @@ class ActiveChangesBar extends StatelessWidget {
               identifier: 'ispect-tools-paused',
               child: TextButton.icon(
                 style: TextButton.styleFrom(
-                  minimumSize: const Size.square(kMinInteractiveDimension),
+                  minimumSize: context.ispectMinButtonSize,
                   foregroundColor: context.appTheme.textColor,
                 ),
                 onPressed: () => Navigator.of(context).push(
@@ -99,8 +100,8 @@ class ActiveChangesBar extends StatelessWidget {
             child: InkWell(
               onTap: onTap,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: kMinInteractiveDimension,
+                constraints: BoxConstraints(
+                  minHeight: context.ispectMinTargetSize,
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -138,7 +139,7 @@ class ActiveChangesBar extends StatelessWidget {
             identifier: 'ispect-tools-reset-all',
             child: TextButton(
               style: TextButton.styleFrom(
-                minimumSize: const Size.square(kMinInteractiveDimension),
+                minimumSize: context.ispectMinButtonSize,
                 foregroundColor: context.appTheme.textColor,
               ),
               onPressed: () => _resetAll(context, tools),
