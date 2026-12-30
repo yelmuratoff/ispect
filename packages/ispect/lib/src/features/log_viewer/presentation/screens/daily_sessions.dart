@@ -7,7 +7,6 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/extensions/datetime.dart';
 import 'package:ispect/src/common/utils/copy_clipboard.dart';
 import 'package:ispect/src/common/utils/debug_report.dart';
-import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/adaptive_sheet.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_alert_dialog.dart';
@@ -185,10 +184,8 @@ class _DailySessionsScreenState extends State<DailySessionsScreen> {
           ),
         if (widget.history != null)
           PopupMenuButton<Future<void> Function()>(
-            icon: Icon(
-              Icons.more_horiz_rounded,
-              size: context.ispectAppBarIconSize,
-            ),
+            style: ispectToolbarButtonStyle(context),
+            icon: const Icon(Icons.more_horiz_rounded),
             tooltip: context.ispectL10n.moreOptions,
             onSelected: (action) => unawaited(
               action().catchError((Object error, StackTrace stackTrace) {

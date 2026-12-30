@@ -3,10 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 /// Centralized UI metrics for ISpect's compact desktop chrome.
 abstract final class ISpectDesktopMetrics {
-  static const VisualDensity buttonDensity = VisualDensity(
-    horizontal: -4,
-    vertical: -4,
-  );
   static const double inputMinHeight = 30;
   static const double squareControlSize = 30;
   static const double toolbarHeight = 44;
@@ -50,9 +46,6 @@ extension ISpectDesktopMetricsContextExtension on BuildContext {
   MaterialTapTargetSize get ispectTapTargetSize => _isPointerPlatform
       ? MaterialTapTargetSize.shrinkWrap
       : MaterialTapTargetSize.padded;
-
-  VisualDensity? get ispectAppBarButtonDensity =>
-      isIspectCompact ? ISpectDesktopMetrics.buttonDensity : null;
 
   double get ispectInputMinHeight => isIspectCompact
       ? ISpectDesktopMetrics.inputMinHeight

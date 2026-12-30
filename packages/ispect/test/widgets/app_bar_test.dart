@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/src/common/utils/severity_bar.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
@@ -226,6 +227,48 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1));
       expect(controller.filter.searchQuery, 'test');
     });
+
+    testWidgets(
+      'the toolbar buttons share one square and one right edge',
+      (tester) async {
+        await tester.pumpWidget(
+          buildAppBar(onShareTap: () {}, onMoreTap: () {}),
+        );
+        await tester.pumpAndSettle();
+
+        Finder squareOf(IconData icon) => find
+            .ancestor(of: find.byIcon(icon), matching: find.byType(Material))
+            .first;
+        final buttons = [
+          squareOf(Icons.view_list_rounded),
+          squareOf(Icons.share_rounded),
+          squareOf(Icons.more_horiz_rounded),
+          squareOf(Icons.tune_rounded),
+        ];
+        final isDesktop =
+            debugDefaultTargetPlatformOverride == TargetPlatform.macOS;
+
+        for (final button in buttons) {
+          expect(tester.getSize(button), Size.square(isDesktop ? 30 : 40));
+          expect(
+            tester.widget<Material>(button).shape,
+            isA<RoundedSuperellipseBorder>().having(
+              (shape) => shape.borderRadius,
+              'corners',
+              const BorderRadius.all(Radius.circular(10)),
+            ),
+          );
+        }
+        expect(
+          tester.getRect(buttons[2]).right,
+          tester.getRect(buttons[3]).right,
+        );
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.iOS,
+        TargetPlatform.macOS,
+      }),
+    );
 
     testWidgets('the share button runs the share callback in one tap', (
       tester,

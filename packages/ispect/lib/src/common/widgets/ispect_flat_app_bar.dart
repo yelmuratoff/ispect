@@ -1,5 +1,7 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
+import 'package:ispect/src/common/utils/squircle.dart';
+import 'package:ispect/src/common/widgets/ispect_input.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// [AppBar] preset shared by ISpect screens that sit on top of the
@@ -62,7 +64,8 @@ class ISpectFlatAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       title: title,
       actions: actions,
-      actionsPadding: actionsPadding,
+      actionsPadding:
+          actionsPadding ?? const EdgeInsetsDirectional.only(end: 8),
     );
   }
 }
@@ -82,8 +85,23 @@ class ISpectAppBarBackButton extends StatelessWidget {
   );
 }
 
-/// [IconButton] preset that picks up ISpect's AppBar density / icon-size
-/// tokens automatically. Use anywhere a screen needs an `actions:`/`leading:`
+/// The square that every button of an ISpect toolbar is drawn in, with the
+/// height and corners of the search field.
+ButtonStyle ispectToolbarButtonStyle(BuildContext context) {
+  final size = Size.square(context.ispectSquareControlSize);
+  return IconButton.styleFrom(
+    fixedSize: size,
+    minimumSize: size,
+    padding: EdgeInsets.zero,
+    iconSize: context.ispectAppBarIconSize,
+    visualDensity: VisualDensity.standard,
+    tapTargetSize: context.ispectTapTargetSize,
+    shape: ISpectSquircle.border(radius: ISpectInputStyle.radius),
+  );
+}
+
+/// [IconButton] preset with the shape and size of the ISpect toolbar. Use
+/// anywhere a screen needs an `actions:`/`leading:`
 /// button on top of [ISpectFlatAppBar] or the main sliver AppBar.
 class ISpectAppBarIconButton extends StatelessWidget {
   const ISpectAppBarIconButton({
@@ -101,8 +119,7 @@ class ISpectAppBarIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-    visualDensity: context.ispectAppBarButtonDensity,
-    iconSize: context.ispectAppBarIconSize,
+    style: ispectToolbarButtonStyle(context),
     onPressed: onPressed,
     tooltip: tooltip,
     icon: Icon(icon, color: color),

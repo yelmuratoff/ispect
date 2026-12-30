@@ -155,7 +155,7 @@ class _ISpectAppBarState extends State<ISpectAppBar> {
               tooltip: context.ispectL10n.moreOptions,
               onPressed: widget.onMoreTap,
             ),
-          const Gap(6),
+          Gap(horizontalPadding - _toolbarButtonOutset(context)),
         ],
         title: ISpectAppBarTitle(
           child: _AppBarTitle(
@@ -242,6 +242,14 @@ class _ISpectAppBarState extends State<ISpectAppBar> {
   }
 }
 
+/// How far the touch area of a toolbar button reaches past its square.
+double _toolbarButtonOutset(BuildContext context) =>
+    switch (context.ispectTapTargetSize) {
+      MaterialTapTargetSize.padded =>
+        (kMinInteractiveDimension - context.ispectSquareControlSize) / 2,
+      MaterialTapTargetSize.shrinkWrap => 0,
+    };
+
 class _ViewModeButton extends StatelessWidget {
   const _ViewModeButton({required this.controller});
 
@@ -265,7 +273,8 @@ class _ViewModeButton extends StatelessWidget {
     return Semantics(
       identifier: 'ispect-logs-view-menu',
       child: PopupMenuButton<LogsViewMode>(
-        icon: Icon(_icon(current), size: context.ispectAppBarIconSize),
+        style: ispectToolbarButtonStyle(context),
+        icon: Icon(_icon(current)),
         tooltip: l10n.logsViewCurrent(name(current)),
         position: PopupMenuPosition.under,
         onSelected: controller.setViewMode,

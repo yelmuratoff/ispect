@@ -1,6 +1,5 @@
 import 'package:ispect/src/common/extensions/context.dart';
-import 'package:ispect/src/common/utils/desktop_metrics.dart';
-import 'package:ispect/src/common/utils/squircle.dart';
+import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ISpectFilterButton extends StatelessWidget {
@@ -21,71 +20,55 @@ class ISpectFilterButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primaryColor = context.ispectPrimaryColor;
-    final cardColor = context.ispectCardColor;
-    final size = context.ispectSquareControlSize;
     final hasCount = activeFilterCount > 0;
-    final badgeLabel = activeFilterCount > 9
-        ? '9+'
-        : activeFilterCount.toString();
+    final label = context.ispectL10n.filters;
 
-    return Tooltip(
-      message: context.ispectL10n.filters,
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: Material(
-          color: hasActiveState
-              ? primaryColor.withValues(alpha: 0.12)
-              : cardColor,
-          shape: ISpectSquircle.border(),
-          child: Semantics(
-            button: true,
-            label: context.ispectL10n.filters,
-            onTap: onPressed,
-            child: InkWell(
-              excludeFromSemantics: true,
-              customBorder: ISpectSquircle.border(),
-              onTap: onPressed,
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.center,
-                children: [
-                  Icon(
-                    Icons.tune_rounded,
-                    size: 18,
-                    color: hasActiveState
-                        ? primaryColor
-                        : context.appTheme.colorScheme.onSurface.withValues(
-                            alpha: 0.6,
-                          ),
-                  ),
-                  if (hasCount)
-                    Positioned(
-                      top: -2,
-                      right: -2,
-                      child: _FilterCountBadge(
-                        label: badgeLabel,
-                        color: primaryColor,
-                      ),
-                    )
-                  else if (hasActiveState)
-                    Positioned(
-                      top: 6,
-                      right: 6,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: primaryColor,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const SizedBox(width: 6, height: 6),
-                      ),
-                    ),
-                ],
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        IconButton(
+          tooltip: label,
+          onPressed: onPressed,
+          color: hasActiveState ? primaryColor : null,
+          style: ispectToolbarButtonStyle(context).copyWith(
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            backgroundColor: WidgetStatePropertyAll(
+              hasActiveState
+                  ? primaryColor.withValues(alpha: 0.12)
+                  : context.ispectCardColor,
+            ),
+            side: WidgetStatePropertyAll(
+              BorderSide(color: context.ispectSubtleBorderColor),
+            ),
+          ),
+          icon: Icon(Icons.tune_rounded, semanticLabel: label),
+        ),
+        if (hasCount)
+          Positioned(
+            top: -2,
+            right: -2,
+            child: IgnorePointer(
+              child: _FilterCountBadge(
+                label: activeFilterCount > 9 ? '9+' : '$activeFilterCount',
+                color: primaryColor,
+              ),
+            ),
+          )
+        else if (hasActiveState)
+          Positioned(
+            top: 6,
+            right: 6,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: primaryColor,
+                  shape: BoxShape.circle,
+                ),
+                child: const SizedBox(width: 6, height: 6),
               ),
             ),
           ),
-        ),
-      ),
+      ],
     );
   }
 }
