@@ -139,22 +139,20 @@ final class _ObservedResponseFuture<R> implements ResponseFuture<R> {
 final class _ObservedResponseStream<R> extends Stream<R>
     implements ResponseStream<R> {
   _ObservedResponseStream(this._call, this._log)
-    : _observed = _call.transform(
-        StreamTransformer.fromHandlers(
-          handleData: (value, sink) {
-            _log.received(value);
-            sink.add(value);
-          },
-          handleError: (error, stackTrace, sink) {
-            _log.finish(error: error);
-            sink.addError(error, stackTrace);
-          },
-          handleDone: (sink) {
-            _log.finish();
-            sink.close();
-          },
-        ),
-      );
+    : _observed = StreamTransformer<R, R>.fromHandlers(
+        handleData: (value, sink) {
+          _log.received(value);
+          sink.add(value);
+        },
+        handleError: (error, stackTrace, sink) {
+          _log.finish(error: error);
+          sink.addError(error, stackTrace);
+        },
+        handleDone: (sink) {
+          _log.finish();
+          sink.close();
+        },
+      ).bind(_call);
 
   final ResponseStream<R> _call;
   final GrpcCallLog _log;

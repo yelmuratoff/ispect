@@ -55,11 +55,23 @@ class _BareFuture implements ResponseFuture<Struct> {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _BareStream extends StreamView<Struct> implements ResponseStream<Struct> {
-  _BareStream(super.stream);
+class _BareStream implements ResponseStream<Struct> {
+  _BareStream(this._stream);
+
+  final Stream<Struct> _stream;
 
   @override
-  ResponseFuture<Struct> get single => throw UnimplementedError();
+  StreamSubscription<Struct> listen(
+    void Function(Struct value)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) => _stream.listen(
+    onData,
+    onError: onError,
+    onDone: onDone,
+    cancelOnError: cancelOnError,
+  );
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
