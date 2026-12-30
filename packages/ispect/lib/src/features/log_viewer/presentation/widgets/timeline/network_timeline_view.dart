@@ -1,8 +1,6 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/network_timeline_service.dart';
-import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
-import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_badges.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
@@ -16,7 +14,8 @@ const _maxSpokenGaps = 20;
 Color _gapColor(BuildContext context) =>
     context.appTheme.textColor.withValues(alpha: 0.08);
 
-/// The time axis, the lane toggles and the WebSocket and Database lanes.
+/// The time axis, and a lane with its toggle for WebSocket and Database
+/// entries when there are any.
 class NetworkTimelineHeader extends StatelessWidget {
   const NetworkTimelineHeader({
     required this.timeline,
@@ -49,6 +48,8 @@ class NetworkTimelineHeader extends StatelessWidget {
         ? '0ms'
         : formatTransactionDuration(end.difference(origin));
     final spokenGaps = gapLabels.take(_maxSpokenGaps).join(', ');
+    final hasWebSocket = timeline.webSocket.isNotEmpty;
+    final hasDatabase = timeline.database.isNotEmpty;
     final axisLabel = [
       '0ms – $endLabel',
       if (gapLabels.isNotEmpty) l10n.timelineIdleGaps(spokenGaps),
@@ -67,23 +68,30 @@ class NetworkTimelineHeader extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              spacing: 8,
-              children: [
-                _LaneToggle(
-                  key: const ValueKey('timeline-websocket-toggle'),
-                  label: l10n.timelineWebSocket,
-                  selected: showWebSocket,
-                  onPressed: onToggleWebSocket,
-                ),
-                _LaneToggle(
-                  key: const ValueKey('timeline-database-toggle'),
-                  label: l10n.timelineDatabase,
-                  selected: showDatabase,
-                  onPressed: onToggleDatabase,
-                ),
-              ],
-            ),
+            if (hasWebSocket || hasDatabase) ...[
+              Wrap(
+                spacing: 8,
+                children: [
+                  if (hasWebSocket)
+                    _LaneToggle(
+                      key: const ValueKey('timeline-websocket-toggle'),
+                      label: l10n.timelineWebSocket,
+                      count: timeline.webSocket.length,
+                      selected: showWebSocket,
+                      onPressed: onToggleWebSocket,
+                    ),
+                  if (hasDatabase)
+                    _LaneToggle(
+                      key: const ValueKey('timeline-database-toggle'),
+                      label: l10n.timelineDatabase,
+                      count: timeline.database.length,
+                      selected: showDatabase,
+                      onPressed: onToggleDatabase,
+                    ),
+                ],
+              ),
+              const Gap(4),
+            ],
             Semantics(
               container: true,
               label: axisLabel,
@@ -103,7 +111,7 @@ class NetworkTimelineHeader extends StatelessWidget {
                 ),
               ),
             ),
-            if (showWebSocket)
+            if (hasWebSocket && showWebSocket)
               _Lane(
                 key: const ValueKey('timeline-websocket-lane'),
                 label: l10n.timelineWebSocket,
@@ -111,7 +119,7 @@ class NetworkTimelineHeader extends StatelessWidget {
                 errors: timeline.webSocketErrors,
                 gaps: timeline.gaps,
               ),
-            if (showDatabase)
+            if (hasDatabase && showDatabase)
               _Lane(
                 key: const ValueKey('timeline-database-lane'),
                 label: l10n.timelineDatabase,
@@ -129,24 +137,35 @@ class NetworkTimelineHeader extends StatelessWidget {
 class _LaneToggle extends StatelessWidget {
   const _LaneToggle({
     required this.label,
+    required this.count,
     required this.selected,
     required this.onPressed,
     super.key,
   });
 
   final String label;
+  final int count;
   final bool selected;
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => FilterChip(
-    label: Text(label),
-    selected: selected,
-    onSelected: (_) => onPressed(),
-    materialTapTargetSize: MaterialTapTargetSize.padded,
-    visualDensity: VisualDensity.standard,
-    shape: ISpectSquircle.border(radius: ISpectConstants.smallBorderRadius),
-  );
+  Widget build(BuildContext context) {
+    final foreground = context.appTheme.colorScheme.onSurfaceVariant;
+    return FilterChip(
+      label: Text(
+        '$label · $count',
+        semanticsLabel: context.ispectL10n.timelineLaneEvents(label, count),
+      ),
+      labelStyle: TextStyle(fontSize: 12, color: foreground),
+      checkmarkColor: foreground,
+      selectedColor: context.ispectCardColor,
+      side: BorderSide(color: context.ispectSubtleBorderColor),
+      selected: selected,
+      onSelected: (_) => onPressed(),
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
+    );
+  }
 }
 
 class _Lane extends StatelessWidget {

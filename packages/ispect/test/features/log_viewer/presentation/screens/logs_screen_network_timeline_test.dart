@@ -67,6 +67,21 @@ void main() {
       );
   }
 
+  void logEvent(String key, String category, {int ms = 0}) => logger.logData(
+    ISpectLogData(
+      key,
+      time: t0.add(Duration(milliseconds: ms)),
+      key: key,
+      additionalData: {TraceKeys.category: category},
+    ),
+  );
+
+  void logFrame({int ms = 0}) =>
+      logEvent('ws-received', TraceCategoryIds.ws, ms: ms);
+
+  void logQuery({int ms = 0}) =>
+      logEvent('db-query', TraceCategoryIds.db, ms: ms);
+
   Future<void> pumpScreen(
     WidgetTester tester, {
     Size size = _phone,
@@ -198,6 +213,8 @@ void main() {
 
   testWidgets('each lane can be hidden and brought back', (tester) async {
     logCall('users', startMs: 0);
+    logFrame();
+    logQuery();
     await pumpScreen(tester);
     await showTimeline(tester);
 
@@ -212,6 +229,41 @@ void main() {
       await tester.pumpAndSettle();
       expect(finder, findsOneWidget);
     }
+  });
+
+  testWidgets('only lanes with events are offered, with their count', (
+    tester,
+  ) async {
+    logCall('users', startMs: 0);
+    logFrame(ms: 10);
+    logFrame(ms: 20);
+    await pumpScreen(tester);
+    await showTimeline(tester);
+
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('timeline-websocket-toggle')),
+        matching: find.text('${l10n.timelineWebSocket} · 2'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('timeline-database-toggle')),
+      findsNothing,
+    );
+    expect(find.byKey(const ValueKey('timeline-database-lane')), findsNothing);
+  });
+
+  testWidgets('events without requests keep their lane', (tester) async {
+    logFrame();
+    await pumpScreen(tester);
+    await showTimeline(tester);
+
+    expect(
+      find.byKey(const ValueKey('timeline-websocket-lane')),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.timelineEmpty), findsOneWidget);
   });
 
   testWidgets('a row reads its request and opens its details', (tester) async {
@@ -306,6 +358,7 @@ void main() {
 
     expect(find.text(l10n.timelineEmpty), findsOneWidget);
     expect(find.text(l10n.timelineEmptyHint), findsOneWidget);
+    expect(find.byType(NetworkTimelineHeader), findsNothing);
   });
 
   for (final (name, size, scale) in [

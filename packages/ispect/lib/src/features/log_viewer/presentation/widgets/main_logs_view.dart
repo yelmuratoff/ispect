@@ -497,15 +497,17 @@ class _MainLogsViewState extends State<MainLogsView> {
     final activeId = viewController.activeData?.id;
     final selectedRow = activeId == null ? null : timeline.rowOf(activeId);
     return [
-      PinnedHeaderSliver(
-        key: const ValueKey('timeline-header'),
-        child: NetworkTimelineHeader(
-          timeline: timeline,
-          showWebSocket: _showWebSocketLane,
-          showDatabase: _showDatabaseLane,
-          onToggleWebSocket: _toggleWebSocketLane,
-          onToggleDatabase: _toggleDatabaseLane,
-          backgroundColor: background,
+      if (timeline.origin != null)
+        PinnedHeaderSliver(
+          key: const ValueKey('timeline-header'),
+          child: NetworkTimelineHeader(
+            timeline: timeline,
+            showWebSocket: _showWebSocketLane,
+            showDatabase: _showDatabaseLane,
+            onToggleWebSocket: _toggleWebSocketLane,
+            onToggleDatabase: _toggleDatabaseLane,
+            backgroundColor: background,
+          ),
         ),
       ),
       if (_findings.isNotEmpty)
