@@ -419,7 +419,70 @@ void main() {
       greaterThanOrEqualTo(tester.getRect(find.text('/users')).bottom),
     );
     expect(bar.left, tester.getRect(find.text('/users')).left);
-    expect(bar.right, _phone.width - 16);
+    expect(bar.right, _phone.width - timelineEndPadding);
+  });
+
+  testWidgets('a connection change is one low row with words and no bar', (
+    tester,
+  ) async {
+    logger.logData(
+      ISpectLogData(
+        '→ state:connecting wss://echo.example.com',
+        time: t0,
+        key: ISpectLogType.wsState.key,
+        additionalData: const <String, dynamic>{
+          TraceKeys.category: TraceCategoryIds.ws,
+          TraceKeys.target: 'wss://echo.example.com',
+          TraceKeys.meta: <String, dynamic>{'state': 'connecting'},
+        },
+      ),
+    );
+    logCall('users', startMs: 10);
+    await pumpScreen(tester);
+    await showTimeline(tester);
+
+    final row = find.byType(TimelineEntryRow).first;
+    expect(find.text('Connecting · echo.example.com'), findsOneWidget);
+    expect(barOf(row), findsNothing);
+    expect(tester.getSize(row).height, kMinInteractiveDimension);
+  });
+
+  testWidgets('the parked panel leaves the times in view', (tester) async {
+    logRoute('/home');
+    logCall('users', startMs: 10);
+    tester.view
+      ..physicalSize = _phone
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: ISpectLocalization.localizationDelegates,
+        supportedLocales: ISpectLocalization.supportedLocales,
+        builder: (context, child) => ISpectBuilder.wrap(child: child!),
+        home: LogsScreen(
+          options: const ISpectOptions(),
+          controller: controller,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await showTimeline(tester);
+
+    final handle = tester.getRect(
+      find.byWidgetPredicate(
+        (widget) => widget.runtimeType.toString() == 'PanelEdgeHandle',
+      ),
+    );
+    final duration = find.descendant(
+      of: find.byType(TimelineEntryRow),
+      matching: find.text('100 ms'),
+    );
+    expect(handle.width, greaterThan(0));
+    expect(tester.getRect(duration).right, lessThan(handle.left));
+    expect(
+      tester.getRect(find.textContaining('data in')).right,
+      lessThan(handle.left),
+    );
   });
 
   testWidgets('a pause says how long nothing happened', (tester) async {

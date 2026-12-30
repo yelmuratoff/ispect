@@ -376,6 +376,52 @@ void main() {
     );
   });
 
+  test('a connection change says the state and the address', () {
+    ISpectLogData change(int ms, String state, String? url) => ISpectLogData(
+      '→ state:$state $url',
+      id: 'state-$ms',
+      time: _at(ms),
+      key: ISpectLogType.wsState.key,
+      additionalData: <String, dynamic>{
+        TraceKeys.category: TraceCategoryIds.ws,
+        TraceKeys.target: ?url,
+        TraceKeys.meta: <String, dynamic>{'state': state},
+      },
+    );
+    final events = _build([
+      change(0, 'connecting', 'wss://me:key@echo.example.com/?token=1'),
+      change(10, 'open', 'wss://echo.example.com/rooms/7#top'),
+      change(20, 'closed', null),
+      _mark(ISpectLogType.wsState.key, 30),
+      _frame(40),
+    ]).rows.whereType<TimelineEvent>();
+
+    expect(
+      [for (final event in events) event.connection],
+      [
+        (state: 'connecting', address: 'echo.example.com'),
+        (state: 'open', address: 'echo.example.com/rooms/7'),
+        (state: 'closed', address: ''),
+        null,
+        null,
+      ],
+    );
+  });
+
+  test('an entry that took no time has no bar and no place in the scale', () {
+    final timeline = _build([
+      ..._call('a', 0, 100),
+      _mark(ISpectLogType.wsState.key, 50),
+      _error('Overflow', 1900),
+    ]);
+
+    expect(timeline.requests.single.bar?.to, 1);
+    expect(
+      [for (final event in timeline.rows.whereType<TimelineEvent>()) event.bar],
+      [null, null],
+    );
+  });
+
   test('a query starts its duration before its entry and shows its SQL', () {
     final timeline = _build([
       _query(1000, durationMs: 400, statement: 'SELECT *\n  FROM users'),
@@ -623,6 +669,44 @@ void main() {
         timeline.rows.whereType<TimelineRun>().single.errorText,
         'Overflow',
       );
+    });
+
+    test('say the type and the first line of the message', () {
+      ISpectLogData failure(int ms, Object exception) => ISpectLogData(
+        'Failed',
+        id: 'failure-$ms',
+        time: _at(ms),
+        key: ISpectLogType.exception.key,
+        logLevel: LogLevel.error,
+        exception: exception is Exception ? exception : null,
+        error: exception is Error ? exception : null,
+      );
+      final events = _build([
+        failure(0, const FormatException('Unexpected character', '{a', 1)),
+        failure(10, StateError('No element')),
+        failure(20, FormatException('x' * 500)),
+      ]).rows.whereType<TimelineEvent>().toList();
+
+      expect(events.first.text, startsWith('FormatException: Unexpected'));
+      expect(events.first.text, isNot(contains('{a')));
+      expect(events.last.text, hasLength(200));
+    });
+
+    test('keep secrets of the message out', () {
+      final event = _build([
+        ISpectLogData(
+          'Failed',
+          time: _t0,
+          key: ISpectLogType.exception.key,
+          logLevel: LogLevel.error,
+          exception: const FormatException(
+            'Bad header Authorization: Bearer abcdef1234567890',
+          ),
+        ),
+      ]).rows.whereType<TimelineEvent>().single;
+
+      expect(event.text, startsWith('FormatException: Bad header'));
+      expect(event.text, isNot(contains('abcdef1234567890')));
     });
 
     test('that end last are not cut', () {

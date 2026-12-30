@@ -4349,10 +4349,16 @@ abstract class ISpectGeneratedLocalization {
   /// **'Unnamed screen'**
   String get stepsUnnamedScreen;
 
+  /// No description provided for @timelineConnectionState.
+  ///
+  /// In en, this message translates to:
+  /// **'{state, select, connecting{Connecting} open{Open} closing{Closing} closed{Closed} reconnecting{Reconnecting} other{{state}}}'**
+  String timelineConnectionState(String state);
+
   /// No description provided for @timelineIdle.
   ///
   /// In en, this message translates to:
-  /// **'{duration} without activity'**
+  /// **'{duration} pause'**
   String timelineIdle(String duration);
 
   /// No description provided for @timelineDataAfter.

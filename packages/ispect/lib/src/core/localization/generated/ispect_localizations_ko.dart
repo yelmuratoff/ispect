@@ -2369,8 +2369,21 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get stepsUnnamedScreen => '이름 없는 화면';
 
   @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': '연결 중',
+      'open': '연결됨',
+      'closing': '종료 중',
+      'closed': '종료됨',
+      'reconnecting': '재연결 중',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String timelineIdle(String duration) {
-    return '$duration 동안 활동 없음';
+    return '$duration 공백';
   }
 
   @override

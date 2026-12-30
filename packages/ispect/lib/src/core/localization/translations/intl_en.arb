@@ -1236,7 +1236,15 @@
       }
    },
    "stepsUnnamedScreen": "Unnamed screen",
-   "timelineIdle": "{duration} without activity",
+   "timelineConnectionState": "{state, select, connecting{Connecting} open{Open} closing{Closing} closed{Closed} reconnecting{Reconnecting} other{{state}}}",
+   "@timelineConnectionState": {
+      "placeholders": {
+         "state": {
+            "type": "String"
+         }
+      }
+   },
+   "timelineIdle": "{duration} pause",
    "@timelineIdle": {
       "placeholders": {
          "duration": {

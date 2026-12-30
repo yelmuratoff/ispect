@@ -6,6 +6,9 @@ import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The space after a row, which the parked ISpect panel covers in part.
+const timelineEndPadding = 32.0;
+
 /// The screen that was open during the rows below it, when it opened and how
 /// soon its data came.
 class TimelineScreenHeader extends StatelessWidget {
@@ -134,7 +137,12 @@ class _GroupHeader extends StatelessWidget {
               minHeight: onTap == null ? 32 : context.ispectMinTargetSize,
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                16,
+                6,
+                timelineEndPadding,
+                6,
+              ),
               child: Row(
                 children: [
                   if (icon case final icon?) ...[

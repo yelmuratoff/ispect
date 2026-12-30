@@ -2455,8 +2455,21 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get stepsUnnamedScreen => 'Атаусыз экран';
 
   @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': 'Қосылуда',
+      'open': 'Ашық',
+      'closing': 'Жабылуда',
+      'closed': 'Жабылды',
+      'reconnecting': 'Қайта қосылуда',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String timelineIdle(String duration) {
-    return '$duration бойы белсенділік жоқ';
+    return '$duration үзіліс';
   }
 
   @override

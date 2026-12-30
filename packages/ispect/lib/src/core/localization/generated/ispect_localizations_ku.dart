@@ -2439,8 +2439,21 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get stepsUnnamedScreen => 'شاشەیا بێ ناڤ';
 
   @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': 'گرێدان',
+      'open': 'ڤەکریە',
+      'closing': 'دهێتە گرتن',
+      'closed': 'گرتیە',
+      'reconnecting': 'دووبارە گرێدان',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String timelineIdle(String duration) {
-    return '$duration بێ چالاکی';
+    return 'ڕاوەستان $duration';
   }
 
   @override

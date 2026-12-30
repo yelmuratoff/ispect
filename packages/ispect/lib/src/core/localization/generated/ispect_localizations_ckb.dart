@@ -2448,8 +2448,21 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String get stepsUnnamedScreen => 'شاشەی بێ ناو';
 
   @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': 'پەیوەست دەبێت',
+      'open': 'کراوەیە',
+      'closing': 'دادەخرێت',
+      'closed': 'داخراوە',
+      'reconnecting': 'دووبارە پەیوەست دەبێتەوە',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String timelineIdle(String duration) {
-    return '$duration بەبێ چالاکی';
+    return 'وەستان $duration';
   }
 
   @override

@@ -2471,8 +2471,21 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get stepsUnnamedScreen => 'Экран без имени';
 
   @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': 'Подключение',
+      'open': 'Открыто',
+      'closing': 'Закрывается',
+      'closed': 'Закрыто',
+      'reconnecting': 'Переподключение',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String timelineIdle(String duration) {
-    return '$duration без активности';
+    return 'Пауза $duration';
   }
 
   @override

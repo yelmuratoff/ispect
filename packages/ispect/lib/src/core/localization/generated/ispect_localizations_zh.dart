@@ -2364,8 +2364,21 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get stepsUnnamedScreen => '未命名页面';
 
   @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': '正在连接',
+      'open': '已连接',
+      'closing': '正在关闭',
+      'closed': '已关闭',
+      'reconnecting': '正在重新连接',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String timelineIdle(String duration) {
-    return '$duration内没有活动';
+    return '停顿 $duration';
   }
 
   @override

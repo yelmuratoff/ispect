@@ -2487,8 +2487,21 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
   String get stepsUnnamedScreen => 'Unbenannter Bildschirm';
 
   @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': 'Verbindungsaufbau',
+      'open': 'Geöffnet',
+      'closing': 'Wird geschlossen',
+      'closed': 'Geschlossen',
+      'reconnecting': 'Erneuter Verbindungsaufbau',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String timelineIdle(String duration) {
-    return '$duration ohne Aktivität';
+    return '$duration Pause';
   }
 
   @override

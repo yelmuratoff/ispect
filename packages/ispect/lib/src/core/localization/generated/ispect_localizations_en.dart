@@ -2439,8 +2439,21 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   String get stepsUnnamedScreen => 'Unnamed screen';
 
   @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': 'Connecting',
+      'open': 'Open',
+      'closing': 'Closing',
+      'closed': 'Closed',
+      'reconnecting': 'Reconnecting',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String timelineIdle(String duration) {
-    return '$duration without activity';
+    return '$duration pause';
   }
 
   @override

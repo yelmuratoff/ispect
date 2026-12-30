@@ -132,7 +132,7 @@ final class TimelinePause extends TimelineRow {
 /// Where a bar begins and ends, from 0 to 1.
 typedef TimelineBar = ({double from, double to, bool isCut});
 
-/// A row with a bar.
+/// A row for something that happened.
 sealed class TimelineEntry extends TimelineRow {
   const TimelineEntry({
     required super.key,
@@ -147,7 +147,8 @@ sealed class TimelineEntry extends TimelineRow {
   /// The real duration, or null when it is not known.
   final Duration? duration;
 
-  /// The place of the bar, or null when it is outside the scale.
+  /// The place of the bar, or null when the entry took no time or is outside
+  /// the scale.
   final TimelineBar? bar;
 }
 
@@ -245,12 +246,34 @@ final class TimelineEvent extends TimelineEntry {
 
   late final bool isError = classifySeverity(log) == LogSeverity.error;
 
+  /// The state that a WebSocket connection went into and its address, or null
+  /// for any other entry.
+  late final ({String state, String address})? connection = _connectionOf(log);
+
   late final String text =
       _text ??
       (source == TimelineSource.sse ? _sseTextOf(log, isNested) : null) ??
       _textOf(log);
 
   static final _spaces = RegExp(r'\s+');
+  static final _beforeHost = RegExp(
+    r'^(?:[a-zA-Z][a-zA-Z0-9+.\-]*://)?(?:[^/?#]*@)?',
+  );
+  static final _afterPath = RegExp(r'/?(?:[?#].*)?$');
+
+  static ({String state, String address})? _connectionOf(ISpectLogData log) {
+    if (log.key != ISpectLogType.wsState.key) return null;
+    final meta = log.additionalData?[TraceKeys.meta];
+    final state = meta is Map ? meta['state'] : null;
+    if (state is! String || state.isEmpty) return null;
+    final url = log.additionalData?[TraceKeys.target];
+    return (
+      state: state,
+      address: url is String
+          ? url.replaceFirst(_beforeHost, '').replaceFirst(_afterPath, '')
+          : '',
+    );
+  }
 
   static String? _sseTextOf(ISpectLogData log, bool isNested) {
     final name = isNested ? _eventNameOf(log) : null;
@@ -322,6 +345,9 @@ class NetworkTimelineService {
   static const idleThreshold = Duration(seconds: 2);
   static const maxBarDuration = Duration(seconds: 10);
   static const _operationSlack = Duration(milliseconds: 10);
+  static const _maxErrorLength = 200;
+
+  static final _lineBreaks = RegExp(r'[\r\n]+');
 
   NetworkTimeline? _cached;
   List<ISpectLogData>? _cachedLogs;
@@ -435,23 +461,53 @@ class NetworkTimelineService {
         }
       }
     }
+    final redactor = ISpectRedaction.enabled
+        ? ISpectRedaction.resolveService()
+        : null;
     for (final step in SessionSteps.of(errors.values)) {
       if (step.kind != SessionStepKind.error &&
           step.kind != SessionStepKind.request) {
         continue;
       }
+      final log = errors[step.logId]!;
       drafts.add(
         _EventDraft(
-          errors[step.logId]!,
+          log,
           TimelineSource.appError,
           visits: visits,
-          errorText: step.text,
+          errorText: step.kind == SessionStepKind.error
+              ? _errorTextOf(log, step.text, redactor)
+              : step.text,
         ),
       );
     }
     _joinOperations(drafts);
     mergeSort<_Draft>(drafts, compare: (a, b) => a.start.compareTo(b.start));
     return _withRunsJoined(drafts);
+  }
+
+  /// The first line of the failure in [log] when it says more than [summary],
+  /// which is often only the type.
+  static String _errorTextOf(
+    ISpectLogData log,
+    String summary,
+    RedactionService? redactor,
+  ) {
+    final captured = captureISpectLogWithoutPayload(log);
+    final traced = maskedDiagnosticField(log, TraceKeys.error);
+    final failure =
+        captured.exceptionText ??
+        captured.errorText ??
+        (traced is String ? traced : null);
+    if (failure == null) return summary;
+    final redacted = redactor == null
+        ? failure
+        : redactor.redactForExport(failure);
+    if (redacted is! String) return summary;
+    final line = redacted.trim().split(_lineBreaks).first.trim();
+    return line.startsWith(summary)
+        ? String.fromCharCodes(line.runes.take(_maxErrorLength))
+        : summary;
   }
 
   static TimelineSource? _sourceOf(ISpectLogData log) {
@@ -578,7 +634,7 @@ class NetworkTimelineService {
     var known = 0;
     var open = 0;
     for (final section in sections) {
-      for (final draft in section.drafts) {
+      for (final draft in section.drafts.where((draft) => draft.hasBar)) {
         known = math.max(
           known,
           draft.start.difference(section.start).inMicroseconds,
@@ -615,8 +671,14 @@ class NetworkTimelineService {
     int scale,
     Set<String> expanded,
   ) {
-    TimelineBar? bar(DateTime start, DateTime end) =>
-        _barOf(start, end, sectionStart: sectionStart, scale: scale);
+    final bar = draft.hasBar
+        ? _barOf(
+            draft.start,
+            draft.end,
+            sectionStart: sectionStart,
+            scale: scale,
+          )
+        : null;
     switch (draft) {
       case _RequestDraft(:final transaction):
         return [
@@ -624,7 +686,7 @@ class NetworkTimelineService {
             transaction: transaction,
             start: draft.start,
             duration: draft.duration,
-            bar: bar(draft.start, draft.end),
+            bar: bar,
             operationLog: draft.operationLog,
           ),
         ];
@@ -637,7 +699,7 @@ class NetworkTimelineService {
               text: errorText,
               start: draft.start,
               duration: draft.duration,
-              bar: bar(draft.start, draft.end),
+              bar: bar,
             ),
           ];
         }
@@ -650,7 +712,7 @@ class NetworkTimelineService {
             isExpanded: isExpanded,
             start: draft.start,
             duration: draft.end.difference(draft.start),
-            bar: bar(draft.start, draft.end),
+            bar: bar,
           ),
           if (isExpanded)
             for (final log in logs)
@@ -660,7 +722,7 @@ class NetworkTimelineService {
                 text: errorText,
                 start: log.time,
                 duration: null,
-                bar: bar(log.time, log.time),
+                bar: null,
                 isNested: true,
               ),
         ];
@@ -753,6 +815,9 @@ sealed class _Draft {
   /// Whether the entry goes on for a time that says nothing about its speed.
   bool get isOpenEnded;
 
+  /// Whether the entry has a length to draw.
+  bool get hasBar;
+
   DateTime get barEnd {
     final longest = start.add(NetworkTimelineService.maxBarDuration);
     return end.isAfter(longest) ? longest : end;
@@ -802,6 +867,9 @@ final class _RequestDraft extends _Draft {
 
   @override
   bool get isOpenEnded => transaction.isPending;
+
+  @override
+  bool get hasBar => true;
 }
 
 final class _EventDraft extends _Draft {
@@ -895,4 +963,7 @@ final class _EventDraft extends _Draft {
     TimelineSource.graphql => _isMessage,
     TimelineSource.database || TimelineSource.appError => false,
   };
+
+  @override
+  bool get hasBar => duration != null || end.isAfter(start);
 }

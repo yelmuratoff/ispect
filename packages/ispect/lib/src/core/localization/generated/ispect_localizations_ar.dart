@@ -2451,8 +2451,21 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get stepsUnnamedScreen => 'شاشة بلا اسم';
 
   @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': 'جارٍ الاتصال',
+      'open': 'مفتوح',
+      'closing': 'جارٍ الإغلاق',
+      'closed': 'مغلق',
+      'reconnecting': 'جارٍ إعادة الاتصال',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String timelineIdle(String duration) {
-    return '$duration بلا نشاط';
+    return 'توقف $duration';
   }
 
   @override

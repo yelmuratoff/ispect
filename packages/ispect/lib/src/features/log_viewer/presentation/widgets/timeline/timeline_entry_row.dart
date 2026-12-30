@@ -9,9 +9,10 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/net
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/timeline_bar_painter.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/timeline_group_header.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _horizontalPadding = 16.0;
+const _startPadding = 16.0;
 const _barColumnShare = 0.45;
 const _columnSpace = 12.0;
 const _nestedIndent = 12.0;
@@ -20,7 +21,7 @@ const _nestedIndent = 12.0;
 /// narrow for it and the bars go below the text.
 double? _barColumnOf(BuildContext context, double width) =>
     width >= MediaQuery.textScalerOf(context).scale(10) * 60
-    ? (width - 2 * _horizontalPadding) * _barColumnShare
+    ? (width - _startPadding - timelineEndPadding) * _barColumnShare
     : null;
 
 /// One entry of the timeline, or several in a row, with its bar beside or
@@ -88,6 +89,7 @@ final class _EntryLook {
     this.status,
     this.outcomeColor,
     this.isFailure = false,
+    this.isPhrase = false,
     this.duration,
     this.isSlowest = false,
     this.isPending = false,
@@ -134,8 +136,14 @@ final class _EntryLook {
           offset: offset,
           duration: duration,
         );
-      case TimelineEvent(:final source, :final text, :final isError):
+      case TimelineEvent(:final source, :final connection, :final isError):
         final (type, color) = markOf(source);
+        final text = connection == null
+            ? entry.text
+            : [
+                l10n.timelineConnectionState(connection.state),
+                if (connection.address.isNotEmpty) connection.address,
+              ].join(' · ');
         final isAppError = source == TimelineSource.appError;
         return _EntryLook(
           type: type,
@@ -144,6 +152,7 @@ final class _EntryLook {
           status: isError && !isAppError ? l10n.error : null,
           outcomeColor: isError ? errorText : null,
           isFailure: isError,
+          isPhrase: connection != null,
           duration: duration,
           barColor: isError ? JsonColors.statusError : color,
           label: [
@@ -173,6 +182,7 @@ final class _EntryLook {
           type: type,
           typeColor: color,
           text: text,
+          isPhrase: true,
           duration: duration,
           barColor: color.withValues(alpha: 0.45),
           label: [type, text, offset, ?duration].join(', '),
@@ -251,6 +261,9 @@ final class _EntryLook {
   /// The color of a failed or pending status.
   final Color? outcomeColor;
   final bool isFailure;
+
+  /// Whether [text] is in the language of the interface.
+  final bool isPhrase;
   final String? duration;
   final bool isSlowest;
   final bool isPending;
@@ -299,15 +312,15 @@ class _RowContent extends StatelessWidget {
             PositionedDirectional(
               top: 0,
               bottom: 0,
-              end: _horizontalPadding,
+              end: timelineEndPadding,
               width: barColumn,
               child: bar,
             ),
             Padding(
               padding: EdgeInsetsDirectional.fromSTEB(
-                _horizontalPadding + indent,
+                _startPadding + indent,
                 4,
-                _horizontalPadding + barColumn + _columnSpace,
+                timelineEndPadding + barColumn + _columnSpace,
                 4,
               ),
               child: Row(
@@ -329,13 +342,15 @@ class _RowContent extends StatelessWidget {
       constraints: minHeight,
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(
-          _horizontalPadding + indent,
+          _startPadding + indent,
           6,
-          _horizontalPadding,
+          timelineEndPadding,
           6,
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: entry.bar == null
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
           children: [
             Padding(padding: const EdgeInsets.only(top: 1), child: type),
             const Gap(4),
@@ -345,8 +360,10 @@ class _RowContent extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _EntryText(entry: entry, look: look, isTable: false),
-                  const Gap(4),
-                  SizedBox(height: 8, child: bar),
+                  if (entry.bar != null) ...[
+                    const Gap(4),
+                    SizedBox(height: 8, child: bar),
+                  ],
                 ],
               ),
             ),
@@ -376,13 +393,13 @@ class _EntryText extends StatelessWidget {
     final muted = textColor.withValues(alpha: 0.7);
     final textScaler = MediaQuery.textScalerOf(context);
     final stacksTimes = StepTile.stacksTimes(context) && !isTable;
-    final isCount = entry is TimelineRun && entry.errorText == null;
     final text = Text(
       look.text,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
-      textDirection: isCount ? null : TextDirection.ltr,
-      textAlign: !isCount && Directionality.of(context) == TextDirection.rtl
+      textDirection: look.isPhrase ? null : TextDirection.ltr,
+      textAlign:
+          !look.isPhrase && Directionality.of(context) == TextDirection.rtl
           ? TextAlign.right
           : null,
       style: TextStyle(
