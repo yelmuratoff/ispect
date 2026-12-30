@@ -125,7 +125,7 @@ class EmptyLogsWidget extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: context.appTheme.textTheme.titleMedium?.copyWith(
-                color: onSurface.withValues(alpha: 0.6),
+                color: onSurface,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -133,7 +133,7 @@ class EmptyLogsWidget extends StatelessWidget {
             Text(
               hint,
               style: context.appTheme.textTheme.bodySmall?.copyWith(
-                color: onSurface.withValues(alpha: 0.45),
+                color: context.appTheme.colorScheme.onSurfaceVariant,
               ),
               textAlign: TextAlign.center,
             ),

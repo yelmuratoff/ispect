@@ -370,7 +370,7 @@ class _AppBarCounter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final neutral = context.appTheme.textColor.withValues(alpha: 0.55);
+    final neutral = context.appTheme.colorScheme.onSurfaceVariant;
     final errorColor = context.appTheme.colorScheme.error;
     const warningColor = Color(0xFFFFA000);
 

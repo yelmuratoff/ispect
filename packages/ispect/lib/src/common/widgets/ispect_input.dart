@@ -27,7 +27,7 @@ abstract final class ISpectInputStyle {
   /// Hint/placeholder text style for ISpect inputs.
   static TextStyle hintStyle(BuildContext context) => TextStyle(
     fontSize: fontSize,
-    color: context.appTheme.colorScheme.onSurface.withValues(alpha: 0.5),
+    color: context.appTheme.colorScheme.onSurfaceVariant,
   );
 }
 
