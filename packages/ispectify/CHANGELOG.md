@@ -21,6 +21,8 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **Clear history** asks for confirmation.
 - **Logs panel button** can no longer be hidden from the in-app menu. Control it with `ISpectSettingsState.isLogPageEnabled`.
 - **ISpect panel** hides while an ISpect sheet or dialog is open. A custom panel reads this from `ISpectPanelData.isVisible`.
+- **Desktop density:** On macOS, Windows and Linux, ISpect uses compact rows, buttons and app bars at any window width. Phones and tablets keep 48 px touch targets.
+- **Closed dialogs and sheets:** `ISpectNavigatorObserver` logs "Returned to …" only for a route type that it also logs when it opens.
 
 ### New Packages
 
@@ -51,6 +53,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **HTTP composer:** New requests start from the client's base URL, and `QUERY` and custom methods are available.
 - **Hosting it yourself:** `ISpectLogsScreen` is the log viewer as a public widget.
 - **Screen readers:** Settings, filter chips, menus and floating buttons are announced once with their state, and touch targets are larger.
+- **Contrast:** Hints, counters and empty states are readable in the dark and light themes.
 - **Long histories:** The app stays responsive while the log viewer exports or imports them, on web too.
 
 ### Capture
