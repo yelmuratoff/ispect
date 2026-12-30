@@ -309,7 +309,7 @@ ISpectOptions(
 )
 ```
 
-- **Steps:** the log viewer lists screens, taps, app state changes, failed requests and errors in order, and copies them as Markdown. A tap keeps the widget type, a string `ValueKey` or `Semantics.identifier` and the route, never a label, typed text or position.
+- **Steps:** the log viewer lists screens, taps, app state changes, failed requests and errors in order. The share button sends, saves or copies them as Markdown. A tap keeps the widget type, a string `ValueKey` or `Semantics.identifier` and the route, never a label, typed text or position.
 - **Report a bug:** from the panel, a tester writes what went wrong, checks what will be included and sends a session file through `onShare`. Without `onShare`, and on web, the file is saved.
 - **Screenshot:** the tester can add a picture of the screen that was open, draw on it and hide more of it. Text, images and custom painting are masked.
 - **Replay:** with `recordScreen`, the report carries masked frames of what led to the bug, at most one per second.

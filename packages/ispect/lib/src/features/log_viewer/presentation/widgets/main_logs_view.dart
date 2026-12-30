@@ -41,6 +41,8 @@ class MainLogsView extends StatefulWidget {
     super.key,
     this.onShareTap,
     this.shareTooltip,
+    this.onShareStepsTap,
+    this.shareStepsTooltip,
     this.onMoreTap,
     this.appBarTitle,
   });
@@ -52,6 +54,11 @@ class MainLogsView extends StatefulWidget {
   final ISpectViewController logsViewController;
   final VoidCallback? onShareTap;
   final String? shareTooltip;
+
+  /// Shares the steps while the steps view shows any, in place of
+  /// [onShareTap].
+  final ValueChanged<SessionStepList>? onShareStepsTap;
+  final String? shareStepsTooltip;
   final VoidCallback? onMoreTap;
   final String? appBarTitle;
 
@@ -285,6 +292,9 @@ class _MainLogsViewState extends State<MainLogsView> {
     final timeline = _timeline;
     final steps = _steps;
     final isList = timeline == null && steps == null;
+    final shareSteps = steps != null && steps.steps.isNotEmpty
+        ? widget.onShareStepsTap
+        : null;
     final canJumpBetweenErrors = isList && state.canJumpBetweenErrors;
     final background =
         widget.iSpectTheme.theme.background?.resolve(context) ??
@@ -318,8 +328,12 @@ class _MainLogsViewState extends State<MainLogsView> {
                       counts: state.logTypeKeys.counts,
                       uniqTitles: state.logTypeKeys.unique,
                       controller: viewController,
-                      onShareTap: widget.onShareTap,
-                      shareTooltip: widget.shareTooltip,
+                      onShareTap: shareSteps == null
+                          ? widget.onShareTap
+                          : () => shareSteps(steps!),
+                      shareTooltip: shareSteps == null
+                          ? widget.shareTooltip
+                          : widget.shareStepsTooltip,
                       onMoreTap: widget.onMoreTap,
                       onToggleTitle: (key, selected) =>
                           viewController.handleLogTypeKeyFilterToggle(
@@ -573,8 +587,8 @@ class _MainLogsViewState extends State<MainLogsView> {
     return [
       if (steps.steps.isNotEmpty) ...[
         PinnedHeaderSliver(
-          key: const ValueKey('steps-actions'),
-          child: StepsActions(steps: steps, backgroundColor: background),
+          key: const ValueKey('steps-summary'),
+          child: StepsSummary(steps: steps, backgroundColor: background),
         ),
         if (!recordsTaps && !_isTapsNoticeDismissed)
           SliverToBoxAdapter(

@@ -103,19 +103,6 @@ void main() {
           tester.getSize(find.byType(StepTile)).height,
           inInclusiveRange(target, isTouch ? 48 : 40),
         );
-        expect(
-          tester
-              .getSize(
-                find.ancestor(
-                  of: find.byIcon(Icons.copy_rounded),
-                  matching: find.byWidgetPredicate(
-                    (widget) => widget is TextButton,
-                  ),
-                ),
-              )
-              .height,
-          target,
-        );
         expect(tester.takeException(), isNull);
       }, variant: only);
     });

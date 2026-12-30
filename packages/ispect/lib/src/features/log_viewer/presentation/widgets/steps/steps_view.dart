@@ -14,9 +14,18 @@ import 'package:super_sliver_list/super_sliver_list.dart';
 /// The line of code that turns tap recording on.
 const stepsSetupLine = 'ISpectOptions(recordUserActions: true)';
 
-/// The number of steps and screens, and a button that copies the steps.
-class StepsActions extends StatelessWidget {
-  const StepsActions({
+/// The number of steps and screens, such as "10 steps · 2 screens".
+String stepsSummaryOf(
+  ISpectGeneratedLocalization l10n,
+  SessionStepList steps,
+) => [
+  l10n.stepCount(steps.steps.length),
+  if (steps.screenCount > 0) l10n.screenCount(steps.screenCount),
+].join(' · ');
+
+/// The line above the steps with their number.
+class StepsSummary extends StatelessWidget {
+  const StepsSummary({
     required this.steps,
     required this.backgroundColor,
     super.key,
@@ -26,55 +35,20 @@ class StepsActions extends StatelessWidget {
   final Color backgroundColor;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.ispectL10n;
-    final colorScheme = context.appTheme.colorScheme;
-    return Material(
-      color: backgroundColor,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                [
-                  l10n.stepCount(steps.steps.length),
-                  if (steps.screenCount > 0)
-                    l10n.screenCount(steps.screenCount),
-                ].join(' · '),
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-            const Gap(8),
-            Semantics(
-              identifier: 'ispect-steps-copy',
-              child: Tooltip(
-                message: l10n.stepsCopyMarkdown,
-                child: TextButton.icon(
-                  style: TextButton.styleFrom(
-                    minimumSize: context.ispectMinButtonSize,
-                    padding: const EdgeInsetsDirectional.only(start: 12),
-                    foregroundColor: colorScheme.onSurface,
-                  ),
-                  onPressed: () => copyClipboard(
-                    context,
-                    value: SessionSteps.toMarkdown(steps.steps),
-                    showValue: false,
-                  ),
-                  icon: const Icon(Icons.copy_rounded, size: 18),
-                  label: Text(l10n.copy),
-                ),
-              ),
-            ),
-          ],
+  Widget build(BuildContext context) => Material(
+    color: backgroundColor,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Text(
+        stepsSummaryOf(context.ispectL10n, steps),
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          color: context.appTheme.colorScheme.onSurfaceVariant,
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// Says that the steps hold no taps because recording is off.

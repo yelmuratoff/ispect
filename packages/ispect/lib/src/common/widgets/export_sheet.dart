@@ -25,6 +25,8 @@ class ISpectExportSheet extends StatelessWidget {
     required this.contentBuilder,
     this.icon = Icons.share_rounded,
     this.subtitle,
+    this.downloadLabel,
+    this.copyLabel,
     super.key,
   });
 
@@ -34,6 +36,12 @@ class ISpectExportSheet extends StatelessWidget {
 
   final String? subtitle;
 
+  /// Names the download action when the content is not the log file.
+  final String? downloadLabel;
+
+  /// Names the copy action when it copies more than a summary.
+  final String? copyLabel;
+
   /// Shows the export sheet sized to its content.
   static Future<void> show(
     BuildContext context, {
@@ -41,6 +49,8 @@ class ISpectExportSheet extends StatelessWidget {
     required ExportContentBuilder contentBuilder,
     IconData icon = Icons.share_rounded,
     String? subtitle,
+    String? downloadLabel,
+    String? copyLabel,
   }) => showISpectSheet(
     context,
     topOnlyRadius: true,
@@ -49,6 +59,8 @@ class ISpectExportSheet extends StatelessWidget {
       contentBuilder: contentBuilder,
       icon: icon,
       subtitle: subtitle,
+      downloadLabel: downloadLabel,
+      copyLabel: copyLabel,
     ),
   );
 
@@ -83,6 +95,10 @@ class ISpectExportSheet extends StatelessWidget {
                 _ActionButtons(
                   controller: controller,
                   contentBuilder: contentBuilder,
+                  downloadLabel:
+                      downloadLabel ?? context.ispectL10n.downloadLogsFile,
+                  copyLabel:
+                      copyLabel ?? context.ispectL10n.copyToClipboardTruncated,
                 ),
               ],
             ),
@@ -181,10 +197,14 @@ class _ActionButtons extends StatelessWidget {
   const _ActionButtons({
     required this.controller,
     required this.contentBuilder,
+    required this.downloadLabel,
+    required this.copyLabel,
   });
 
   final ExportController controller;
   final ExportContentBuilder contentBuilder;
+  final String downloadLabel;
+  final String copyLabel;
 
   void _closeSheet(BuildContext context) {
     final route = ModalRoute.of(context);
@@ -214,7 +234,7 @@ class _ActionButtons extends StatelessWidget {
     unawaited(
       ISpectToaster.showLoadingToast(
         null,
-        title: capturedL10n.downloadLogsFile,
+        title: downloadLabel,
         messenger: messenger,
       ),
     );
@@ -231,7 +251,7 @@ class _ActionButtons extends StatelessWidget {
       unawaited(
         ISpectToaster.showInfoToast(
           null,
-          title: capturedL10n.downloadLogsFile,
+          title: downloadLabel,
           messenger: messenger,
         ),
       );
@@ -309,16 +329,8 @@ class _ActionButtons extends StatelessWidget {
     final actions = <_ExportActionSpec>[
       if (controller.canShare)
         (icon: Icons.share_rounded, label: l10n.share, run: _share),
-      (
-        icon: Icons.download_rounded,
-        label: l10n.downloadLogsFile,
-        run: _download,
-      ),
-      (
-        icon: Icons.copy_rounded,
-        label: l10n.copyToClipboardTruncated,
-        run: _copy,
-      ),
+      (icon: Icons.download_rounded, label: downloadLabel, run: _download),
+      (icon: Icons.copy_rounded, label: copyLabel, run: _copy),
     ];
     final [primary, ...secondary] = actions;
 

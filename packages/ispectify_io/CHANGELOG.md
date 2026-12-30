@@ -34,7 +34,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 
 ### Reports and Sessions
 
-- **Steps:** The log viewer lists taps, app state changes, failed requests and errors in order, under the screen they happened on. Set `ISpectOptions(recordUserActions: true)` to record taps, long presses, backgrounding and memory pressure. It is off by default and never keeps a label, typed text or position.
+- **Steps:** The log viewer lists taps, app state changes, failed requests and errors in order, under the screen they happened on. The share button sends, saves or copies them as Markdown. Set `ISpectOptions(recordUserActions: true)` to record taps, long presses, backgrounding and memory pressure. It is off by default and never keeps a label, typed text or position.
 - **Bug reports:** "Report a bug" in the panel collects what went wrong with the steps and logs in one session file, sent through `onShare` or saved. ISpect 7.2.0 imports the file but does not show the report.
 - **Screenshots and replay:** A report can include a picture of the open screen, which the tester can edit. `ISpectOptions(recordScreen: true)` adds a short replay and is off by default. Text, images and custom painting are masked before a picture exists. `ISpectMask` covers or uncovers a region.
 - **Launches:** A day with several launches opens as a list with the time span, log count and error count of each. `LaunchLogs.groupByLaunch` does the same in code.

@@ -85,7 +85,7 @@ void main() {
         );
         await pumpView(tester, LogsViewMode.steps, themeMode);
 
-        for (final text in ['12:00:00', l10n.stepCount(1), l10n.copy]) {
+        for (final text in ['12:00:00', l10n.stepCount(1)]) {
           expect(
             contrastOf(tester, find.text(text)),
             greaterThanOrEqualTo(_minTextContrast),

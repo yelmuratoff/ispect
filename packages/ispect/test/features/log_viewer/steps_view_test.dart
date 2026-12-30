@@ -2,11 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/services/session_steps_service.dart';
+import 'package:ispect/src/common/widgets/export_sheet.dart';
 import 'package:ispect/src/core/localization/generated/ispect_localizations_ar.dart';
 import 'package:ispect/src/core/localization/generated/ispect_localizations_en.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
-import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/filter_button.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/steps_screen_header.dart';
@@ -66,12 +66,16 @@ void main() {
     double textScale = 1,
     bool recording = true,
     Locale? locale,
+    ISpectShareCallback? onShare,
   }) async {
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final options = ISpectOptions(recordUserActions: recording);
+    final options = ISpectOptions(
+      recordUserActions: recording,
+      onShare: onShare,
+    );
     await tester.pumpWidget(
       ISpectScopeController(
         model: ISpectScopeModel(isISpectEnabled: true, options: options),
@@ -309,7 +313,7 @@ void main() {
     expect(find.text(l10n.errorCount(1)), findsOneWidget);
   });
 
-  testWidgets('the actions row lines up with the search row', (tester) async {
+  testWidgets('the step count lines up with the search row', (tester) async {
     logTap('Tap "pay"');
     await pumpScreen(tester);
     await showSteps(tester);
@@ -317,13 +321,6 @@ void main() {
     expect(
       tester.getRect(find.text(l10n.stepCount(1))).left,
       tester.getRect(find.byType(SearchBar)).left,
-    );
-    expect(
-      tester.getRect(find.text(l10n.copy)).right,
-      moreOrLessEquals(
-        tester.getRect(find.byType(ISpectFilterButton)).right,
-        epsilon: 1,
-      ),
     );
   });
 
@@ -490,13 +487,57 @@ void main() {
     await pumpScreen(tester);
     await showSteps(tester);
 
-    expect(find.byTooltip(l10n.stepsCopyMarkdown), findsOneWidget);
-    await tester.tap(find.text(l10n.copy));
+    await tester.tap(find.byTooltip(l10n.export));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.stepCount(2)), findsNWidgets(2));
+    expect(find.text(l10n.bugReportSave), findsOneWidget);
+    await tester.tap(find.text(l10n.stepsCopyMarkdown));
     await tester.pumpAndSettle();
 
     expect(copied, ['1. 12:00:00 Tap "pay"\n2. 12:00:01 FormatException']);
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('the share button shares the steps only in the steps view', (
+    tester,
+  ) async {
+    logTap('Tap "pay"');
+    logger.info('not a step');
+    await pumpScreen(tester, onShare: (_) async {});
+
+    Future<void> expectShared(String tooltip, String subtitle) async {
+      await tester.tap(find.byTooltip(tooltip));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(ISpectExportSheet),
+          matching: find.text(subtitle),
+        ),
+        findsOneWidget,
+      );
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+    }
+
+    await expectShared(l10n.shareLogsFile, l10n.logCount(2));
+    await showSteps(tester);
+    await expectShared(l10n.share, l10n.stepCount(1));
+    controller.setViewMode(LogsViewMode.timeline);
+    await tester.pumpAndSettle();
+    await expectShared(l10n.shareLogsFile, l10n.logCount(2));
+  });
+
+  testWidgets('without steps the share button shares the logs', (tester) async {
+    logger.info('not a step');
+    await pumpScreen(tester);
+    await showSteps(tester);
+
+    await tester.tap(find.byTooltip(l10n.exportLogs));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.downloadLogsFile), findsOneWidget);
+    expect(find.text(l10n.stepsCopyMarkdown), findsNothing);
   });
 
   testWidgets('without recording and steps shows the setup line', (
@@ -508,7 +549,7 @@ void main() {
 
     expect(find.text(l10n.stepsTapsOff), findsOneWidget);
     expect(find.text(stepsSetupLine), findsOneWidget);
-    expect(find.byType(StepsActions), findsNothing);
+    expect(find.byType(StepsSummary), findsNothing);
 
     await tester.tap(find.text(l10n.copy));
     await tester.pumpAndSettle();
@@ -622,7 +663,7 @@ void main() {
     await showSteps(tester);
 
     expect(find.text(arabic.stepCount(1)), findsOneWidget);
-    expect(find.byTooltip(arabic.stepsCopyMarkdown), findsOneWidget);
+    expect(find.byTooltip(arabic.export), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(arabic.requestFailed)), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
