@@ -15,7 +15,7 @@
 //   • Environment metadata in exported logs - wired through metadataProvider.
 //   • App tools - controls, display overrides, a storage browser, deep links
 //     and pinned network rules.
-//   • Why the last launch ended, with package:ispect_native.
+//   • Why the last launch ended and native logs, with package:ispect_native.
 //
 // For a deeper tour (custom themes, locales, Dio/HTTP/WS/DB interceptors,
 // Riverpod/Bloc observers, stress tests, compact network URLs, jank logging)
@@ -172,6 +172,8 @@ class _MyAppState extends State<MyApp> {
           observer: _ispectObserver,
           // The log viewer shows how the last launch ended and opens its logs.
           launchEnds: _native,
+          // A tester turns on "Native logs" in Tools.
+          nativeLogs: _native,
           // Default locale of the ISpect UI.
           locale: const Locale('en'),
           // Toggle individual tools off if you don't need them.

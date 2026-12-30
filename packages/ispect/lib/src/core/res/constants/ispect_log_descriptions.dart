@@ -136,6 +136,11 @@ List<LogDescription> _buildDefaultLogDescriptions(BuildContext context) {
       description: l10n.launchEndLogDesc,
     ),
     LogDescription(
+      key: ISpectLogType.nativeLog.key,
+      title: 'Native Log',
+      description: l10n.nativeLogLogDesc,
+    ),
+    LogDescription(
       key: ISpectLogType.wsSent.key,
       title: 'WebSocket Sent',
       description: l10n.wsSentLogDesc,

@@ -2394,4 +2394,34 @@ class ISpectGeneratedLocalizationEs extends ISpectGeneratedLocalization {
 
   @override
   String get linksClear => 'Borrar';
+
+  @override
+  String get nativeLogLogDesc => 'Lo que registra el código nativo de la app';
+
+  @override
+  String get nativeLogs => 'Registros nativos';
+
+  @override
+  String get nativeLogsDesc => 'Añade lo que escribe el código nativo';
+
+  @override
+  String get nativeLogsStartFailed => 'No se activaron los registros nativos';
+
+  @override
+  String get readSystemLog => 'Leer registro del sistema';
+
+  @override
+  String systemLogAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entradas añadidas',
+      one: '$count entrada añadida',
+      zero: 'No hay entradas nuevas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get systemLogReadFailed => 'No se pudo leer el registro del sistema';
 }

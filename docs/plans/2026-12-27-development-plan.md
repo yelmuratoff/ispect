@@ -410,7 +410,7 @@ next launch says what happened and opens the logs of that launch.
    own. Entries use the same network model, redaction and timeline. OkHttp is a
    compile-only dependency, so apps without it get nothing extra. Gets its own plan
    and proof before 8.0.0.
-4. [ ] **Native logs.** Own process only, started by the user, bounded and redacted.
+4. [x] **Native logs.** Own process only, started by the user, bounded and redacted.
    Gets its own plan and proof before 8.0.0.
 
 Only the reason, time and a short detail from a closed set are stored. No stack

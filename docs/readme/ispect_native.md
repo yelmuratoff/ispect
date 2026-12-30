@@ -1,8 +1,9 @@
 <!-- partial:header -->
 
-`ispect_native` tells the [ISpect toolkit](#the-ispect-toolkit) what no Dart code can see: why the last launch of your app ended, such as an ANR, a native crash or a low-memory kill, and which requests your native clients made.
+`ispect_native` tells the [ISpect toolkit](#the-ispect-toolkit) what no Dart code can see: why the last launch of your app ended, such as an ANR, a native crash or a low-memory kill, which requests your native clients made, and what native code writes to its log.
 
 - Requests of OkHttp and `URLSession` appear in the ISpect network log after you add one hook to your own client, see [Native requests](#native-requests).
+- A tester turns on the native log of the app in the ISpect Tools screen, see [Native logs](#native-logs).
 - Each new end is logged once with the key `launch-end`, as a failed step of the current session.
 - `ISpectNative` is a `LaunchEndSource`, so the ISpect log viewer can show the reason and open the logs of the launch that ended.
 - Ordinary exits stay quiet: a swipe from recents, a force stop, `exit()`, an update and a low-memory kill of an app in the background.
@@ -119,6 +120,48 @@ The capture writes nothing to disk. Dart redacts each entry before the logger ge
 
 The hooks were checked on a prototype of this approach: an Android 16 emulator with a release build and OkHttp 4.12.0 and 5.3.2, and an iPhone 18 Pro simulator with iOS 27.2 and a debug build. The app saw the same result with and without the hook for synchronous and asynchronous calls, a one-shot body, multipart, gzip, 3 MB, an unread body, a stream, a redirect, a 500, a refused connection, a cancel and a WebSocket, and on iOS also for uploads, downloads, basic authentication, `async` calls and a background session. Raw events held test secrets and logged entries held none. No event was lost in 300 calls in a row. A small local request took about 0.45 ms without and 1.1 ms with the OkHttp interceptor, and about 1.0 and 1.3 ms with the `URLSession` delegate, where the measurement is noisy.
 
+## Native logs
+
+What Kotlin, Java, Swift and Objective-C code of the app writes to its log appears in the ISpect log viewer with the key `native-log`. Start `ISpectNative` as in [Quick start](#quick-start) and pass it as `nativeLogs`:
+
+```dart
+final options = ISpectOptions(launchEnds: native, nativeLogs: native);
+```
+
+The user starts it: a tester turns on "Native logs" in the Tools screen of ISpect. Nothing is captured before that, and nothing after a restart of the app. Without the `ispect` UI, call `native.setLogCapture(enabled: true)` after `start`, and on iOS `native.readSystemLog()`.
+
+### What each platform shows
+
+| | Android | iOS, the switch | iOS, "Read system log" |
+| --- | --- | --- | --- |
+| Source | `Log.*`, `System.out` and `System.err` of the app's own process | `NSLog`, Swift `print` and stderr of the app | `Logger` and `os_log` of the app's own process |
+| From | The lines the system still holds for this process, then new ones | The moment the switch is on | The launch, or the last read |
+| Level | The level of the line | `info` | `debug`, `info`, `error` or `critical` |
+| Source name | The tag | `NSLog`, `stdout` or `stderr` | `subsystem/category`, or the sender |
+| Time | Of the line | When it was read | Of the entry |
+| Entry | One message, also with several lines | One line. `NSLog` keeps the stderr lines that arrive with it | One entry of the system log |
+
+The lines of Dart `print` and of the ISpect console output are skipped, and a `native-log` entry is not printed to the console, so no entry can cause another one. With the switch off, the output on iOS goes only where it went before. "Read system log" works with the switch on or off, needs iOS 15 or later, and skips the entries of subsystems that start with `com.apple.`, of Flutter and of `NSLog`. It runs outside the main thread and shows progress.
+
+### What is held and redacted
+
+Lines wait in memory for Dart: at most 1,000 entries and 1 MB of text, and a message is cut at 16,384 characters. A burst, a busy Dart isolate or a failing channel never blocks the app: the oldest entries leave first, and a warning says how many were lost. One read of the iOS system log returns at most the newest 1,000 entries. The capture writes nothing to disk.
+
+The lines reach Dart unredacted over a method channel and never leave the process on the way. The logger redacts each entry, so from there it is kept like any other: file history, exports and bug reports can carry it, redacted. Free text is redacted by known patterns, so a secret in an unusual form can stay. In a test with 11 secrets in free text, an email address and `Token(value=...)` stayed.
+
+### Limits of native logs
+
+- Android: the system can drop lines in a burst and cuts long messages.
+- Android: lines of the system frameworks in the app's process are included.
+- iOS: there is no history before the switch. `Logger` and `os_log` need the separate action, which takes seconds, shows private arguments as `<private>` and has no debug level.
+- iOS: the capture replaces stdout and stderr of the process. Turning it off puts back what was there when it was turned on, so an SDK that redirected them in between loses its redirection. If the app crashes, the last lines may not reach the console.
+- iOS: `OSLogPreferences` in `Info.plist` can show private arguments in an internal build. Apple advises against it in a release.
+- Free text is redacted by known patterns, so a secret in an unusual form can stay.
+- With several Flutter engines, the last one that turned the capture on gets the entries.
+- Not tested: physical Android devices, Android below 16, iOS below 27.2, a start from the home screen on iOS, other SDKs that redirect the output, and an attached debugger.
+
+The approach was checked on a prototype. On an Android 16 emulator with a release build, an app read the log of its own process without a permission or a dialog, a first read took 7 to 450 ms, and 20 of 20 new lines arrived within about 8 ms. The system cut a message at about 4,059 characters and kept 12 to 36% of a burst of 5,000 lines. The exact binary format with `--pid` and `-T` was checked from `adb shell`, not from an app. On an iPhone 17 with iOS 27.2 and a release build, the redirected output held the full text of `NSLog`, Swift `print` and stderr and nothing of `Logger` and `os_log`, all of 1,000 `NSLog` lines arrived, an `NSLog` call took 15 µs instead of 2 µs, and nothing more arrived after the output was restored. A read of the system log took 1.6 to 4.7 s.
+
 ## iOS reports
 
 iOS does not offer a list of earlier exits. It delivers diagnostic reports through MetricKit, usually shortly after the next launch subscribes. iOS 27 and later use `MetricManager`, iOS 15 to 26 use `MXMetricManager`. Each new end is logged when its report arrives.
@@ -151,11 +194,11 @@ A journal in the app's no-backup directory (Android), or in Application Support 
 
 ## Android footprint
 
-Measured on a prototype with the same Gradle gate, before request capture existed: a release build without `ISPECT_ENABLED` keeps 380 bytes of dex, against 8,352 bytes without the gate. Such a build of an app that uses `ISpectOkHttpInterceptor` also keeps an interceptor that only passes the call on.
+Measured on a prototype with the same Gradle gate, before request and log capture existed: a release build without `ISPECT_ENABLED` keeps 380 bytes of dex, against 8,352 bytes without the gate. Such a build of an app that uses `ISpectOkHttpInterceptor` also keeps an interceptor that only passes the call on.
 
 ## iOS footprint
 
-iOS has no gate. Measured on a prototype, before request capture existed, the plugin adds 48,184 bytes to an unsigned release app also without `ISPECT_ENABLED`. The size with request capture was not measured. The code does nothing there, because only Dart starts it, and the hook only passes calls on.
+iOS has no gate. Measured on a prototype, before request and log capture existed, the plugin adds 48,184 bytes to an unsigned release app also without `ISPECT_ENABLED`. The size with request and log capture was not measured. The code does nothing there, because only Dart starts it, and the hook only passes calls on.
 
 Flutter links every plugin that the app depends on. To keep the package out of store builds, build them without the `ispect_native` dependency and without the code that imports it, for example by adding both only in the CI step that makes internal builds.
 

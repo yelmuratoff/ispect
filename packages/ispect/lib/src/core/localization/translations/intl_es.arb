@@ -690,5 +690,12 @@
    "linksInvalid": "Introduce un enlace completo o una ruta que empiece por /",
    "linksFailed": "La app no pudo abrir este enlace",
    "linksRecent": "Enlaces recientes",
-   "linksClear": "Borrar"
+   "linksClear": "Borrar",
+   "nativeLogLogDesc": "Lo que registra el código nativo de la app",
+   "nativeLogs": "Registros nativos",
+   "nativeLogsDesc": "Añade lo que escribe el código nativo",
+   "nativeLogsStartFailed": "No se activaron los registros nativos",
+   "readSystemLog": "Leer registro del sistema",
+   "systemLogAdded": "{count, plural, =0{No hay entradas nuevas} one{{count} entrada añadida} other{{count} entradas añadidas}}",
+   "systemLogReadFailed": "No se pudo leer el registro del sistema"
 }

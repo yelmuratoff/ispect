@@ -35,9 +35,9 @@
 dependencies:
   http: ^1.5.0
   http_interceptor: ^3.0.0
-  ispect: ^8.0.0-dev.15
-  ispectify: ^8.0.0-dev.15
-  ispectify_http: ^8.0.0-dev.15
+  ispect: ^8.0.0-dev.16
+  ispectify: ^8.0.0-dev.16
+  ispectify_http: ^8.0.0-dev.16
   material_ui: ^1.11.0
 ```
 
@@ -187,7 +187,7 @@ ISpect is a modular monorepo. Pick the packages your project needs. Each one wor
 | [`ispect`](https://pub.dev/packages/ispect)                         | Flutter UI: debug panel, log viewer, navigation observer, inspector integration.                |
 | [`ispect_devtools`](https://pub.dev/packages/ispect_devtools)       | Flutter DevTools tab with the running app's logs in ISpect's log viewer.                        |
 | [`ispect_layout`](https://pub.dev/packages/ispect_layout)           | Visual layout inspector with sizes, constraints, decorations, compare mode, and a color picker. |
-| [`ispect_native`](https://pub.dev/packages/ispect_native)           | Why the last launch ended, and `OkHttp` and `URLSession` requests. Android and iOS.             |
+| [`ispect_native`](https://pub.dev/packages/ispect_native)           | Why the last launch ended, `OkHttp` and `URLSession` requests, native logs. Android and iOS.    |
 | [`ispectify`](https://pub.dev/packages/ispectify)                   | Pure-Dart logging core: typed log entries, filtering, tracing, observers.                       |
 | [`ispectify_dio`](https://pub.dev/packages/ispectify_dio)           | Dio HTTP interceptor with automatic redaction.                                                  |
 | [`ispectify_http`](https://pub.dev/packages/ispectify_http)         | `http` package interceptor with automatic redaction.                                            |

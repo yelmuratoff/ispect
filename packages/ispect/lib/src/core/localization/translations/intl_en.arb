@@ -1171,5 +1171,19 @@
    "linksInvalid": "Enter a full link or a path that starts with /",
    "linksFailed": "The app could not open this link",
    "linksRecent": "Recent links",
-   "linksClear": "Clear"
+   "linksClear": "Clear",
+   "nativeLogLogDesc": "What native code of the app logs",
+   "nativeLogs": "Native logs",
+   "nativeLogsDesc": "Adds what native code writes to the log",
+   "nativeLogsStartFailed": "Native logs could not be turned on",
+   "readSystemLog": "Read system log",
+   "systemLogAdded": "{count, plural, =0{No new entries} one{{count} entry added} other{{count} entries added}}",
+   "@systemLogAdded": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "systemLogReadFailed": "The system log could not be read"
 }

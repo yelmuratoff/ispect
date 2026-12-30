@@ -1,6 +1,6 @@
 name: ispect
 description: See logs, network calls and layout inside your Flutter app, and hand a bug over as one file. Compiled out of release builds.
-version: 8.0.0-dev.15
+version: 8.0.0-dev.16
 homepage: https://github.com/yelmuratoff/ispect
 repository: https://github.com/yelmuratoff/ispect
 issue_tracker: https://github.com/yelmuratoff/ispect/issues
@@ -46,14 +46,14 @@ dependencies:
   collection: ^1.19.1
 
   # Logging
-  ispectify: ^8.0.0-dev.15
+  ispectify: ^8.0.0-dev.16
 
   # Utils
   path_provider: ^2.1.5
   web: ^1.1.1
 
   # UI
-  ispect_layout: ^8.0.0-dev.15
+  ispect_layout: ^8.0.0-dev.16
   draggable_panel: ^5.0.0
   super_sliver_list: ^0.4.1
   material_ui: ^1.11.0

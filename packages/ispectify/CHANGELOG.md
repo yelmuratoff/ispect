@@ -1,5 +1,19 @@
 # Changelog
 
+## 8.0.0-dev.16
+
+### Improvements
+
+- **Native logs:** With `ispect_native` started, pass it as `ISpectOptions(nativeLogs: native)`. A tester turns on "Native logs" in Tools, and what native code of your app writes to its log appears in the log viewer as `native-log`. Nothing is captured before that or after a restart of the app.
+- **What each platform shows:** Android shows `Log.*`, `System.out` and `System.err` of the app's own process with their level, tag and time, starting with the lines the system still holds. iOS shows `NSLog`, Swift `print` and stderr from that moment on, and "Read system log" adds what `Logger` and `os_log` wrote since the launch or the last read.
+- **Redaction and memory:** Each entry is redacted like any other log. At most 1,000 entries and 1 MB of text wait for Dart, and a warning says how many were lost.
+- **Your own source:** `ispectify` exports `NativeLogSource`, `ISpectLogger.nativeLog` and the `native-log` log type. A `native-log` entry is not printed to the console.
+- **Limits:** On Android the system can drop lines in a burst and cuts long messages, and lines of system frameworks in your process are included. iOS has no history before the switch. A read of its system log takes seconds, shows private arguments as `<private>` and has no debug level. The capture replaces stdout and stderr, so turning it off drops a redirection that another SDK made in between. Free text is redacted by known patterns, so a secret in an unusual form can stay. The iOS native code stays in builds without `ISPECT_ENABLED`, where it captures nothing.
+
+### Bug Fixes
+
+- **Native requests after a hot restart:** Requests of the run before the restart no longer appear in the new log.
+
 ## 8.0.0-dev.15
 
 ### Improvements

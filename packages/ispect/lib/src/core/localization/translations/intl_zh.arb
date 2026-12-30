@@ -690,5 +690,12 @@
     "linksInvalid": "请输入完整链接或以 / 开头的路径",
     "linksFailed": "应用无法打开此链接",
     "linksRecent": "最近的链接",
-    "linksClear": "清除"
+    "linksClear": "清除",
+    "nativeLogLogDesc": "应用原生代码写入的日志",
+    "nativeLogs": "原生日志",
+    "nativeLogsDesc": "添加原生代码写入的内容",
+    "nativeLogsStartFailed": "无法开启原生日志",
+    "readSystemLog": "读取系统日志",
+    "systemLogAdded": "{count, plural, =0{没有新条目} other{已添加 {count} 条}}",
+    "systemLogReadFailed": "无法读取系统日志"
 }

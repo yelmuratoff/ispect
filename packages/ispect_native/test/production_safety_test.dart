@@ -20,6 +20,12 @@ void main() {
 
         expect(await native.load(), isEmpty);
         expect(await native.lastLaunch(), isNull);
+        await native.setLogCapture(enabled: true);
+        await native.setLogCapture(enabled: false);
+        expect(await native.readSystemLog(), 0);
+        expect(native.isCapturingLogs, isFalse);
+        expect(native.canReadSystemLog, isFalse);
+        expect(platform.logCalls, isEmpty);
         expect(platform.calls, 0);
         expect(platform.requestCalls, isEmpty);
         expect(platform.journal.existsSync(), isFalse);

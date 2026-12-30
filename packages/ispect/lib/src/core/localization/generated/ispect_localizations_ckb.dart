@@ -2376,4 +2376,34 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
 
   @override
   String get linksClear => 'پاککردنەوە';
+
+  @override
+  String get nativeLogLogDesc => 'ئەوەی کۆدی ڕەسەنی ئەپەکە دەینووسێت';
+
+  @override
+  String get nativeLogs => 'تۆمارە ڕەسەنەکان';
+
+  @override
+  String get nativeLogsDesc => 'نووسینی کۆدی ڕەسەن زیاد دەکات';
+
+  @override
+  String get nativeLogsStartFailed => 'تۆمارە ڕەسەنەکان هەڵنەکران';
+
+  @override
+  String get readSystemLog => 'خوێندنەوەی تۆماری سیستەم';
+
+  @override
+  String systemLogAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تۆمار زیادکرا',
+      one: '$count تۆمار زیادکرا',
+      zero: 'هیچ تۆمارێکی نوێ نییە',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get systemLogReadFailed => 'تۆماری سیستەم نەخوێندرایەوە';
 }

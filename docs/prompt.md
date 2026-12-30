@@ -100,8 +100,8 @@ Steps and bug reports, only if testers send reports:
   visible. Use `ISpectMask(masked: false)` only around static content. See
   `docs/SECURITY.md`.
 
-Why the last launch ended and requests of native clients, on Android and iOS, only if the team
-wants it:
+Why the last launch ended, requests of native clients and the native log, on Android and iOS,
+only if the team wants it:
 
 - `packages/ispect_native/` (README). Keep one `ISpectNative()`, call
   `unawaited(native.start(ISpect.logger))` after the binding is initialized, and pass
@@ -113,6 +113,8 @@ wants it:
   the last application interceptor, or `ISpectURLSessionDelegate(forwardingTo:)` as the
   session delegate. Change no other client. The README says which `URLSession` calls give a
   body.
+- If testers need to see what native code logs, pass `ISpectOptions.nativeLogs: native`. They
+  turn it on in Tools; never turn it on for them. The README lists what each platform shows.
 - Its iOS native code stays in builds without the flag. See the README before adding it
   to an app that ships to the store.
 

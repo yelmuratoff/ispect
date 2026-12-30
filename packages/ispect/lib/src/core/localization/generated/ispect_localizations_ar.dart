@@ -2369,4 +2369,37 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get linksClear => 'مسح';
+
+  @override
+  String get nativeLogLogDesc => 'ما يكتبه الكود الأصلي للتطبيق في السجل';
+
+  @override
+  String get nativeLogs => 'السجلات الأصلية';
+
+  @override
+  String get nativeLogsDesc => 'يضيف ما يكتبه الكود الأصلي';
+
+  @override
+  String get nativeLogsStartFailed => 'تعذّر تشغيل السجلات الأصلية';
+
+  @override
+  String get readSystemLog => 'قراءة سجل النظام';
+
+  @override
+  String systemLogAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُضيف $count إدخال',
+      many: 'أُضيف $count إدخالًا',
+      few: 'أُضيفت $count إدخالات',
+      two: 'أُضيف إدخالان',
+      one: 'أُضيف إدخال واحد',
+      zero: 'لا توجد إدخالات جديدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get systemLogReadFailed => 'تعذّرت قراءة سجل النظام';
 }

@@ -261,7 +261,7 @@ _Step? _stepOf(Json log) {
       );
     }
   }
-  if (!_isError(log)) return null;
+  if (!_isError(log) || key == 'native-log') return null;
   return (kind: 'error', text: _errorText(log, message), isFailure: true);
 }
 

@@ -199,6 +199,8 @@ jobs:
                     "ispect-tools-storage-delete"
                     "launches.json"
                     "ispect_native/requests"
+                    "ispect_native/logs"
+                    "ispect-tools-native-logs"
                   )
                   for sentinel in "${sentinels[@]}"; do
                     if grep -Fq "$sentinel" "$scratch/disabled-strings.txt"; then
@@ -242,6 +244,7 @@ jobs:
                   sentinels=(
                     "getHistoricalProcessExitReasons"
                     "ispect_native/requests"
+                    "ispect_native/logs"
                   )
 
                   for variant in disabled enabled; do

@@ -13,9 +13,11 @@ final class NativeRequests {
   final ISpectNativeRequestSettings _settings;
   final _open = <String, NetworkExchangeLog>{};
   bool _malformedHandled = false;
+  String? _session;
 
   /// Turns native capture on and logs the events it sends.
   Future<void> listen() {
+    final session = _session = generateTraceId();
     _channel.setMethodCallHandler(_receive);
     final limit = (_settings.resourceLimits ?? _logger.options.resourceLimits)
         .maxNetworkBodyBytes;
@@ -23,6 +25,7 @@ final class NativeRequests {
         (_settings.logResponses && _settings.printResponseData) ||
         _settings.printErrorData;
     return _channel.invokeMethod<void>('listen', <String, Object?>{
+      'session': session,
       'requestBodyBytes': _settings.printRequestData ? limit : 0,
       'responseBodyBytes': printsResponseBody ? limit : 0,
     });
@@ -32,9 +35,11 @@ final class NativeRequests {
     if (call.method != 'events') return;
     final Object? batch = call.arguments;
     if (batch case {
+      'session': final String session,
       'events': final List<Object?> events,
       'dropped': final int dropped,
     }) {
+      if (session != _session) return;
       if (dropped > 0) {
         _logger.warning(
           'ispect_native lost $dropped events of native requests',

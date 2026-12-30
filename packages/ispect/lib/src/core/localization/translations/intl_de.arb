@@ -690,5 +690,12 @@
    "linksInvalid": "Geben Sie einen vollständigen Link oder einen Pfad ein, der mit / beginnt",
    "linksFailed": "Die App konnte diesen Link nicht öffnen",
    "linksRecent": "Letzte Links",
-   "linksClear": "Leeren"
+   "linksClear": "Leeren",
+   "nativeLogLogDesc": "Was nativer Code der App protokolliert",
+   "nativeLogs": "Native Protokolle",
+   "nativeLogsDesc": "Fügt die Ausgaben von nativem Code hinzu",
+   "nativeLogsStartFailed": "Native Protokolle nicht aktiviert",
+   "readSystemLog": "Systemprotokoll lesen",
+   "systemLogAdded": "{count, plural, =0{Keine neuen Einträge} one{{count} Eintrag hinzugefügt} other{{count} Einträge hinzugefügt}}",
+   "systemLogReadFailed": "Systemprotokoll nicht lesbar"
 }

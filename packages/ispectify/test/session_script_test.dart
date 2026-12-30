@@ -174,6 +174,7 @@ void main() {
         )
         ..blocError(source: 'bloc', target: 'CartBloc', error: 'out of stock')
         ..handle(exception: const FormatException('bad'))
+        ..nativeLog('native failure', source: 'tag', level: LogLevel.error)
         ..logData(
           ISpectLogData(
             'sign in failed with password=hunter2\nsecond line',

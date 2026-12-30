@@ -107,7 +107,7 @@ abstract final class SessionSteps {
         );
       }
     }
-    if (!log.isError) return null;
+    if (!log.isError || key == ISpectLogType.nativeLog.key) return null;
     return _step(
       log,
       SessionStepKind.error,

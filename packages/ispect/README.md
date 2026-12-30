@@ -48,7 +48,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.0
   cupertino_ui: ^1.1.6
-  ispect: ^8.0.0-dev.15
+  ispect: ^8.0.0-dev.16
 ```
 
 ISpect builds on `material_ui`, the standalone Material package that Flutter
@@ -113,6 +113,7 @@ flutter build apk
 | WebSocket frames | [`ispectify_ws`](https://pub.dev/packages/ispectify_ws) |
 | Why the last launch ended (Android, iOS) | [`ispect_native`](https://pub.dev/packages/ispect_native) |
 | OkHttp and `URLSession` requests (Android, iOS) | [`ispect_native`](https://pub.dev/packages/ispect_native) |
+| What native code writes to its log (Android, iOS) | [`ispect_native`](https://pub.dev/packages/ispect_native) |
 | Database or storage calls | [`ispectify_db`](https://pub.dev/packages/ispectify_db) |
 | BLoC and Cubit events | [`ispectify_bloc`](https://pub.dev/packages/ispectify_bloc) |
 | Riverpod providers | [`ispectify_riverpod`](https://pub.dev/packages/ispectify_riverpod) |
@@ -283,6 +284,7 @@ ISpectOptions(
 - **Storage:** extend `ISpectStorage` to list keys and read a value, masked, when the tester opens it. Editing and deleting need `allowsChanges`, and `hidesValues` keeps values unread. Adapters for SharedPreferences, Hive and secure storage are in [`ispectify_db/example/lib/storages`](https://github.com/yelmuratoff/ispect/tree/main/packages/ispectify_db/example/lib/storages).
 - **Links:** open a deep link through your callback. Recent links show their parameters, with sensitive ones masked.
 - **Pinned rules:** call `await ISpectNetworkRules.shared.restorePinned(storage)` before the app sends its first request, and a tester can keep a network rule after a restart.
+- **Native logs:** pass `ISpectOptions(nativeLogs: native)`, and a tester turns on the native log of the app, see [Native logs](#native-logs). It changes nothing in the app, so it is not listed as a change.
 
 What ISpect changed is listed in the panel, the log viewer, the session steps and the bug report, and "Reset all" puts it back. Stored values are in none of them. An opened link or a run action cannot be undone. See [App tools](https://github.com/yelmuratoff/ispect/blob/main/docs/SECURITY.md#app-tools) for the limits.
 
@@ -347,7 +349,16 @@ OkHttpClient.Builder().addInterceptor(ISpectOkHttpInterceptor())
 URLSession(configuration: .default, delegate: ISpectURLSessionDelegate(), delegateQueue: nil)
 ```
 
-Requests before `start` are not logged, and network rules and replay do not apply to them. The [`ispect_native` README](https://pub.dev/packages/ispect_native#native-requests) says which `URLSession` calls give a body and lists the other limits.
+Requests before `start` are not logged, except that on iOS a request that is still running then can be logged when it ends, without its response body. Network rules and replay do not apply to native requests. The [`ispect_native` README](https://pub.dev/packages/ispect_native#native-requests) says which `URLSession` calls give a body and lists the other limits.
+
+## Native logs
+
+With `ispect_native` started and `ISpectOptions(nativeLogs: native)`, a tester turns on "Native logs" in Tools, and what native code of the app writes to its log appears in the log viewer as `native-log`, redacted. Nothing is captured before that or after a restart of the app.
+
+- **Android:** `Log.*`, `System.out` and `System.err` of the app's own process, starting with the lines the system still holds.
+- **iOS:** `NSLog`, Swift `print` and stderr from that moment on. "Read system log" adds what `Logger` and `os_log` wrote since the launch or the last read.
+
+The [`ispect_native` README](https://pub.dev/packages/ispect_native#native-logs) says what is held in memory and lists the limits.
 
 ## Compared to the obvious alternatives
 

@@ -278,7 +278,8 @@ void main() {
         ..appChange('Flag set', source: AppChangeSource.control)
         ..launchEnd(
           LaunchEnd(kind: LaunchEndKind.crash, endedAt: DateTime(2026)),
-        );
+        )
+        ..nativeLog('synthetic native', source: 'tag', level: LogLevel.info);
 
       expect(logger.history, isEmpty);
       expect(

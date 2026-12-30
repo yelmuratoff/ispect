@@ -2394,4 +2394,36 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
 
   @override
   String get linksClear => 'Очистить';
+
+  @override
+  String get nativeLogLogDesc => 'Что пишет в лог нативный код приложения';
+
+  @override
+  String get nativeLogs => 'Нативные логи';
+
+  @override
+  String get nativeLogsDesc => 'Добавляет то, что пишет нативный код';
+
+  @override
+  String get nativeLogsStartFailed => 'Не удалось включить нативные логи';
+
+  @override
+  String get readSystemLog => 'Прочитать системный лог';
+
+  @override
+  String systemLogAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавлено $count записи',
+      many: 'Добавлено $count записей',
+      few: 'Добавлено $count записи',
+      one: 'Добавлена $count запись',
+      zero: 'Новых записей нет',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get systemLogReadFailed => 'Не удалось прочитать системный лог';
 }

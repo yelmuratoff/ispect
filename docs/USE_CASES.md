@@ -30,7 +30,11 @@ A tester says the app closed or froze. With `ispect_native` started and `ISpectO
 
 ## Seeing what native code sends
 
-A part of the app, or an SDK client that the app builds itself, calls the server from Kotlin or Swift. With `ispect_native` started and its hook on that OkHttp client or `URLSession`, those requests appear in the same network log and timeline as the Dart requests, after the same redaction. Requests before `ISpectNative.start` are missing, and network rules do not reach them.
+A part of the app, or an SDK client that the app builds itself, calls the server from Kotlin or Swift. With `ispect_native` started and its hook on that OkHttp client or `URLSession`, those requests appear in the same network log and timeline as the Dart requests, after the same redaction. Requests before `ISpectNative.start` are missing, except that on iOS a request that is still running then can appear when it ends, without its response body. Network rules do not reach native requests.
+
+## Reading what native code logs
+
+A tester reproduces a problem in a payment SDK or another native part of the app. With `ispect_native` started and `ISpectOptions(nativeLogs: native)`, they turn on "Native logs" in Tools, and what native code writes to its log appears in the log viewer, redacted, with no cable and no IDE. Android shows the lines the system still holds for the app's process and then new ones, and the system can drop lines in a burst. iOS shows `NSLog`, `print` and stderr from that moment on, and "Read system log" adds `Logger` and `os_log`.
 
 ## Staging verification
 

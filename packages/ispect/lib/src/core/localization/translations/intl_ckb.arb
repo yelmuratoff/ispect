@@ -718,5 +718,12 @@
    "linksInvalid": "بەستەرێکی تەواو یان ڕێڕەوێک بنووسە کە بە / دەست پێ بکات",
    "linksFailed": "ئەپەکە نەیتوانی ئەم بەستەرە بکاتەوە",
    "linksRecent": "بەستەرە دواییەکان",
-   "linksClear": "پاککردنەوە"
+   "linksClear": "پاککردنەوە",
+   "nativeLogLogDesc": "ئەوەی کۆدی ڕەسەنی ئەپەکە دەینووسێت",
+   "nativeLogs": "تۆمارە ڕەسەنەکان",
+   "nativeLogsDesc": "نووسینی کۆدی ڕەسەن زیاد دەکات",
+   "nativeLogsStartFailed": "تۆمارە ڕەسەنەکان هەڵنەکران",
+   "readSystemLog": "خوێندنەوەی تۆماری سیستەم",
+   "systemLogAdded": "{count, plural, =0{هیچ تۆمارێکی نوێ نییە} one{{count} تۆمار زیادکرا} other{{count} تۆمار زیادکرا}}",
+   "systemLogReadFailed": "تۆماری سیستەم نەخوێندرایەوە"
 }

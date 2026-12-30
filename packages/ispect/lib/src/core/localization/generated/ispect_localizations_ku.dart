@@ -2368,4 +2368,34 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
 
   @override
   String get linksClear => 'پاقژکرن';
+
+  @override
+  String get nativeLogLogDesc => 'تشتێ کودێ رەسەن یێ ئەپی دنڤیسیت';
+
+  @override
+  String get nativeLogs => 'تومارێن رەسەن';
+
+  @override
+  String get nativeLogsDesc => 'نڤیسینا کودێ رەسەن زێدە دکەت';
+
+  @override
+  String get nativeLogsStartFailed => 'تومارێن رەسەن نەهاتنە کارپێکرن';
+
+  @override
+  String get readSystemLog => 'خواندنا تومارا سیستەمی';
+
+  @override
+  String systemLogAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تومار هاتنە زێدەکرن',
+      one: '$count تومار هاتە زێدەکرن',
+      zero: 'چ تومارێن نوی نینن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get systemLogReadFailed => 'تومارا سیستەمی نەهاتە خواندن';
 }
