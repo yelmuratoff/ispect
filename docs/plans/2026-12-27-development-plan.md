@@ -1,6 +1,7 @@
 # ISpect development plan after 8.0.0-dev.8
 
-Status: accepted. Maintainer decisions on 2026-12-27:
+Status: M1-M6 and the 8.0.0 version bump are in `main` since 2026-12-30. 8.0.0 is
+not on pub.dev yet. Maintainer decisions on 2026-12-27:
 
 - Build everything the other toolkits have, do each part better, keep it
   convenient, and add no needless dependencies.
@@ -437,7 +438,7 @@ already captures.
 
 Starts when M1 to M6 are done.
 
-- [ ] Run the analyzer, tests and disabled-build check in every package.
+- [x] Run the analyzer, tests and disabled-build check in every package.
 - [x] Migrate one real host app from 7.2.0 with the last prerelease, using only
       `CHANGELOG.md` and `docs/DEPRECATIONS.md`. Fix each place where the notes
       were not enough. Done on 2026-12-30 in a copy of an app with 287 files
@@ -448,7 +449,7 @@ Starts when M1 to M6 are done.
       8.0.0-dev and start with the Flutter 3.47 and `material_ui` requirement.
 - [x] Update the release channels section in `docs/COMPATIBILITY.md`: 8.x is
       stable and 7.x gets no more fixes.
-- [ ] Follow "Cutting a stable release from a prerelease" in
+- [x] Follow "Cutting a stable release from a prerelease" in
       `docs/VERSION_MANAGEMENT.md`: `version bump 8.0.0`, then a PR, green CI and
       a merge.
 - [ ] Publish only on an explicit request.

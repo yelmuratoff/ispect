@@ -75,7 +75,7 @@ On a pull request, GitHub Actions checks that:
 
 The system manages dependencies between ISpect packages:
 
-- When you bump the version, internal dependencies (`ispectify: ^7.0.0` and similar) are updated.
+- When you bump the version, internal dependencies (`ispectify: ^8.0.0` and similar) are updated.
 - All packages end up using the same version of every other internal package.
 - Run `dart run tool/bin/ispect_tool.dart deps` to verify dependency consistency.
 
