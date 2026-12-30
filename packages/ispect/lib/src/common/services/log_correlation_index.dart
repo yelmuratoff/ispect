@@ -5,7 +5,7 @@ import 'package:ispectify/ispectify.dart';
 /// between request and response/error.
 typedef LogCorrelation = ({ISpectLogData? log, Duration? duration});
 
-/// Indexes HTTP logs by `requestId` and returns the opposite role for a
+/// Indexes HTTP and gRPC logs by `requestId` and returns the opposite role for a
 /// given active log (request → response/error, response/error → request).
 ///
 /// The index is delegated to [NetworkTransactionService] and reused across
@@ -23,21 +23,25 @@ class LogCorrelationIndex {
   int? _generation;
 
   /// Returns the counterpart log for [activeLog] or `null` when none
-  /// exists (non-HTTP log, missing requestId, or pending transaction).
+  /// exists (non-network log, missing requestId, or pending transaction).
   LogCorrelation? find(
     ISpectLogData activeLog,
     List<ISpectLogData> allLogs,
     int generation,
   ) {
-    if (!activeLog.isHttpLog) return null;
+    if (!activeLog.isHttpLog && !activeLog.isGrpc) return null;
 
-    final requestId = httpTransactionMatcher.extractCorrelationId(activeLog);
+    final matcher = _service.matcher;
+    final requestId = matcher.extractCorrelationId(activeLog);
     if (requestId == null) return null;
 
-    final tx = _ensure(allLogs, generation)[requestId];
+    final tx = _ensure(
+      allLogs,
+      generation,
+    )[matcher.transactionKey(activeLog, requestId)];
     if (tx == null) return null;
 
-    final role = httpTransactionMatcher.roleOf(activeLog);
+    final role = matcher.roleOf(activeLog);
     final ISpectLogData? counterpart;
     switch (role) {
       case LogRole.request:

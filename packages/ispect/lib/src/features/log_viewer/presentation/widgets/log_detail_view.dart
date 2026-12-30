@@ -132,7 +132,9 @@ class _LogDetailViewState extends State<LogDetailView> {
     _transactionId = _viewerTraceId(
       transactionId is String ? transactionId : null,
     );
-    _isViewingRequest = activeData.key == ISpectLogType.httpRequest.key;
+    _isViewingRequest =
+        activeData.key == ISpectLogType.httpRequest.key ||
+        activeData.key == ISpectLogType.grpcRequest.key;
     final log = widget.activeData;
     final mock = NetworkRuleEditorScreen.draftFromLog(log, correlatedLog);
     _jsonScreen = JsonScreen(

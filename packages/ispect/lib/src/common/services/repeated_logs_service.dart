@@ -51,7 +51,8 @@ extension RepeatTimeExtension on ISpectLogData {
 /// requests into [RepeatedRequests] rows.
 ///
 /// Requests are identical when the method, URL, status, captured bodies and the
-/// ISpect network rule that changed them match.
+/// ISpect network rule that changed them match. Only `GET` and `HEAD` requests
+/// and unary gRPC calls are folded.
 final class RepeatedLogsService {
   /// A request that takes this long always keeps its own row.
   static const slowRequestThreshold = Duration(seconds: 1);
@@ -116,6 +117,7 @@ final class RepeatedLogsService {
     String method,
     String url,
     int? statusCode,
+    String? grpcStatus,
     Object? ruleId,
     Object? ruleAction,
   })?
@@ -124,7 +126,10 @@ final class RepeatedLogsService {
     final method = row.method?.toUpperCase();
     final url = row.url;
     if (method == null || url == null) return null;
-    if (!_foldableMethods.contains(method)) return null;
+    final isFoldable = row.isGrpc
+        ? _isUnaryCall(row.request)
+        : _foldableMethods.contains(method);
+    if (!isFoldable) return null;
     final statusCode = row.statusCode;
     if (statusCode != null && statusCode >= 400) return null;
     if (row.response?.traceSlow ?? false) return null;
@@ -135,6 +140,7 @@ final class RepeatedLogsService {
       method: method,
       url: url,
       statusCode: statusCode,
+      grpcStatus: row.grpcStatus,
       ruleId: rule?['id'],
       ruleAction: rule?['action'],
     );
@@ -151,6 +157,15 @@ final class RepeatedLogsService {
     final firstResponse = first.response;
     final nextResponse = next.response;
     if (firstResponse == null || nextResponse == null) return false;
+    if (first.isGrpc) {
+      return _compareOnce(
+        firstResponse,
+        nextResponse,
+        () =>
+            _hasSameMessage(first.request, next.request) &&
+            _hasSameMessage(firstResponse, nextResponse),
+      );
+    }
     return _compareOnce(
       firstResponse,
       nextResponse,
@@ -188,6 +203,19 @@ final class RepeatedLogsService {
     _bodyOf(first, payloadKey),
     _bodyOf(next, payloadKey),
   );
+
+  static bool _isUnaryCall(ISpectLogData log) {
+    final meta = log.additionalData?[TraceKeys.meta];
+    return meta is Map && meta['kind'] == 'unary';
+  }
+
+  static bool _hasSameMessage(ISpectLogData first, ISpectLogData next) =>
+      _payloadEquality.equals(_messageOf(first), _messageOf(next));
+
+  static Object? _messageOf(ISpectLogData log) {
+    final meta = log.additionalData?[TraceKeys.meta];
+    return meta is Map ? meta[NetworkJsonKeys.data] : null;
+  }
 
   static Object? _bodyOf(ISpectLogData log, String payloadKey) {
     final meta = log.additionalData?[TraceKeys.meta];

@@ -103,11 +103,9 @@ Future<String> buildLogsExportContent(
       resourceLimits: limits,
     ),
     ExportFormat.har => HarExporter.export(
-      NetworkTransactionService()
-          .getGroupedEntries(logs, 0)
-          .transactions
-          .values
-          .toList(),
+      NetworkTransactionService(
+        matcher: httpTransactionMatcher,
+      ).getGroupedEntries(logs, 0).transactions.values.toList(),
       redactionService: effectiveRedactor,
       resourceLimits: limits,
     ),

@@ -140,12 +140,14 @@ final class ErrorSummaryService {
 
     final (:host, :path) = _splitUrl(url);
     final status =
-        transaction.statusCode ?? _typeOf(_failureText(failure) ?? '');
+        transaction.statusCode ??
+        transaction.grpcStatus ??
+        _typeOf(_failureText(failure) ?? '');
     final title = [?transaction.method, path].join(' ');
     return (
       occurrence,
       _Cause(
-        id: 'http|$title|$host|$status',
+        id: '${transaction.isGrpc ? 'grpc' : 'http'}|$title|$host|$status',
         title: title,
         location: [
           '$status',

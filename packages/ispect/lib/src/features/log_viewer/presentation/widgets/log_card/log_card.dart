@@ -224,6 +224,7 @@ class _LogCardHeader extends StatelessWidget {
                   errorMessage: httpLogText,
                   expanded: isExpanded,
                   statusCode: data.httpStatusCode,
+                  grpcStatus: grpcStatusOf(data),
                   slowDurationMs: (data.traceSlow ?? false)
                       ? data.traceDurationMs
                       : null,

@@ -1,9 +1,10 @@
 import 'package:ispectify/src/models/data.dart';
 import 'package:ispectify/src/network/network_json_keys.dart';
 import 'package:ispectify/src/network/network_log_renderer.dart';
+import 'package:ispectify/src/trace/trace_category_ids.dart';
 import 'package:ispectify/src/trace/trace_keys.dart';
 
-/// Groups a correlated HTTP request with its response or error.
+/// Groups a correlated HTTP or gRPC request with its response or error.
 ///
 /// Used by the UI layer to display network logs as unified transactions
 /// instead of separate entries.
@@ -97,8 +98,23 @@ class NetworkTransaction {
   int? get responseContentLength =>
       _positiveInt(_responseField(NetworkJsonKeys.contentLength));
 
-  /// HTTP method from the request.
+  /// Whether this is a gRPC call.
+  bool get isGrpc =>
+      captureISpectLogDataForEgress(request)
+          .additionalData?[TraceKeys.category] ==
+      TraceCategoryIds.grpc;
+
+  /// The status name of a finished gRPC call, such as `OK`, or `null`.
+  String? get grpcStatus {
+    if (!isGrpc) return null;
+    final status =
+        _traceMeta(response)?['grpcStatus'] ?? _traceMeta(error)?['grpcStatus'];
+    return _nonEmptyString(status);
+  }
+
+  /// HTTP method from the request, or `gRPC` for a gRPC call.
   String? get method {
+    if (isGrpc) return 'gRPC';
     final additionalData =
         captureISpectLogDataForEgress(request).additionalData;
     // v5: trace operation field

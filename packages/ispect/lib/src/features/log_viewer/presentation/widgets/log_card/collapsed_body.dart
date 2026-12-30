@@ -14,6 +14,7 @@ class CollapsedBody extends StatelessWidget {
     this.onToggleExpanded,
     this.subtitle,
     this.statusCode,
+    this.grpcStatus,
     this.slowDurationMs,
     this.repeatCount,
     super.key,
@@ -37,6 +38,7 @@ class CollapsedBody extends StatelessWidget {
   final String? subtitle;
 
   final int? statusCode;
+  final String? grpcStatus;
   final int? slowDurationMs;
   final int? repeatCount;
 
@@ -45,10 +47,13 @@ class CollapsedBody extends StatelessWidget {
     final badges = [
       if (repeatCount case final count?) RepeatCountBadge(count: count),
       if (statusCode case final code?) _StatusCodeBadge(statusCode: code),
+      if (grpcStatus case final status?)
+        StatusBadge(text: status, color: color),
       if (slowDurationMs case final duration?) SlowBadge(durationMs: duration),
     ];
     final stackBadges =
         (repeatCount != null && badges.length > 1) ||
+        grpcStatus != null ||
         MediaQuery.textScalerOf(context).scale(12) > 18;
     return Row(
       children: [

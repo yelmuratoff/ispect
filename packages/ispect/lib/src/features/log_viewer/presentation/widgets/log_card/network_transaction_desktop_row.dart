@@ -160,7 +160,8 @@ class _NetworkTransactionDesktopRowState
                             MediaQuery.textScalerOf(context).scale(12) / 12;
                         final room =
                             width / textScale -
-                            (repeats != null ? kRepeatControlsWidth : 0);
+                            (repeats != null ? kRepeatControlsWidth : 0) -
+                            (tx.grpcStatus != null ? kGrpcStatusWidth : 0);
                         final canShowHoverActions =
                             room >= kTransactionActionsMinWidth;
                         final isCompact = room < kDesktopLogCompactBreakpoint;
@@ -188,7 +189,9 @@ class _NetworkTransactionDesktopRowState
                               SizedBox(
                                 width: scaled.typeWidth,
                                 child: Text(
-                                  'http-transaction',
+                                  tx.isGrpc
+                                      ? 'grpc-transaction'
+                                      : 'http-transaction',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -225,21 +228,27 @@ class _NetworkTransactionDesktopRowState
                               ),
                               const Gap(6),
                               Expanded(
-                                child: NetworkRuleRowSlot(
-                                  action: switch (tx.networkRule?['action']) {
-                                    final String action => action,
-                                    _ => null,
-                                  },
-                                  child: Text(
-                                    transactionListUrl(
-                                      displayUrl,
-                                      compact: widget.compactUrl,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: onSurface.withValues(alpha: 0.75),
-                                      fontSize: 12,
+                                child: GrpcStatusRowSlot(
+                                  status: tx.grpcStatus,
+                                  color: color,
+                                  child: NetworkRuleRowSlot(
+                                    action: switch (tx.networkRule?['action']) {
+                                      final String action => action,
+                                      _ => null,
+                                    },
+                                    child: Text(
+                                      transactionListUrl(
+                                        displayUrl,
+                                        compact: widget.compactUrl,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: onSurface.withValues(
+                                          alpha: 0.75,
+                                        ),
+                                        fontSize: 12,
+                                      ),
                                     ),
                                   ),
                                 ),

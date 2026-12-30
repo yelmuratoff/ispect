@@ -266,8 +266,11 @@ class _DesktopLogRowState extends State<DesktopLogRow> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               child: LayoutBuilder(
                 builder: (context, constraints) {
+                  final grpcStatus = grpcStatusOf(widget.data);
+                  final statusWidth = grpcStatus != null ? kGrpcStatusWidth : 0;
                   final isCompact =
-                      constraints.maxWidth < kDesktopLogCompactBreakpoint;
+                      constraints.maxWidth - statusWidth <
+                      kDesktopLogCompactBreakpoint;
                   final scaled = scaleColumnWidths(
                     available: constraints.maxWidth,
                     typeWidth: isCompact
@@ -334,20 +337,24 @@ class _DesktopLogRowState extends State<DesktopLogRow> {
                         const Gap(8),
                       ],
                       Expanded(
-                        child: NetworkRuleRowSlot(
-                          action: networkRuleActionOf(widget.data),
-                          child: MouseRegion(
-                            onEnter: _message.isNotEmpty
-                                ? (_) => _scheduleTooltip(_message)
-                                : null,
-                            onExit: (_) => _cancelTooltip(),
-                            child: Text(
-                              _message,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: onSurface.withValues(alpha: 0.75),
-                                fontSize: 12,
+                        child: GrpcStatusRowSlot(
+                          status: grpcStatus,
+                          color: widget.color,
+                          child: NetworkRuleRowSlot(
+                            action: networkRuleActionOf(widget.data),
+                            child: MouseRegion(
+                              onEnter: _message.isNotEmpty
+                                  ? (_) => _scheduleTooltip(_message)
+                                  : null,
+                              onExit: (_) => _cancelTooltip(),
+                              child: Text(
+                                _message,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: onSurface.withValues(alpha: 0.75),
+                                  fontSize: 12,
+                                ),
                               ),
                             ),
                           ),

@@ -98,11 +98,49 @@ String transactionRequestSummary(NetworkTransaction tx) {
 bool transactionHasInlineDetails(NetworkTransaction tx) =>
     (tx.response != null && transactionStatusSummary(tx).isNotEmpty) ||
     tx.error != null ||
-    (NetworkLogRenderer.requestPayload(tx.request)?.hasPreview ?? false) ||
-    (NetworkLogRenderer.responsePayload(
-          tx.response ?? tx.error ?? tx.request,
-        )?.hasPreview ??
-        false);
+    (transactionRequestPayload(tx)?.hasPreview ?? false) ||
+    (transactionResponsePayload(tx)?.hasPreview ?? false);
+
+/// What was sent with [tx].
+NetworkLogPayload? transactionRequestPayload(NetworkTransaction tx) {
+  if (!tx.isGrpc) return NetworkLogRenderer.requestPayload(tx.request);
+  final meta = _traceMetaOf(tx.request);
+  final isResultOnly =
+      identical(tx.request, tx.response) || identical(tx.request, tx.error);
+  return NetworkLogPayload(
+    body: isResultOnly ? null : meta?[NetworkJsonKeys.data],
+    headers: _headersOf(meta?['grpcMetadata']),
+  );
+}
+
+/// What came back for [tx], or null while it is pending.
+NetworkLogPayload? transactionResponsePayload(NetworkTransaction tx) {
+  final log = tx.response ?? tx.error;
+  if (log == null) return null;
+  if (!tx.isGrpc) return NetworkLogRenderer.responsePayload(log);
+  final meta = _traceMetaOf(log);
+  return NetworkLogPayload(
+    body: meta?[NetworkJsonKeys.data],
+    headers: {
+      ..._headersOf(meta?[NetworkJsonKeys.headers]),
+      ..._headersOf(meta?['trailers']),
+    },
+  );
+}
+
+Map<Object?, Object?>? _traceMetaOf(ISpectLogData log) {
+  final meta = captureISpectLogDataForEgress(
+    log,
+  ).additionalData?[TraceKeys.meta];
+  return meta is Map ? meta : null;
+}
+
+Map<String, Object?> _headersOf(Object? value) =>
+    value is Map ? Map<String, Object?>.from(value) : const {};
+
+/// The status code or gRPC status name of [tx], or null when it has none.
+String? transactionStatusText(NetworkTransaction tx) =>
+    tx.statusCode?.toString() ?? tx.grpcStatus;
 
 String transactionDisplayUrl(NetworkTransaction tx) => tx.url ?? '';
 
@@ -111,7 +149,7 @@ String transactionStatusLabel(
   NetworkTransaction tx,
   ISpectGeneratedLocalization l10n,
 ) =>
-    tx.statusCode?.toString() ??
+    transactionStatusText(tx) ??
     (tx.isError ? l10n.requestFailed : l10n.pending);
 
 /// URL to render in a collapsed transaction row.

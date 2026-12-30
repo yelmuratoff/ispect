@@ -127,6 +127,8 @@ final class TimelineRequest {
 
   late final int? statusCode = transaction.statusCode;
 
+  late final String? grpcStatus = transaction.grpcStatus;
+
   late final TimelineStatus status = transaction.isPending
       ? TimelineStatus.pending
       : transaction.isError || (statusCode ?? 0) >= 400
