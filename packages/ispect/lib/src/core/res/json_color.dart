@@ -127,6 +127,19 @@ class JsonColors {
       (brightness == Brightness.dark ? methodColorsDark : methodColors)[method
           .toUpperCase()];
 
+  /// Returns the color that marks database entries on the given [brightness].
+  static Color databaseColorFor(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? const Color(0xFFB39DDB)
+      : const Color(0xFF5E35B1);
+
+  /// Returns the color that marks WebSocket messages on the given
+  /// [brightness].
+  static Color webSocketColorFor(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? const Color(0xFF4DD0E1)
+      : const Color(0xFF00697A);
+
   /// Semantic status palette (`base` / `dark` pairs) shared by network badges,
   /// status indicators, and slow-call warnings.
   static const Color statusSuccess = Color(0xFF4CAF50);

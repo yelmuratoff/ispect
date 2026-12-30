@@ -1812,24 +1812,13 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get requestFailed => '失败';
 
   @override
-  String get timelineWebSocket => 'WebSocket';
-
-  @override
-  String get timelineDatabase => '数据库';
-
-  @override
   String get timelineSuccess => '成功';
 
   @override
   String get timelineEmpty => '没有可显示的请求';
 
   @override
-  String get timelineEmptyHint => 'HTTP 请求将以条形显示在此处的同一时间轴上。';
-
-  @override
-  String timelineLaneEvents(String lane, int count) {
-    return '$lane，事件：$count';
-  }
+  String get timelineEmptyHint => '请求、数据库记录和 WebSocket 消息将按时间顺序显示在此处。';
 
   @override
   String timelineRowSemantics(
@@ -1840,11 +1829,6 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
     String duration,
   ) {
     return '$method $path，$status，开始于 $offset，耗时 $duration';
-  }
-
-  @override
-  String timelineIdleGaps(String gaps) {
-    return '已折叠的空闲时间：$gaps';
   }
 
   @override
@@ -2366,21 +2350,6 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   }
 
   @override
-  String timelineNoRequests(String duration) {
-    return '$duration内没有请求';
-  }
-
-  @override
-  String requestCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个请求',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String screenCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2392,4 +2361,37 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get stepsUnnamedScreen => '未命名页面';
+
+  @override
+  String timelineIdle(String duration) {
+    return '$duration内没有活动';
+  }
+
+  @override
+  String timelineDataAfter(String duration) {
+    return '$duration内收到数据';
+  }
+
+  @override
+  String get timelineSlowest => '最慢的请求';
+
+  @override
+  String timelineMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条消息',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个事件',
+    );
+    return '$_temp0';
+  }
 }

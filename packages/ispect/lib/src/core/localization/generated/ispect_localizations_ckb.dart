@@ -1876,12 +1876,6 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String get requestFailed => 'شکستی هێنا';
 
   @override
-  String get timelineWebSocket => 'WebSocket';
-
-  @override
-  String get timelineDatabase => 'بنکەدراوە';
-
-  @override
   String get timelineSuccess => 'سەرکەوتوو';
 
   @override
@@ -1889,12 +1883,7 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'داواکارییەکانی HTTP لێرە وەک شریت لەسەر یەک تەوەری کات دەردەکەون.';
-
-  @override
-  String timelineLaneEvents(String lane, int count) {
-    return '$lane، ڕووداوەکان: $count';
-  }
+      'داواکارییەکان، تۆمارەکانی بنکەدراوە و پەیامەکانی WebSocket لێرە بە ڕیزبەندی کات دەردەکەون.';
 
   @override
   String timelineRowSemantics(
@@ -1905,11 +1894,6 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
     String duration,
   ) {
     return '$method $path، $status، دەستپێدەکات لە $offset، ماوە $duration';
-  }
-
-  @override
-  String timelineIdleGaps(String gaps) {
-    return 'کاتی بێکاری کورتکراوە: $gaps';
   }
 
   @override
@@ -2450,22 +2434,6 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   }
 
   @override
-  String timelineNoRequests(String duration) {
-    return 'بۆ $duration هیچ داواکارییەک نییە';
-  }
-
-  @override
-  String requestCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count داواکاری',
-      one: '$count داواکاری',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String screenCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2478,4 +2446,39 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
 
   @override
   String get stepsUnnamedScreen => 'شاشەی بێ ناو';
+
+  @override
+  String timelineIdle(String duration) {
+    return '$duration بەبێ چالاکی';
+  }
+
+  @override
+  String timelineDataAfter(String duration) {
+    return 'داتا لە $durationدا';
+  }
+
+  @override
+  String get timelineSlowest => 'خاوترین داواکاری';
+
+  @override
+  String timelineMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count پەیام',
+      one: '$count پەیام',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ڕووداو',
+      one: '$count ڕووداو',
+    );
+    return '$_temp0';
+  }
 }

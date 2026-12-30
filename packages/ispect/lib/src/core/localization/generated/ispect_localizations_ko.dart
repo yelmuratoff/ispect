@@ -1814,24 +1814,14 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get requestFailed => '실패';
 
   @override
-  String get timelineWebSocket => 'WebSocket';
-
-  @override
-  String get timelineDatabase => '데이터베이스';
-
-  @override
   String get timelineSuccess => '성공';
 
   @override
   String get timelineEmpty => '표시할 요청이 없습니다';
 
   @override
-  String get timelineEmptyHint => 'HTTP 요청이 공통 시간 축의 막대로 여기에 표시됩니다.';
-
-  @override
-  String timelineLaneEvents(String lane, int count) {
-    return '$lane, 이벤트: $count';
-  }
+  String get timelineEmptyHint =>
+      '요청, 데이터베이스 기록, WebSocket 메시지가 시간순으로 여기에 표시됩니다.';
 
   @override
   String timelineRowSemantics(
@@ -1842,11 +1832,6 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
     String duration,
   ) {
     return '$method $path, $status, 시작 $offset, 소요 시간 $duration';
-  }
-
-  @override
-  String timelineIdleGaps(String gaps) {
-    return '축약된 유휴 시간: $gaps';
   }
 
   @override
@@ -2371,21 +2356,6 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   }
 
   @override
-  String timelineNoRequests(String duration) {
-    return '$duration 동안 요청 없음';
-  }
-
-  @override
-  String requestCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '요청 $count개',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String screenCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2397,4 +2367,37 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get stepsUnnamedScreen => '이름 없는 화면';
+
+  @override
+  String timelineIdle(String duration) {
+    return '$duration 동안 활동 없음';
+  }
+
+  @override
+  String timelineDataAfter(String duration) {
+    return '$duration 만에 데이터 수신';
+  }
+
+  @override
+  String get timelineSlowest => '가장 느린 요청';
+
+  @override
+  String timelineMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '메시지 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '이벤트 $count개',
+    );
+    return '$_temp0';
+  }
 }

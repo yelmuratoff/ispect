@@ -837,22 +837,9 @@
    "delayedByIspect": "Delayed by ISpect",
    "networkRuleAnyRequest": "Any request",
    "requestFailed": "Failed",
-   "timelineWebSocket": "WebSocket",
-   "timelineDatabase": "Database",
    "timelineSuccess": "Success",
    "timelineEmpty": "No requests to show",
-   "timelineEmptyHint": "HTTP requests appear here as bars on a shared time axis.",
-   "timelineLaneEvents": "{lane}, events: {count}",
-   "@timelineLaneEvents": {
-      "placeholders": {
-         "lane": {
-            "type": "String"
-         },
-         "count": {
-            "type": "int"
-         }
-      }
-   },
+   "timelineEmptyHint": "Requests, database entries and WebSocket messages appear here in time order.",
    "timelineRowSemantics": "{method} {path}, {status}, starts at {offset}, duration {duration}",
    "@timelineRowSemantics": {
       "placeholders": {
@@ -869,14 +856,6 @@
             "type": "String"
          },
          "duration": {
-            "type": "String"
-         }
-      }
-   },
-   "timelineIdleGaps": "Idle time collapsed: {gaps}",
-   "@timelineIdleGaps": {
-      "placeholders": {
-         "gaps": {
             "type": "String"
          }
       }
@@ -1248,22 +1227,6 @@
          }
       }
    },
-   "timelineNoRequests": "No requests for {duration}",
-   "@timelineNoRequests": {
-      "placeholders": {
-         "duration": {
-            "type": "String"
-         }
-      }
-   },
-   "requestCount": "{count, plural, one{{count} request} other{{count} requests}}",
-   "@requestCount": {
-      "placeholders": {
-         "count": {
-            "type": "int"
-         }
-      }
-   },
    "screenCount": "{count, plural, one{{count} screen} other{{count} screens}}",
    "@screenCount": {
       "placeholders": {
@@ -1272,5 +1235,38 @@
          }
       }
    },
-   "stepsUnnamedScreen": "Unnamed screen"
+   "stepsUnnamedScreen": "Unnamed screen",
+   "timelineIdle": "{duration} without activity",
+   "@timelineIdle": {
+      "placeholders": {
+         "duration": {
+            "type": "String"
+         }
+      }
+   },
+   "timelineDataAfter": "data in {duration}",
+   "@timelineDataAfter": {
+      "placeholders": {
+         "duration": {
+            "type": "String"
+         }
+      }
+   },
+   "timelineSlowest": "slowest request",
+   "timelineMessageCount": "{count, plural, one{{count} message} other{{count} messages}}",
+   "@timelineMessageCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "timelineEventCount": "{count, plural, one{{count} event} other{{count} events}}",
+   "@timelineEventCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   }
 }

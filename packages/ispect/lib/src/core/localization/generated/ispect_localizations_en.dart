@@ -1870,12 +1870,6 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   String get requestFailed => 'Failed';
 
   @override
-  String get timelineWebSocket => 'WebSocket';
-
-  @override
-  String get timelineDatabase => 'Database';
-
-  @override
   String get timelineSuccess => 'Success';
 
   @override
@@ -1883,12 +1877,7 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'HTTP requests appear here as bars on a shared time axis.';
-
-  @override
-  String timelineLaneEvents(String lane, int count) {
-    return '$lane, events: $count';
-  }
+      'Requests, database entries and WebSocket messages appear here in time order.';
 
   @override
   String timelineRowSemantics(
@@ -1899,11 +1888,6 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
     String duration,
   ) {
     return '$method $path, $status, starts at $offset, duration $duration';
-  }
-
-  @override
-  String timelineIdleGaps(String gaps) {
-    return 'Idle time collapsed: $gaps';
   }
 
   @override
@@ -2441,22 +2425,6 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   }
 
   @override
-  String timelineNoRequests(String duration) {
-    return 'No requests for $duration';
-  }
-
-  @override
-  String requestCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count requests',
-      one: '$count request',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String screenCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2469,4 +2437,39 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
 
   @override
   String get stepsUnnamedScreen => 'Unnamed screen';
+
+  @override
+  String timelineIdle(String duration) {
+    return '$duration without activity';
+  }
+
+  @override
+  String timelineDataAfter(String duration) {
+    return 'data in $duration';
+  }
+
+  @override
+  String get timelineSlowest => 'slowest request';
+
+  @override
+  String timelineMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages',
+      one: '$count message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events',
+      one: '$count event',
+    );
+    return '$_temp0';
+  }
 }

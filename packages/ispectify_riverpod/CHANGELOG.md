@@ -48,7 +48,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 
 ### Log Viewer
 
-- **Request timeline:** Shows requests on one time axis with lanes for WebSocket and database entries, says how long there were no requests, and lists calls that repeat too often.
+- **Timeline:** Lists requests, database entries and WebSocket messages in time order under the screen that was open, with a bar for each duration. It says how soon the first data came, marks the slowest request and lists calls that repeat too often.
 - **Errors:** Arrows go to the next or previous error, and an error summary lists unique errors with their counts. Tap the warning or error count to show only those logs. The panel counts errors that are not seen yet.
 - **HTTP composer:** New requests start from the client's base URL, and `QUERY` and custom methods are available.
 - **Hosting it yourself:** `ISpectLogsScreen` is the log viewer as a public widget.

@@ -1876,12 +1876,6 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get requestFailed => 'विफल';
 
   @override
-  String get timelineWebSocket => 'WebSocket';
-
-  @override
-  String get timelineDatabase => 'डेटाबेस';
-
-  @override
   String get timelineSuccess => 'सफल';
 
   @override
@@ -1889,12 +1883,7 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'HTTP अनुरोध यहाँ एक साझा समय अक्ष पर पट्टियों के रूप में दिखते हैं।';
-
-  @override
-  String timelineLaneEvents(String lane, int count) {
-    return '$lane, इवेंट: $count';
-  }
+      'अनुरोध, डेटाबेस प्रविष्टियाँ और WebSocket संदेश यहाँ समय के क्रम में दिखते हैं।';
 
   @override
   String timelineRowSemantics(
@@ -1905,11 +1894,6 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
     String duration,
   ) {
     return '$method $path, $status, $offset पर शुरू, अवधि $duration';
-  }
-
-  @override
-  String timelineIdleGaps(String gaps) {
-    return 'संक्षिप्त किया गया निष्क्रिय समय: $gaps';
   }
 
   @override
@@ -2448,22 +2432,6 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   }
 
   @override
-  String timelineNoRequests(String duration) {
-    return '$duration तक कोई अनुरोध नहीं';
-  }
-
-  @override
-  String requestCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count अनुरोध',
-      one: '$count अनुरोध',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String screenCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2476,4 +2444,39 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
 
   @override
   String get stepsUnnamedScreen => 'बिना नाम की स्क्रीन';
+
+  @override
+  String timelineIdle(String duration) {
+    return '$duration तक कोई गतिविधि नहीं';
+  }
+
+  @override
+  String timelineDataAfter(String duration) {
+    return '$duration में डेटा';
+  }
+
+  @override
+  String get timelineSlowest => 'सबसे धीमा अनुरोध';
+
+  @override
+  String timelineMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count संदेश',
+      one: '$count संदेश',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count घटनाएँ',
+      one: '$count घटना',
+    );
+    return '$_temp0';
+  }
 }

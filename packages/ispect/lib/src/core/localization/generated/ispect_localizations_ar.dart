@@ -1875,12 +1875,6 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get requestFailed => 'فشل';
 
   @override
-  String get timelineWebSocket => 'WebSocket';
-
-  @override
-  String get timelineDatabase => 'قاعدة البيانات';
-
-  @override
   String get timelineSuccess => 'نجاح';
 
   @override
@@ -1888,12 +1882,7 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'تظهر طلبات HTTP هنا كأشرطة على محور زمني مشترك.';
-
-  @override
-  String timelineLaneEvents(String lane, int count) {
-    return '$lane، الأحداث: $count';
-  }
+      'تظهر هنا الطلبات وإدخالات قاعدة البيانات ورسائل WebSocket بالترتيب الزمني.';
 
   @override
   String timelineRowSemantics(
@@ -1904,11 +1893,6 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
     String duration,
   ) {
     return '$method $path، $status، يبدأ عند $offset، المدة $duration';
-  }
-
-  @override
-  String timelineIdleGaps(String gaps) {
-    return 'أوقات الخمول المطوية: $gaps';
   }
 
   @override
@@ -2449,26 +2433,6 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   }
 
   @override
-  String timelineNoRequests(String duration) {
-    return 'لا توجد طلبات لمدة $duration';
-  }
-
-  @override
-  String requestCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count طلب',
-      many: '$count طلبًا',
-      few: '$count طلبات',
-      two: 'طلبان',
-      one: 'طلب واحد',
-      zero: '$count طلب',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String screenCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2485,4 +2449,47 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get stepsUnnamedScreen => 'شاشة بلا اسم';
+
+  @override
+  String timelineIdle(String duration) {
+    return '$duration بلا نشاط';
+  }
+
+  @override
+  String timelineDataAfter(String duration) {
+    return 'البيانات خلال $duration';
+  }
+
+  @override
+  String get timelineSlowest => 'أبطأ طلب';
+
+  @override
+  String timelineMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رسالة',
+      many: '$count رسالة',
+      few: '$count رسائل',
+      two: 'رسالتان',
+      one: 'رسالة واحدة',
+      zero: '$count رسالة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حدث',
+      many: '$count حدثًا',
+      few: '$count أحداث',
+      two: 'حدثان',
+      one: 'حدث واحد',
+      zero: '$count حدث',
+    );
+    return '$_temp0';
+  }
 }

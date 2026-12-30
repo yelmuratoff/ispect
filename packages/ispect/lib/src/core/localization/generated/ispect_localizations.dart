@@ -3401,18 +3401,6 @@ abstract class ISpectGeneratedLocalization {
   /// **'Failed'**
   String get requestFailed;
 
-  /// No description provided for @timelineWebSocket.
-  ///
-  /// In en, this message translates to:
-  /// **'WebSocket'**
-  String get timelineWebSocket;
-
-  /// No description provided for @timelineDatabase.
-  ///
-  /// In en, this message translates to:
-  /// **'Database'**
-  String get timelineDatabase;
-
   /// No description provided for @timelineSuccess.
   ///
   /// In en, this message translates to:
@@ -3428,14 +3416,8 @@ abstract class ISpectGeneratedLocalization {
   /// No description provided for @timelineEmptyHint.
   ///
   /// In en, this message translates to:
-  /// **'HTTP requests appear here as bars on a shared time axis.'**
+  /// **'Requests, database entries and WebSocket messages appear here in time order.'**
   String get timelineEmptyHint;
-
-  /// No description provided for @timelineLaneEvents.
-  ///
-  /// In en, this message translates to:
-  /// **'{lane}, events: {count}'**
-  String timelineLaneEvents(String lane, int count);
 
   /// No description provided for @timelineRowSemantics.
   ///
@@ -3448,12 +3430,6 @@ abstract class ISpectGeneratedLocalization {
     String offset,
     String duration,
   );
-
-  /// No description provided for @timelineIdleGaps.
-  ///
-  /// In en, this message translates to:
-  /// **'Idle time collapsed: {gaps}'**
-  String timelineIdleGaps(String gaps);
 
   /// No description provided for @frequentCalls.
   ///
@@ -4361,18 +4337,6 @@ abstract class ISpectGeneratedLocalization {
   /// **'{hours} h {minutes} min'**
   String durationHoursMinutes(int hours, int minutes);
 
-  /// No description provided for @timelineNoRequests.
-  ///
-  /// In en, this message translates to:
-  /// **'No requests for {duration}'**
-  String timelineNoRequests(String duration);
-
-  /// No description provided for @requestCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{{count} request} other{{count} requests}}'**
-  String requestCount(int count);
-
   /// No description provided for @screenCount.
   ///
   /// In en, this message translates to:
@@ -4384,6 +4348,36 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Unnamed screen'**
   String get stepsUnnamedScreen;
+
+  /// No description provided for @timelineIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} without activity'**
+  String timelineIdle(String duration);
+
+  /// No description provided for @timelineDataAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'data in {duration}'**
+  String timelineDataAfter(String duration);
+
+  /// No description provided for @timelineSlowest.
+  ///
+  /// In en, this message translates to:
+  /// **'slowest request'**
+  String get timelineSlowest;
+
+  /// No description provided for @timelineMessageCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} message} other{{count} messages}}'**
+  String timelineMessageCount(int count);
+
+  /// No description provided for @timelineEventCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} event} other{{count} events}}'**
+  String timelineEventCount(int count);
 }
 
 class _ISpectGeneratedLocalizationDelegate

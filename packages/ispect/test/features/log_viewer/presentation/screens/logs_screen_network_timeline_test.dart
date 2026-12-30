@@ -1,13 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
+import 'package:ispect/src/common/services/network_timeline_service.dart';
 import 'package:ispect/src/core/localization/generated/ispect_localizations_en.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/time_gap_divider.dart';
-import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/network_timeline_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/repeated_requests_section.dart';
-import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/timeline_painters.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/timeline_bar_painter.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/timeline_entry_row.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/timeline_group_header.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _phone = Size(360, 800);
@@ -32,6 +34,7 @@ void main() {
     String id, {
     required int startMs,
     int status = 200,
+    int durationMs = 100,
     String? path,
   }) {
     final isError = status >= 400;
@@ -52,13 +55,13 @@ void main() {
       ..logData(
         ISpectLogData(
           'response $id',
-          time: t0.add(Duration(milliseconds: startMs + 100)),
+          time: t0.add(Duration(milliseconds: startMs + durationMs)),
           key: isError
               ? ISpectLogType.httpError.key
               : ISpectLogType.httpResponse.key,
           additionalData: <String, dynamic>{
             TraceKeys.category: TraceCategoryIds.network,
-            TraceKeys.durationMs: 100,
+            TraceKeys.durationMs: durationMs,
             TraceKeys.meta: <String, dynamic>{
               'requestId': id,
               NetworkJsonKeys.statusCode: status,
@@ -82,6 +85,14 @@ void main() {
 
   void logQuery({int ms = 0}) =>
       logEvent('db-query', TraceCategoryIds.db, ms: ms);
+
+  void logRoute(String name, {int ms = 0}) => logger.logData(
+    ISpectLogData(
+      'Push | / (Page) → $name (Page)',
+      time: t0.add(Duration(milliseconds: ms)),
+      key: ISpectLogType.route.key,
+    ),
+  );
 
   Future<void> pumpScreen(
     WidgetTester tester, {
@@ -142,13 +153,13 @@ void main() {
 
     await showTimeline(tester);
 
-    expect(find.byType(NetworkTimelineRow), findsOneWidget);
+    expect(find.byType(TimelineEntryRow), findsOneWidget);
     expect(controller.detailData, same(open));
     expect(find.byType(LogDetailView), findsOneWidget);
 
     await showList(tester);
 
-    expect(find.byType(NetworkTimelineRow), findsNothing);
+    expect(find.byType(TimelineEntryRow), findsNothing);
     expect(controller.filter.logTypeKeys, [ISpectLogType.httpError.key]);
     expect(controller.detailData, same(open));
   });
@@ -168,10 +179,10 @@ void main() {
 
     await showTimeline(tester);
 
-    final finder = find.byType(NetworkTimelineRow);
+    final finder = find.byType(TimelineEntryRow);
     List<(String, bool, bool)> rows() => [
-      for (final row in tester.widgetList<NetworkTimelineRow>(finder))
-        (row.request.path, row.isMatch, row.isFocusedMatch),
+      for (final row in tester.widgetList<TimelineEntryRow>(finder))
+        ((row.entry as TimelineRequest).path, row.isMatch, row.isFocusedMatch),
     ];
     expect(controller.searchMatchCount, 2);
     expect(rows(), [
@@ -197,75 +208,89 @@ void main() {
     expect(controller.searchMatchCount, 1);
   });
 
-  test('the axis repaints only when a label changes', () {
-    TimelineAxisPainter painter(String label) => TimelineAxisPainter(
-      gaps: const [],
-      startLabel: '0 s',
-      resumeLabels: [label],
-      endLabel: '9 s',
-      textStyle: const TextStyle(fontSize: 10),
-      textScaler: TextScaler.noScaling,
-      lineColor: Colors.black,
-      gapColor: Colors.grey,
-    );
-
-    expect(painter('5 s').shouldRepaint(painter('5 s')), isFalse);
-    expect(painter('5 с').shouldRepaint(painter('5 s')), isTrue);
-  });
-
-  testWidgets('each lane can be hidden and brought back', (tester) async {
-    logCall('users', startMs: 0);
-    logFrame();
-    logQuery();
+  testWidgets('a screen heads its entries and opens its route log', (
+    tester,
+  ) async {
+    logRoute('/home');
+    logCall('users', startMs: 200);
+    logRoute('/cart', ms: 500);
+    logFrame(ms: 600);
     await pumpScreen(tester);
     await showTimeline(tester);
 
-    for (final lane in ['websocket', 'database']) {
-      final finder = find.byKey(ValueKey('timeline-$lane-lane'));
-      final toggle = find.byKey(ValueKey('timeline-$lane-toggle'));
-      expect(finder, findsOneWidget);
-      await tester.tap(toggle);
-      await tester.pumpAndSettle();
-      expect(finder, findsNothing);
-      await tester.tap(toggle);
-      await tester.pumpAndSettle();
-      expect(finder, findsOneWidget);
-    }
+    expect(find.byType(TimelineScreenHeader), findsNWidgets(2));
+    expect(find.text(l10n.timelineDataAfter('300 ms')), findsOneWidget);
+    expect(find.text('0.5 s'), findsOneWidget);
+
+    await tester.tap(find.text('/cart'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<LogDetailView>(find.byType(LogDetailView)).activeData.key,
+      ISpectLogType.route.key,
+    );
   });
 
-  testWidgets('only lanes with events are offered, with their count', (
+  testWidgets('without screens a group says when it began and what it holds', (
     tester,
   ) async {
     logCall('users', startMs: 0);
+    logQuery(ms: 300);
+    await pumpScreen(tester);
+    await showTimeline(tester);
+
+    expect(find.byType(TimelineScreenHeader), findsNothing);
+    expect(find.text('${l10n.timelineEventCount(2)} · 300 ms'), findsOneWidget);
+  });
+
+  testWidgets('messages open and close on tap', (tester) async {
+    logFrame();
     logFrame(ms: 10);
     logFrame(ms: 20);
     await pumpScreen(tester);
     await showTimeline(tester);
+    final rows = find.byType(TimelineEntryRow);
+    final messages = find.text(l10n.timelineMessageCount(3));
+    expect(rows, findsOneWidget);
 
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('timeline-websocket-toggle')),
-        matching: find.text('${l10n.timelineWebSocket} · 2'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const ValueKey('timeline-database-toggle')),
-      findsNothing,
-    );
-    expect(find.byKey(const ValueKey('timeline-database-lane')), findsNothing);
+    await tester.tap(messages);
+    await tester.pumpAndSettle();
+    expect(rows, findsNWidgets(4));
+
+    await tester.tap(messages);
+    await tester.pumpAndSettle();
+    expect(rows, findsOneWidget);
   });
 
-  testWidgets('events without requests keep their lane', (tester) async {
-    logFrame();
+  testWidgets('a query and a single message open their log', (tester) async {
+    logQuery();
+    logFrame(ms: 10);
+    await pumpScreen(tester, size: _desktop);
+    await showTimeline(tester);
+
+    for (final (type, key) in [('DB', 'db-query'), ('WS', 'ws-received')]) {
+      await tester.tap(find.text(type));
+      await tester.pumpAndSettle();
+      expect(controller.detailData?.key, key);
+    }
+  });
+
+  testWidgets('the slowest request is told apart', (tester) async {
+    final semantics = tester.ensureSemantics();
+    logCall('users', startMs: 0);
+    logCall('feed', startMs: 0, durationMs: 900);
     await pumpScreen(tester);
     await showTimeline(tester);
 
+    FontWeight? weightOf(String text) =>
+        tester.widget<Text>(find.text(text)).style?.fontWeight;
+    expect(weightOf('900 ms'), FontWeight.w700);
+    expect(weightOf('100 ms'), isNull);
     expect(
-      find.byKey(const ValueKey('timeline-websocket-lane')),
+      find.bySemanticsLabel(RegExp('/feed.*${l10n.timelineSlowest}')),
       findsOneWidget,
     );
-    expect(find.text(l10n.timelineEmpty), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('a row reads its request and opens its details', (tester) async {
@@ -281,16 +306,14 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.byType(NetworkTimelineRow));
+    await tester.tap(find.byType(TimelineEntryRow));
     await tester.pumpAndSettle();
 
     expect(find.byType(LogDetailView), findsOneWidget);
     semantics.dispose();
   });
 
-  testWidgets('a failed request shows its status and is counted', (
-    tester,
-  ) async {
+  testWidgets('a failed request shows its status', (tester) async {
     logCall('users', startMs: 0);
     logCall('orders', startMs: 200, status: 500);
     await pumpScreen(tester);
@@ -298,12 +321,11 @@ void main() {
 
     expect(
       find.descendant(
-        of: find.byType(NetworkTimelineRow).last,
+        of: find.byType(TimelineEntryRow).last,
         matching: find.text('500'),
       ),
       findsOneWidget,
     );
-    expect(find.text('2 requests · 1 error'), findsOneWidget);
   });
 
   Finder barOf(Finder row) => find.descendant(
@@ -313,26 +335,16 @@ void main() {
     ),
   );
 
-  testWidgets('a wide window puts the bars in one column with the axis', (
-    tester,
-  ) async {
+  testWidgets('a wide window puts the bars in one column', (tester) async {
     logCall('users', startMs: 0);
     logCall('orders', startMs: 200);
     await pumpScreen(tester, size: _desktop);
     await showTimeline(tester);
 
-    final rows = find.byType(NetworkTimelineRow);
+    final rows = find.byType(TimelineEntryRow);
     final bar = tester.getRect(barOf(rows.first));
-    final axis = tester.getRect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is CustomPaint && widget.painter is TimelineAxisPainter,
-      ),
-    );
-
     expect(bar.left, greaterThan(tester.getRect(find.text('/users')).right));
     expect(bar.height, tester.getSize(rows.first).height);
-    expect((axis.left, axis.right), (bar.left, bar.right));
     expect(tester.getRect(barOf(rows.last)).left, bar.left);
   });
 
@@ -343,24 +355,24 @@ void main() {
     await pumpScreen(tester);
     await showTimeline(tester);
 
-    final bar = tester.getRect(barOf(find.byType(NetworkTimelineRow)));
+    final bar = tester.getRect(barOf(find.byType(TimelineEntryRow)));
 
     expect(
       bar.top,
       greaterThanOrEqualTo(tester.getRect(find.text('/users')).bottom),
     );
-    expect(bar.width, _phone.width - 32);
+    expect(bar.left, tester.getRect(find.text('/users')).left);
+    expect(bar.right, _phone.width - 16);
   });
 
-  testWidgets('a pause says how long there were no requests', (tester) async {
+  testWidgets('a pause says how long nothing happened', (tester) async {
     logCall('users', startMs: 0);
-    logFrame(ms: 3000);
-    logCall('orders', startMs: 7400);
+    logCall('orders', startMs: 4200);
     await pumpScreen(tester);
     await showTimeline(tester);
 
     expect(find.byType(TimeGapDivider), findsOneWidget);
-    expect(find.text(l10n.timelineNoRequests('7 s')), findsOneWidget);
+    expect(find.text(l10n.timelineIdle('4.1 s')), findsOneWidget);
   });
 
   testWidgets('folders that all requests share are shortened', (tester) async {
@@ -386,7 +398,7 @@ void main() {
     logCall('orders', startMs: 2500);
     await pumpScreen(tester, size: _desktop);
     await showTimeline(tester);
-    final rows = find.byType(NetworkTimelineRow);
+    final rows = find.byType(TimelineEntryRow);
     final details = find.textContaining(l10n.frequentCallsCount(5, '2 s'));
     expect(rows, findsNWidgets(6));
 
@@ -435,7 +447,6 @@ void main() {
 
     expect(find.text(l10n.timelineEmpty), findsOneWidget);
     expect(find.text(l10n.timelineEmptyHint), findsOneWidget);
-    expect(find.byType(NetworkTimelineHeader), findsNothing);
   });
 
   for (final (name, size, scale) in [
@@ -446,11 +457,15 @@ void main() {
   ]) {
     testWidgets('the timeline fits $name', (tester) async {
       logCall('a/very/long/path/that/does/not/fit/on/one/line', startMs: 0);
+      logRoute('/a/long/screen/name/that/does/not/fit', ms: 29900);
       logCall('orders', startMs: 30000, status: 500);
+      logFrame(ms: 30010);
+      logFrame(ms: 30020);
+      logQuery(ms: 30500);
       await pumpScreen(tester, size: size, textScale: scale);
       await showTimeline(tester);
 
-      expect(find.byType(NetworkTimelineRow), findsWidgets);
+      expect(find.byType(TimelineEntryRow), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   }

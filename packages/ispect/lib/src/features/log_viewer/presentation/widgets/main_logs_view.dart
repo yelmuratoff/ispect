@@ -78,8 +78,7 @@ class _MainLogsViewState extends State<MainLogsView> {
   List<RepeatedRequestFinding> _findings = const [];
   RepeatedRequestFinding? _narrowedTo;
   List<ISpectLogData>? _searchMatches;
-  bool _showWebSocketLane = true;
-  bool _showDatabaseLane = true;
+  Set<String> _expandedMessages = const {};
   final _stepsService = SessionStepsService();
   final _stepsListController = ListController();
   SessionStepList? _steps;
@@ -156,6 +155,7 @@ class _MainLogsViewState extends State<MainLogsView> {
             ? state.filtered
             : _repeatedRequestsService.logsOf(narrowedTo, state.filtered),
         source: widget.logsData,
+        expanded: _expandedMessages,
         generation: generation,
       );
     }
@@ -278,12 +278,13 @@ class _MainLogsViewState extends State<MainLogsView> {
     });
   }
 
-  void _toggleWebSocketLane() {
-    setState(() => _showWebSocketLane = !_showWebSocketLane);
-  }
-
-  void _toggleDatabaseLane() {
-    setState(() => _showDatabaseLane = !_showDatabaseLane);
+  void _toggleTimelineMessages(String key) {
+    setState(() {
+      _expandedMessages = _expandedMessages.contains(key)
+          ? _expandedMessages.difference({key})
+          : {..._expandedMessages, key};
+      _refreshState();
+    });
   }
 
   @override
@@ -351,7 +352,7 @@ class _MainLogsViewState extends State<MainLogsView> {
                     ),
                     const PinnedHeaderSliver(child: ActiveChangesBar()),
                     if (timeline != null)
-                      ..._buildTimeline(state, timeline, isDesktop, background),
+                      ..._buildTimeline(state, timeline, isDesktop),
                     if (steps != null)
                       ..._buildSteps(state, steps, isDesktop, background),
                     if (isList && isDesktop)
@@ -507,24 +508,9 @@ class _MainLogsViewState extends State<MainLogsView> {
     LogsViewState state,
     NetworkTimeline timeline,
     bool isDesktop,
-    Color background,
   ) {
     final viewController = widget.logsViewController;
-    final activeId = viewController.activeData?.id;
-    final selectedRow = activeId == null ? null : timeline.rowOf(activeId);
     return [
-      if (timeline.origin != null)
-        PinnedHeaderSliver(
-          key: const ValueKey('timeline-header'),
-          child: NetworkTimelineHeader(
-            timeline: timeline,
-            showWebSocket: _showWebSocketLane,
-            showDatabase: _showDatabaseLane,
-            onToggleWebSocket: _toggleWebSocketLane,
-            onToggleDatabase: _toggleDatabaseLane,
-            backgroundColor: background,
-          ),
-        ),
       if (_findings.isNotEmpty)
         SliverToBoxAdapter(
           key: const ValueKey('timeline-frequent-calls'),
@@ -535,7 +521,7 @@ class _MainLogsViewState extends State<MainLogsView> {
             onShowAll: () => _narrowTo(null),
           ),
         ),
-      if (timeline.requests.isEmpty)
+      if (timeline.rows.isEmpty)
         SliverToBoxAdapter(
           child: state.isFiltered && viewController.hasClearableFilters
               ? EmptyLogsWidget(
@@ -544,30 +530,18 @@ class _MainLogsViewState extends State<MainLogsView> {
                 )
               : const EmptyLogsWidget(reason: EmptyLogsReason.noRequests),
         ),
-      SuperSliverList.builder(
+      NetworkTimelineList(
         key: const ValueKey('timeline-rows'),
+        timeline: timeline,
         listController: _timelineListController,
-        itemCount: timeline.requests.length,
-        findChildIndexCallback: (key) =>
-            key is ValueKey<String> ? timeline.rowOf(key.value) : null,
-        itemBuilder: (context, index) {
-          final request = timeline.requests[index];
-          final transaction = request.transaction;
-          final match = viewController.matchStateForRow(transaction);
-          return NetworkTimelineRow(
-            key: ValueKey(transaction.request.id),
-            request: request,
-            timeline: timeline,
-            isSelected: selectedRow == index,
-            isMatch: match == SearchMatchState.match,
-            isFocusedMatch: match == SearchMatchState.focused,
-            onTap: () => _openTransactionLog(
-              transaction,
-              primaryLogOf(transaction) ?? transaction.request,
-              isDesktop: isDesktop,
-            ),
-          );
-        },
+        viewController: viewController,
+        onOpenRequest: (transaction) => _openTransactionLog(
+          transaction,
+          primaryLogOf(transaction) ?? transaction.request,
+          isDesktop: isDesktop,
+        ),
+        onOpenLog: (log) => _openLog(log, isDesktop: isDesktop),
+        onToggleMessages: _toggleTimelineMessages,
       ),
     ];
   }
@@ -616,12 +590,12 @@ class _MainLogsViewState extends State<MainLogsView> {
         steps: steps,
         listController: _stepsListController,
         viewController: viewController,
-        onOpen: (log) => _openStepLog(log, isDesktop: isDesktop),
+        onOpen: (log) => _openLog(log, isDesktop: isDesktop),
       ),
     ];
   }
 
-  void _openStepLog(ISpectLogData log, {required bool isDesktop}) {
+  void _openLog(ISpectLogData log, {required bool isDesktop}) {
     if (isDesktop) {
       widget.logsViewController.selectAndFollowDetail(log);
       return;
