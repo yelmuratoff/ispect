@@ -1,6 +1,6 @@
 ---
 name: project_ispect_theme_restyle
-description: Ongoing initiative — restyle all of ISpect to an owned dark Linear/Raycast design language by default
+description: Finished 2026-06 restyle to an owned dark Linear/Raycast design language, with the decisions behind the theme injection and squircle shapes
 metadata: 
   node_type: memory
   type: project

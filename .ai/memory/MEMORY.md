@@ -1,12 +1,12 @@
 <!-- exuno sync builds this file from each note's frontmatter. Edit the notes, not this file. -->
-- [project-8-0-scope](project_8_0_scope.md) — Decided 2026-12-27 to ship the whole development plan (M1-M6) as stable 8.0.0 and stop supporting 7.x after it
+- [project-8-0-scope](project_8_0_scope.md) — 8.0.0 (M1-M6) is in main since 2026-12-30 but not on pub.dev; publishing waits for the maintainer, and 7.x gets no more fixes
 - [project_agentsync_source_of_truth](project_agentsync_source_of_truth.md) — Edit .ai/src/ not CLAUDE.md/.claude/* — generated agent files are gitignored and regress on agentsync sync
 - [project_audit_fences](project_audit_fences.md) — Deliberate designs in ISpect that look like defects (do not re-propose them) plus how to benchmark reliably on this laptop
 - [project-changelog-propagation](project_changelog_propagation.md) — Before adding a changelog entry, check whether VERSION is already released; package changelogs are byte copies of root, propagate with --full-copy
 - [project_colorpicker_synthesized_move](project_colorpicker_synthesized_move.md) — ispect_layout color-picker/loupe jerks on touch release because the engine injects a synthesized PointerMove; not reproducible in flutter_test
-- [project_deprecation_removal_8_0](project_deprecation_removal_8_0.md) — Decided 2026-12-15 to remove every API that DEPRECATIONS.md targets for 8.0.0, ship it as 8.0.0-dev.7, then cut stable 8.0.0
 - [draggable-panel-sibling](project_draggable_panel_sibling.md) — draggable_panel is the user's own package in a sibling repo; release flow, Flutter floor, and why ISpect hides its panel with `visible` instead of hide()/show()
 - [dual-sdk-verification](project_dual_sdk_verification.md) — Since 2026-11-23 `.fvmrc` pins Flutter (3.47.5) for local work, CI and ispect_tool; run fvm flutter/fvm dart, never PATH flutter (3.44.2); flutter test needs sandbox off
-- [project_ispect_theme_restyle](project_ispect_theme_restyle.md) — Ongoing initiative — restyle all of ISpect to an owned dark Linear/Raycast design language by default
+- [project_ispect_theme_restyle](project_ispect_theme_restyle.md) — Finished 2026-06 restyle to an owned dark Linear/Raycast design language, with the decisions behind the theme injection and squircle shapes
 - [Root README mirrors ispect README](project_readme_sync.md) — Root README.md (for GitHub) intentionally mirrors packages/ispect/README.md (for pub.dev). Keep their sources in sync by default.
 - [release-merge-gate](project_release_merge_gate.md) — ISpect main ruleset blocks merge until every PR review thread is resolved; Sourcery opens threads on release PRs; release flow is PR → green CI → merge commit → publish --auto from main
+- [project-ux-audit-8-0](project_ux_audit_8_0.md) — UX/UI audit of the 8.0.0 screens from 2026-12-30, with 15 open findings; the maintainer has not chosen what to fix yet

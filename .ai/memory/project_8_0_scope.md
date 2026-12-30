@@ -1,6 +1,6 @@
 ---
 name: project-8-0-scope
-description: Decided 2026-12-27 to ship the whole development plan (M1-M6) as stable 8.0.0 and stop supporting 7.x after it
+description: 8.0.0 (M1-M6) is in main since 2026-12-30 but not on pub.dev; publishing waits for the maintainer, and 7.x gets no more fixes
 type: project
 ---
 
@@ -12,4 +12,4 @@ On 2026-12-27 the maintainer decided:
 
 **Why:** the maintainer wants one complete major release instead of features spread over minors.
 
-**How to apply:** do not propose cutting stable 8.0.0 before M6 or a 7.x backport. The plan's checkboxes show what is done. M1-M6 are merged since 2026-12-30, and the stable cut is prepared on `chore/8.0.0-stable`. Publishing to pub.dev needs the maintainer's explicit request.
+**How to apply:** do not propose a 7.x backport. The plan's checkboxes show what is done. M1-M6 and the stable cut (PR #149, `a1d90181`) are in `main` since 2026-12-30. The maintainer chose not to publish yet, so `ispect_tool publish --auto` needs an explicit request. Open UI findings are in [[project-ux-audit-8-0]].
