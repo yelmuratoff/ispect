@@ -6,6 +6,15 @@ import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The gRPC status name that [log] reports, or null.
+String? grpcStatusOf(ISpectLogData log) {
+  if (!log.isGrpc) return null;
+  return switch (log.traceMeta?['grpcStatus']) {
+    final String status => status,
+    _ => null,
+  };
+}
+
 /// The action of the ISpect network rule that changed the call behind [log].
 String? networkRuleActionOf(ISpectLogData log) {
   final meta = captureISpectLogDataForEgress(
@@ -45,6 +54,41 @@ class NetworkRuleRowSlot extends StatelessWidget {
             child: NetworkRuleBadge(
               action: action,
               compact: constraints.maxWidth < _fullBadgeMinLineWidth,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Keeps [child] and the gRPC [status] on one line, with the status cut short
+/// when the line has no room for its full name.
+class GrpcStatusRowSlot extends StatelessWidget {
+  const GrpcStatusRowSlot({
+    required this.status,
+    required this.color,
+    required this.child,
+    super.key,
+  });
+
+  final String? status;
+  final Color color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = this.status;
+    if (status == null) return child;
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          Expanded(child: child),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 8),
+              child: StatusBadge(text: status, color: color),
             ),
           ),
         ],
@@ -161,6 +205,8 @@ class StatusBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       child: Text(
         text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: JsonColors.statusTextColorFor(
             color,

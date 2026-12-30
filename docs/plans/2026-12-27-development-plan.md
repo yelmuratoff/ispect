@@ -421,6 +421,10 @@ The check of the built package on real devices is separate from these ticks.
 
 ## M6. More integrations
 
+- [x] Done in 8.0.0-dev.17. gRPC is a package and the others are adapters in
+  `integrations_example/`. Firebase and Crashlytics are checked with fakes only,
+  and no live project, broker, push message or system background task was used.
+
 Each one starts as a runnable example, then becomes a package if the example is
 not enough: gRPC, GoRouter and AutoRoute (check that nested and shell routes reach
 the observer), Firebase and Supabase, push notifications, background tasks, MQTT,

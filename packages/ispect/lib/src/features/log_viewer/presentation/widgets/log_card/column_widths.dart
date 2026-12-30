@@ -13,6 +13,9 @@ const double kFullChipLabelsMinWidth = 780;
 /// Width the repeat count and its action take from a folded transaction row.
 const double kRepeatControlsWidth = 100;
 
+/// Width a gRPC status name takes from a row beyond an HTTP status code.
+const double kGrpcStatusWidth = 110;
+
 ({double typeWidth, double timeWidth}) scaleColumnWidths({
   required double available,
   required double typeWidth,

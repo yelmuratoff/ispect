@@ -24,10 +24,19 @@ class TransactionDetails extends StatelessWidget {
     final capturedResponseLog = responseLog == null
         ? null
         : captureISpectLogDataForEgress(responseLog);
-    final requestPayload = NetworkLogRenderer.requestPayload(tx.request);
-    final responsePayload = responseLog == null
-        ? null
-        : NetworkLogRenderer.responsePayload(responseLog);
+    final requestPayload = transactionRequestPayload(tx);
+    final responsePayload = transactionResponsePayload(tx);
+    final errorText = switch (tx.error) {
+      final error? when tx.isGrpc => switch (maskedDiagnosticField(
+        error,
+        TraceKeys.error,
+      )) {
+        final String text => text,
+        _ => '',
+      },
+      final error? when tx.statusCode == null => error.message ?? '',
+      _ => '',
+    };
     final showResponse =
         tx.response != null &&
         (statusSummary.isNotEmpty || (responsePayload?.hasPreview ?? false));
@@ -64,7 +73,7 @@ class TransactionDetails extends StatelessWidget {
           meta: statusSummary,
           // Transport errors carry no HTTP status, so fall back to the
           // error message to keep some inline detail.
-          message: tx.statusCode == null ? tx.error!.message ?? '' : '',
+          message: errorText,
           payload: responsePayload,
           maxStringLength:
               capturedResponseLog!.resourceLimits.maxUiDiagnosticBytes,

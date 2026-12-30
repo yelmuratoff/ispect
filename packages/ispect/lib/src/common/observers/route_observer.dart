@@ -90,6 +90,25 @@ class ISpectNavigatorObserver extends NavigatorObserver {
     return [effective, ...additional];
   }
 
+  /// Observers for one nested navigator, such as a shell route.
+  ///
+  /// Each call returns a new observer that reports to [parent], or to [current].
+  static List<NavigatorObserver> nested({
+    ISpectNavigatorObserver? parent,
+    List<NavigatorObserver> additional = const [],
+  }) {
+    if (!kISpectEnabled) return additional;
+
+    return [_NestedNavigatorObserver(parent), ...additional];
+  }
+
+  (
+    TransitionType,
+    WeakReference<Route<dynamic>>?,
+    WeakReference<Route<dynamic>>?,
+  )?
+  _lastEvent;
+
   final int maxTransitions;
   final List<RouteTransition> _transitions = [];
 
@@ -176,9 +195,64 @@ class ISpectNavigatorObserver extends NavigatorObserver {
 
   bool get _captureEnabled => _captureLogger != null;
 
+  /// Records a switch between tabs, which a navigator does not report.
+  void recordTab({required String name, String? previous}) {
+    final logger = _captureLogger;
+    if (logger == null || !isLogPages) return;
+
+    guardDiagnostics(logger, what: 'Tab switch capture', () {
+      RouteMetadata page(String name) => RouteMetadata(
+        name: sanitizeRouteDiagnosticName(
+          name,
+          resourceLimits: _resourceLimits,
+        ),
+        routeType: 'Page',
+      );
+
+      final from = previous == null ? null : page(previous);
+      final to = page(name);
+      final timestamp = DateTime.now();
+
+      _storeTransition(
+        RouteTransition(
+          id: _generateTransitionId(timestamp, null),
+          from: from,
+          to: to,
+          type: TransitionType.replace,
+          timestamp: timestamp,
+          arguments: null,
+        ),
+      );
+      logger.route(
+        '${TransitionType.replace.title} | '
+        '${from?.name ?? 'Unknown'} (${from?.routeType ?? 'Null'}) '
+        '→ ${to.name} (${to.routeType})',
+      );
+    });
+  }
+
+  /// A root observer and a nested one can report the same event in a row.
+  bool _isRepeated(
+    TransitionType type,
+    Route<dynamic>? route,
+    Route<dynamic>? previousRoute,
+  ) {
+    final last = _lastEvent;
+    _lastEvent = (
+      type,
+      route == null ? null : WeakReference(route),
+      previousRoute == null ? null : WeakReference(previousRoute),
+    );
+    return last != null &&
+        last.$1 == type &&
+        identical(last.$2?.target, route) &&
+        identical(last.$3?.target, previousRoute);
+  }
+
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     if (!_captureEnabled) return;
+    if (_isRepeated(TransitionType.push, route, previousRoute)) return;
     onPush?.call(route, previousRoute);
     _logRouteEvent(TransitionType.push, route, previousRoute);
   }
@@ -186,6 +260,7 @@ class ISpectNavigatorObserver extends NavigatorObserver {
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
     if (!_captureEnabled) return;
+    if (_isRepeated(TransitionType.replace, newRoute, oldRoute)) return;
     onReplace?.call(newRoute: newRoute, oldRoute: oldRoute);
     _logRouteEvent(TransitionType.replace, newRoute, oldRoute);
   }
@@ -193,6 +268,7 @@ class ISpectNavigatorObserver extends NavigatorObserver {
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     if (!_captureEnabled) return;
+    if (_isRepeated(TransitionType.pop, route, previousRoute)) return;
     onPop?.call(route, previousRoute);
     _logRouteEvent(TransitionType.pop, previousRoute, route);
   }
@@ -200,6 +276,7 @@ class ISpectNavigatorObserver extends NavigatorObserver {
   @override
   void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
     if (!_captureEnabled) return;
+    if (_isRepeated(TransitionType.remove, route, previousRoute)) return;
     onRemove?.call(route, previousRoute);
     _logRouteEvent(TransitionType.remove, route, previousRoute);
   }
@@ -210,6 +287,9 @@ class ISpectNavigatorObserver extends NavigatorObserver {
     Route<dynamic>? previousRoute,
   ) {
     if (!_captureEnabled) return;
+    if (_isRepeated(TransitionType.startUserGesture, route, previousRoute)) {
+      return;
+    }
     if (isLogGestures) {
       _logRouteEvent(TransitionType.startUserGesture, route, previousRoute);
     }
@@ -219,6 +299,7 @@ class ISpectNavigatorObserver extends NavigatorObserver {
   @override
   void didStopUserGesture() {
     if (!_captureEnabled) return;
+    if (_isRepeated(TransitionType.stopUserGesture, null, null)) return;
     if (isLogGestures) {
       _logRouteEvent(TransitionType.stopUserGesture, null, null);
     }
@@ -370,6 +451,41 @@ class ISpectNavigatorObserver extends NavigatorObserver {
     final name = route?.settings.name;
     return name != null && name.startsWith(_internalRoutePrefix);
   }
+}
+
+/// A navigator accepts an observer only once, so each nested one gets its own.
+class _NestedNavigatorObserver extends NavigatorObserver {
+  _NestedNavigatorObserver(this._parent);
+
+  final ISpectNavigatorObserver? _parent;
+
+  ISpectNavigatorObserver? get _target =>
+      _parent ?? ISpectNavigatorObserver.current;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _target?.didPush(route, previousRoute);
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
+      _target?.didReplace(newRoute: newRoute, oldRoute: oldRoute);
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _target?.didPop(route, previousRoute);
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _target?.didRemove(route, previousRoute);
+
+  @override
+  void didStartUserGesture(
+    Route<dynamic> route,
+    Route<dynamic>? previousRoute,
+  ) => _target?.didStartUserGesture(route, previousRoute);
+
+  @override
+  void didStopUserGesture() => _target?.didStopUserGesture();
 }
 
 String buildRouteLogMessage({

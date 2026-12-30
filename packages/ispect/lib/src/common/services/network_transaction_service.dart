@@ -41,6 +41,13 @@ class TransactionMatcher {
     return null;
   }
 
+  /// The key of the transaction of [log], which keeps the ids of gRPC calls
+  /// apart from those of other requests.
+  String transactionKey(ISpectLogData log, String correlationId) =>
+      log.additionalData?[TraceKeys.category] == TraceCategoryIds.grpc
+      ? '${TraceCategoryIds.grpc}:$correlationId'
+      : correlationId;
+
   LogRole roleOf(ISpectLogData log) {
     final key = log.key;
     if (key != null && errorLogTypes.contains(key)) return LogRole.error;
@@ -75,9 +82,20 @@ final httpTransactionMatcher = TransactionMatcher(
   legacyKeyPrefixes: const {'http-'},
 );
 
+/// HTTP requests and gRPC calls, which the viewer shows as one row each.
+final networkTransactionMatcher = TransactionMatcher(
+  categories: const {TraceCategoryIds.network, TraceCategoryIds.grpc},
+  errorLogTypes: {ISpectLogType.httpError.key, ISpectLogType.grpcError.key},
+  requestLogTypes: {
+    ISpectLogType.httpRequest.key,
+    ISpectLogType.grpcRequest.key,
+  },
+  legacyKeyPrefixes: const {'http-'},
+);
+
 class NetworkTransactionService {
   NetworkTransactionService({TransactionMatcher? matcher})
-    : matcher = matcher ?? httpTransactionMatcher;
+    : matcher = matcher ?? networkTransactionMatcher;
 
   final TransactionMatcher matcher;
 
@@ -86,7 +104,7 @@ class NetworkTransactionService {
   List<ISpectLogData>? _cachedSource;
   int _generation = -1;
 
-  /// Folds [logs] into rows where correlated HTTP entries collapse into one
+  /// Folds [logs] into rows where correlated network entries collapse into one
   /// [NetworkTransaction], keeping the order of [logs].
   ///
   /// Transactions are assembled from [source] when it is given, so a row
@@ -126,39 +144,39 @@ class NetworkTransactionService {
     List<ISpectLogData> source,
   ) {
     final transactions = <String, NetworkTransaction>{};
-    final correlationIds = HashMap<ISpectLogData, String>.identity();
+    final keys = HashMap<ISpectLogData, String>.identity();
 
     for (final log in source) {
       final corrId = matcher.extractCorrelationId(log);
       if (corrId == null) continue;
 
-      correlationIds[log] = corrId;
+      final key = keys[log] = matcher.transactionKey(log, corrId);
 
       switch (matcher.roleOf(log)) {
         case LogRole.request:
-          transactions[corrId] = NetworkTransaction(
+          transactions[key] = NetworkTransaction(
             requestId: corrId,
             request: log,
-            response: transactions[corrId]?.response,
-            error: transactions[corrId]?.error,
+            response: transactions[key]?.response,
+            error: transactions[key]?.error,
           );
         case LogRole.error:
-          final existing = transactions[corrId];
+          final existing = transactions[key];
           if (existing != null) {
-            transactions[corrId] = existing.copyWith(error: log);
+            transactions[key] = existing.copyWith(error: log);
           } else {
-            transactions[corrId] = NetworkTransaction(
+            transactions[key] = NetworkTransaction(
               requestId: corrId,
               request: log,
               error: log,
             );
           }
         case LogRole.response:
-          final existing = transactions[corrId];
+          final existing = transactions[key];
           if (existing != null) {
-            transactions[corrId] = existing.copyWith(response: log);
+            transactions[key] = existing.copyWith(response: log);
           } else {
-            transactions[corrId] = NetworkTransaction(
+            transactions[key] = NetworkTransaction(
               requestId: corrId,
               request: log,
               response: log,
@@ -171,11 +189,11 @@ class NetworkTransactionService {
     final entries = <Object>[];
 
     for (final log in logs) {
-      final corrId = correlationIds[log];
-      final tx = corrId == null ? null : transactions[corrId];
+      final key = keys[log];
+      final tx = key == null ? null : transactions[key];
       if (tx == null) {
         entries.add(log);
-      } else if (inserted.add(tx.requestId)) {
+      } else if (inserted.add(key!)) {
         entries.add(tx);
       }
     }

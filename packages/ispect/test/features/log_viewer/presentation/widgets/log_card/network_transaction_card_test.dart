@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/log_card.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_badges.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_card.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_desktop_row.dart';
@@ -42,19 +43,13 @@ final class _CountingRedactionService extends RedactionService {
 void main() {
   tearDown(ISpectRedaction.reset);
 
-  testWidgets('a hovered request fits every desktop width', (tester) async {
+  Future<void> expectHoveredRowFits(
+    WidgetTester tester,
+    NetworkTransaction Function(String id) request,
+  ) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1200, 800);
     addTearDown(tester.view.reset);
-    NetworkTransaction request(String id) {
-      final [request, response] = httpLogs(id, durationMs: 9);
-      return NetworkTransaction(
-        requestId: id,
-        request: request,
-        response: response,
-      );
-    }
-
     final repeats = RepeatedRequests([
       for (var i = 0; i < 120; i++) request('$i'),
     ]);
@@ -106,6 +101,101 @@ void main() {
         await mouse.moveTo(const Offset(1190, 790));
       }
     }
+  }
+
+  testWidgets('a hovered request fits every desktop width', (tester) async {
+    await expectHoveredRowFits(tester, (id) {
+      final [request, response] = httpLogs(id, durationMs: 9);
+      return NetworkTransaction(
+        requestId: id,
+        request: request,
+        response: response,
+      );
+    });
+  });
+
+  testWidgets('a hovered long gRPC status fits every desktop width', (
+    tester,
+  ) async {
+    final logger = ISpectLogger(
+      options: ISpectLoggerOptions(useConsoleLogs: false),
+    );
+    addTearDown(logger.dispose);
+    await expectHoveredRowFits(tester, (id) {
+      logger.clearHistory();
+      for (final isError in [false, true]) {
+        logger.trace(
+          category: grpcCategory,
+          source: 'grpc',
+          operation: 'Say',
+          target: 'echo.Echo/Say',
+          logKey: isError
+              ? ISpectLogType.grpcError.key
+              : ISpectLogType.grpcRequest.key,
+          success: !isError,
+          error: isError ? 'exhausted' : null,
+          duration: isError ? const Duration(milliseconds: 1500) : null,
+          correlationId: id,
+          meta: {
+            'requestId': id,
+            'kind': 'unary',
+            if (isError) 'grpcStatus': 'RESOURCE_EXHAUSTED',
+          },
+        );
+      }
+      final [request, error] = logger.history;
+      return NetworkTransaction(requestId: id, request: request, error: error);
+    });
+  });
+
+  testWidgets('an ungrouped slow gRPC error stacks its status at 360', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 800);
+    addTearDown(tester.view.reset);
+    final logger = ISpectLogger(
+      options: ISpectLoggerOptions(useConsoleLogs: false),
+    );
+    addTearDown(logger.dispose);
+    logger.trace(
+      category: grpcCategory,
+      source: 'grpc',
+      operation: 'Say',
+      target: 'echo.Echo/Say',
+      logKey: ISpectLogType.grpcError.key,
+      success: false,
+      error: 'exhausted',
+      duration: const Duration(milliseconds: 1500),
+      config: const ISpectTraceConfig(
+        slowThreshold: Duration(milliseconds: 500),
+      ),
+      meta: {'grpcStatus': 'RESOURCE_EXHAUSTED'},
+    );
+
+    await tester.pumpWidget(
+      appShell(
+        ISpectThemeScope(
+          child: SingleChildScrollView(
+            child: LogCard(
+              icon: Icons.error_outline,
+              color: Colors.red,
+              data: logger.history.single,
+              index: 0,
+              isExpanded: false,
+              onTap: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(find.text('RESOURCE_EXHAUSTED')).dx,
+      lessThan(120),
+    );
   });
 
   for (final variant in [

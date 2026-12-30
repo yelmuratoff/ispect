@@ -70,12 +70,9 @@ Questions to settle before building it:
 Potential integrations land only when there is real demand and a maintainable API surface:
 
 - GraphQL clients.
-- gRPC clients.
-- GoRouter and AutoRoute navigation diagnostics.
-- Firebase and Supabase wrappers.
-- Analytics and crash-reporting breadcrumbs.
-- Push notification diagnostics.
-- Cache and background-task diagnostics.
+- Firebase Storage and Remote Config.
+- Analytics events.
+- Cache diagnostics.
 
 ## Not goals
 

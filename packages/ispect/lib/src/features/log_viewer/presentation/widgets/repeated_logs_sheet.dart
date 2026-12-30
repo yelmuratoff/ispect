@@ -41,7 +41,7 @@ Future<NetworkTransaction?> showRepeatedRequestsSheet(
     title: context.ispectL10n.identicalRequestCount(repeats.count),
     subtitle: [
       ?repeats.latest.method,
-      if (repeats.latest.statusCode case final code?) '$code',
+      ?transactionStatusText(repeats.latest),
     ].join(' · '),
     message: repeats.latest.url ?? '',
     entries: repeats.transactions,

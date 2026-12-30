@@ -95,7 +95,8 @@ abstract final class SessionSteps {
         final text = StringBuffer(
           '${transaction.method ?? 'Request'} ${_pathOf(url)} failed',
         );
-        if (status != null) text.write(' ($status)');
+        final outcome = status ?? transaction.grpcStatus;
+        if (outcome != null) text.write(' ($outcome)');
         if (ruleName != null) {
           text.write(' (caused by ISpect rule "$ruleName")');
         }
@@ -130,11 +131,15 @@ abstract final class SessionSteps {
         isFailure: isFailure,
       );
 
-  static bool _isNetwork(ISpectLogData log) =>
-      log.key == ISpectLogType.httpResponse.key ||
-      log.key == ISpectLogType.httpError.key ||
-      maskedDiagnosticField(log, TraceKeys.category) ==
-          TraceCategoryIds.network;
+  static bool _isNetwork(ISpectLogData log) {
+    if (log.key == ISpectLogType.httpResponse.key ||
+        log.key == ISpectLogType.httpError.key) {
+      return true;
+    }
+    final category = maskedDiagnosticField(log, TraceKeys.category);
+    return category == TraceCategoryIds.network ||
+        category == TraceCategoryIds.grpc;
+  }
 
   static String _pathOf(String url) {
     final path =

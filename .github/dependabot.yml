@@ -46,6 +46,11 @@ updates:
       interval: "weekly"
 
   - package-ecosystem: "pub"
+    directory: "/packages/ispectify_grpc"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "pub"
     directory: "/packages/ispectify_http"
     schedule:
       interval: "weekly"
@@ -65,6 +70,11 @@ updates:
 
   - package-ecosystem: "pub"
     directory: "/packages/ispectify_ws"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "pub"
+    directory: "/integrations_example"
     schedule:
       interval: "weekly"
 

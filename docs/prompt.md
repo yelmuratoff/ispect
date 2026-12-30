@@ -71,6 +71,16 @@ Network - add the adapter(s) the app uses:
 - WebSocket → `packages/ispectify_ws/` (README), then copy the adapter matching the WS
   client from `packages/ispectify_ws/example/lib/interceptors/`
   (`ws_interceptor.dart`, `web_socket_channel_interceptor.dart`, `socket_io_interceptor.dart`).
+- gRPC → `packages/ispectify_grpc/` (README). Add `ISpectGrpcInterceptor` to the
+  `interceptors` of each client.
+
+Other packages the app already uses - copy the matching file from `integrations_example/lib/`
+and follow the comment at its top. Add no package for them:
+
+- Navigation: `go_router.dart`, `auto_route.dart`.
+- Crash reporters: `sentry.dart`, `crashlytics.dart`.
+- Services: `supabase.dart`, `mqtt.dart`, `firebase_auth.dart`, `firebase_messaging.dart`.
+- Background isolates: `background.dart`.
 
 App tools, only if testers need to change the app from the panel. Ask which ones, and before
 registering anything that writes data:

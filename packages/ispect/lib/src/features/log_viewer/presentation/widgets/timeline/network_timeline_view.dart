@@ -231,10 +231,11 @@ class NetworkTimelineRow extends StatelessWidget {
     final durationText = duration == null
         ? null
         : formatTransactionDuration(duration);
+    final reported = statusCode?.toString() ?? request.grpcStatus;
     final statusText = switch (request.status) {
       TimelineStatus.pending => l10n.pending,
-      TimelineStatus.error => statusCode?.toString() ?? l10n.error,
-      TimelineStatus.success => statusCode?.toString() ?? l10n.timelineSuccess,
+      TimelineStatus.error => reported ?? l10n.error,
+      TimelineStatus.success => reported ?? l10n.timelineSuccess,
     };
     final action = request.networkRuleAction;
     final offset = formatTransactionDuration(

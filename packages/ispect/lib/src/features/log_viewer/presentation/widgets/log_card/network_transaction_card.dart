@@ -305,11 +305,13 @@ class _MobileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stackMetadata =
-        repeats != null || MediaQuery.textScalerOf(context).scale(12) > 18;
+        repeats != null ||
+        tx.isGrpc ||
+        MediaQuery.textScalerOf(context).scale(12) > 18;
     final badges = <Widget>[
       if (repeats case final repeats?) RepeatCountBadge(count: repeats.count),
-      if (tx.statusCode case final code?)
-        StatusBadge(text: '$code', color: color),
+      if (transactionStatusText(tx) case final status?)
+        StatusBadge(text: status, color: color),
       if (transactionDurationText(tx, repeats) case final duration?)
         StatusBadge(
           text: duration,
