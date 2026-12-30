@@ -89,15 +89,48 @@ up the theme and `MaterialLocalizations` there. The app moves with it:
 
 1. Raise the app's Flutter constraint to 3.47 or later.
 2. Run `flutter pub add material_ui cupertino_ui`, then
-   `dart fix --apply --code=migrate_design_widgets`.
-3. Take `GlobalMaterialLocalizations` from `material_ui` and
-   `GlobalCupertinoLocalizations` from `cupertino_ui`; only
-   `GlobalWidgetsLocalizations` still comes from `flutter_localizations`.
-4. Register ISpect's localizations with `ISpectLocalizations.delegate()` or
-   `ISpectLocalization.localizationDelegates`. The generated
-   `ISpectGeneratedLocalization.localizationsDelegates` still lists the
-   framework Material and Cupertino delegates, because `gen-l10n` emits them.
+   `dart fix --apply --code=migrate_design_widgets`. In a pub workspace the fix
+   also covers the member packages.
+3. Read the changes in every `pubspec.yaml`. `dart fix` can add a dependency
+   with the constraint `any`; replace it with a version range.
+4. Replace the localization delegates. `GlobalMaterialLocalizations.delegates`
+   from `material_ui` lists the Material, Cupertino and Widgets delegates:
+
+   ```dart
+   import 'package:ispect/ispect.dart';
+   import 'package:material_ui/material_ui.dart';
+
+   MaterialApp(
+     localizationsDelegates: [
+       AppLocalizations.delegate,
+       ...GlobalMaterialLocalizations.delegates,
+       ...ISpectLocalizations.delegate(),
+     ],
+     // ...
+   );
+   ```
+
+   If you list the delegates one by one, take `GlobalCupertinoLocalizations`
+   from `cupertino_ui`. The analyzer does not report one that still comes from
+   `flutter_localizations`, and Cupertino widgets then find no localizations.
+   Do not use the generated
+   `ISpectGeneratedLocalization.localizationsDelegates`: it lists the framework
+   Material and Cupertino delegates, because `gen-l10n` emits them.
+5. Look for dependencies that still import `package:flutter/material.dart`.
+   They compile, but get the default light theme and no
+   `MaterialLocalizations`. Until they move, put the bridge from `material_ui`
+   around the app:
+
+   ```dart
+   builder: (context, child) => ISpectBuilder.wrap(
+     // ignore: deprecated_member_use
+     child: MaterialUiCompatibilityBridge(child: child!),
+   ),
+   ```
+
+   A dependency that takes or returns Material types in its own API needs a
+   version built on `material_ui`.
 
 The Flutter guide,
 [Migrate to standalone material_ui and cupertino_ui packages](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui),
-covers dependencies that haven't moved yet.
+describes the limits of the bridge.

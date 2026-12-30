@@ -2086,7 +2086,7 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get screenshotEditorDiscardTitle => '변경 사항을 버릴까요?';
 
   @override
-  String get reportScreenshot =>'스크린샷';
+  String get reportScreenshot => '스크린샷';
 
   @override
   String get reportImageInvalid => '이 이미지를 표시할 수 없습니다.';

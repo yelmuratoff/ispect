@@ -2174,7 +2174,7 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get screenshotEditorDiscardTitle => 'Отменить изменения?';
 
   @override
-  String get reportScreenshot =>'Скриншот';
+  String get reportScreenshot => 'Скриншот';
 
   @override
   String get reportImageInvalid => 'Это изображение не удалось показать.';

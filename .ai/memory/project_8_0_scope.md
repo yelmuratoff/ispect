@@ -12,4 +12,4 @@ On 2026-12-27 the maintainer decided:
 
 **Why:** the maintainer wants one complete major release instead of features spread over minors.
 
-**How to apply:** do not propose cutting stable 8.0.0 before M6 or a 7.x backport. The plan's checkboxes show what is done.
+**How to apply:** do not propose cutting stable 8.0.0 before M6 or a 7.x backport. The plan's checkboxes show what is done. M1-M6 are merged since 2026-12-30, and the stable cut is prepared on `chore/8.0.0-stable`. Publishing to pub.dev needs the maintainer's explicit request.

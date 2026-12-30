@@ -2156,7 +2156,7 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get screenshotEditorDiscardTitle => 'बदलाव छोड़ दें?';
 
   @override
-  String get reportScreenshot =>'स्क्रीनशॉट';
+  String get reportScreenshot => 'स्क्रीनशॉट';
 
   @override
   String get reportImageInvalid => 'यह चित्र दिखाया नहीं जा सका।';

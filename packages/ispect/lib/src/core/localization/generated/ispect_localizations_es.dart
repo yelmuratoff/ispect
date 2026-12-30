@@ -2172,7 +2172,7 @@ class ISpectGeneratedLocalizationEs extends ISpectGeneratedLocalization {
   String get screenshotEditorDiscardTitle => '¿Descartar los cambios?';
 
   @override
-  String get reportScreenshot =>'Captura de pantalla';
+  String get reportScreenshot => 'Captura de pantalla';
 
   @override
   String get reportImageInvalid => 'No se pudo mostrar esta imagen.';

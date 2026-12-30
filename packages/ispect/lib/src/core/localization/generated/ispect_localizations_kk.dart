@@ -2164,7 +2164,7 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get screenshotEditorDiscardTitle => 'Өзгерістерден бас тартасыз ба?';
 
   @override
-  String get reportScreenshot =>'Скриншот';
+  String get reportScreenshot => 'Скриншот';
 
   @override
   String get reportImageInvalid => 'Бұл суретті көрсету мүмкін болмады.';

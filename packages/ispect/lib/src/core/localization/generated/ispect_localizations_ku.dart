@@ -2083,8 +2083,7 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get bugReportCapturing => 'وێنەیێ شاشەیێ دهێتە گرتن';
 
   @override
-  String get bugReportScreenshotUnavailable =>
-      'وێنەیێ ڤێ شاشەیێ نەهاتە گرتن.';
+  String get bugReportScreenshotUnavailable => 'وێنەیێ ڤێ شاشەیێ نەهاتە گرتن.';
 
   @override
   String get bugReportRemoveScreenshot => 'راکرن';
@@ -2149,7 +2148,7 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get screenshotEditorDiscardTitle => 'دەست ژ گوهۆڕینان بەردەی؟';
 
   @override
-  String get reportScreenshot =>'وێنەیێ شاشەیێ';
+  String get reportScreenshot => 'وێنەیێ شاشەیێ';
 
   @override
   String get reportImageInvalid => 'ئەڤ وێنە نەهاتە نیشاندان.';
@@ -2338,7 +2337,8 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   }
 
   @override
-  String get storageDeleteHidden => 'ئەڤ بهایە ڤەشارتیە، لەوما ناهێتە ڤەگەراندن.';
+  String get storageDeleteHidden =>
+      'ئەڤ بهایە ڤەشارتیە، لەوما ناهێتە ڤەگەراندن.';
 
   @override
   String storageEntryChanged(String storage, String key) {

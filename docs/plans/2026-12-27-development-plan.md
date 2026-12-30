@@ -438,12 +438,15 @@ already captures.
 Starts when M1 to M6 are done.
 
 - [ ] Run the analyzer, tests and disabled-build check in every package.
-- [ ] Migrate one real host app from 7.2.0 with the last prerelease, using only
+- [x] Migrate one real host app from 7.2.0 with the last prerelease, using only
       `CHANGELOG.md` and `docs/DEPRECATIONS.md`. Fix each place where the notes
-      were not enough.
-- [ ] Write 8.0.0 notes for people coming from 7.2.0. They cover 7.3.0-dev and
+      were not enough. Done on 2026-12-30 in a copy of an app with 287 files
+      on the framework Material library: 3445 tests pass before and after, and
+      the Android debug build works. The notes lacked the compatibility bridge,
+      the silent Cupertino delegate and the `any` constraints of `dart fix`.
+- [x] Write 8.0.0 notes for people coming from 7.2.0. They cover 7.3.0-dev and
       8.0.0-dev and start with the Flutter 3.47 and `material_ui` requirement.
-- [ ] Update the release channels section in `docs/COMPATIBILITY.md`: 8.x is
+- [x] Update the release channels section in `docs/COMPATIBILITY.md`: 8.x is
       stable and 7.x gets no more fixes.
 - [ ] Follow "Cutting a stable release from a prerelease" in
       `docs/VERSION_MANAGEMENT.md`: `version bump 8.0.0`, then a PR, green CI and
