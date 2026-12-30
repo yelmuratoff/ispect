@@ -37,9 +37,9 @@ Android and iOS. On other platforms and on web, `start` does nothing.
 
 ```yaml
 dependencies:
-  ispect: ^8.0.0-dev.16
-  ispectify: ^8.0.0-dev.16
-  ispect_native: ^8.0.0-dev.16
+  ispect: ^8.0.0-dev.17
+  ispectify: ^8.0.0-dev.17
+  ispect_native: ^8.0.0-dev.17
 ```
 
 ## Quick start
@@ -164,7 +164,7 @@ The user starts it: a tester turns on "Native logs" in the Tools screen of ISpec
 | Time | Of the line | When it was read | Of the entry |
 | Entry | One message, also with several lines | One line. `NSLog` keeps the stderr lines that arrive with it | One entry of the system log |
 
-The lines of Dart `print` and of the ISpect console output are skipped, and a `native-log` entry is not printed to the console, so no entry can cause another one. With the switch off, the output on iOS goes only where it went before. "Read system log" works with the switch on or off, needs iOS 15 or later, and skips the entries of subsystems that start with `com.apple.`, of Flutter and of `NSLog`. It runs outside the main thread and shows progress.
+The lines of Dart `print` and of the ISpect console output are skipped, and a `native-log` entry is not printed to the console, so ISpect's own output causes no new entry. An `ISpectObserver` of yours that writes every entry to stdout can make the iOS capture loop, so skip the `native-log` key there. With the switch off, the output on iOS goes only where it went before. "Read system log" works with the switch on or off, needs iOS 15 or later, and skips the entries of subsystems that start with `com.apple.`, of Flutter and of `NSLog`. It runs outside the main thread and shows progress.
 
 ### What is held and redacted
 

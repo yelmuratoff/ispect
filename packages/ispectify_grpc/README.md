@@ -30,15 +30,17 @@
 - Each message of a stream is its own entry. The last entry of a call holds its status and message counts.
 - A call that your app cancels is not an error.
 
-gRPC on web is not tested. Calls that skip interceptors are not logged.
+In the `ispect` log viewer a call is one row in the grouped list and one row in the timeline, and a failed call is a failed step of the session.
+
+gRPC on web is not tested. Calls that skip interceptors are not logged. gRPC calls are not exported to HAR, replayed or changed by network rules.
 
 ## Install
 
 ```yaml
 dependencies:
-  ispect: ^8.0.0-dev.16
-  ispectify: ^8.0.0-dev.16
-  ispectify_grpc: ^8.0.0-dev.16
+  ispect: ^8.0.0-dev.17
+  ispectify: ^8.0.0-dev.17
+  ispectify_grpc: ^8.0.0-dev.17
 ```
 
 ## Quick start

@@ -48,7 +48,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.0
   cupertino_ui: ^1.1.6
-  ispect: ^8.0.0-dev.16
+  ispect: ^8.0.0-dev.17
 ```
 
 ISpect builds on `material_ui`, the standalone Material package that Flutter
@@ -111,6 +111,7 @@ flutter build apk
 | Dio or `http` requests | [`ispectify_dio`](https://pub.dev/packages/ispectify_dio) or [`ispectify_http`](https://pub.dev/packages/ispectify_http) |
 | Plain `dart:io` `HttpClient` requests | [`ispectify_io`](https://pub.dev/packages/ispectify_io) |
 | WebSocket frames | [`ispectify_ws`](https://pub.dev/packages/ispectify_ws) |
+| gRPC calls | [`ispectify_grpc`](https://pub.dev/packages/ispectify_grpc) |
 | Why the last launch ended (Android, iOS) | [`ispect_native`](https://pub.dev/packages/ispect_native) |
 | OkHttp and `URLSession` requests (Android, iOS) | [`ispect_native`](https://pub.dev/packages/ispect_native) |
 | What native code writes to its log (Android, iOS) | [`ispect_native`](https://pub.dev/packages/ispect_native) |
@@ -122,6 +123,12 @@ flutter build apk
 
 Each adapter depends on `ispectify`; add `ispect` only when the Flutter UI is
 useful. See the package README for the focused setup.
+
+For GoRouter, AutoRoute, Supabase, Firebase Auth, push notifications, MQTT,
+background tasks, Sentry and Crashlytics, copy a tested adapter from
+[`integrations_example`](https://github.com/yelmuratoff/ispect/tree/main/integrations_example).
+The [integration walkthroughs](https://github.com/yelmuratoff/ispect/blob/main/docs/INTEGRATION_GUIDES.md)
+say what each one logs and where it stops.
 
 ### Focused runnable examples
 
@@ -240,7 +247,7 @@ cd packages/ispectify_riverpod/example && dart run -DISPECT_ENABLED=true main.da
 | Debug panel       | Draggable in-app overlay with the log viewer, custom actions, and badges.                                                                                                                                                                                                    |
 | Widget inspector  | Tap a widget to read its render box, decoration, constraints, padding, transforms, and text style.                                                                                                                                                                           |
 | Structured logs   | Typed entries with severity, log-type keys, filters, bounded history, and JSON export/import.                                                                                                                                                                                |
-| Network capture   | Request/response/error capture for Dio, the `http` package, and WebSocket clients. Requests and responses are paired by correlation ID.                                                                                                                                      |
+| Network capture   | Request/response/error capture for Dio, the `http` package, gRPC, and WebSocket clients. Requests and responses are paired by correlation ID. |
 | HTTP composer     | Replay a captured request or build one from scratch and send it through your registered `Dio`/`http` client, reusing its base URL, auth interceptors, and retries. Opt in with `ISpect.registerSender`; redacted values are re-added by the client at send time, not resent. |
 | Database tracing  | One `dbTrace` extension wraps any storage call with timing, redaction, optional sampling, and a slow-query threshold.                                                                                                                                                        |
 | BLoC observer     | Events, transitions, state changes, errors, and create/close hooks routed through the log pipeline.                                                                                                                                                                          |
@@ -256,6 +263,7 @@ cd packages/ispectify_riverpod/example && dart run -DISPECT_ENABLED=true main.da
 - **Timeline:** the log viewer shows requests on one time axis and lists frequent calls, at least 5 of the same method and path within 3 seconds.
 - **Capture:** server-sent events through `ispectify_dio` and `ispectify_http`, and `HttpClient` traffic through `ispectify_io`.
 - **Trace context:** `traceparent` for the hosts you list, none by default.
+- **gRPC:** with [`ispectify_grpc`](https://pub.dev/packages/ispectify_grpc), a call is one row in the grouped list and the timeline. It is not exported to HAR or replayed.
 
 Rules need `ISpectDioRulesInterceptor` or `ISpectHttpRulesClient` in the client and end with the launch, unless you pin them. Native clients, gRPC and WebSocket traffic are not changed by rules, and `ispectify_io` does not run on web.
 
@@ -453,7 +461,7 @@ it out of store builds.
 - [Security and data handling](https://github.com/yelmuratoff/ispect/blob/main/docs/SECURITY.md): redaction and a rollout checklist
 - [Deprecations](https://github.com/yelmuratoff/ispect/blob/main/docs/DEPRECATIONS.md): what changed and how to migrate
 - [Performance](https://github.com/yelmuratoff/ispect/blob/main/docs/PERFORMANCE.md): what is measured and the latest [benchmark report](https://github.com/yelmuratoff/ispect/blob/benchmark-data/report.md)
-- [Integration walkthroughs](https://github.com/yelmuratoff/ispect/blob/main/docs/INTEGRATION_GUIDES.md): Clean Architecture, BLoC, Riverpod and routing
+- [Integration walkthroughs](https://github.com/yelmuratoff/ispect/blob/main/docs/INTEGRATION_GUIDES.md): Clean Architecture, BLoC, Riverpod, routing, gRPC and other integrations
 - [Use cases](https://github.com/yelmuratoff/ispect/blob/main/docs/USE_CASES.md): what ISpect is for and what it is not
 - [Setup prompt for AI assistants](https://github.com/yelmuratoff/ispect/blob/main/docs/prompt.md)
 - [Roadmap](https://github.com/yelmuratoff/ispect/blob/main/ROADMAP.md)

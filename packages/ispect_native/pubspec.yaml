@@ -1,6 +1,6 @@
 name: ispect_native
 description: Logs why a Flutter app last ended, such as an ANR or a crash, OkHttp and URLSession requests and native logs to ISpect on Android and iOS.
-version: 8.0.0-dev.16
+version: 8.0.0-dev.17
 homepage: https://github.com/yelmuratoff/ispect
 repository: https://github.com/yelmuratoff/ispect
 issue_tracker: https://github.com/yelmuratoff/ispect/issues
@@ -22,7 +22,7 @@ dependency_overrides:
 dependencies:
   flutter:
     sdk: flutter
-  ispectify: ^8.0.0-dev.16
+  ispectify: ^8.0.0-dev.17
 
 dev_dependencies:
   flutter_test:

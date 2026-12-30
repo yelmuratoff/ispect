@@ -35,10 +35,10 @@ The package has no Dart API and never reaches the app binary. It only carries th
 
 ```yaml
 dependencies:
-  ispect: ^8.0.0-dev.16
+  ispect: ^8.0.0-dev.17
 
 dev_dependencies:
-  ispect_devtools: ^8.0.0-dev.16
+  ispect_devtools: ^8.0.0-dev.17
 ```
 
 ## Use it

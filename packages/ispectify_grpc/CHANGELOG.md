@@ -1,5 +1,20 @@
 # Changelog
 
+## 8.0.0-dev.17
+
+### Improvements
+
+- **gRPC calls:** The new `ispectify_grpc` package logs a gRPC client. Add `ISpectGrpcInterceptor(logger: ISpect.logger)` to the interceptors of your client to see unary and streaming calls with their method, metadata, messages, status and duration, redacted.
+- **gRPC in the log viewer:** A call is one row in the grouped list and one row in the timeline, and its response opens its request. A failed call is a failed step of the session, and a call that your app cancels is not an error.
+- **Tabs and nested navigators:** `ISpectNavigatorObserver.nested()` gives a nested navigator its own observer, and `recordTab` logs a tab switch as a `replace` transition. An event that two observers report is logged once.
+- **Integrations to copy:** [`integrations_example`](https://github.com/yelmuratoff/ispect/tree/main/integrations_example) holds one tested adapter each for GoRouter, AutoRoute, Sentry, Crashlytics, Supabase, MQTT, Firebase Auth, push notifications and background tasks. The [integration walkthroughs](https://github.com/yelmuratoff/ispect/blob/main/docs/INTEGRATION_GUIDES.md) describe each one.
+- **Limits of gRPC:** gRPC on web is not tested, and calls that skip interceptors are not logged. gRPC calls are not exported to HAR, replayed or changed by network rules.
+- **Limits of the adapters:** A GoRouter shell without a page name shows as "Unnamed Page". Requests of Firebase SDKs are made by native code and do not appear in the network log. Logs of a background isolate appear at the next start of the app. Firebase Storage and Remote Config have no adapter. Nothing was tested against a live Firebase, Sentry or Supabase project, a public MQTT broker, a real push message or a background task started by the system.
+
+### Bug Fixes
+
+- **AutoRoute example:** The showcase app no longer gives one observer to several navigators, which fails an assertion in debug mode.
+
 ## 8.0.0-dev.16
 
 ### Improvements
