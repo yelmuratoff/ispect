@@ -1878,6 +1878,16 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   }
 
   @override
+  String stepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个步骤',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get stepsCopyMarkdown => '复制为 Markdown';
 
   @override

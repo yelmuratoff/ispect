@@ -4,14 +4,16 @@ import 'package:ispect/src/common/services/session_steps_service.dart';
 import 'package:ispect/src/common/utils/copy_clipboard.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
+import 'package:ispect/src/features/log_viewer/controllers/logs_view_pipeline.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/time_gap_divider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
 /// The line of code that turns tap recording on.
 const stepsSetupLine = 'ISpectOptions(recordUserActions: true)';
 
-/// Actions of the steps view.
+/// The number of steps and a button that copies them.
 class StepsActions extends StatelessWidget {
   const StepsActions({
     required this.steps,
@@ -23,31 +25,51 @@ class StepsActions extends StatelessWidget {
   final Color backgroundColor;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: backgroundColor,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Align(
-        alignment: AlignmentDirectional.centerEnd,
-        child: Semantics(
-          identifier: 'ispect-steps-copy',
-          child: TextButton.icon(
-            style: TextButton.styleFrom(
-              minimumSize: const Size.square(kMinInteractiveDimension),
-              foregroundColor: context.appTheme.textColor,
+  Widget build(BuildContext context) {
+    final l10n = context.ispectL10n;
+    final colorScheme = context.appTheme.colorScheme;
+    return Material(
+      color: backgroundColor,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.stepCount(steps.length),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
             ),
-            onPressed: () => copyClipboard(
-              context,
-              value: SessionSteps.toMarkdown(steps),
-              showValue: false,
+            const Gap(8),
+            Semantics(
+              identifier: 'ispect-steps-copy',
+              child: Tooltip(
+                message: l10n.stepsCopyMarkdown,
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size.square(kMinInteractiveDimension),
+                    padding: const EdgeInsetsDirectional.only(start: 12),
+                    foregroundColor: colorScheme.onSurface,
+                  ),
+                  onPressed: () => copyClipboard(
+                    context,
+                    value: SessionSteps.toMarkdown(steps),
+                    showValue: false,
+                  ),
+                  icon: const Icon(Icons.copy_rounded, size: 18),
+                  label: Text(l10n.copy),
+                ),
+              ),
             ),
-            icon: const Icon(Icons.copy_rounded, size: 18),
-            label: Text(context.ispectL10n.stepsCopyMarkdown),
-          ),
+          ],
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Says that the steps hold no taps because recording is off.
@@ -146,13 +168,21 @@ class StepsList extends StatelessWidget {
       final match = log == null
           ? SearchMatchState.none
           : viewController.matchStateForRow(log);
-      return StepTile(
+      final gap = steps.gapBefore(index, atLeast: LogsViewPipeline.minTimeGap);
+      return Column(
         key: ValueKey(step.logId),
-        step: step,
-        isSelected: viewController.activeData?.id == step.logId,
-        isMatch: match == SearchMatchState.match,
-        isFocusedMatch: match == SearchMatchState.focused,
-        onTap: log == null ? null : () => onOpen(log),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (gap != null) TimeGapDivider(gap: gap),
+          StepTile(
+            step: step,
+            isSelected: viewController.activeData?.id == step.logId,
+            isMatch: match == SearchMatchState.match,
+            isFocusedMatch: match == SearchMatchState.focused,
+            onTap: log == null ? null : () => onOpen(log),
+          ),
+        ],
       );
     },
   );

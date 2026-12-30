@@ -1943,6 +1943,17 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   }
 
   @override
+  String stepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count هەنگاو',
+      one: '$count هەنگاو',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get stepsCopyMarkdown => 'کۆپی بکە وەک Markdown';
 
   @override

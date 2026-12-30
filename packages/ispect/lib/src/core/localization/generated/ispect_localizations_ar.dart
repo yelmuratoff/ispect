@@ -1942,6 +1942,21 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   }
 
   @override
+  String stepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خطوة',
+      many: '$count خطوة',
+      few: '$count خطوات',
+      two: 'خطوتان',
+      one: 'خطوة واحدة',
+      zero: '$count خطوة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get stepsCopyMarkdown => 'نسخ بصيغة Markdown';
 
   @override

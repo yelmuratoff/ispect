@@ -590,6 +590,7 @@
    "logsViewTimeline": "هێڵی کات",
    "logsViewSteps": "هەنگاوەکان",
    "logsViewCurrent": "پیشاندان: {view}",
+   "stepCount": "{count, plural, one{{count} هەنگاو} other{{count} هەنگاو}}",
    "stepsCopyMarkdown": "کۆپی بکە وەک Markdown",
    "stepsTapsOff": "کرتەکان تۆمار ناکرێن",
    "stepsTapsOffHint": "شاشە و شکستەکان هێشتا لێرە دەردەکەون. بۆ تۆمارکردنی کرتەکان، ئەمە زیاد بکە بۆ هەڵبژاردنەکانی ISpect.",

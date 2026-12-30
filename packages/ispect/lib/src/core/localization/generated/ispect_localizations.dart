@@ -3503,6 +3503,12 @@ abstract class ISpectGeneratedLocalization {
   /// **'View: {view}'**
   String logsViewCurrent(String view);
 
+  /// No description provided for @stepCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} step} other{{count} steps}}'**
+  String stepCount(int count);
+
   /// No description provided for @stepsCopyMarkdown.
   ///
   /// In en, this message translates to:

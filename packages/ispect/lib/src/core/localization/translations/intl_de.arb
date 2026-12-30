@@ -562,6 +562,7 @@
    "logsViewTimeline": "Zeitachse",
    "logsViewSteps": "Schritte",
    "logsViewCurrent": "Ansicht: {view}",
+   "stepCount": "{count, plural, one{{count} Schritt} other{{count} Schritte}}",
    "stepsCopyMarkdown": "Als Markdown kopieren",
    "stepsTapsOff": "Tipps werden nicht aufgezeichnet",
    "stepsTapsOffHint": "Bildschirme und Fehler erscheinen trotzdem hier. Um Tipps aufzuzeichnen, ergänzen Sie dies in Ihren ISpect-Optionen.",

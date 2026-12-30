@@ -1880,6 +1880,16 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   }
 
   @override
+  String stepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の手順',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get stepsCopyMarkdown => 'Markdownとしてコピー';
 
   @override

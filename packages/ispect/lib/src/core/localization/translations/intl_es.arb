@@ -562,6 +562,7 @@
    "logsViewTimeline": "Cronología",
    "logsViewSteps": "Pasos",
    "logsViewCurrent": "Vista: {view}",
+   "stepCount": "{count, plural, one{{count} paso} other{{count} pasos}}",
    "stepsCopyMarkdown": "Copiar como Markdown",
    "stepsTapsOff": "Los toques no se registran",
    "stepsTapsOffHint": "Las pantallas y los fallos se siguen mostrando aquí. Para registrar los toques, añade esto a las opciones de ISpect.",

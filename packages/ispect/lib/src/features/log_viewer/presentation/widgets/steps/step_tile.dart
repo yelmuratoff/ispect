@@ -41,7 +41,7 @@ class StepTile extends StatelessWidget {
         : switch (step.kind) {
             SessionStepKind.navigation => Icons.route_rounded,
             SessionStepKind.action => Icons.touch_app_rounded,
-            SessionStepKind.lifecycle => Icons.phone_android_rounded,
+            SessionStepKind.lifecycle => Icons.web_asset_rounded,
             SessionStepKind.request => Icons.cloud_off_rounded,
             SessionStepKind.error => Icons.bug_report_rounded,
             SessionStepKind.change => Icons.tune_rounded,
@@ -78,7 +78,7 @@ class StepTile extends StatelessWidget {
                     time,
                     style: TextStyle(
                       fontSize: 11,
-                      color: textColor.withValues(alpha: 0.6),
+                      color: theme.colorScheme.onSurfaceVariant,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),

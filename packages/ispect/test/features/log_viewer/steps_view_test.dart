@@ -6,9 +6,11 @@ import 'package:ispect/src/core/localization/generated/ispect_localizations_ar.d
 import 'package:ispect/src/core/localization/generated/ispect_localizations_en.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/filter_button.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/steps_view.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/time_gap_divider.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _phone = Size(360, 800);
@@ -129,8 +131,6 @@ void main() {
     );
   });
 
-  testWidgets('the menu opens from the keyboard', (tester) async {
-    await pumpScreen(tester, size: _desktop);
   testWidgets('the menu opens below its button', (tester) async {
     await pumpScreen(tester);
     final button = find.byTooltip(l10n.logsViewCurrent(l10n.logsViewList));
@@ -175,6 +175,8 @@ void main() {
     );
   });
 
+  testWidgets('the menu opens from the keyboard', (tester) async {
+    await pumpScreen(tester, size: _desktop);
 
     Focus.of(
       tester.element(find.byIcon(Icons.view_list_rounded)),
@@ -280,6 +282,64 @@ void main() {
     expect(tester.widgetList(find.byType(StepTile)).length, lessThan(100));
   });
 
+  testWidgets('counts steps instead of logs', (tester) async {
+    logTap('Tap "pay"');
+    logger.info('not a step');
+    logFailure();
+    await pumpScreen(tester);
+    expect(find.textContaining(l10n.logCount(3)), findsOneWidget);
+
+    await showSteps(tester);
+
+    expect(find.text(l10n.stepCount(2)), findsOneWidget);
+    expect(find.textContaining(l10n.logCount(3)), findsNothing);
+    expect(find.text(l10n.errorCount(1)), findsOneWidget);
+  });
+
+  testWidgets('the actions row lines up with the search row', (tester) async {
+    logTap('Tap "pay"');
+    await pumpScreen(tester);
+    await showSteps(tester);
+
+    expect(
+      tester.getRect(find.text(l10n.stepCount(1))).left,
+      tester.getRect(find.byType(SearchBar)).left,
+    );
+    expect(
+      tester.getRect(find.text(l10n.copy)).right,
+      moreOrLessEquals(
+        tester.getRect(find.byType(ISpectFilterButton)).right,
+        epsilon: 1,
+      ),
+    );
+  });
+
+  testWidgets('a pause between steps is shown', (tester) async {
+    logTap('Tap "cart"');
+    logTap('Tap "pay"', seconds: 9);
+    logTap('Tap "done"', seconds: 84);
+    await pumpScreen(tester);
+    await showSteps(tester);
+
+    final gap = find.byType(TimeGapDivider);
+    expect(gap, findsOneWidget);
+    expect(
+      find.descendant(
+        of: gap,
+        matching: find.text(l10n.timeGapMinutesSeconds(1, 15)),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester.getRect(gap).top,
+      greaterThan(tester.getRect(find.byType(StepTile).at(1)).top),
+    );
+    expect(
+      tester.getRect(gap).bottom,
+      lessThanOrEqualTo(tester.getRect(find.byType(StepTile).at(2)).top),
+    );
+  });
+
   testWidgets('copies the steps as Markdown', (tester) async {
     final copied = mockClipboard(tester);
     logTap('Tap "pay"');
@@ -287,7 +347,8 @@ void main() {
     await pumpScreen(tester);
     await showSteps(tester);
 
-    await tester.tap(find.text(l10n.stepsCopyMarkdown));
+    expect(find.byTooltip(l10n.stepsCopyMarkdown), findsOneWidget);
+    await tester.tap(find.text(l10n.copy));
     await tester.pumpAndSettle();
 
     expect(copied, ['1. 12:00:00 Tap "pay"\n2. 12:00:01 FormatException']);
@@ -304,7 +365,7 @@ void main() {
 
     expect(find.text(l10n.stepsTapsOff), findsOneWidget);
     expect(find.text(stepsSetupLine), findsOneWidget);
-    expect(find.text(l10n.stepsCopyMarkdown), findsNothing);
+    expect(find.byType(StepsActions), findsNothing);
 
     await tester.tap(find.text(l10n.copy));
     await tester.pumpAndSettle();
@@ -416,7 +477,8 @@ void main() {
     await pumpScreen(tester, locale: const Locale('ar'));
     await showSteps(tester);
 
-    expect(find.text(arabic.stepsCopyMarkdown), findsOneWidget);
+    expect(find.text(arabic.stepCount(1)), findsOneWidget);
+    expect(find.byTooltip(arabic.stepsCopyMarkdown), findsOneWidget);
     expect(find.text(arabic.requestFailed), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

@@ -590,6 +590,7 @@
     "logsViewTimeline": "هێڵا دەمی",
     "logsViewSteps": "پێنگاڤ",
     "logsViewCurrent": "نیشاندان: {view}",
+    "stepCount": "{count, plural, one{{count} پێنگاڤ} other{{count} پێنگاڤ}}",
     "stepsCopyMarkdown": "وەک Markdown کۆپی بکە",
     "stepsTapsOff": "کرتە ناهێنە تۆمارکرن",
     "stepsTapsOffHint": "شاشە و شکەستن هێشتا ل ڤێرێ دیار دبن. بۆ تۆمارکرنا کرتان، ڤێ ل هەلبژارتنێن ISpect زێدە بکە.",

@@ -562,6 +562,7 @@
    "logsViewTimeline": "टाइमलाइन",
    "logsViewSteps": "चरण",
    "logsViewCurrent": "दृश्य: {view}",
+   "stepCount": "{count, plural, one{{count} चरण} other{{count} चरण}}",
    "stepsCopyMarkdown": "Markdown के रूप में कॉपी करें",
    "stepsTapsOff": "टैप रिकॉर्ड नहीं किए जाते",
    "stepsTapsOffHint": "स्क्रीन और विफलताएँ फिर भी यहाँ दिखती हैं। टैप रिकॉर्ड करने के लिए, इसे अपने ISpect विकल्पों में जोड़ें।",

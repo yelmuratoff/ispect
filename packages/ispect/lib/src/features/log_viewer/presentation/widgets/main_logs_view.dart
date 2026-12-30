@@ -328,7 +328,9 @@ class _MainLogsViewState extends State<MainLogsView> {
                           ),
                       backgroundColor: widget.iSpectTheme.theme.background
                           ?.resolve(context),
-                      totalCount: state.headerCounts.total,
+                      totalCount: steps == null
+                          ? state.headerCounts.total
+                          : null,
                       errorCount: state.headerCounts.errors,
                       warningCount: state.headerCounts.warnings,
                       onScrollToFocusedMatch: _scrollToFocusedMatch,
@@ -509,7 +511,6 @@ class _MainLogsViewState extends State<MainLogsView> {
             backgroundColor: background,
           ),
         ),
-      ),
       if (_findings.isNotEmpty)
         SliverToBoxAdapter(
           key: const ValueKey('timeline-frequent-calls'),

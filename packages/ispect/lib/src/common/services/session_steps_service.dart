@@ -13,6 +13,14 @@ final class SessionStepList {
 
   int? rowOf(String id) => _rows[id];
 
+  /// The time between the step at [row] and the one before it, or null when it
+  /// is shorter than [atLeast].
+  Duration? gapBefore(int row, {required Duration atLeast}) {
+    if (row == 0) return null;
+    final gap = steps[row].time.difference(steps[row - 1].time);
+    return gap >= atLeast ? gap : null;
+  }
+
   /// The [matches] that are steps, in the order of their rows.
   List<ISpectLogData> matchesInRowOrder(List<ISpectLogData> matches) => [
     for (final match in matches)

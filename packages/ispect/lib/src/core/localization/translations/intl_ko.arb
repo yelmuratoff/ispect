@@ -562,6 +562,7 @@
     "logsViewTimeline": "타임라인",
     "logsViewSteps": "단계",
     "logsViewCurrent": "보기: {view}",
+    "stepCount": "{count, plural, other{단계 {count}개}}",
     "stepsCopyMarkdown": "Markdown으로 복사",
     "stepsTapsOff": "탭이 기록되지 않습니다",
     "stepsTapsOffHint": "화면과 실패는 여기에 계속 표시됩니다. 탭을 기록하려면 ISpect 옵션에 다음을 추가하세요.",

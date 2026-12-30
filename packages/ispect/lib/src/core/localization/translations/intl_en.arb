@@ -913,6 +913,14 @@
          }
       }
    },
+   "stepCount": "{count, plural, one{{count} step} other{{count} steps}}",
+   "@stepCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
    "stepsCopyMarkdown": "Copy as Markdown",
    "stepsTapsOff": "Taps are not recorded",
    "stepsTapsOffHint": "Screens and failures still show here. To record taps, add this to your ISpect options.",

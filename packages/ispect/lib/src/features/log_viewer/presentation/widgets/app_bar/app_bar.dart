@@ -55,7 +55,7 @@ class ISpectAppBar extends StatefulWidget {
   final Color? backgroundColor;
 
   /// Number of logs that pass the active log type filters; the search query
-  /// does not narrow it.
+  /// does not narrow it. Null hides the count.
   final int? totalCount;
 
   /// Number of logs counted in [totalCount] that the severity bar marks as

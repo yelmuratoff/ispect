@@ -562,6 +562,7 @@
    "logsViewTimeline": "Chronologie",
    "logsViewSteps": "Étapes",
    "logsViewCurrent": "Vue : {view}",
+   "stepCount": "{count, plural, one{{count} étape} other{{count} étapes}}",
    "stepsCopyMarkdown": "Copier en Markdown",
    "stepsTapsOff": "Les appuis ne sont pas enregistrés",
    "stepsTapsOffHint": "Les écrans et les échecs s’affichent tout de même ici. Pour enregistrer les appuis, ajoutez ceci à vos options ISpect.",

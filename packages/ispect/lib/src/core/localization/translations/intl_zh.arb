@@ -562,6 +562,7 @@
     "logsViewTimeline": "时间线",
     "logsViewSteps": "步骤",
     "logsViewCurrent": "视图：{view}",
+    "stepCount": "{count, plural, other{{count} 个步骤}}",
     "stepsCopyMarkdown": "复制为 Markdown",
     "stepsTapsOff": "未记录点击操作",
     "stepsTapsOffHint": "页面和失败仍会显示在这里。要记录点击，请将此行添加到 ISpect 选项中。",
