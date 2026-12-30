@@ -52,6 +52,34 @@ final class NetworkTimeline {
         if (log != null) log.id: index,
   };
 
+  /// How many of [requests] failed.
+  late final int errorCount = requests
+      .where((request) => request.status == TimelineStatus.error)
+      .length;
+
+  /// The folders that every path in [requests] starts with, or an empty
+  /// string when they share fewer than two.
+  late final String sharedPath = _sharedPathOf({
+    for (final request in requests) request.path,
+  });
+
+  static String _sharedPathOf(Set<String> paths) {
+    if (paths.length < 2) return '';
+    List<String>? shared;
+    for (final path in paths) {
+      final segments = path.split('/');
+      final folders = segments.sublist(0, segments.length - 1);
+      final limit = math.min(shared?.length ?? folders.length, folders.length);
+      var length = 0;
+      while (length < limit &&
+          (shared == null || shared[length] == folders[length])) {
+        length++;
+      }
+      shared = folders.sublist(0, length);
+    }
+    return shared == null || shared.length < 3 ? '' : shared.join('/');
+  }
+
   /// The index in [requests] of the request that the log [id] belongs to.
   int? rowOf(String id) => _rowById[id];
 
@@ -118,7 +146,8 @@ final class TimelineRequest {
   final double from;
   final double to;
 
-  /// Length of the idle span right before this row.
+  /// The time without a running request before this one, when it is long
+  /// enough to be collapsed.
   final Duration? gapBefore;
 
   late final String method = transaction.method ?? 'HTTP';
@@ -302,15 +331,12 @@ class NetworkTimelineService {
         NetworkTimeline._positionIn(knots, time.microsecondsSinceEpoch);
 
     final requests = <TimelineRequest>[];
-    var gapIndex = 0;
+    DateTime? lastEnd;
     for (final draft in drafts) {
-      Duration? gapBefore;
-      while (gapIndex < gaps.length) {
-        final gap = gaps[gapIndex];
-        if (gap.start.add(gap.length).isAfter(draft.start)) break;
-        gapBefore = gap.length;
-        gapIndex++;
-      }
+      final idle = lastEnd == null
+          ? Duration.zero
+          : draft.start.difference(lastEnd);
+      if (lastEnd == null || draft.end.isAfter(lastEnd)) lastEnd = draft.end;
       requests.add(
         TimelineRequest._(
           transaction: draft.transaction,
@@ -319,7 +345,7 @@ class NetworkTimelineService {
           isCut: draft.isCut,
           from: at(draft.start),
           to: at(draft.barEnd),
-          gapBefore: gapBefore,
+          gapBefore: idle > idleThreshold ? idle : null,
         ),
       );
     }
@@ -382,6 +408,7 @@ class NetworkTimelineService {
       start: start,
       duration: duration,
       isCut: isCut,
+      end: start.add(elapsed),
       barEnd: start.add(isCut ? maxBarDuration : elapsed),
     );
   }
@@ -392,5 +419,6 @@ typedef _Draft = ({
   DateTime start,
   Duration? duration,
   bool isCut,
+  DateTime end,
   DateTime barEnd,
 });

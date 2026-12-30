@@ -7,11 +7,15 @@ import 'package:material_ui/material_ui.dart';
 
 /// Marks the time that passed between two rows.
 class TimeGapDivider extends StatelessWidget {
-  const TimeGapDivider({required this.gap, super.key});
+  const TimeGapDivider({required this.gap, this.label, this.icon, super.key});
 
   static const double _minLine = 16;
 
   final Duration gap;
+
+  /// Replaces the words for [gap].
+  final String? label;
+  final IconData? icon;
 
   /// The words for [gap], in its two largest units.
   static String labelOf(Duration gap, ISpectGeneratedLocalization l10n) {
@@ -40,6 +44,7 @@ class TimeGapDivider extends StatelessWidget {
     final line = Expanded(
       child: Divider(height: 1, color: context.ispectSubtleBorderColor),
     );
+    final color = context.appTheme.textColor.withValues(alpha: 0.7);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: LayoutBuilder(
@@ -54,14 +59,25 @@ class TimeGapDivider extends StatelessWidget {
                   constraints.maxWidth - 2 * (8 + _minLine),
                 ),
               ),
-              child: Text(
-                labelOf(gap, context.ispectL10n),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: context.appTheme.textColor.withValues(alpha: 0.7),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon case final icon?) ...[
+                    Icon(icon, size: 14, color: color),
+                    const Gap(6),
+                  ],
+                  Flexible(
+                    child: Text(
+                      label ?? labelOf(gap, context.ispectL10n),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             const Gap(8),

@@ -1,10 +1,10 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/repeated_requests_service.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
+import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
-import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _visibleLimit = 3;
@@ -128,10 +128,7 @@ class _FindingTile extends StatelessWidget {
       if (finding.operation case final operation?) operation,
     ].join(' ');
     final details = [
-      l10n.frequentCallsCount(
-        finding.count,
-        formatTransactionDuration(finding.span),
-      ),
+      l10n.frequentCallsCount(finding.count, l10n.durationLabel(finding.span)),
       if (finding.screen case final screen?) l10n.frequentCallsScreen(screen),
       if (finding.host.isNotEmpty) finding.host,
     ];

@@ -1,6 +1,7 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/network_timeline_service.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
+import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_badges.dart';
@@ -11,6 +12,15 @@ import 'package:material_ui/material_ui.dart';
 
 const _horizontalPadding = 16.0;
 const _maxSpokenGaps = 20;
+const _barColumnShare = 0.45;
+const _columnSpace = 12.0;
+
+/// The width of the column of bars, or null when a window [width] wide is too
+/// narrow for it and the bars go below the text.
+double? _barColumnOf(BuildContext context, double width) =>
+    width >= MediaQuery.textScalerOf(context).scale(10) * 60
+    ? (width - 2 * _horizontalPadding) * _barColumnShare
+    : null;
 
 Color _gapColor(BuildContext context) =>
     context.appTheme.textColor.withValues(alpha: 0.08);
@@ -38,97 +48,174 @@ class NetworkTimelineHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.ispectL10n;
-    final textColor = context.appTheme.textColor;
-    final textScaler = MediaQuery.textScalerOf(context);
-    final gapLabels = [
-      for (final gap in timeline.gaps) TimeGapDivider.labelOf(gap.length, l10n),
-    ];
-    final origin = timeline.origin;
-    final end = timeline.end;
-    final endLabel = origin == null || end == null
-        ? '0ms'
-        : formatTransactionDuration(end.difference(origin));
-    final spokenGaps = gapLabels.take(_maxSpokenGaps).join(', ');
     final hasWebSocket = timeline.webSocket.isNotEmpty;
     final hasDatabase = timeline.database.isNotEmpty;
-    final axisLabel = [
-      '0ms – $endLabel',
-      if (gapLabels.isNotEmpty) l10n.timelineIdleGaps(spokenGaps),
-    ].join('. ');
 
     return ColoredBox(
       color: backgroundColor,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          _horizontalPadding,
-          0,
-          _horizontalPadding,
-          4,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (hasWebSocket || hasDatabase) ...[
-              Wrap(
-                spacing: 8,
-                children: [
-                  if (hasWebSocket)
-                    _LaneToggle(
-                      key: const ValueKey('timeline-websocket-toggle'),
-                      label: l10n.timelineWebSocket,
-                      count: timeline.webSocket.length,
-                      selected: showWebSocket,
-                      onPressed: onToggleWebSocket,
-                    ),
-                  if (hasDatabase)
-                    _LaneToggle(
-                      key: const ValueKey('timeline-database-toggle'),
-                      label: l10n.timelineDatabase,
-                      count: timeline.database.length,
-                      selected: showDatabase,
-                      onPressed: onToggleDatabase,
-                    ),
-                ],
-              ),
-              const Gap(4),
-            ],
-            Semantics(
-              container: true,
-              label: axisLabel,
-              child: CustomPaint(
-                size: Size(double.infinity, textScaler.scale(10) + 8),
-                painter: TimelineAxisPainter(
-                  gaps: timeline.gaps,
-                  gapLabels: gapLabels,
-                  endLabel: endLabel,
-                  textStyle: TextStyle(
-                    color: textColor.withValues(alpha: 0.7),
-                    fontSize: 10,
-                  ),
-                  textScaler: textScaler,
-                  lineColor: textColor.withValues(alpha: 0.3),
-                  gapColor: _gapColor(context),
-                ),
-              ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final barColumn = _barColumnOf(context, constraints.maxWidth);
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(
+              _horizontalPadding,
+              0,
+              _horizontalPadding,
+              4,
             ),
-            if (hasWebSocket && showWebSocket)
-              _Lane(
-                key: const ValueKey('timeline-websocket-lane'),
-                label: l10n.timelineWebSocket,
-                marks: timeline.webSocket,
-                errors: timeline.webSocketErrors,
-                gaps: timeline.gaps,
-              ),
-            if (hasDatabase && showDatabase)
-              _Lane(
-                key: const ValueKey('timeline-database-lane'),
-                label: l10n.timelineDatabase,
-                marks: timeline.database,
-                errors: timeline.databaseErrors,
-                gaps: timeline.gaps,
-              ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (hasWebSocket || hasDatabase) ...[
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      if (hasWebSocket)
+                        _LaneToggle(
+                          key: const ValueKey('timeline-websocket-toggle'),
+                          label: l10n.timelineWebSocket,
+                          count: timeline.webSocket.length,
+                          selected: showWebSocket,
+                          onPressed: onToggleWebSocket,
+                        ),
+                      if (hasDatabase)
+                        _LaneToggle(
+                          key: const ValueKey('timeline-database-toggle'),
+                          label: l10n.timelineDatabase,
+                          count: timeline.database.length,
+                          selected: showDatabase,
+                          onPressed: onToggleDatabase,
+                        ),
+                    ],
+                  ),
+                  const Gap(4),
+                ],
+                _TrackLine(
+                  label: timeline.requests.isEmpty
+                      ? null
+                      : [
+                          l10n.requestCount(timeline.requests.length),
+                          if (timeline.errorCount > 0)
+                            l10n.errorCount(timeline.errorCount),
+                        ].join(' · '),
+                  barColumn: barColumn,
+                  child: _Axis(timeline: timeline),
+                ),
+                if (hasWebSocket && showWebSocket)
+                  _Lane(
+                    key: const ValueKey('timeline-websocket-lane'),
+                    label: l10n.timelineWebSocket,
+                    marks: timeline.webSocket,
+                    errors: timeline.webSocketErrors,
+                    gaps: timeline.gaps,
+                    barColumn: barColumn,
+                  ),
+                if (hasDatabase && showDatabase)
+                  _Lane(
+                    key: const ValueKey('timeline-database-lane'),
+                    label: l10n.timelineDatabase,
+                    marks: timeline.database,
+                    errors: timeline.databaseErrors,
+                    gaps: timeline.gaps,
+                    barColumn: barColumn,
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// A label with a track beside it, or above it when there is no column of bars.
+class _TrackLine extends StatelessWidget {
+  const _TrackLine({
+    required this.label,
+    required this.barColumn,
+    required this.child,
+  });
+
+  final String? label;
+  final double? barColumn;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = this.label;
+    final text = label == null
+        ? null
+        : Text(
+            label,
+            style: TextStyle(
+              color: context.appTheme.textColor.withValues(alpha: 0.7),
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
+          );
+    return barColumn == null
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (text != null) ...[text, const Gap(2)],
+              child,
+            ],
+          )
+        : Row(
+            children: [
+              Expanded(child: text ?? const SizedBox.shrink()),
+              const Gap(_columnSpace),
+              SizedBox(width: barColumn, child: child),
+            ],
+          );
+  }
+}
+
+class _Axis extends StatelessWidget {
+  const _Axis({required this.timeline});
+
+  final NetworkTimeline timeline;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.ispectL10n;
+    final textColor = context.appTheme.textColor;
+    final textScaler = MediaQuery.textScalerOf(context);
+    final origin = timeline.origin;
+    final end = timeline.end;
+    String offsetOf(DateTime time) =>
+        l10n.durationLabel(time.difference(origin ?? time), inSeconds: true);
+    final startLabel = l10n.durationLabel(Duration.zero, inSeconds: true);
+    final endLabel = end == null ? startLabel : offsetOf(end);
+    final spokenGaps = timeline.gaps
+        .take(_maxSpokenGaps)
+        .map((gap) => TimeGapDivider.labelOf(gap.length, l10n))
+        .join(', ');
+    return Semantics(
+      container: true,
+      label: [
+        '$startLabel – $endLabel',
+        if (spokenGaps.isNotEmpty) l10n.timelineIdleGaps(spokenGaps),
+      ].join('. '),
+      child: CustomPaint(
+        size: Size(double.infinity, textScaler.scale(10) + 8),
+        painter: TimelineAxisPainter(
+          gaps: timeline.gaps,
+          startLabel: startLabel,
+          resumeLabels: [
+            for (final gap in timeline.gaps)
+              offsetOf(gap.start.add(gap.length)),
           ],
+          endLabel: endLabel,
+          textStyle: DefaultTextStyle.of(context).style.copyWith(
+            color: textColor.withValues(alpha: 0.7),
+            fontSize: 10,
+          ),
+          textScaler: textScaler,
+          lineColor: textColor.withValues(alpha: 0.3),
+          gapColor: _gapColor(context),
         ),
       ),
     );
@@ -175,6 +262,7 @@ class _Lane extends StatelessWidget {
     required this.marks,
     required this.errors,
     required this.gaps,
+    required this.barColumn,
     super.key,
   });
 
@@ -182,6 +270,7 @@ class _Lane extends StatelessWidget {
   final List<TimelineMark> marks;
   final int errors;
   final List<TimelineGap> gaps;
+  final double? barColumn;
 
   @override
   Widget build(BuildContext context) {
@@ -194,35 +283,29 @@ class _Lane extends StatelessWidget {
         if (errors > 0) l10n.errorCount(errors),
       ].join(', '),
       excludeSemantics: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: textColor.withValues(alpha: 0.7),
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-            ),
+      child: _TrackLine(
+        label: label,
+        barColumn: barColumn,
+        child: CustomPaint(
+          size: Size(
+            double.infinity,
+            barColumn == null ? 10 : MediaQuery.textScalerOf(context).scale(16),
           ),
-          CustomPaint(
-            size: const Size(double.infinity, 10),
-            painter: TimelineLanePainter(
-              marks: marks,
-              gaps: gaps,
-              color: textColor.withValues(alpha: 0.6),
-              errorColor: JsonColors.statusError,
-              gapColor: _gapColor(context),
-            ),
+          painter: TimelineLanePainter(
+            marks: marks,
+            gaps: gaps,
+            color: textColor.withValues(alpha: 0.6),
+            errorColor: JsonColors.statusError,
+            gapColor: _gapColor(context),
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-/// One request: its method and path, its outcome and its bar.
+/// One request: its method, path, outcome and duration, and its bar beside or
+/// below them.
 class NetworkTimelineRow extends StatelessWidget {
   const NetworkTimelineRow({
     required this.request,
@@ -244,21 +327,16 @@ class NetworkTimelineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.ispectL10n;
-    final textColor = context.appTheme.textColor;
-    final color = transactionColor(request.transaction);
-    final statusCode = request.statusCode;
     final duration = request.duration;
-    final durationText = duration == null
-        ? null
-        : formatTransactionDuration(duration);
-    final reported = statusCode?.toString() ?? request.grpcStatus;
+    final durationText = duration == null ? null : l10n.durationLabel(duration);
+    final reported = request.statusCode?.toString() ?? request.grpcStatus;
     final statusText = switch (request.status) {
       TimelineStatus.pending => l10n.pending,
       TimelineStatus.error => reported ?? l10n.error,
       TimelineStatus.success => reported ?? l10n.timelineSuccess,
     };
     final action = request.networkRuleAction;
-    final offset = formatTransactionDuration(
+    final offset = l10n.durationLabel(
       request.start.difference(timeline.origin ?? request.start),
     );
     final label = [
@@ -285,98 +363,18 @@ class NetworkTimelineRow extends StatelessWidget {
         ? primary.withValues(alpha: 0.06)
         : Colors.transparent;
 
-    final content = Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: _horizontalPadding,
-        vertical: 6,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              MethodBadge(method: request.method, color: color),
-              const Gap(6),
-              Expanded(
-                child: Text(
-                  request.path,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: textColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const Gap(4),
-          Wrap(
-            spacing: 6,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (request.status == TimelineStatus.pending)
-                PendingBadge(label: statusText)
-              else if (statusCode != null)
-                DesktopStatusBadge(statusCode: statusCode)
-              else
-                StatusBadge(text: statusText, color: color),
-              if (durationText != null) DurationBadge(text: durationText),
-              if (action != null) NetworkRuleBadge(action: action),
-            ],
-          ),
-          const Gap(4),
-          SizedBox(
-            height: 14,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final trackWidth = constraints.maxWidth - timelineIconSlot;
-                final bounds = timelineBarBounds(
-                  request.from,
-                  request.to,
-                  trackWidth,
-                );
-                return Stack(
-                  textDirection: TextDirection.ltr,
-                  children: [
-                    Positioned.fill(
-                      child: CustomPaint(
-                        painter: TimelineBarPainter(
-                          request: request,
-                          gaps: timeline.gaps,
-                          color: color,
-                          gapColor: _gapColor(context),
-                          breakColor: textColor,
-                        ),
-                      ),
-                    ),
-                    if (request.status == TimelineStatus.error)
-                      Positioned(
-                        left: bounds.left + bounds.width + 2,
-                        top: 0,
-                        child: Icon(
-                          Icons.error_outline_rounded,
-                          size: 14,
-                          color: color,
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (request.gapBefore case final gap?) TimeGapDivider(gap: gap),
+        if (request.gapBefore case final gap?)
+          TimeGapDivider(
+            gap: gap,
+            icon: Icons.more_horiz_rounded,
+            label: l10n.timelineNoRequests(
+              l10n.durationLabel(Duration(seconds: gap.inSeconds)),
+            ),
+          ),
         Semantics(
           container: true,
           button: true,
@@ -388,11 +386,14 @@ class NetworkTimelineRow extends StatelessWidget {
             color: highlight,
             child: InkWell(
               onTap: onTap,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: context.ispectMinTargetSize,
+              child: LayoutBuilder(
+                builder: (context, constraints) => _RowContent(
+                  request: request,
+                  timeline: timeline,
+                  statusText: statusText,
+                  durationText: durationText,
+                  barColumn: _barColumnOf(context, constraints.maxWidth),
                 ),
-                child: content,
               ),
             ),
           ),
@@ -400,4 +401,216 @@ class NetworkTimelineRow extends StatelessWidget {
       ],
     );
   }
+}
+
+class _RowContent extends StatelessWidget {
+  const _RowContent({
+    required this.request,
+    required this.timeline,
+    required this.statusText,
+    required this.durationText,
+    required this.barColumn,
+  });
+
+  final TimelineRequest request;
+  final NetworkTimeline timeline;
+  final String statusText;
+  final String? durationText;
+  final double? barColumn;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.appTheme;
+    final textScaler = MediaQuery.textScalerOf(context);
+    final barColumn = this.barColumn;
+    final isTable = barColumn != null;
+    final muted = theme.textColor.withValues(alpha: 0.7);
+    final outcome = switch (request.status) {
+      TimelineStatus.success => null,
+      TimelineStatus.error => JsonColors.statusTextColorFor(
+        JsonColors.statusError,
+        theme.brightness,
+      ),
+      TimelineStatus.pending => JsonColors.statusTextColorFor(
+        JsonColors.statusWarning,
+        theme.brightness,
+      ),
+    };
+    final isError = request.status == TimelineStatus.error;
+    final path = timeline.sharedPath.isEmpty
+        ? request.path
+        : '…${request.path.substring(timeline.sharedPath.length)}';
+
+    final methodCell = _Cell(
+      request.method,
+      minWidth: textScaler.scale(48),
+      color:
+          JsonColors.methodColorFor(request.method, theme.brightness) ??
+          theme.textColor,
+      weight: FontWeight.w700,
+    );
+    final statusCell = _Cell(
+      statusText,
+      minWidth: isTable ? textScaler.scale(28) : 0,
+      maxWidth: textScaler.scale(110),
+      color: outcome ?? muted,
+      weight: FontWeight.w600,
+    );
+    final durationCell = _Cell(
+      durationText ?? '',
+      minWidth: isTable ? textScaler.scale(48) : 0,
+      color: muted,
+      align: TextAlign.end,
+    );
+    final pathText = Text(
+      path,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      textDirection: TextDirection.ltr,
+      textAlign: Directionality.of(context) == TextDirection.rtl
+          ? TextAlign.right
+          : TextAlign.left,
+      style: TextStyle(
+        fontSize: 12.5,
+        color: isError ? outcome : theme.textColor,
+      ),
+    );
+    final bar = CustomPaint(
+      painter: TimelineBarPainter(
+        request: request,
+        gaps: timeline.gaps,
+        color: transactionColor(request.transaction),
+        gapColor: _gapColor(context),
+        breakColor: theme.textColor,
+        barHeight: isTable ? 10 : 5,
+      ),
+    );
+    final action = request.networkRuleAction;
+    final rule = action == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: NetworkRuleBadge(action: action),
+            ),
+          );
+    final minHeight = context.ispectMinTargetSize;
+
+    if (isTable) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(minHeight: minHeight),
+        child: Stack(
+          alignment: AlignmentDirectional.centerStart,
+          children: [
+            PositionedDirectional(
+              top: 0,
+              bottom: 0,
+              end: _horizontalPadding,
+              width: barColumn,
+              child: bar,
+            ),
+            Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                _horizontalPadding,
+                4,
+                _horizontalPadding + barColumn + _columnSpace,
+                4,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      methodCell,
+                      const Gap(4),
+                      statusCell,
+                      const Gap(10),
+                      Expanded(child: pathText),
+                      const Gap(8),
+                      durationCell,
+                    ],
+                  ),
+                  ?rule,
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final hasLargeText = textScaler.scale(10) > 13;
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: minHeight),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: _horizontalPadding,
+          vertical: 6,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                methodCell,
+                const Gap(4),
+                Expanded(
+                  child: hasLargeText
+                      ? Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: statusCell,
+                        )
+                      : pathText,
+                ),
+                if (!hasLargeText) ...[const Gap(8), statusCell],
+                if (durationText != null) ...[const Gap(8), durationCell],
+              ],
+            ),
+            if (hasLargeText) pathText,
+            ?rule,
+            const Gap(4),
+            SizedBox(height: 8, child: bar),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Cell extends StatelessWidget {
+  const _Cell(
+    this.text, {
+    required this.color,
+    this.minWidth = 0,
+    this.maxWidth = double.infinity,
+    this.weight,
+    this.align,
+  });
+
+  final String text;
+  final Color color;
+  final double minWidth;
+  final double maxWidth;
+  final FontWeight? weight;
+  final TextAlign? align;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(minWidth: minWidth, maxWidth: maxWidth),
+    child: Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: align,
+      style: TextStyle(
+        fontSize: 11,
+        fontWeight: weight,
+        color: color,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    ),
+  );
 }

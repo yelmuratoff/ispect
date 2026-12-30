@@ -6,7 +6,7 @@ final _t0 = DateTime(2026, 1, 1, 12);
 
 DateTime _at(int ms) => _t0.add(Duration(milliseconds: ms));
 
-ISpectLogData _request(String id, int ms) => ISpectLogData(
+ISpectLogData _request(String id, int ms, {String? path}) => ISpectLogData(
   'request $id',
   id: 'req-$id',
   time: _at(ms),
@@ -14,7 +14,7 @@ ISpectLogData _request(String id, int ms) => ISpectLogData(
   additionalData: <String, dynamic>{
     TraceKeys.category: TraceCategoryIds.network,
     TraceKeys.operation: 'GET',
-    TraceKeys.target: 'https://api.example.com/items/$id?page=1',
+    TraceKeys.target: 'https://api.example.com/${path ?? 'items/$id'}?page=1',
     TraceKeys.meta: <String, dynamic>{'requestId': id},
   },
 );
@@ -81,6 +81,64 @@ void main() {
     expect(long.duration, const Duration(seconds: 60));
     expect(long.to, closeTo(0.96 * 10 / 11, 1e-9));
     expect(timeline.gaps.single.length, const Duration(seconds: 20));
+  });
+
+  test('a pause counts from the last running request, not from frames', () {
+    final timeline = _build([
+      ..._call('a', 0, 1000),
+      _mark(ISpectLogType.wsSent.key, 3000),
+      ..._call('b', 4500, 100),
+      ..._call('long', 10000, 60000),
+      ..._call('during', 30000, 100),
+      ..._call('last', 75000, 100),
+    ]);
+
+    expect(
+      [for (final request in timeline.requests) request.gapBefore],
+      const [
+        null,
+        Duration(milliseconds: 3500),
+        Duration(milliseconds: 5400),
+        null,
+        Duration(seconds: 5),
+      ],
+    );
+  });
+
+  group('shared folders', () {
+    String sharedBy(List<String> paths) => _build([
+      for (final (index, path) in paths.indexed)
+        _request('$index', index, path: path),
+    ]).sharedPath;
+
+    test('are whole folders and leave a name', () {
+      expect(sharedBy(['api/v1/users', 'api/v1/userinfo']), '/api/v1');
+      expect(sharedBy(['api/v1/users', 'api/v1/users/7']), '/api/v1');
+    });
+
+    test('need two paths and two folders', () {
+      expect(sharedBy(['api/v1/users', 'api/v1/users']), isEmpty);
+      expect(sharedBy(['api/users', 'api/orders']), isEmpty);
+      expect(sharedBy(['a/b/c', 'd/e/f']), isEmpty);
+    });
+  });
+
+  test('failed requests are counted', () {
+    final timeline = _build([
+      ..._call('a', 0, 100),
+      _request('b', 200),
+      ISpectLogData(
+        'error b',
+        time: _at(300),
+        key: ISpectLogType.httpError.key,
+        additionalData: const <String, dynamic>{
+          TraceKeys.category: TraceCategoryIds.network,
+          TraceKeys.meta: <String, dynamic>{'requestId': 'b'},
+        },
+      ),
+    ]);
+
+    expect(timeline.errorCount, 1);
   });
 
   test('a bar of exactly 10 s is not cut', () {

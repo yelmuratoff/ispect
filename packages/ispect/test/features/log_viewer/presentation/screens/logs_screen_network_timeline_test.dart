@@ -4,6 +4,7 @@ import 'package:ispect/src/core/localization/generated/ispect_localizations_en.d
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/time_gap_divider.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/network_timeline_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/repeated_requests_section.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/timeline_painters.dart';
@@ -196,19 +197,20 @@ void main() {
     expect(controller.searchMatchCount, 1);
   });
 
-  test('the axis repaints only when a gap label changes', () {
-    TimelineAxisPainter painter(String gapLabel) => TimelineAxisPainter(
+  test('the axis repaints only when a label changes', () {
+    TimelineAxisPainter painter(String label) => TimelineAxisPainter(
       gaps: const [],
-      gapLabels: [gapLabel],
-      endLabel: '1s',
+      startLabel: '0 s',
+      resumeLabels: [label],
+      endLabel: '9 s',
       textStyle: const TextStyle(fontSize: 10),
       textScaler: TextScaler.noScaling,
       lineColor: Colors.black,
       gapColor: Colors.grey,
     );
 
-    expect(painter('5 sec').shouldRepaint(painter('5 sec')), isFalse);
-    expect(painter('5 сек').shouldRepaint(painter('5 sec')), isTrue);
+    expect(painter('5 s').shouldRepaint(painter('5 s')), isFalse);
+    expect(painter('5 с').shouldRepaint(painter('5 s')), isTrue);
   });
 
   testWidgets('each lane can be hidden and brought back', (tester) async {
@@ -274,7 +276,7 @@ void main() {
 
     expect(
       find.bySemanticsLabel(
-        l10n.timelineRowSemantics('GET', '/users', '200', '0ms', '100ms'),
+        l10n.timelineRowSemantics('GET', '/users', '200', '0 ms', '100 ms'),
       ),
       findsOneWidget,
     );
@@ -286,16 +288,91 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('a failed request has an icon next to its bar', (tester) async {
-    logCall('orders', startMs: 0, status: 500);
+  testWidgets('a failed request shows its status and is counted', (
+    tester,
+  ) async {
+    logCall('users', startMs: 0);
+    logCall('orders', startMs: 200, status: 500);
     await pumpScreen(tester);
     await showTimeline(tester);
 
     expect(
       find.descendant(
-        of: find.byType(NetworkTimelineRow),
-        matching: find.byIcon(Icons.error_outline_rounded),
+        of: find.byType(NetworkTimelineRow).last,
+        matching: find.text('500'),
       ),
+      findsOneWidget,
+    );
+    expect(find.text('2 requests · 1 error'), findsOneWidget);
+  });
+
+  Finder barOf(Finder row) => find.descendant(
+    of: row,
+    matching: find.byWidgetPredicate(
+      (widget) => widget is CustomPaint && widget.painter is TimelineBarPainter,
+    ),
+  );
+
+  testWidgets('a wide window puts the bars in one column with the axis', (
+    tester,
+  ) async {
+    logCall('users', startMs: 0);
+    logCall('orders', startMs: 200);
+    await pumpScreen(tester, size: _desktop);
+    await showTimeline(tester);
+
+    final rows = find.byType(NetworkTimelineRow);
+    final bar = tester.getRect(barOf(rows.first));
+    final axis = tester.getRect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is CustomPaint && widget.painter is TimelineAxisPainter,
+      ),
+    );
+
+    expect(bar.left, greaterThan(tester.getRect(find.text('/users')).right));
+    expect(bar.height, tester.getSize(rows.first).height);
+    expect((axis.left, axis.right), (bar.left, bar.right));
+    expect(tester.getRect(barOf(rows.last)).left, bar.left);
+  });
+
+  testWidgets('a narrow window puts each bar below its request', (
+    tester,
+  ) async {
+    logCall('users', startMs: 0);
+    await pumpScreen(tester);
+    await showTimeline(tester);
+
+    final bar = tester.getRect(barOf(find.byType(NetworkTimelineRow)));
+
+    expect(
+      bar.top,
+      greaterThanOrEqualTo(tester.getRect(find.text('/users')).bottom),
+    );
+    expect(bar.width, _phone.width - 32);
+  });
+
+  testWidgets('a pause says how long there were no requests', (tester) async {
+    logCall('users', startMs: 0);
+    logFrame(ms: 3000);
+    logCall('orders', startMs: 7400);
+    await pumpScreen(tester);
+    await showTimeline(tester);
+
+    expect(find.byType(TimeGapDivider), findsOneWidget);
+    expect(find.text(l10n.timelineNoRequests('7 s')), findsOneWidget);
+  });
+
+  testWidgets('folders that all requests share are shortened', (tester) async {
+    logCall('1', startMs: 0, path: 'api/v1/users');
+    logCall('2', startMs: 200, path: 'api/v1/orders/7');
+    await pumpScreen(tester);
+    await showTimeline(tester);
+
+    expect(find.text('…/users'), findsOneWidget);
+    expect(find.text('…/orders/7'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('GET /api/v1/orders/7,')),
       findsOneWidget,
     );
   });
@@ -310,7 +387,7 @@ void main() {
     await pumpScreen(tester, size: _desktop);
     await showTimeline(tester);
     final rows = find.byType(NetworkTimelineRow);
-    final details = find.textContaining(l10n.frequentCallsCount(5, '2.0s'));
+    final details = find.textContaining(l10n.frequentCallsCount(5, '2 s'));
     expect(rows, findsNWidgets(6));
 
     await tester.tap(find.textContaining('GET /users/{id}'));
