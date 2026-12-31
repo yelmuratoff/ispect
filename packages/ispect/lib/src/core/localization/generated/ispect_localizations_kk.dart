@@ -295,7 +295,7 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get retry => 'Қайталау';
 
   @override
-  String get reverseLogs => 'Журналды кері бұру';
+  String get reverseLogs => 'Алдымен жаңалары';
 
   @override
   String get riverpodAddLogDesc => 'Провайдер қосу журналы';
@@ -2501,4 +2501,59 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get networkRuleRemoved => 'Ереже жойылды';
+
+  @override
+  String get networkRulesWereReset => 'Ережелер бастапқы күйге қайтарылды';
+
+  @override
+  String get networkRulesEmptyHint =>
+      'Ереже сәйкес сұрауға жауап бере алады, оны кідірте, қатемен аяқтай немесе тоқтата тұра алады.';
+
+  @override
+  String get networkRuleMatchGroup => 'Қай сұраулар';
+
+  @override
+  String get networkRuleActionGroup => 'Не болады';
+
+  @override
+  String get networkRuleMatchesAll =>
+      'Шарт қойылмаса, ереже барлық сұрауға қолданылады.';
+
+  @override
+  String get navigationEmptyHint =>
+      'Қолданбаның басқа экранын ашыңыз, ауысу осында көрінеді.';
+
+  @override
+  String get storageNoKeysHint =>
+      'Қолданба осы қоймаға сақтаған мәндер мұнда көрінеді.';
+
+  @override
+  String get composerSending => 'Жіберілуде…';
+
+  @override
+  String get composerClearUrl => 'URL мекенжайын тазалау';
+
+  @override
+  String get metadataApp => 'Қолданба';
+
+  @override
+  String get metadataEnvironment => 'Орта';
+
+  @override
+  String get metadataDevice => 'Құрылғы';
+
+  @override
+  String get metadataSystem => 'Жүйе';
+
+  @override
+  String get metadataLanguage => 'Тіл';
+
+  @override
+  String get bugReportSetup => 'Есептерге көбірек мәлімет қосу';
+
+  @override
+  String get replayEnlarge => 'Суретті үлкейту';
 }

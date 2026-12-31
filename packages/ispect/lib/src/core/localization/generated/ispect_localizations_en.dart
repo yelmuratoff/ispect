@@ -294,7 +294,7 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   String get retry => 'Retry';
 
   @override
-  String get reverseLogs => 'Reverse logs';
+  String get reverseLogs => 'Newest first';
 
   @override
   String get riverpodAddLogDesc => 'Data provider created';
@@ -2485,4 +2485,59 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get networkRuleRemoved => 'Rule removed';
+
+  @override
+  String get networkRulesWereReset => 'Rules reset';
+
+  @override
+  String get networkRulesEmptyHint =>
+      'A rule can answer, delay, fail or pause the requests it matches.';
+
+  @override
+  String get networkRuleMatchGroup => 'Which requests';
+
+  @override
+  String get networkRuleActionGroup => 'What happens';
+
+  @override
+  String get networkRuleMatchesAll =>
+      'With no conditions, the rule applies to every request.';
+
+  @override
+  String get navigationEmptyHint =>
+      'Open another screen of your app and the transition appears here.';
+
+  @override
+  String get storageNoKeysHint =>
+      'Values your app saves in this storage appear here.';
+
+  @override
+  String get composerSending => 'Sending…';
+
+  @override
+  String get composerClearUrl => 'Clear URL';
+
+  @override
+  String get metadataApp => 'App';
+
+  @override
+  String get metadataEnvironment => 'Environment';
+
+  @override
+  String get metadataDevice => 'Device';
+
+  @override
+  String get metadataSystem => 'System';
+
+  @override
+  String get metadataLanguage => 'Language';
+
+  @override
+  String get bugReportSetup => 'Add more details to reports';
+
+  @override
+  String get replayEnlarge => 'Enlarge picture';
 }

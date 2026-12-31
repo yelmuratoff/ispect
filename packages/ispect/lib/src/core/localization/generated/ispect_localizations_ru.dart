@@ -296,7 +296,7 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get retry => 'Повторить';
 
   @override
-  String get reverseLogs => 'Обратный порядок логов';
+  String get reverseLogs => 'Сначала новые';
 
   @override
   String get riverpodAddLogDesc => 'Провайдер данных создан';
@@ -2521,4 +2521,59 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get networkRuleRemoved => 'Правило удалено';
+
+  @override
+  String get networkRulesWereReset => 'Правила сброшены';
+
+  @override
+  String get networkRulesEmptyHint =>
+      'Правило может ответить на подходящий запрос, задержать его, завершить ошибкой или приостановить.';
+
+  @override
+  String get networkRuleMatchGroup => 'Какие запросы';
+
+  @override
+  String get networkRuleActionGroup => 'Что происходит';
+
+  @override
+  String get networkRuleMatchesAll =>
+      'Без условий правило действует на все запросы.';
+
+  @override
+  String get navigationEmptyHint =>
+      'Откройте другой экран приложения, и переход появится здесь.';
+
+  @override
+  String get storageNoKeysHint =>
+      'Здесь появятся значения, которые приложение сохранит в этом хранилище.';
+
+  @override
+  String get composerSending => 'Отправка…';
+
+  @override
+  String get composerClearUrl => 'Очистить URL';
+
+  @override
+  String get metadataApp => 'Приложение';
+
+  @override
+  String get metadataEnvironment => 'Окружение';
+
+  @override
+  String get metadataDevice => 'Устройство';
+
+  @override
+  String get metadataSystem => 'Система';
+
+  @override
+  String get metadataLanguage => 'Язык';
+
+  @override
+  String get bugReportSetup => 'Добавить в отчёты больше сведений';
+
+  @override
+  String get replayEnlarge => 'Увеличить картинку';
 }

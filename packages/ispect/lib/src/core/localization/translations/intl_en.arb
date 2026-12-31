@@ -91,7 +91,7 @@
    "projectWasSelected": "Project was selected",
    "requestHeaders": "Request headers",
    "retry": "Retry",
-   "reverseLogs": "Reverse logs",
+   "reverseLogs": "Newest first",
    "riverpodAddLogDesc": "Data provider created",
    "riverpodDisposeLogDesc": "Data provider removed",
    "riverpodFailLogDesc": "Data provider encountered an error",
@@ -1276,5 +1276,22 @@
             "type": "int"
          }
       }
-   }
+   },
+   "networkRuleRemoved": "Rule removed",
+   "networkRulesWereReset": "Rules reset",
+   "networkRulesEmptyHint": "A rule can answer, delay, fail or pause the requests it matches.",
+   "networkRuleMatchGroup": "Which requests",
+   "networkRuleActionGroup": "What happens",
+   "networkRuleMatchesAll": "With no conditions, the rule applies to every request.",
+   "navigationEmptyHint": "Open another screen of your app and the transition appears here.",
+   "storageNoKeysHint": "Values your app saves in this storage appear here.",
+   "composerSending": "Sending…",
+   "composerClearUrl": "Clear URL",
+   "metadataApp": "App",
+   "metadataEnvironment": "Environment",
+   "metadataDevice": "Device",
+   "metadataSystem": "System",
+   "metadataLanguage": "Language",
+   "bugReportSetup": "Add more details to reports",
+   "replayEnlarge": "Enlarge picture"
 }

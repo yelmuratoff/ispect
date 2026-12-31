@@ -302,7 +302,7 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
   String get retry => 'Réessayer';
 
   @override
-  String get reverseLogs => 'Inverser les journaux';
+  String get reverseLogs => 'Plus récents d’abord';
 
   @override
   String get riverpodAddLogDesc => 'Journal d\'ajout de fournisseur';
@@ -2536,4 +2536,59 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get networkRuleRemoved => 'Règle supprimée';
+
+  @override
+  String get networkRulesWereReset => 'Règles réinitialisées';
+
+  @override
+  String get networkRulesEmptyHint =>
+      'Une règle peut répondre aux requêtes correspondantes, les retarder, les faire échouer ou les mettre en pause.';
+
+  @override
+  String get networkRuleMatchGroup => 'Quelles requêtes';
+
+  @override
+  String get networkRuleActionGroup => 'Ce qui se passe';
+
+  @override
+  String get networkRuleMatchesAll =>
+      'Sans condition, la règle s’applique à toutes les requêtes.';
+
+  @override
+  String get navigationEmptyHint =>
+      'Ouvrez un autre écran de l’app et la transition apparaîtra ici.';
+
+  @override
+  String get storageNoKeysHint =>
+      'Les valeurs que l’app enregistre dans ce stockage apparaissent ici.';
+
+  @override
+  String get composerSending => 'Envoi…';
+
+  @override
+  String get composerClearUrl => 'Effacer l’URL';
+
+  @override
+  String get metadataApp => 'Application';
+
+  @override
+  String get metadataEnvironment => 'Environnement';
+
+  @override
+  String get metadataDevice => 'Appareil';
+
+  @override
+  String get metadataSystem => 'Système';
+
+  @override
+  String get metadataLanguage => 'Langue';
+
+  @override
+  String get bugReportSetup => 'Ajouter des informations aux rapports';
+
+  @override
+  String get replayEnlarge => 'Agrandir l’image';
 }

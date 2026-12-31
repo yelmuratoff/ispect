@@ -291,7 +291,7 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get retry => 'إعادة المحاولة';
 
   @override
-  String get reverseLogs => 'عكس السجلات';
+  String get reverseLogs => 'الأحدث أولاً';
 
   @override
   String get riverpodAddLogDesc => 'سجل إضافة المزود';
@@ -2505,4 +2505,59 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get networkRuleRemoved => 'تمت إزالة القاعدة';
+
+  @override
+  String get networkRulesWereReset => 'تمت إعادة ضبط القواعد';
+
+  @override
+  String get networkRulesEmptyHint =>
+      'يمكن للقاعدة أن ترد على الطلبات المطابقة أو تؤخرها أو تجعلها تفشل أو توقفها مؤقتًا.';
+
+  @override
+  String get networkRuleMatchGroup => 'أي الطلبات';
+
+  @override
+  String get networkRuleActionGroup => 'ما الذي يحدث';
+
+  @override
+  String get networkRuleMatchesAll =>
+      'من دون شروط، تنطبق القاعدة على كل الطلبات.';
+
+  @override
+  String get navigationEmptyHint =>
+      'افتح شاشة أخرى في التطبيق وسيظهر الانتقال هنا.';
+
+  @override
+  String get storageNoKeysHint =>
+      'تظهر هنا القيم التي يحفظها التطبيق في هذا التخزين.';
+
+  @override
+  String get composerSending => 'جارٍ الإرسال…';
+
+  @override
+  String get composerClearUrl => 'مسح عنوان URL';
+
+  @override
+  String get metadataApp => 'التطبيق';
+
+  @override
+  String get metadataEnvironment => 'البيئة';
+
+  @override
+  String get metadataDevice => 'الجهاز';
+
+  @override
+  String get metadataSystem => 'النظام';
+
+  @override
+  String get metadataLanguage => 'اللغة';
+
+  @override
+  String get bugReportSetup => 'إضافة مزيد من التفاصيل إلى التقارير';
+
+  @override
+  String get replayEnlarge => 'تكبير الصورة';
 }

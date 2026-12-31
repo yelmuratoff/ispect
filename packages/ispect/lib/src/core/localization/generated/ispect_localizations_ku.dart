@@ -294,7 +294,7 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get retry => 'دیسا تاقی بکە';
 
   @override
-  String get reverseLogs => 'توماران بەروڤاژی بکە';
+  String get reverseLogs => 'یێن نوی ل دەستپێکێ';
 
   @override
   String get riverpodAddLogDesc => 'پێشکێشکارێ دانەیان هاتە دروستکرن';
@@ -2485,4 +2485,59 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get networkRuleRemoved => 'یاسا هاتە ژێبرن';
+
+  @override
+  String get networkRulesWereReset => 'یاسا هاتنە ڤەگەڕاندن';
+
+  @override
+  String get networkRulesEmptyHint =>
+      'یاسا دشێت بەرسڤا داخوازیێن گونجای بدەت، گیرۆ بکەت، شکەستنێ پێ بینیت یان ڕاوەستینیت.';
+
+  @override
+  String get networkRuleMatchGroup => 'کیژ داخوازی';
+
+  @override
+  String get networkRuleActionGroup => 'چ چێ دبیت';
+
+  @override
+  String get networkRuleMatchesAll =>
+      'بێ مەرج، یاسا بۆ هەمی داخوازیان کار دکەت.';
+
+  @override
+  String get navigationEmptyHint =>
+      'شاشەیەکا دی یا ئەپی ڤەکە، گوهۆڕین دێ ل ڤێرێ دیار بیت.';
+
+  @override
+  String get storageNoKeysHint =>
+      'بهایێن کو ئەپ د ڤێ کۆگەهێ دا پاشکەفت دکەت ل ڤێرێ دیار دبن.';
+
+  @override
+  String get composerSending => 'دهێتە فرێکرن…';
+
+  @override
+  String get composerClearUrl => 'URL پاقژ بکە';
+
+  @override
+  String get metadataApp => 'ئەپ';
+
+  @override
+  String get metadataEnvironment => 'ژینگەه';
+
+  @override
+  String get metadataDevice => 'ئامیر';
+
+  @override
+  String get metadataSystem => 'سیستەم';
+
+  @override
+  String get metadataLanguage => 'زمان';
+
+  @override
+  String get bugReportSetup => 'پێزانینێن پتر ل ڕاپۆرتان زێدە بکە';
+
+  @override
+  String get replayEnlarge => 'وێنەی مەزن بکە';
 }

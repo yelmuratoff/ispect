@@ -674,7 +674,7 @@ abstract class ISpectGeneratedLocalization {
   /// No description provided for @reverseLogs.
   ///
   /// In en, this message translates to:
-  /// **'Reverse logs'**
+  /// **'Newest first'**
   String get reverseLogs;
 
   /// No description provided for @riverpodAddLogDesc.
@@ -4384,6 +4384,108 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} event} other{{count} events}}'**
   String timelineEventCount(int count);
+
+  /// No description provided for @networkRuleRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule removed'**
+  String get networkRuleRemoved;
+
+  /// No description provided for @networkRulesWereReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules reset'**
+  String get networkRulesWereReset;
+
+  /// No description provided for @networkRulesEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A rule can answer, delay, fail or pause the requests it matches.'**
+  String get networkRulesEmptyHint;
+
+  /// No description provided for @networkRuleMatchGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Which requests'**
+  String get networkRuleMatchGroup;
+
+  /// No description provided for @networkRuleActionGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens'**
+  String get networkRuleActionGroup;
+
+  /// No description provided for @networkRuleMatchesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'With no conditions, the rule applies to every request.'**
+  String get networkRuleMatchesAll;
+
+  /// No description provided for @navigationEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open another screen of your app and the transition appears here.'**
+  String get navigationEmptyHint;
+
+  /// No description provided for @storageNoKeysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Values your app saves in this storage appear here.'**
+  String get storageNoKeysHint;
+
+  /// No description provided for @composerSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get composerSending;
+
+  /// No description provided for @composerClearUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear URL'**
+  String get composerClearUrl;
+
+  /// No description provided for @metadataApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get metadataApp;
+
+  /// No description provided for @metadataEnvironment.
+  ///
+  /// In en, this message translates to:
+  /// **'Environment'**
+  String get metadataEnvironment;
+
+  /// No description provided for @metadataDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get metadataDevice;
+
+  /// No description provided for @metadataSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get metadataSystem;
+
+  /// No description provided for @metadataLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get metadataLanguage;
+
+  /// No description provided for @bugReportSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more details to reports'**
+  String get bugReportSetup;
+
+  /// No description provided for @replayEnlarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Enlarge picture'**
+  String get replayEnlarge;
 }
 
 class _ISpectGeneratedLocalizationDelegate

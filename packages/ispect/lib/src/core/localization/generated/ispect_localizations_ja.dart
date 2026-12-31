@@ -289,7 +289,7 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get retry => '再試行';
 
   @override
-  String get reverseLogs => 'ログを反転';
+  String get reverseLogs => '新しい順';
 
   @override
   String get riverpodAddLogDesc => 'プロバイダー追加ログ';
@@ -2413,4 +2413,55 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get networkRuleRemoved => 'ルールを削除しました';
+
+  @override
+  String get networkRulesWereReset => 'ルールをリセットしました';
+
+  @override
+  String get networkRulesEmptyHint => '条件に合うリクエストに応答したり、遅延・失敗・一時停止させたりできます。';
+
+  @override
+  String get networkRuleMatchGroup => '対象のリクエスト';
+
+  @override
+  String get networkRuleActionGroup => '実行する動作';
+
+  @override
+  String get networkRuleMatchesAll => '条件がない場合、すべてのリクエストに適用されます。';
+
+  @override
+  String get navigationEmptyHint => 'アプリの別の画面を開くと、遷移がここに表示されます。';
+
+  @override
+  String get storageNoKeysHint => 'アプリがこのストレージに保存した値がここに表示されます。';
+
+  @override
+  String get composerSending => '送信中…';
+
+  @override
+  String get composerClearUrl => 'URL を消去';
+
+  @override
+  String get metadataApp => 'アプリ';
+
+  @override
+  String get metadataEnvironment => '環境';
+
+  @override
+  String get metadataDevice => '端末';
+
+  @override
+  String get metadataSystem => 'システム';
+
+  @override
+  String get metadataLanguage => '言語';
+
+  @override
+  String get bugReportSetup => 'レポートに詳細を追加';
+
+  @override
+  String get replayEnlarge => '画像を拡大';
 }

@@ -289,7 +289,7 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get retry => '重试';
 
   @override
-  String get reverseLogs => '反转日志';
+  String get reverseLogs => '最新优先';
 
   @override
   String get riverpodAddLogDesc => 'Provider 添加日志';
@@ -2408,4 +2408,55 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get networkRuleRemoved => '规则已删除';
+
+  @override
+  String get networkRulesWereReset => '规则已重置';
+
+  @override
+  String get networkRulesEmptyHint => '规则可以对匹配的请求作出响应，或使其延迟、失败、暂停。';
+
+  @override
+  String get networkRuleMatchGroup => '哪些请求';
+
+  @override
+  String get networkRuleActionGroup => '执行什么操作';
+
+  @override
+  String get networkRuleMatchesAll => '未设置条件时，规则适用于所有请求。';
+
+  @override
+  String get navigationEmptyHint => '打开应用的其他页面后，转换会显示在此处。';
+
+  @override
+  String get storageNoKeysHint => '应用保存到此存储中的值会显示在此处。';
+
+  @override
+  String get composerSending => '正在发送…';
+
+  @override
+  String get composerClearUrl => '清除 URL';
+
+  @override
+  String get metadataApp => '应用';
+
+  @override
+  String get metadataEnvironment => '环境';
+
+  @override
+  String get metadataDevice => '设备';
+
+  @override
+  String get metadataSystem => '系统';
+
+  @override
+  String get metadataLanguage => '语言';
+
+  @override
+  String get bugReportSetup => '为报告添加更多信息';
+
+  @override
+  String get replayEnlarge => '放大图片';
 }

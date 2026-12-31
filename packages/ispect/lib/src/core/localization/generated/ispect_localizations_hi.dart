@@ -295,7 +295,7 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get retry => 'पुनः प्रयास करें';
 
   @override
-  String get reverseLogs => 'लॉग उलटें';
+  String get reverseLogs => 'नवीनतम पहले';
 
   @override
   String get riverpodAddLogDesc => 'प्रोवाइडर जोड़ने का लॉग';
@@ -2492,4 +2492,59 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
     );
     return '$_temp0';
   }
+
+  @override
+  String get networkRuleRemoved => 'नियम हटाया गया';
+
+  @override
+  String get networkRulesWereReset => 'नियम रीसेट किए गए';
+
+  @override
+  String get networkRulesEmptyHint =>
+      'नियम मेल खाने वाले अनुरोधों का जवाब दे सकता है, उन्हें देर से भेज सकता है, विफल कर सकता है या रोक सकता है।';
+
+  @override
+  String get networkRuleMatchGroup => 'कौन से अनुरोध';
+
+  @override
+  String get networkRuleActionGroup => 'क्या होगा';
+
+  @override
+  String get networkRuleMatchesAll =>
+      'कोई शर्त न होने पर नियम हर अनुरोध पर लागू होता है।';
+
+  @override
+  String get navigationEmptyHint =>
+      'ऐप की कोई दूसरी स्क्रीन खोलें, ट्रांजिशन यहाँ दिखेगा।';
+
+  @override
+  String get storageNoKeysHint =>
+      'ऐप इस स्टोरेज में जो मान सहेजता है, वे यहाँ दिखते हैं।';
+
+  @override
+  String get composerSending => 'भेजा जा रहा है…';
+
+  @override
+  String get composerClearUrl => 'URL साफ़ करें';
+
+  @override
+  String get metadataApp => 'ऐप';
+
+  @override
+  String get metadataEnvironment => 'परिवेश';
+
+  @override
+  String get metadataDevice => 'डिवाइस';
+
+  @override
+  String get metadataSystem => 'सिस्टम';
+
+  @override
+  String get metadataLanguage => 'भाषा';
+
+  @override
+  String get bugReportSetup => 'रिपोर्ट में और विवरण जोड़ें';
+
+  @override
+  String get replayEnlarge => 'चित्र बड़ा करें';
 }
