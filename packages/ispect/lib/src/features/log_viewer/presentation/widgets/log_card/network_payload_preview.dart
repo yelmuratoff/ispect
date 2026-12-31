@@ -3,6 +3,8 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/common/widgets/ispect_expand_icon.dart';
+import 'package:ispect/src/common/widgets/ispect_reveal.dart';
 import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -243,11 +245,8 @@ class _HeadersDisclosureState extends State<_HeadersDisclosure> {
                             ),
                           ),
                         ),
-                        Icon(
-                          _expanded
-                              ? Icons.keyboard_arrow_up_rounded
-                              : Icons.keyboard_arrow_down_rounded,
-                          size: 17,
+                        ISpectExpandIcon(
+                          isExpanded: _expanded,
                           color: widget.color.withValues(alpha: 0.8),
                         ),
                       ],
@@ -256,28 +255,24 @@ class _HeadersDisclosureState extends State<_HeadersDisclosure> {
                 ),
               ),
             ),
-            AnimatedSize(
-              duration: ISpectMotion.short,
-              curve: ISpectMotion.standardCurve,
-              alignment: Alignment.topCenter,
-              child: _expanded
-                  ? Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                      child: SelectableText(
-                        JsonTruncator.pretty(
-                          widget.headers,
-                          maxStringLength: widget.maxStringLength,
-                        ),
-                        style: TextStyle(
-                          color: context.ispectMutedColor,
-                          fontSize: ISpectFontSize.meta,
-                          height: 1.35,
-                          fontFamily: 'monospace',
-                        ),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
+            ISpectReveal(
+              isExpanded: _expanded,
+              builder: (context) => Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                child: SelectableText(
+                  JsonTruncator.pretty(
+                    widget.headers,
+                    maxStringLength: widget.maxStringLength,
+                  ),
+                  style: TextStyle(
+                    color: context.ispectMutedColor,
+                    fontSize: ISpectFontSize.meta,
+                    height: 1.35,
+                    fontFamily: 'monospace',
+                  ),
+                ),
+              ),
             ),
           ],
         ),

@@ -3,6 +3,8 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_badge.dart';
+import 'package:ispect/src/common/widgets/ispect_expand_icon.dart';
+import 'package:ispect/src/common/widgets/ispect_reveal.dart';
 import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
@@ -317,12 +319,10 @@ class _NetworkTransactionDesktopRowState
                                 ),
                               ],
                               const Gap(4),
-                              Icon(
-                                _expanded
-                                    ? Icons.keyboard_arrow_up_rounded
-                                    : Icons.keyboard_arrow_down_rounded,
-                                size: 16,
-                                color: onSurface.withValues(alpha: 0.3),
+                              ISpectExpandIcon(
+                                isExpanded: _expanded,
+                                size: ISpectConstants.logCardIconSize,
+                                color: context.ispectMutedColor,
                               ),
                             ],
                           ),
@@ -333,34 +333,30 @@ class _NetworkTransactionDesktopRowState
                 ),
               ),
             ),
-            AnimatedSize(
-              duration: ISpectMotion.short,
-              curve: ISpectMotion.standardCurve,
-              alignment: Alignment.topCenter,
-              child: _expanded && (hasInlineDetails || repeats != null)
-                  ? DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: cardColor.withValues(alpha: 0.5),
-                        border: Border(top: BorderSide(color: borderColor)),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          children: [
-                            if (hasInlineDetails)
-                              TransactionDetails(tx: tx, color: color),
-                            if (repeats != null)
-                              RepeatsFooter(
-                                first: repeats.first.request,
-                                latest: repeats.latest.request,
-                                count: repeats.count,
-                                onShowRepeats: widget.onShowRepeats,
-                              ),
-                          ],
+            ISpectReveal(
+              isExpanded: _expanded && (hasInlineDetails || repeats != null),
+              builder: (context) => DecoratedBox(
+                decoration: BoxDecoration(
+                  color: cardColor.withValues(alpha: 0.5),
+                  border: Border(top: BorderSide(color: borderColor)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    children: [
+                      if (hasInlineDetails)
+                        TransactionDetails(tx: tx, color: color),
+                      if (repeats != null)
+                        RepeatsFooter(
+                          first: repeats.first.request,
+                          latest: repeats.latest.request,
+                          count: repeats.count,
+                          onShowRepeats: widget.onShowRepeats,
                         ),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ],
         ),

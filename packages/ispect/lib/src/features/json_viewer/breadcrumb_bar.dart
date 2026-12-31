@@ -41,10 +41,15 @@ class BreadcrumbBarState extends State<BreadcrumbBar> {
   void _scheduleScrollToEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scrollController.hasClients) return;
+      final end = _scrollController.position.maxScrollExtent;
+      if (context.ispectReducesMotion) {
+        _scrollController.jumpTo(end);
+        return;
+      }
       _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOutCubic,
+        end,
+        duration: ISpectMotion.scroll,
+        curve: ISpectMotion.standardCurve,
       );
     });
   }

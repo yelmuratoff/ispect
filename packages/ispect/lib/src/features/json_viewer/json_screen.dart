@@ -546,10 +546,18 @@ class _JsonScreenState extends State<JsonScreen> {
   }
 
   void _scrollToIndex(int index, {double alignment = 0.5}) {
+    if (context.ispectReducesMotion) {
+      _listController.jumpToItem(
+        index: index,
+        scrollController: _scrollController,
+        alignment: alignment,
+      );
+      return;
+    }
     _listController.animateToItem(
       index: index,
-      duration: (estimatedDistance) => const Duration(milliseconds: 250),
-      curve: (estimatedDistance) => Curves.easeOutCubic,
+      duration: (_) => ISpectMotion.scroll,
+      curve: (_) => ISpectMotion.standardCurve,
       scrollController: _scrollController,
       alignment: alignment,
     );

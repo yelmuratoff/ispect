@@ -260,9 +260,7 @@ class _RequestPaneState extends State<_RequestPane> {
       unawaited(
         Scrollable.ensureVisible(
           response,
-          duration: MediaQuery.disableAnimationsOf(response)
-              ? Duration.zero
-              : ISpectMotion.short,
+          duration: response.ispectMotion(ISpectMotion.scroll),
           curve: ISpectMotion.standardCurve,
         ),
       );

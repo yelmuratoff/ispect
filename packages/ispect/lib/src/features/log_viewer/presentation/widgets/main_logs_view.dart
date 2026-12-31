@@ -66,7 +66,14 @@ class MainLogsView extends StatefulWidget {
   State<MainLogsView> createState() => _MainLogsViewState();
 }
 
-class _MainLogsViewState extends State<MainLogsView> {
+class _MainLogsViewState extends State<MainLogsView>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _viewFade = AnimationController(
+    vsync: this,
+    duration: ISpectMotion.quick,
+    value: 1,
+  );
+  late LogsViewMode _shownViewMode = widget.logsViewController.viewMode;
   late final LogsScreenController _controller;
   late final LogsViewPipeline _pipeline;
   late LogsViewState _state;
@@ -121,6 +128,7 @@ class _MainLogsViewState extends State<MainLogsView> {
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_globalKeyHandler);
+    _viewFade.dispose();
     _controller.dispose();
     _timelineListController.dispose();
     _stepsListController.dispose();
@@ -135,6 +143,10 @@ class _MainLogsViewState extends State<MainLogsView> {
     );
     _state = state;
     final viewMode = widget.logsViewController.viewMode;
+    if (viewMode != _shownViewMode) {
+      _shownViewMode = viewMode;
+      if (!context.ispectReducesMotion) _viewFade.forward(from: 0);
+    }
     NetworkTimeline? timeline;
     var findings = const <RepeatedRequestFinding>[];
     RepeatedRequestFinding? narrowedTo;
@@ -244,7 +256,7 @@ class _MainLogsViewState extends State<MainLogsView> {
   }
 
   void _scrollToViewRow(ListController listController, int row) {
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (context.ispectReducesMotion) {
       listController.jumpToItem(
         index: row,
         scrollController: widget.logsScrollController,
@@ -256,7 +268,7 @@ class _MainLogsViewState extends State<MainLogsView> {
       index: row,
       scrollController: widget.logsScrollController,
       alignment: 0.3,
-      duration: (_) => ISpectMotion.short,
+      duration: (_) => ISpectMotion.scroll,
       curve: (_) => ISpectMotion.standardCurve,
     );
   }
@@ -411,7 +423,12 @@ class _MainLogsViewState extends State<MainLogsView> {
                                 reason: EmptyLogsReason.noLogs,
                               ),
                       ),
-                    if (isList) _buildList(state, isDesktop, options),
+                    if (isList)
+                      SliverFadeTransition(
+                        key: const ValueKey('list-rows'),
+                        opacity: _viewFade,
+                        sliver: _buildList(state, isDesktop, options),
+                      ),
                     SliverGap(8 + bottomInset + navigatorInset),
                   ],
                 ),
@@ -423,7 +440,7 @@ class _MainLogsViewState extends State<MainLogsView> {
                   builder: (context, hasNew, _) {
                     final newestAtTop = viewController.isNewestFirst;
                     return AnimatedPositioned(
-                      duration: ISpectMotion.short,
+                      duration: context.ispectMotion(ISpectMotion.short),
                       curve: ISpectMotion.standardCurve,
                       left: 0,
                       right: 0,
@@ -448,7 +465,7 @@ class _MainLogsViewState extends State<MainLogsView> {
               ValueListenableBuilder(
                 valueListenable: _controller.scrollDirection,
                 builder: (context, direction, _) => AnimatedPositioned(
-                  duration: ISpectMotion.short,
+                  duration: context.ispectMotion(ISpectMotion.short),
                   curve: ISpectMotion.standardCurve,
                   right: 12,
                   bottom: direction != null ? 12 + bottomInset : -56,
@@ -465,7 +482,7 @@ class _MainLogsViewState extends State<MainLogsView> {
                 ValueListenableBuilder(
                   valueListenable: _controller.scrollDirection,
                   builder: (context, direction, child) => AnimatedPositioned(
-                    duration: ISpectMotion.short,
+                    duration: context.ispectMotion(ISpectMotion.short),
                     curve: ISpectMotion.standardCurve,
                     right: direction != null ? 12 + ErrorNavigator.height : 12,
                     bottom: 12 + bottomInset,
@@ -541,19 +558,22 @@ class _MainLogsViewState extends State<MainLogsView> {
                 )
               : const EmptyLogsWidget(reason: EmptyLogsReason.noRequests),
         ),
-      NetworkTimelineList(
+      SliverFadeTransition(
         key: const ValueKey('timeline-rows'),
-        timeline: timeline,
-        listController: _timelineListController,
-        viewController: viewController,
-        onOpenRequest: (transaction) => _openTransactionLog(
-          transaction,
-          primaryLogOf(transaction) ?? transaction.request,
-          isDesktop: isDesktop,
+        opacity: _viewFade,
+        sliver: NetworkTimelineList(
+          timeline: timeline,
+          listController: _timelineListController,
+          viewController: viewController,
+          onOpenRequest: (transaction) => _openTransactionLog(
+            transaction,
+            primaryLogOf(transaction) ?? transaction.request,
+            isDesktop: isDesktop,
+          ),
+          onOpenLog: (log) => _openLog(log, isDesktop: isDesktop),
+          onToggleRun: _toggleTimelineRun,
+          onToggleGroup: _toggleTimelineGroup,
         ),
-        onOpenLog: (log) => _openLog(log, isDesktop: isDesktop),
-        onToggleRun: _toggleTimelineRun,
-        onToggleGroup: _toggleTimelineGroup,
       ),
     ];
   }
@@ -597,12 +617,15 @@ class _MainLogsViewState extends State<MainLogsView> {
                   action: StepsSetupLine(),
                 ),
         ),
-      StepsList(
+      SliverFadeTransition(
         key: const ValueKey('steps-rows'),
-        steps: steps,
-        listController: _stepsListController,
-        viewController: viewController,
-        onOpen: (log) => _openLog(log, isDesktop: isDesktop),
+        opacity: _viewFade,
+        sliver: StepsList(
+          steps: steps,
+          listController: _stepsListController,
+          viewController: viewController,
+          onOpen: (log) => _openLog(log, isDesktop: isDesktop),
+        ),
       ),
     ];
   }

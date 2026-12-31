@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/utils/adjust_color.dart';
 import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
@@ -133,14 +134,37 @@ extension ISpectTextStyles on BuildContext {
   );
 }
 
-/// Shared motion tokens. Keep card expands, sheet reveals, and filter chips
-/// using the same duration/curve so the UI feels coherent.
+/// The durations and the curve that every ISpect surface moves with.
 abstract final class ISpectMotion {
-  /// Standard duration for expand/collapse and reveal animations.
+  /// Feedback on a control, and one view that takes the place of another.
+  static const Duration quick = Duration(milliseconds: 150);
+
+  /// Content that opens, folds or changes its look.
   static const Duration short = Duration(milliseconds: 200);
 
-  /// Default easing curve used with [short].
+  /// A list that scrolls to a row or an edge.
+  static const Duration scroll = Duration(milliseconds: 250);
+
   static const Curve standardCurve = Curves.easeOutCubic;
+
+  /// Whether the device asks for less motion.
+  static bool get isReducedByPlatform =>
+      SemanticsBinding.instance.disableAnimations ||
+      WidgetsBinding
+          .instance
+          .platformDispatcher
+          .accessibilityFeatures
+          .reduceMotion;
+}
+
+extension ISpectMotionExtension on BuildContext {
+  /// Whether movement should give way to an immediate change.
+  bool get ispectReducesMotion =>
+      MediaQuery.disableAnimationsOf(this) || ISpectMotion.isReducedByPlatform;
+
+  /// [duration], or zero when the user asked for less motion.
+  Duration ispectMotion(Duration duration) =>
+      ispectReducesMotion ? Duration.zero : duration;
 }
 
 extension OptionsExtension on ISpectOptions {

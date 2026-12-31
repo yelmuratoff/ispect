@@ -4,6 +4,7 @@ import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/common/utils/screen_size.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_badge.dart';
+import 'package:ispect/src/common/widgets/ispect_reveal.dart';
 import 'package:ispect/src/common/widgets/ispect_search_highlight_surface.dart';
 import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
 import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
@@ -192,7 +193,7 @@ class _MobileTransactionCardState extends State<_MobileTransactionCard> {
     return ISpectSearchHighlightSurface(
       searchMatchState: widget.searchMatchState,
       child: AnimatedContainer(
-        duration: ISpectMotion.short,
+        duration: context.ispectMotion(ISpectMotion.short),
         curve: ISpectMotion.standardCurve,
         decoration: BoxDecoration(
           border: Border(
@@ -238,41 +239,37 @@ class _MobileTransactionCardState extends State<_MobileTransactionCard> {
                 ),
               ),
             ),
-            AnimatedSize(
-              duration: ISpectMotion.short,
-              curve: ISpectMotion.standardCurve,
-              alignment: Alignment.topCenter,
-              child: _expanded
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (transactionHasInlineDetails(tx)) ...[
-                            TransactionDetails(tx: tx, color: color),
-                            const Gap(8),
-                          ],
-                          Row(
-                            children: buildActionWidgets(
-                              context: context,
-                              tx: tx,
-                              color: color,
-                              useDesktopStyle: false,
-                              onOpenRequestDetail: widget.onOpenRequestDetail,
-                              onOpenResponseDetail: widget.onOpenResponseDetail,
-                            ),
-                          ),
-                          if (repeats != null)
-                            RepeatsFooter(
-                              first: repeats.first.request,
-                              latest: repeats.latest.request,
-                              count: repeats.count,
-                              onShowRepeats: widget.onShowRepeats,
-                            ),
-                        ],
+            ISpectReveal(
+              isExpanded: _expanded,
+              builder: (context) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (transactionHasInlineDetails(tx)) ...[
+                      TransactionDetails(tx: tx, color: color),
+                      const Gap(8),
+                    ],
+                    Row(
+                      children: buildActionWidgets(
+                        context: context,
+                        tx: tx,
+                        color: color,
+                        useDesktopStyle: false,
+                        onOpenRequestDetail: widget.onOpenRequestDetail,
+                        onOpenResponseDetail: widget.onOpenResponseDetail,
                       ),
-                    )
-                  : const SizedBox.shrink(),
+                    ),
+                    if (repeats != null)
+                      RepeatsFooter(
+                        first: repeats.first.request,
+                        latest: repeats.latest.request,
+                        count: repeats.count,
+                        onShowRepeats: widget.onShowRepeats,
+                      ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
@@ -384,20 +381,7 @@ class _MobileHeader extends StatelessWidget {
         if (!stackMetadata)
           for (final badge in badges) ...[const Gap(4), badge],
         if (!stackMetadata && badges.isNotEmpty) const Gap(4),
-        Semantics(
-          expanded: expanded,
-          child: SquareIconButton(
-            icon: expanded
-                ? Icons.keyboard_arrow_up_rounded
-                : Icons.keyboard_arrow_down_rounded,
-            color: context.ispectActionColor,
-            tooltip: expanded
-                ? context.ispectL10n.collapseLogs
-                : context.ispectL10n.expandLogs,
-            chipPlacement: ChipPlacement.lead,
-            onPressed: onToggleExpanded,
-          ),
-        ),
+        ExpandLogButton(isExpanded: expanded, onPressed: onToggleExpanded),
         SquareIconButton(
           icon: Icons.more_vert_rounded,
           color: context.ispectActionColor,

@@ -2,6 +2,8 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
+import 'package:ispect/src/common/widgets/ispect_expand_icon.dart';
+import 'package:ispect/src/common/widgets/ispect_reveal.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:material_ui/material_ui.dart';
@@ -74,31 +76,18 @@ class _CollapsibleSettingsSectionState
                       trailing,
                       const Gap(8),
                     ],
-                    AnimatedRotation(
-                      turns: _expanded ? 0.5 : 0,
-                      duration: ISpectMotion.short,
-                      curve: ISpectMotion.standardCurve,
-                      child: Icon(
-                        Icons.expand_more_rounded,
-                        size: 20,
-                        color: mutedColor,
-                      ),
-                    ),
+                    ISpectExpandIcon(isExpanded: _expanded, color: mutedColor),
                   ],
                 ),
               ),
             ),
           ),
-          AnimatedSize(
-            duration: ISpectMotion.short,
-            curve: ISpectMotion.standardCurve,
-            alignment: Alignment.topCenter,
-            child: _expanded
-                ? Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: widget.child,
-                  )
-                : const SizedBox(width: double.infinity),
+          ISpectReveal(
+            isExpanded: _expanded,
+            builder: (context) => Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: widget.child,
+            ),
           ),
         ],
       ),

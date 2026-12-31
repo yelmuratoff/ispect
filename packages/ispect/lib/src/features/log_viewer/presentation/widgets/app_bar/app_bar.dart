@@ -480,7 +480,7 @@ class _SeverityCountButton extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: hitPadding),
           child: AnimatedContainer(
-            duration: ISpectMotion.short,
+            duration: context.ispectMotion(ISpectMotion.short),
             curve: ISpectMotion.standardCurve,
             decoration: ISpectSquircle.decoration(
               color: isSelected

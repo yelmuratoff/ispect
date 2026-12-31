@@ -37,6 +37,12 @@ final class ISpectConstants {
 
   /// The space between a row of a list and the side of the window.
   static const double rowHorizontalPadding = 16;
+
+  /// The space between the rounded surface of a row and the side of the window.
+  static const double rowSurfaceInset = 8;
+
+  /// The space between the surface of a row and its content.
+  static const double rowContentInset = rowHorizontalPadding - rowSurfaceInset;
   static const double rowVerticalPadding = 6;
 
   /// The space between the columns of a row.
@@ -47,9 +53,8 @@ final class ISpectConstants {
   static const double wideModalMaxWidth = 720;
   static const double pageMaxWidth = 720;
 
-  // ===== Animation & Limits =====
+  // ===== Limits =====
 
-  static const int animationDurationMs = 150;
   static const int stackTraceMaxLines = 50;
 
   // ===== Opacities =====
@@ -63,6 +68,7 @@ final class ISpectConstants {
   // ===== Colors =====
 
   static const Color toastBackgroundColor = Color.fromARGB(255, 49, 49, 49);
+  static const Color toastForegroundColor = Colors.white;
 
   // ===== Misc =====
 

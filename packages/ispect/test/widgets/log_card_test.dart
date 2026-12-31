@@ -6,6 +6,7 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/log
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/expand_button.dart';
 import '../helpers/pump_ispect.dart';
 
 final class _CountingRedactionService extends RedactionService {
@@ -205,7 +206,7 @@ void main() {
       await tester.pumpWidget(buildLogCard(onTap: () => tapped = true));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.keyboard_arrow_down_rounded));
+      await tester.tap(expandButton(isExpanded: false));
       await tester.pumpAndSettle();
 
       expect(tapped, isTrue);

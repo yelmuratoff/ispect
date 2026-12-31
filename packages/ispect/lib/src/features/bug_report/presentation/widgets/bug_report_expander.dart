@@ -1,5 +1,6 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
+import 'package:ispect/src/common/widgets/ispect_expand_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The row that unfolds a part of the bug report form.
@@ -28,9 +29,7 @@ class BugReportExpander extends StatelessWidget {
         foregroundColor: context.appTheme.textColor,
       ),
       onPressed: onPressed,
-      icon: Icon(
-        isExpanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
-      ),
+      icon: ISpectExpandIcon(isExpanded: isExpanded),
       label: Text(label),
     ),
   );

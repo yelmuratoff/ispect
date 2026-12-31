@@ -131,20 +131,7 @@ class CollapsedBody extends StatelessWidget {
           for (final badge in badges) ...[const Gap(4), badge],
         if (!stackBadges && badges.isNotEmpty) const Gap(4),
         if (onToggleExpanded != null)
-          Semantics(
-            expanded: expanded,
-            child: SquareIconButton(
-              icon: expanded
-                  ? Icons.keyboard_arrow_up_rounded
-                  : Icons.keyboard_arrow_down_rounded,
-              color: context.ispectActionColor,
-              tooltip: expanded
-                  ? context.ispectL10n.collapseLogs
-                  : context.ispectL10n.expandLogs,
-              chipPlacement: ChipPlacement.lead,
-              onPressed: onToggleExpanded,
-            ),
-          )
+          ExpandLogButton(isExpanded: expanded, onPressed: onToggleExpanded)
         else
           SquareIconButton(
             icon: Icons.open_in_full_rounded,
@@ -203,6 +190,29 @@ class _CollapsedMessage extends StatelessWidget {
   }
 }
 
+/// Unfolds and folds the details of a card.
+class ExpandLogButton extends StatelessWidget {
+  const ExpandLogButton({
+    required this.isExpanded,
+    required this.onPressed,
+    super.key,
+  });
+
+  final bool isExpanded;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => SquareIconButton.expand(
+    isExpanded: isExpanded,
+    color: context.ispectActionColor,
+    tooltip: isExpanded
+        ? context.ispectL10n.collapseLogs
+        : context.ispectL10n.expandLogs,
+    chipPlacement: ChipPlacement.lead,
+    onPressed: onPressed,
+  );
+}
+
 /// Where the chip of a [SquareIconButton] sits inside its tap target.
 ///
 /// [lead] and [trail] let two targets tile at the end of a row while their
@@ -218,12 +228,24 @@ class SquareIconButton extends StatelessWidget {
     this.dense = false,
     this.chipPlacement = ChipPlacement.center,
     super.key,
-  });
+  }) : isExpanded = null;
 
-  final IconData icon;
+  /// A button whose arrow turns over when the content it unfolds shows.
+  const SquareIconButton.expand({
+    required bool this.isExpanded,
+    required this.color,
+    required this.onPressed,
+    this.tooltip,
+    this.dense = false,
+    this.chipPlacement = ChipPlacement.center,
+    super.key,
+  }) : icon = null;
+
+  final IconData? icon;
   final Color color;
   final VoidCallback? onPressed;
   final String? tooltip;
+  final bool? isExpanded;
 
   /// When `true`, hugs the icon width while keeping a full-height tap target,
   /// so action-row controls sit tight instead of spreading across fixed squares.
@@ -250,6 +272,7 @@ class SquareIconButton extends StatelessWidget {
       start: slack - end,
       end: end,
     ).resolve(Directionality.of(context));
+    final iconColor = color.withValues(alpha: 0.75);
     final chip = SizedBox.square(
       dimension: ISpectConstants.actionControlHeight,
       child: Ink(
@@ -258,13 +281,25 @@ class SquareIconButton extends StatelessWidget {
           radius: ISpectConstants.mediumBorderRadius,
         ),
         child: Center(
-          child: Icon(icon, size: 16, color: color.withValues(alpha: 0.75)),
+          child: switch (isExpanded) {
+            final isExpanded? => ISpectExpandIcon(
+              isExpanded: isExpanded,
+              size: ISpectConstants.iconButtonIconSize,
+              color: iconColor,
+            ),
+            null => Icon(
+              icon,
+              size: ISpectConstants.iconButtonIconSize,
+              color: iconColor,
+            ),
+          },
         ),
       ),
     );
 
     Widget button = Semantics(
       button: true,
+      expanded: isExpanded,
       label: tooltip ?? '',
       onTap: onPressed,
       child: Material(

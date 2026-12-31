@@ -10,6 +10,8 @@ import 'package:ispect/src/common/utils/severity_bar.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_badge.dart';
+import 'package:ispect/src/common/widgets/ispect_expand_icon.dart';
+import 'package:ispect/src/common/widgets/ispect_reveal.dart';
 import 'package:ispect/src/common/widgets/ispect_search_highlight_surface.dart';
 import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
 import 'package:ispect/src/common/widgets/slow_badge.dart';
@@ -67,7 +69,7 @@ class LogCard extends StatelessWidget {
       child: ISpectSearchHighlightSurface(
         searchMatchState: searchMatchState,
         child: AnimatedContainer(
-          duration: ISpectMotion.short,
+          duration: context.ispectMotion(ISpectMotion.short),
           curve: ISpectMotion.standardCurve,
           decoration: BoxDecoration(
             border: Border(
@@ -101,18 +103,14 @@ class LogCard extends StatelessWidget {
                     child: NetworkRuleBadge(action: action),
                   ),
                 ),
-              AnimatedSize(
-                duration: ISpectMotion.short,
-                curve: ISpectMotion.standardCurve,
-                alignment: Alignment.topCenter,
-                child: isExpanded
-                    ? _ExpandedContent(
-                        data: data,
-                        color: color,
-                        repeats: repeats,
-                        onShowRepeats: onShowRepeats,
-                      )
-                    : const SizedBox.shrink(),
+              ISpectReveal(
+                isExpanded: isExpanded,
+                builder: (context) => _ExpandedContent(
+                  data: data,
+                  color: color,
+                  repeats: repeats,
+                  onShowRepeats: onShowRepeats,
+                ),
               ),
             ],
           ),
@@ -201,10 +199,6 @@ class _LogCardHeader extends StatelessWidget {
           child: InkWell(
             excludeFromSemantics: true,
             onTap: openDetail,
-            borderRadius: const BorderRadius.only(
-              topRight: Radius.circular(10),
-              bottomRight: Radius.circular(10),
-            ),
             child: ColoredBox(
               color: isExpanded
                   ? color.withValues(alpha: 0.08)

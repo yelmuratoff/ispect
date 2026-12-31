@@ -13,6 +13,7 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_v
 import 'package:ispect/src/features/log_viewer/presentation/widgets/time_gap_divider.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../helpers/expand_button.dart';
 import '../../../../helpers/http_logs.dart';
 
 const _phone = Size(390, 844);
@@ -80,9 +81,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder inRequest(IconData icon) => find.descendant(
+  Finder inRequest({required bool isExpanded}) => find.descendant(
     of: find.byType(NetworkTransactionCard),
-    matching: find.byIcon(icon),
+    matching: expandButton(isExpanded: isExpanded),
   );
 
   Finder jump(String identifier) => find.byWidgetPredicate(
@@ -262,7 +263,7 @@ void main() {
   ) async {
     httpLogs('A', time: start).forEach(logger.logData);
     await pumpScreen(tester);
-    await tester.tap(inRequest(Icons.keyboard_arrow_down_rounded));
+    await tester.tap(inRequest(isExpanded: false));
     await tester.pumpAndSettle();
 
     add('B', 60);
@@ -270,7 +271,40 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(TimeGapDivider), findsOneWidget);
-    expect(inRequest(Icons.keyboard_arrow_up_rounded), findsOneWidget);
+    expect(inRequest(isExpanded: true), findsOneWidget);
+  });
+
+  double rowsOpacity(WidgetTester tester, String key) => tester
+      .widget<SliverFadeTransition>(find.byKey(ValueKey(key)))
+      .opacity
+      .value;
+
+  testWidgets('another view fades in', (tester) async {
+    add('A', 0, isError: true);
+    await pumpScreen(tester);
+    expect(rowsOpacity(tester, 'list-rows'), 1);
+
+    controller.setViewMode(LogsViewMode.steps);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(rowsOpacity(tester, 'steps-rows'), inExclusiveRange(0, 1));
+
+    await tester.pumpAndSettle();
+    expect(rowsOpacity(tester, 'steps-rows'), 1);
+  });
+
+  testWidgets('another view shows at once when the device reduces motion', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(reduceMotion: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    add('A', 0, isError: true);
+    await pumpScreen(tester);
+
+    controller.setViewMode(LogsViewMode.timeline);
+    await tester.pump();
+    expect(rowsOpacity(tester, 'timeline-rows'), 1);
   });
 
   for (final (name, size) in [('phone', _phone), ('desktop', _desktop)]) {
@@ -281,19 +315,19 @@ void main() {
       final [request, response] = httpLogs('B');
       logger.logData(request);
       await pumpScreen(tester, size: size);
-      await tester.tap(inRequest(Icons.keyboard_arrow_down_rounded).first);
+      await tester.tap(inRequest(isExpanded: false).first);
       await tester.pumpAndSettle();
-      expect(inRequest(Icons.keyboard_arrow_up_rounded), findsOneWidget);
+      expect(inRequest(isExpanded: true), findsOneWidget);
 
       logger.logData(response);
       await tester.pumpAndSettle();
 
       expect(find.byType(NetworkTransactionCard), findsOneWidget);
-      expect(inRequest(Icons.keyboard_arrow_up_rounded), findsOneWidget);
+      expect(inRequest(isExpanded: true), findsOneWidget);
 
-      await tester.tap(inRequest(Icons.keyboard_arrow_up_rounded));
+      await tester.tap(inRequest(isExpanded: true));
       await tester.pumpAndSettle();
-      expect(inRequest(Icons.keyboard_arrow_up_rounded), findsNothing);
+      expect(inRequest(isExpanded: true), findsNothing);
     });
   }
 
@@ -329,7 +363,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(inRequest(Icons.keyboard_arrow_down_rounded));
+    await tester.tap(inRequest(isExpanded: false));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.showAllRepeats(2)));
     await tester.pumpAndSettle();

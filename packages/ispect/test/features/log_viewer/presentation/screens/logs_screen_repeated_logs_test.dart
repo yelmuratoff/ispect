@@ -9,6 +9,8 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/log
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../helpers/expand_button.dart';
+
 const _phone = Size(390, 844);
 const _desktop = Size(1400, 900);
 
@@ -37,8 +39,10 @@ void main() {
     }
   }
 
-  Finder inCard(IconData icon) =>
-      find.descendant(of: find.byType(LogCard), matching: find.byIcon(icon));
+  Finder inCard({required bool isExpanded}) => find.descendant(
+    of: find.byType(LogCard),
+    matching: expandButton(isExpanded: isExpanded),
+  );
 
   Future<void> pumpScreen(
     WidgetTester tester, {
@@ -80,7 +84,7 @@ void main() {
       );
     }
     await pumpScreen(tester);
-    await tester.tap(inCard(Icons.keyboard_arrow_down_rounded));
+    await tester.tap(inCard(isExpanded: false));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.showAllRepeats(2)));
     await tester.pumpAndSettle();
@@ -156,7 +160,7 @@ void main() {
       'the next tap', (tester) async {
     logRepeats(2);
     await pumpScreen(tester);
-    await tester.tap(inCard(Icons.keyboard_arrow_down_rounded));
+    await tester.tap(inCard(isExpanded: false));
     await tester.pumpAndSettle();
     expect(find.text(l10n.showAllRepeats(2)), findsOneWidget);
 
@@ -165,7 +169,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(l10n.showAllRepeats(3)), findsOneWidget);
 
-    await tester.tap(inCard(Icons.keyboard_arrow_up_rounded));
+    await tester.tap(inCard(isExpanded: true));
     await tester.pumpAndSettle();
     expect(find.text(l10n.showAllRepeats(3)), findsNothing);
     expect(controller.activeData, isNull);
@@ -176,7 +180,7 @@ void main() {
   ) async {
     logRepeats(3);
     await pumpScreen(tester);
-    await tester.tap(inCard(Icons.keyboard_arrow_down_rounded));
+    await tester.tap(inCard(isExpanded: false));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.showAllRepeats(3)));
     await tester.pumpAndSettle();
@@ -217,7 +221,7 @@ void main() {
       textScale: 2,
       locale: const Locale('ru'),
     );
-    await tester.tap(inCard(Icons.keyboard_arrow_down_rounded));
+    await tester.tap(inCard(isExpanded: false));
     await tester.pumpAndSettle();
     final showAll = find.text('Показать все 1200');
     await tester.ensureVisible(showAll);
