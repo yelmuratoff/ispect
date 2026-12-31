@@ -721,6 +721,58 @@ void main() {
       expect(notifications, 1);
     });
   });
+
+  group('HttpComposerController validation', () {
+    final edits = <String, void Function(HttpComposerController)>{
+      'the URL': (controller) => controller.setUrl('https://api.test'),
+      'the body': (controller) => controller.setBodyText('{}'),
+      'the body kind': (controller) =>
+          controller.setBodyKind(ComposerBodyKind.none),
+    };
+    for (final MapEntry(:key, :value) in edits.entries) {
+      test('forgets the error when $key changes', () {
+        final controller = _controller()..setUrl('');
+        addTearDown(controller.dispose);
+        controller.buildReplayRequest();
+        expect(controller.validationError, isNotNull);
+
+        value(controller);
+
+        expect(controller.validationError, isNull);
+      });
+    }
+  });
+
+  group('HttpComposerController files', () {
+    test(
+      'gives every file its own field name and sends the edited one',
+      () async {
+        final controller = HttpComposerController(
+          senders: [_RecordingSender()],
+          filePicker: () async =>
+              const ComposerPickedFile(filename: 'a.txt', bytes: [1]),
+        );
+        addTearDown(controller.dispose);
+        controller
+          ..setMethod('POST')
+          ..setUrl('https://api.test/files')
+          ..setBodyKind(ComposerBodyKind.multipart);
+        await controller.attachFile('file');
+        await controller.attachFile('file');
+        await controller.attachFile('file');
+        controller.updateFileField(0, 'avatar');
+
+        final body =
+            controller.buildReplayRequest()!.body! as MultipartReplayBody;
+
+        expect(body.files.map((file) => file.field), [
+          'avatar',
+          'file2',
+          'file3',
+        ]);
+      },
+    );
+  });
 }
 
 final class _CompleterSender implements NetworkRequestSender {
