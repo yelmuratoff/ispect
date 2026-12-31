@@ -12,6 +12,8 @@ dependency_overrides:
     path: ../packages/ispect
   ispect_layout:
     path: ../packages/ispect_layout
+  ispect_list:
+    path: ../packages/ispect_list
   ispectify:
     path: ../packages/ispectify
 

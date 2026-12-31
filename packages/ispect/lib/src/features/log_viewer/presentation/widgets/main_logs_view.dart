@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
@@ -27,8 +29,8 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/time_gap_div
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/network_timeline_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/repeated_requests_section.dart';
 import 'package:ispect/src/features/tools/presentation/widgets/active_changes_bar.dart';
+import 'package:ispect_list/ispect_list.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:super_sliver_list/super_sliver_list.dart';
 
 /// Main logs view widget that displays the scrollable list of logs.
 class MainLogsView extends StatefulWidget {
@@ -242,12 +244,14 @@ class _MainLogsViewState extends State<MainLogsView> {
       );
       return;
     }
-    listController.animateToItem(
-      index: row,
-      scrollController: widget.logsScrollController,
-      alignment: 0.3,
-      duration: (_) => ISpectMotion.short,
-      curve: (_) => ISpectMotion.standardCurve,
+    unawaited(
+      listController.animateToItem(
+        index: () => row,
+        scrollController: widget.logsScrollController,
+        alignment: 0.3,
+        duration: (_) => ISpectMotion.short,
+        curve: (_) => ISpectMotion.standardCurve,
+      ),
     );
   }
 

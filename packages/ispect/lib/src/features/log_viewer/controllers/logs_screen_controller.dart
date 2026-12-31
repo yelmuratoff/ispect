@@ -8,8 +8,8 @@ import 'package:ispect/src/common/utils/copy_clipboard.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/controllers/log_rows.dart';
 import 'package:ispect/src/features/log_viewer/controllers/logs_view_pipeline.dart';
+import 'package:ispect_list/ispect_list.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:super_sliver_list/super_sliver_list.dart';
 
 enum LogTypeFilterAction { toggle, showOnly, hide }
 
@@ -356,7 +356,8 @@ class LogsScreenController {
     final visible = listController.isAttached
         ? listController.unobstructedVisibleRange
         : null;
-    final (top, bottom) = visible ?? (0, state.rowCount - 1);
+    final top = visible?.first ?? 0;
+    final bottom = visible?.last ?? state.rowCount - 1;
     final currentId = _focusedErrorId ?? logsViewController.activeData?.id;
     final current = state.idToVisualIndex[currentId];
     if (current != null &&
@@ -402,12 +403,14 @@ class LogsScreenController {
       );
       return;
     }
-    listController.animateToItem(
-      index: index,
-      scrollController: logsScrollController,
-      alignment: alignment,
-      duration: (_) => duration,
-      curve: (_) => Curves.easeOutCubic,
+    unawaited(
+      listController.animateToItem(
+        index: () => index,
+        scrollController: logsScrollController,
+        alignment: alignment,
+        duration: (_) => duration,
+        curve: (_) => Curves.easeOutCubic,
+      ),
     );
   }
 
