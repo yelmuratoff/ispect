@@ -34,6 +34,36 @@ void main() {
       );
     }
 
+    testWidgets('lets taps through to the app below', (tester) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        ISpectScopeController(
+          model: ISpectScopeModel(isISpectEnabled: true),
+          child: MaterialApp(
+            builder: (_, child) => ISpectPerformanceOverlayBuilder(
+              isPerformanceTrackingEnabled: true,
+              child: child!,
+            ),
+            home: Scaffold(
+              appBar: AppBar(
+                leading: IconButton(
+                  onPressed: () => taps++,
+                  icon: const Icon(Icons.arrow_back),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tapAt(tester.getCenter(find.byIcon(Icons.arrow_back)));
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 5));
+
+      expect(taps, 1);
+    });
+
     testWidgets('provides left-to-right when no direction is inherited', (
       tester,
     ) async {

@@ -310,9 +310,15 @@ class _ISpectPerformanceOverlayState extends State<ISpectPerformanceOverlay> {
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: RepaintBoundary(
-          child: ColoredBox(
-            color: widget.backgroundColor,
-            child: Padding(padding: insetPadding, child: overlay),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ColoredBox(color: widget.backgroundColor),
+                ),
+              ),
+              Padding(padding: insetPadding, child: overlay),
+            ],
           ),
         ),
       ),
