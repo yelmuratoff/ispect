@@ -3,6 +3,7 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/screen_size.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/ispect_modal_tracker.dart';
+import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/ispect_default_palette.dart';
 import 'package:ispect/src/core/res/ispect_theme_data.dart';
 import 'package:material_ui/material_ui.dart';
@@ -78,8 +79,12 @@ Future<T?> showISpectSheet<T>(
             ? context.appTheme.colorScheme.surfaceContainerLowest
             : ISpectDefaultPalette.background.pick(isDark: isDark)!);
     final borderRadius = topOnlyRadius
-        ? const BorderRadius.vertical(top: Radius.circular(16))
-        : const BorderRadius.all(Radius.circular(16));
+        ? const BorderRadius.vertical(
+            top: Radius.circular(ISpectConstants.panelBorderRadius),
+          )
+        : const BorderRadius.all(
+            Radius.circular(ISpectConstants.panelBorderRadius),
+          );
     final sheetShape = ISpectSquircle.borderOf(borderRadius);
 
     if (fitContent) {

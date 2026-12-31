@@ -89,12 +89,13 @@ class _FilterCountBadge extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
       padding: const EdgeInsets.symmetric(horizontal: 3),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: color,
-        borderRadius: const BorderRadius.all(Radius.circular(7)),
-        border: Border.all(
-          color: context.appTheme.scaffoldBackgroundColor,
-          width: 1.5,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: context.appTheme.scaffoldBackgroundColor,
+            width: 1.5,
+          ),
         ),
       ),
       alignment: Alignment.center,

@@ -28,7 +28,6 @@ class _HeaderTitleSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final textColor = context.appTheme.textColor;
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (icon != null) ...[
           ISpectIconBadge(icon: icon!, color: iconColor),
@@ -85,7 +84,6 @@ class ISpectBottomSheetHeader extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(20, 0, 12, 4),
     child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: _HeaderTitleSection(
@@ -158,11 +156,11 @@ class ISpectDragHandle extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(top: 12, bottom: 4),
         child: DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: context.appTheme.colorScheme.onSurface.withValues(
               alpha: 0.2,
             ),
-            borderRadius: const BorderRadius.all(Radius.circular(2)),
+            shape: const StadiumBorder(),
           ),
           child: const SizedBox(width: 36, height: 4),
         ),

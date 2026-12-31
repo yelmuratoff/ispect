@@ -116,7 +116,9 @@ final class _InsetShapeBorder extends ShapeBorder {
 class ISpectSquircleInputBorder extends InputBorder {
   const ISpectSquircleInputBorder({
     super.borderSide = BorderSide.none,
-    this.borderRadius = const BorderRadius.all(Radius.circular(8)),
+    this.borderRadius = const BorderRadius.all(
+      Radius.circular(ISpectConstants.standardBorderRadius),
+    ),
     this.holdsLabel = false,
   });
 

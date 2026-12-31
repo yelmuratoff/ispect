@@ -2,8 +2,8 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/common/widgets/ispect_toggle_chip.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
-import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/log_viewer/domain/models/log_description.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/settings/collapsible_settings_section.dart';
 import 'package:ispectify/ispectify.dart';
@@ -307,59 +307,12 @@ class _LogTypeChip extends StatelessWidget {
       context,
       key: logType.key,
     );
-    final effectiveColor = isEnabled
-        ? typeColor
-        : context.appTheme.textColor.withValues(alpha: 0.25);
-
-    Widget chip = Semantics(
-      toggled: isEnabled,
+    Widget chip = ISpectToggleChip(
+      icon: typeIcon,
+      color: typeColor ?? context.ispectMutedColor,
       label: logType.displayTitle,
+      isSelected: isEnabled,
       onTap: onToggled,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          excludeFromSemantics: true,
-          onTap: onToggled,
-          customBorder: ISpectSquircle.border(
-            radius: ISpectConstants.standardBorderRadius,
-          ),
-          child: AnimatedContainer(
-            duration: ISpectMotion.short,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: ISpectSquircle.decoration(
-              color: isEnabled
-                  ? effectiveColor?.withValues(alpha: 0.12)
-                  : context.appTheme.colorScheme.onSurface.withValues(
-                      alpha: 0.04,
-                    ),
-              radius: ISpectConstants.standardBorderRadius,
-              side: BorderSide(
-                color: isEnabled
-                    ? effectiveColor?.withValues(alpha: 0.3) ??
-                          Colors.transparent
-                    : context.appTheme.colorScheme.onSurface.withValues(
-                        alpha: 0.08,
-                      ),
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(typeIcon, size: 14, color: effectiveColor),
-                const SizedBox(width: 4),
-                Text(
-                  logType.displayTitle,
-                  style: TextStyle(
-                    color: effectiveColor,
-                    fontSize: ISpectFontSize.body,
-                    fontWeight: isEnabled ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
 
     if (description != null) {

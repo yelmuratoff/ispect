@@ -82,21 +82,23 @@ class DesktopStatusBar extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (isLiveTailPaused)
-                          Icon(
+                          const Icon(
                             Icons.pause_circle_filled_rounded,
                             size: 12,
-                            color: Colors.orange.withValues(alpha: 0.8),
+                            color: JsonColors.statusWarning,
                           )
                         else
                           Container(
                             width: 7,
                             height: 7,
                             decoration: BoxDecoration(
-                              color: Colors.green,
+                              color: JsonColors.statusSuccess,
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.green.withValues(alpha: 0.4),
+                                  color: JsonColors.statusSuccess.withValues(
+                                    alpha: 0.4,
+                                  ),
                                   blurRadius: 4,
                                 ),
                               ],

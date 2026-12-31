@@ -1,9 +1,9 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
-import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/common/widgets/ispect_snack_bar.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
-import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
+import 'package:ispect/src/core/res/json_color.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A utility class for displaying various types of toast notifications using `SnackBar`.
@@ -15,9 +15,12 @@ import 'package:material_ui/material_ui.dart';
 /// - **Success Toast**
 /// - **Copied Toast** (for clipboard notifications)
 ///
-/// Each toast is designed with a specific color scheme and layout to maintain consistency.
+/// Every toast has the same dark surface; an icon tells the outcome.
 final class ISpectToaster {
   const ISpectToaster._();
+
+  static const double _iconSize = 20;
+  static const int _messageMaxLines = 30;
 
   /// Hides the currently displayed toast notification (if any).
   ///
@@ -44,22 +47,17 @@ final class ISpectToaster {
   }) => _showToast(
     context,
     title: title,
-    icon: const Row(
-      children: [
-        SizedBox.square(
-          dimension: 24,
-          child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-          ),
-        ),
-        Gap(12),
-      ],
+    leading: const SizedBox.square(
+      dimension: _iconSize,
+      child: CircularProgressIndicator(
+        strokeWidth: 2,
+        color: ISpectConstants.toastForegroundColor,
+      ),
     ),
-    color: ISpectConstants.toastBackgroundColor,
     messenger: messenger,
   );
 
-  /// Displays an error toast with a red background.
+  /// Displays an error toast with a red icon.
   ///
   /// - `context`: The `BuildContext` used to show the toast.
   /// - `title`: The title of the error message.
@@ -80,7 +78,10 @@ final class ISpectToaster {
     context,
     title: title,
     message: message,
-    color: Colors.red,
+    leading: const _ToastIcon(
+      Icons.error_rounded,
+      color: JsonColors.statusError,
+    ),
     duration: duration,
     messenger: messenger,
   );
@@ -107,13 +108,12 @@ final class ISpectToaster {
     context,
     title: title,
     message: message,
-    color: ISpectConstants.toastBackgroundColor,
     duration: duration,
     action: action,
     messenger: messenger,
   );
 
-  /// Displays a success toast with a green background.
+  /// Displays a success toast with a green icon.
   ///
   /// - `context`: The `BuildContext` used to show the toast.
   /// - `title`: The title of the success message.
@@ -137,7 +137,10 @@ final class ISpectToaster {
     context,
     title: title,
     message: message,
-    color: Colors.green,
+    leading: const _ToastIcon(
+      Icons.check_circle_rounded,
+      color: JsonColors.statusSuccess,
+    ),
     trailing: trailing,
     duration: duration,
     action: action,
@@ -164,22 +167,26 @@ final class ISpectToaster {
     bool showValue = true,
     ScaffoldMessengerState? messenger,
     ISpectGeneratedLocalization? l10n,
-  }) => _showCopiedToast(
-    context,
-    value: value,
-    title: title,
-    showValue: showValue,
-    messenger: messenger,
-    l10n: l10n,
-  );
+  }) async {
+    final localizations = l10n ?? context?.ispectL10n;
+    if (localizations == null) return;
+    await _showToast(
+      context,
+      title: title ?? localizations.logItemCopied,
+      message: showValue ? '"$value"' : null,
+      leading: const _ToastIcon(
+        Icons.check_circle_rounded,
+        color: JsonColors.statusSuccess,
+      ),
+      messenger: messenger,
+    );
+  }
 
-  /// A private helper method to display a custom toast message.
   static Future<void> _showToast(
     BuildContext? context, {
     required String title,
-    required Color color,
     String? message,
-    Widget? icon,
+    Widget? leading,
     Widget? trailing,
     Duration? duration,
     SnackBarAction? action,
@@ -192,116 +199,54 @@ final class ISpectToaster {
     m
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          backgroundColor: color,
-          elevation: 0,
-          behavior: SnackBarBehavior.floating,
-          duration: duration ?? const Duration(milliseconds: 4000),
+        ispectSnackBar(
+          duration: duration,
           action: action,
-          shape: ISpectSquircle.border(
-            radius: ISpectConstants.snackbarBorderRadius,
-          ),
-          padding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+          content: Row(
             children: [
-              const Gap(12),
-              Row(
-                children: [
-                  if (icon != null) icon,
-                  Expanded(
-                    child: Text(
+              if (leading != null) ...[leading, const Gap(12)],
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
                       title,
                       style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
+                        color: ISpectConstants.toastForegroundColor,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ),
-                  if (trailing != null) trailing,
-                ],
+                    if (message != null) ...[
+                      const Gap(2),
+                      Text(
+                        message,
+                        maxLines: _messageMaxLines,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: ISpectConstants.toastForegroundColor
+                              .withValues(alpha: 0.7),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-              if (message != null)
-                Text(message, style: const TextStyle(color: Colors.white)),
+              ?trailing,
             ],
           ),
         ),
       );
   }
+}
 
-  /// A private helper method to display a "copied to clipboard" toast.
-  static Future<void> _showCopiedToast(
-    BuildContext? context, {
-    required String value,
-    required bool showValue,
-    String? title,
-    ScaffoldMessengerState? messenger,
-    ISpectGeneratedLocalization? l10n,
-  }) async {
-    final m =
-        messenger ?? (context != null ? ScaffoldMessenger.of(context) : null);
-    if (m == null) return;
+class _ToastIcon extends StatelessWidget {
+  const _ToastIcon(this.icon, {required this.color});
 
-    m.hideCurrentSnackBar();
+  final IconData icon;
+  final Color color;
 
-    final localizations = l10n ?? context?.ispectL10n;
-    if (localizations == null) return;
-
-    final copiedText = title ?? localizations.logItemCopied;
-
-    const titleStyle = TextStyle(
-      color: Colors.white,
-      fontSize: ISpectFontSize.heading,
-      fontWeight: FontWeight.bold,
-    );
-
-    const valueStyle = TextStyle(color: Colors.white70);
-
-    final textSpans = <TextSpan>[
-      TextSpan(text: copiedText, style: titleStyle),
-      if (showValue) TextSpan(text: '\n\n"$value"', style: valueStyle),
-    ];
-
-    m.showSnackBar(
-      SnackBar(
-        backgroundColor: ISpectConstants.toastBackgroundColor,
-        elevation: 0,
-        behavior: SnackBarBehavior.floating,
-        shape: ISpectSquircle.border(
-          radius: ISpectConstants.snackbarBorderRadius,
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Gap(12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 1),
-                  child: Icon(
-                    Icons.check_circle_rounded,
-                    size: 20,
-                    color: Colors.white,
-                  ),
-                ),
-                const Gap(10),
-                Expanded(
-                  child: Text.rich(
-                    TextSpan(children: textSpans),
-                    maxLines: 30,
-                    softWrap: true,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-            const Gap(12),
-          ],
-        ),
-      ),
-    );
-  }
+  @override
+  Widget build(BuildContext context) =>
+      Icon(icon, size: ISpectToaster._iconSize, color: color);
 }

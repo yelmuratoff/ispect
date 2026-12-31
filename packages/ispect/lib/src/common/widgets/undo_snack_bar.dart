@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ispect/ispect.dart';
+import 'package:ispect/src/common/widgets/ispect_snack_bar.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,16 +20,17 @@ void showUndoSnackBar(
 }) {
   messenger.hideCurrentSnackBar();
   final snackBar = messenger.showSnackBar(
-    SnackBar(
-      behavior: SnackBarBehavior.floating,
-      backgroundColor: ISpectConstants.toastBackgroundColor,
+    ispectSnackBar(
       duration: _kUndoDuration,
-      content: Text(message, style: const TextStyle(color: Colors.white)),
+      content: Text(
+        message,
+        style: const TextStyle(color: ISpectConstants.toastForegroundColor),
+      ),
       action: undo == null
           ? null
           : SnackBarAction(
               label: undoLabel,
-              textColor: Colors.white,
+              textColor: ISpectConstants.toastForegroundColor,
               onPressed: () =>
                   unawaited(_undo(messenger, undo, undoFailedMessage)),
             ),
