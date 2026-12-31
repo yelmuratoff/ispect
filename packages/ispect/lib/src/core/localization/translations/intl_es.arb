@@ -524,6 +524,7 @@
    "activeChangesMore": "Cambios activos: {names} y {count} más",
    "resetFailed": "No se pudieron restablecer algunos cambios",
    "tools": "Herramientas",
+   "toolsDesc": "Cambiar el comportamiento de la red y la aplicación durante las pruebas",
    "launches": "Inicios",
    "networkRulePin": "Conservar tras reiniciar",
    "networkRulePinUnavailable": "Esta respuesta no se puede conservar tras reiniciar",

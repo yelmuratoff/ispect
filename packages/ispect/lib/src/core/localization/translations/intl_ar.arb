@@ -524,6 +524,7 @@
    "activeChangesMore": "التغييرات النشطة: {names} و{count} أخرى",
    "resetFailed": "تعذرت إعادة تعيين بعض التغييرات",
    "tools": "الأدوات",
+   "toolsDesc": "تغيير سلوك الشبكة والتطبيق أثناء الاختبار",
    "launches": "مرات التشغيل",
    "networkRulePin": "الاحتفاظ بعد إعادة التشغيل",
    "networkRulePinUnavailable": "لا يمكن الاحتفاظ بهذا الرد بعد إعادة التشغيل",

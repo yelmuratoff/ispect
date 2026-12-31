@@ -148,6 +148,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.more_horiz_rounded).first);
     await tester.pumpAndSettle();
+    expect(find.text(l10n.toolsDesc), findsOneWidget);
     await tester.tap(find.text(l10n.tools));
     await tester.pumpAndSettle();
 

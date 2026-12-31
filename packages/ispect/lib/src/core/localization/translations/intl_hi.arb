@@ -524,6 +524,7 @@
    "activeChangesMore": "सक्रिय बदलाव: {names} और {count} अन्य",
    "resetFailed": "कुछ बदलाव रीसेट नहीं हो सके",
    "tools": "टूल",
+   "toolsDesc": "टेस्टिंग के दौरान नेटवर्क और ऐप का व्यवहार बदलें",
    "launches": "लॉन्च",
    "networkRulePin": "रीस्टार्ट के बाद भी रखें",
    "networkRulePinUnavailable": "यह रिस्पॉन्स रीस्टार्ट के बाद नहीं रखा जा सकता",

@@ -1744,6 +1744,9 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get tools => '도구';
 
   @override
+  String get toolsDesc => '테스트 중 네트워크와 앱 동작 변경';
+
+  @override
   String get launches => '실행 기록';
 
   @override

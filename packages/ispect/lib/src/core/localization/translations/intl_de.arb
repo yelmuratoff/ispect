@@ -524,6 +524,7 @@
    "activeChangesMore": "Aktive Änderungen: {names} und {count} weitere",
    "resetFailed": "Einige Änderungen konnten nicht zurückgesetzt werden",
    "tools": "Werkzeuge",
+   "toolsDesc": "Verhalten von Netzwerk und App beim Testen ändern",
    "launches": "App-Starts",
    "networkRulePin": "Nach Neustart behalten",
    "networkRulePinUnavailable": "Diese Antwort kann nach einem Neustart nicht behalten werden",

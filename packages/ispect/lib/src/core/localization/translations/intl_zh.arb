@@ -524,6 +524,7 @@
     "activeChangesMore": "生效中的更改：{names} 及另外 {count} 项",
     "resetFailed": "部分更改无法重置",
     "tools": "工具",
+    "toolsDesc": "测试时更改网络和应用的行为",
     "launches": "启动记录",
     "networkRulePin": "重启后保留",
     "networkRulePinUnavailable": "此响应无法在重启后保留",

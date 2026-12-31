@@ -1742,6 +1742,9 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get tools => '工具';
 
   @override
+  String get toolsDesc => '测试时更改网络和应用的行为';
+
+  @override
   String get launches => '启动记录';
 
   @override

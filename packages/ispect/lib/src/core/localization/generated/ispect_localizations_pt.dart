@@ -1818,6 +1818,10 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   String get tools => 'Ferramentas';
 
   @override
+  String get toolsDesc =>
+      'Alterar o comportamento da rede e do aplicativo durante os testes';
+
+  @override
   String get launches => 'Inicializações';
 
   @override

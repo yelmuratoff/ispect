@@ -1834,6 +1834,9 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
   String get tools => 'Werkzeuge';
 
   @override
+  String get toolsDesc => 'Verhalten von Netzwerk und App beim Testen ändern';
+
+  @override
   String get launches => 'App-Starts';
 
   @override

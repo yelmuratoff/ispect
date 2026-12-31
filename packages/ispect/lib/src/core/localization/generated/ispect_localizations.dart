@@ -3269,6 +3269,12 @@ abstract class ISpectGeneratedLocalization {
   /// **'Tools'**
   String get tools;
 
+  /// No description provided for @toolsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Change network and app behavior while testing'**
+  String get toolsDesc;
+
   /// No description provided for @launches.
   ///
   /// In en, this message translates to:

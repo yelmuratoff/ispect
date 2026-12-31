@@ -1820,6 +1820,10 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get tools => 'Инструменты';
 
   @override
+  String get toolsDesc =>
+      'Настройка поведения сети и приложения для тестирования';
+
+  @override
   String get launches => 'Запуски';
 
   @override

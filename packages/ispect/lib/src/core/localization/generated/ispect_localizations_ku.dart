@@ -1796,6 +1796,9 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get tools => 'ئامیر';
 
   @override
+  String get toolsDesc => 'گوهۆڕینا ڕەفتارێ تۆڕ و ئەپی د دەمێ تاقیکرنێ دا';
+
+  @override
   String get launches => 'دەستپێکرن';
 
   @override

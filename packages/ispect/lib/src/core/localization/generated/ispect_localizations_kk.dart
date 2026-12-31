@@ -1810,6 +1810,10 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get tools => 'Құралдар';
 
   @override
+  String get toolsDesc =>
+      'Тестілеу кезінде желі мен қосымшаның жұмысын өзгерту';
+
+  @override
   String get launches => 'Іске қосулар';
 
   @override

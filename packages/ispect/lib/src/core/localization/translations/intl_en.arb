@@ -801,6 +801,7 @@
    },
    "resetFailed": "Some changes could not be reset",
    "tools": "Tools",
+   "toolsDesc": "Change network and app behavior while testing",
    "launches": "Launches",
    "networkRulePin": "Keep after restart",
    "networkRulePinUnavailable": "This response cannot be kept after a restart",

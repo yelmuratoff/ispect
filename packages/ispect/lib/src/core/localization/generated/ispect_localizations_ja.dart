@@ -1744,6 +1744,9 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get tools => 'ツール';
 
   @override
+  String get toolsDesc => 'テスト中のネットワークとアプリの動作を変更';
+
+  @override
   String get launches => '起動履歴';
 
   @override

@@ -271,6 +271,7 @@ class _LogsScreenState extends State<LogsScreen> {
   ISpectActionItem _buildToolsAction() => ISpectActionItem(
     title: context.ispectL10n.tools,
     icon: Icons.tune_rounded,
+    description: context.ispectL10n.toolsDesc,
     onTap: (context) => Navigator.of(
       context,
     ).push(ToolsScreen.route(model: ISpect.read(this.context))),

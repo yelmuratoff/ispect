@@ -1801,6 +1801,9 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get tools => 'الأدوات';
 
   @override
+  String get toolsDesc => 'تغيير سلوك الشبكة والتطبيق أثناء الاختبار';
+
+  @override
   String get launches => 'مرات التشغيل';
 
   @override

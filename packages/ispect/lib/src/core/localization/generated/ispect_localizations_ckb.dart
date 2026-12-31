@@ -1802,6 +1802,9 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String get tools => 'ئامرازەکان';
 
   @override
+  String get toolsDesc => 'گۆڕینی ڕەفتاری تۆڕ و ئەپ لە کاتی تاقیکردنەوەدا';
+
+  @override
   String get launches => 'دەستپێکردنەکان';
 
   @override

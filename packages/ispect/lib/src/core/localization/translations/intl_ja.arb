@@ -524,6 +524,7 @@
    "activeChangesMore": "有効な変更: {names} ほか{count}件",
    "resetFailed": "一部の変更をリセットできませんでした",
    "tools": "ツール",
+   "toolsDesc": "テスト中のネットワークとアプリの動作を変更",
    "launches": "起動履歴",
    "networkRulePin": "再起動後も保持",
    "networkRulePinUnavailable": "このレスポンスは再起動後に保持できません",

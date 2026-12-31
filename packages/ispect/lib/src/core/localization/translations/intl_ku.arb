@@ -552,6 +552,7 @@
     "activeChangesMore": "گوهۆڕینێن چالاک: {names} و {count} یێن دی",
     "resetFailed": "هندەک گوهۆڕین نەهاتنە ڤەگەراندن",
     "tools": "ئامیر",
+    "toolsDesc": "گوهۆڕینا ڕەفتارێ تۆڕ و ئەپی د دەمێ تاقیکرنێ دا",
     "launches": "دەستپێکرن",
     "networkRulePin": "پشتی دەستپێکرنا نوو بهێلە",
     "networkRulePinUnavailable": "ئەڤ بەرسڤە پشتی دەستپێکرنا نوو ناهێتە هێلان",
