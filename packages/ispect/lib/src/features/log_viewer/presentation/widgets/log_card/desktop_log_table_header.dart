@@ -28,7 +28,7 @@ class DesktopLogTableHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final onSurface = context.appTheme.colorScheme.onSurface;
     final borderColor = context.ispectSubtleBorderColor;
-    final labelColor = onSurface.withValues(alpha: 0.45);
+    final labelColor = onSurface.withValues(alpha: 0.7);
     final l10n = context.ispectL10n;
     const labelStyle = TextStyle(
       fontSize: 11,

@@ -5,17 +5,17 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
-import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
+import 'package:ispect/src/common/widgets/ispect_empty_view.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_input.dart';
+import 'package:ispect/src/common/widgets/ispect_nav_row.dart';
+import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/storage/storage_controller.dart';
 import 'package:ispect/src/features/storage/storage_entry_screen.dart';
 import 'package:ispect/src/features/tools/controllers/app_tools.dart';
 import 'package:ispect/src/features/tools/presentation/widgets/active_changes_bar.dart';
 import 'package:material_ui/material_ui.dart';
-
-const double _kContentMaxWidth = 720;
 
 /// The keys of a storage, or the storages when there are several.
 class StorageScreen extends StatelessWidget {
@@ -59,25 +59,21 @@ class StorageScreen extends StatelessWidget {
         leading: const ISpectAppBarBackButton(),
       ),
       body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _kContentMaxWidth),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ActiveChangesBar(tools: tools, opensTools: false),
-                Expanded(
-                  child: storage == null
-                      ? _StorageList(tools: tools)
-                      : _KeyList(
-                          key: ValueKey(storage.id),
-                          tools: tools,
-                          storage: storage,
-                        ),
-                ),
-              ],
-            ),
+        child: ISpectPageWidth(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ActiveChangesBar(tools: tools, opensTools: false),
+              Expanded(
+                child: storage == null
+                    ? _StorageList(tools: tools)
+                    : _KeyList(
+                        key: ValueKey(storage.id),
+                        tools: tools,
+                        storage: storage,
+                      ),
+              ),
+            ],
           ),
         ),
       ),
@@ -95,7 +91,7 @@ class _StorageList extends StatelessWidget {
     padding: const EdgeInsets.all(12),
     children: [
       for (final storage in tools.storage.storages) ...[
-        _Row(
+        ISpectNavRow(
           identifier: 'ispect-tools-storage-${storage.id}',
           title: storage.name,
           onTap: () => Navigator.of(context).push(
@@ -182,30 +178,38 @@ class _KeyListState extends State<_KeyList> {
     }
     if (_keys.failed) {
       return SingleChildScrollView(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          children: [
-            Semantics(liveRegion: true, child: Text(l10n.storageLoadFailed)),
-            const Gap(8),
-            Semantics(
-              identifier: 'ispect-tools-storage-try-again',
-              child: FilledButton.tonal(
-                style: FilledButton.styleFrom(
-                  minimumSize: context.ispectMinButtonSize,
-                ),
-                onPressed: () => unawaited(_keys.load()),
-                child: Text(l10n.storageTryAgain),
+        child: ISpectEmptyView(
+          icon: Icons.error_outline_rounded,
+          title: l10n.storageLoadFailed,
+          isError: true,
+          action: Semantics(
+            identifier: 'ispect-tools-storage-try-again',
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                minimumSize: context.ispectMinButtonSize,
               ),
+              onPressed: () => unawaited(_keys.load()),
+              child: Text(l10n.storageTryAgain),
             ),
-          ],
+          ),
         ),
       );
     }
     final keys = _keys.visible;
     if (keys.isEmpty) {
       return SingleChildScrollView(
-        padding: const EdgeInsets.all(12),
-        child: Text(l10n.storageNoKeys, textAlign: TextAlign.center),
+        child: _keys.query.trim().isEmpty
+            ? ISpectEmptyView(
+                icon: Icons.storage_rounded,
+                title: l10n.storageNoKeys,
+                hint: l10n.storageNoKeysHint,
+              )
+            : ISpectEmptyView(
+                icon: Icons.storage_rounded,
+                badgeIcon: Icons.search_off_rounded,
+                title: l10n.storageNoKeys,
+                hint: l10n.noResultsHint,
+              ),
       );
     }
     return ListView.builder(
@@ -215,7 +219,7 @@ class _KeyListState extends State<_KeyList> {
         final key = keys[index];
         return Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: _Row(
+          child: ISpectNavRow(
             identifier: 'ispect-tools-storage-key-$key',
             title: key,
             onTap: () => Navigator.of(context).push(
@@ -231,33 +235,4 @@ class _KeyListState extends State<_KeyList> {
       },
     );
   }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({
-    required this.identifier,
-    required this.title,
-    required this.onTap,
-  });
-
-  final String identifier;
-  final String title;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => ISpectBorderedSurface(
-    padding: EdgeInsets.zero,
-    child: Material(
-      type: MaterialType.transparency,
-      child: Semantics(
-        identifier: identifier,
-        button: true,
-        child: ListTile(
-          title: Text(title),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: onTap,
-        ),
-      ),
-    ),
-  );
 }

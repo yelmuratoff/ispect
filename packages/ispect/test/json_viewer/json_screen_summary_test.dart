@@ -21,7 +21,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('12:34:56.789 · INFO'), findsOneWidget);
+      expect(find.text('INFO · 12:34:56.789'), findsOneWidget);
     });
 
     testWidgets('keeps the message only in the tree', (tester) async {

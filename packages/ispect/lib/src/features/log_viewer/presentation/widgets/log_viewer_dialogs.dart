@@ -30,24 +30,26 @@ class LogSourceDialog extends StatelessWidget {
         subtitle: l10n.chooseHowToLoadYourFile,
         icon: Icons.file_open_outlined,
       ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ActionRow(
-            icon: Icons.upload_file_outlined,
-            title: l10n.loadFileContent,
-            description: l10n.selectTxtOrJsonFromDevice,
-            onTap: () => Navigator.of(context).pop(LogSourceChoice.external),
-          ),
-          const Gap(8),
-          ActionRow(
-            icon: Icons.content_paste_rounded,
-            title: l10n.pasteContent,
-            description: l10n.pasteTxtOrJsonHere,
-            onTap: () => Navigator.of(context).pop(LogSourceChoice.paste),
-          ),
-        ],
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ActionRow(
+              icon: Icons.upload_file_outlined,
+              title: l10n.loadFileContent,
+              description: l10n.selectTxtOrJsonFromDevice,
+              onTap: () => Navigator.of(context).pop(LogSourceChoice.external),
+            ),
+            const Gap(8),
+            ActionRow(
+              icon: Icons.content_paste_rounded,
+              title: l10n.pasteContent,
+              description: l10n.pasteTxtOrJsonHere,
+              onTap: () => Navigator.of(context).pop(LogSourceChoice.paste),
+            ),
+          ],
+        ),
       ),
       actions: [
         TextButton(

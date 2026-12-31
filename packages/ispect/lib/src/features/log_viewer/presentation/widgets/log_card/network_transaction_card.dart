@@ -360,7 +360,7 @@ class _MobileHeader extends StatelessWidget {
                   ),
                   maxLines: 1,
                   style: TextStyle(
-                    color: context.appTheme.textColor.withValues(alpha: 0.6),
+                    color: context.appTheme.textColor.withValues(alpha: 0.7),
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
                   ),

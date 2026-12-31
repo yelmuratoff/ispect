@@ -2,6 +2,7 @@ import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/extensions/datetime.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/common/widgets/ispect_nav_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Says why the launch before this one ended.
@@ -23,42 +24,26 @@ class LastLaunchTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     final subtle = theme.textTheme.bodySmall?.copyWith(
-      color: theme.textColor.withValues(alpha: 0.6),
+      color: theme.textColor.withValues(alpha: 0.7),
     );
-    return Semantics(
+    return ISpectNavRow(
       identifier: 'ispect-launch-last',
-      child: ListTile(
-        dense: true,
-        title: Text(
-          context.ispectL10n.lastLaunch,
-          style: theme.textTheme.titleSmall,
-        ),
-        subtitle: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            LaunchEndReason(kind: end.kind),
-            if (end.detail case final detail?) Text(detail, style: subtle),
-            Text(
-              '${end.endedAt.toFormattedString()} '
-              '${end.endedAt.toTimeString()}',
-              style: subtle,
-            ),
-          ],
-        ),
-        trailing: isOpening
-            ? SizedBox.square(
-                dimension: 14,
-                child: CircularProgressIndicator.adaptive(
-                  strokeWidth: 2,
-                  semanticsLabel: context.ispectL10n.loading,
-                ),
-              )
-            : onTap == null
-            ? null
-            : const Icon(Icons.arrow_forward_ios_rounded, size: 14),
-        onTap: onTap,
+      title: context.ispectL10n.lastLaunch,
+      subtitle: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          LaunchEndReason(kind: end.kind),
+          if (end.detail case final detail?) Text(detail, style: subtle),
+          Text(
+            '${end.endedAt.toFormattedString()} '
+            '${end.endedAt.toTimeString()}',
+            style: subtle,
+          ),
+        ],
       ),
+      isLoading: isOpening,
+      onTap: onTap,
     );
   }
 }

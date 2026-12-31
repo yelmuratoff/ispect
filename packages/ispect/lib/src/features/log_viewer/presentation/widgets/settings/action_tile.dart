@@ -15,7 +15,7 @@ class ActionTile extends StatelessWidget {
     icon: action.icon,
     title: action.title,
     description: action.description,
-    descriptionMaxLines: 2,
+    descriptionMaxLines: 4,
     onTap: () {
       Navigator.pop(context);
       action.onTap?.call(context);
@@ -60,7 +60,7 @@ class ActionRow extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    maxLines: 1,
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: context.appTheme.textTheme.labelLarge?.copyWith(
                       color: textColor,
@@ -75,7 +75,7 @@ class ActionRow extends StatelessWidget {
                           ? null
                           : TextOverflow.ellipsis,
                       style: context.appTheme.textTheme.bodySmall?.copyWith(
-                        color: textColor.withValues(alpha: 0.55),
+                        color: textColor.withValues(alpha: 0.7),
                       ),
                     ),
                 ],

@@ -182,6 +182,7 @@ class _SearchModeSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final primaryColor = context.ispectPrimaryColor;
     final borderColor = context.ispectFaintBorderColor;
+    final isLargeText = MediaQuery.textScalerOf(context).scale(10) > 13;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,6 +193,7 @@ class _SearchModeSection extends StatelessWidget {
           child: SizedBox(
             width: double.infinity,
             child: SegmentedButton<SearchMode>(
+              direction: isLargeText ? Axis.vertical : Axis.horizontal,
               segments: [
                 ButtonSegment<SearchMode>(
                   value: SearchMode.highlight,
@@ -325,14 +327,16 @@ class _LogTypeChip extends StatelessWidget {
             children: [
               Icon(typeIcon, size: 14, color: typeColor),
               const Gap(6),
-              Text(
-                '$count  $title',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                  color: isSelected
-                      ? typeColor
-                      : context.appTheme.textTheme.bodyMedium?.color,
+              Flexible(
+                child: Text(
+                  '$count  $title',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                    color: isSelected
+                        ? typeColor
+                        : context.appTheme.textTheme.bodyMedium?.color,
+                  ),
                 ),
               ),
             ],

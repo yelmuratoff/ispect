@@ -168,7 +168,7 @@ class StepsList extends StatelessWidget {
             step: step,
             repeats: row.repeats,
             trailing: offset == null
-                ? formatStepTime(step.time)
+                ? null
                 : '+${l10n.durationLabel(offset, inSeconds: true)}',
             isSelected: activeRow == index,
             isMatch: isMatch,

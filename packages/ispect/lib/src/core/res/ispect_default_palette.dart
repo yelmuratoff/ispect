@@ -47,6 +47,24 @@ abstract final class ISpectDefaultPalette {
     light: Color(0xFF2F6FE0),
   );
 
+  /// [primary] as the fill under white text, dark enough to read on.
+  static const ISpectDynamicColor primaryFill = ISpectDynamicColor(
+    dark: Color(0xFF2F6FE0),
+    light: Color(0xFF2F6FE0),
+  );
+
+  /// The quiet accent fill of selected chips and secondary buttons.
+  static const ISpectDynamicColor primarySoft = ISpectDynamicColor(
+    dark: Color(0xFF1C2B47),
+    light: Color(0xFFDFE9FC),
+  );
+
+  /// Text and icons on [primarySoft].
+  static const ISpectDynamicColor onPrimarySoft = ISpectDynamicColor(
+    dark: Color(0xFF9CC0FF),
+    light: Color(0xFF1D4FB0),
+  );
+
   /// Error / destructive state.
   static const ISpectDynamicColor error = ISpectDynamicColor(
     dark: Color(0xFFFF6B6B),

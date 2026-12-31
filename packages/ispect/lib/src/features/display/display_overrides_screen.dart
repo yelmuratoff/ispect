@@ -5,13 +5,12 @@ import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
+import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/display/display_overrides_controller.dart';
 import 'package:ispect/src/features/tools/controllers/app_tools.dart';
 import 'package:ispect/src/features/tools/presentation/widgets/active_changes_bar.dart';
 import 'package:material_ui/material_ui.dart';
-
-const double _kContentMaxWidth = 720;
 
 /// Changes how the app behind ISpect is displayed.
 class DisplayOverridesScreen extends StatelessWidget {
@@ -49,25 +48,21 @@ class DisplayOverridesScreen extends StatelessWidget {
       leading: const ISpectAppBarBackButton(),
     ),
     body: SafeArea(
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _kContentMaxWidth),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ActiveChangesBar(tools: tools, opensTools: false),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: _settings(context),
-                  ),
+      child: ISpectPageWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ActiveChangesBar(tools: tools, opensTools: false),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: _settings(context),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     ),
@@ -160,6 +155,7 @@ class _ChoiceSetting<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ISpectBorderedSurface(
+    backgroundColor: context.ispectCardColor,
     child: Material(
       type: MaterialType.transparency,
       child: Column(
@@ -210,6 +206,7 @@ class _SwitchSetting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ISpectBorderedSurface(
+    backgroundColor: context.ispectCardColor,
     padding: EdgeInsets.zero,
     child: Material(
       type: MaterialType.transparency,

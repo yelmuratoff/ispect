@@ -77,7 +77,7 @@ class LogTypeFilterSection extends StatelessWidget {
                   child: Text(
                     l10n.recordedLogTypesDesc,
                     style: context.appTheme.textTheme.bodySmall?.copyWith(
-                      color: context.appTheme.textColor.withValues(alpha: 0.55),
+                      color: context.appTheme.textColor.withValues(alpha: 0.7),
                     ),
                   ),
                 ),
@@ -178,7 +178,7 @@ class _RecordedCount extends StatelessWidget {
       style: context.appTheme.textTheme.labelMedium?.copyWith(
         color: isFiltered
             ? context.ispectPrimaryColor
-            : context.appTheme.textColor.withValues(alpha: 0.45),
+            : context.appTheme.textColor.withValues(alpha: 0.7),
         fontWeight: FontWeight.w600,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
@@ -213,7 +213,7 @@ class _SelectAllLink extends StatelessWidget {
             child: Text(
               label,
               style: context.appTheme.textTheme.labelSmall?.copyWith(
-                color: context.appTheme.textColor.withValues(alpha: 0.55),
+                color: context.appTheme.textColor.withValues(alpha: 0.7),
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.4,
               ),
@@ -255,7 +255,7 @@ class _LogTypeGroup extends StatelessWidget {
               Text(
                 title,
                 style: context.appTheme.textTheme.labelMedium?.copyWith(
-                  color: context.appTheme.textColor.withValues(alpha: 0.6),
+                  color: context.appTheme.textColor.withValues(alpha: 0.7),
                   fontWeight: FontWeight.w600,
                 ),
               ),

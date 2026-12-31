@@ -10,6 +10,7 @@ import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/filter_button.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/filter_sheet.dart';
@@ -381,7 +382,10 @@ class _AppBarCounter extends StatelessWidget {
   Widget build(BuildContext context) {
     final neutral = context.appTheme.colorScheme.onSurfaceVariant;
     final errorColor = context.appTheme.colorScheme.error;
-    const warningColor = Color(0xFFFFA000);
+    final warningColor = JsonColors.statusTextColorFor(
+      JsonColors.statusWarning,
+      Theme.of(context).brightness,
+    );
 
     final l10n = context.ispectL10n;
 
@@ -407,7 +411,6 @@ class _AppBarCounter extends StatelessWidget {
           onPressed: () => onSeverityPressed(LogSeverity.error),
         ),
     ];
-    const separator = ' · ';
 
     return DefaultTextStyle.merge(
       style: TextStyle(
@@ -416,38 +419,17 @@ class _AppBarCounter extends StatelessWidget {
         color: neutral,
         height: 1.2,
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) => Row(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (totalValue > 0)
-              Flexible(
-                child: Text(
-                  severityButtons.isEmpty
-                      ? l10n.logCount(totalValue)
-                      : '${l10n.logCount(totalValue)}$separator',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            if (severityButtons.isNotEmpty)
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: constraints.maxWidth),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final (index, button)
-                          in severityButtons.indexed) ...[
-                        if (index > 0) const Text(separator),
-                        button,
-                      ],
-                    ],
-                  ),
-                ),
-              ),
+            if (totalValue > 0) Text(l10n.logCount(totalValue)),
+            for (final (index, button) in severityButtons.indexed) ...[
+              if (index > 0 || totalValue > 0) const Text(' · '),
+              button,
+            ],
           ],
         ),
       ),

@@ -4,6 +4,8 @@ import 'package:ispect/src/common/extensions/datetime.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
+import 'package:ispect/src/common/widgets/ispect_nav_row.dart';
+import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/session_logs_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/last_launch_tile.dart';
@@ -46,30 +48,34 @@ class DayLaunchesScreen extends StatelessWidget {
       title: ISpectAppBarTitle(child: Text(sessionDayTitle(context, date))),
       leading: const ISpectAppBarBackButton(),
     ),
-    body: ListView(
-      children: [
-        _LaunchTile(
-          key: const ValueKey('ispect-launch-all'),
-          title: context.ispectL10n.allLaunches,
-          logCount: dayLogs.length,
-          errorCount: _dayErrorCount,
-          onTap: () => _openLogs(context, logs: dayLogs, title: null),
-        ),
-        const Divider(height: 1),
-        for (final launch in launches)
+    body: ISpectPageWidth(
+      child: ListView(
+        padding: const EdgeInsets.all(12),
+        children: [
           _LaunchTile(
-            key: ValueKey('ispect-launch-${launch.id ?? 'unknown'}'),
-            title: _launchTitle(context, launch),
-            logCount: launch.logs.length,
-            errorCount: launch.errorCount,
-            end: ends[launch.id],
-            onTap: () => _openLogs(
-              context,
-              logs: launch.logs,
-              title: _launchLogsTitle(context, launch),
-            ),
+            key: const ValueKey('ispect-launch-all'),
+            title: context.ispectL10n.allLaunches,
+            logCount: dayLogs.length,
+            errorCount: _dayErrorCount,
+            onTap: () => _openLogs(context, logs: dayLogs, title: null),
           ),
-      ],
+          for (final launch in launches) ...[
+            const Gap(8),
+            _LaunchTile(
+              key: ValueKey('ispect-launch-${launch.id ?? 'unknown'}'),
+              title: _launchTitle(context, launch),
+              logCount: launch.logs.length,
+              errorCount: launch.errorCount,
+              end: ends[launch.id],
+              onTap: () => _openLogs(
+                context,
+                logs: launch.logs,
+                title: _launchLogsTitle(context, launch),
+              ),
+            ),
+          ],
+        ],
+      ),
     ),
   );
 
@@ -120,7 +126,7 @@ class _LaunchTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     final subtle = theme.textTheme.bodySmall?.copyWith(
-      color: theme.textColor.withValues(alpha: 0.6),
+      color: theme.textColor.withValues(alpha: 0.7),
     );
     final errorColor = theme.colorScheme.error;
     final counts = Wrap(
@@ -142,9 +148,8 @@ class _LaunchTile extends StatelessWidget {
           ),
       ],
     );
-    return ListTile(
-      dense: true,
-      title: Text(title, style: theme.textTheme.titleSmall),
+    return ISpectNavRow(
+      title: title,
       subtitle: switch (end) {
         null => counts,
         final end => Column(
@@ -156,7 +161,6 @@ class _LaunchTile extends StatelessWidget {
           ],
         ),
       },
-      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
       onTap: onTap,
     );
   }

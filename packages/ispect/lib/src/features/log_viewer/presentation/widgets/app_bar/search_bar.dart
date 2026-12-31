@@ -50,7 +50,7 @@ class ISpectSearchField extends StatelessWidget {
       leading: Icon(
         Icons.search_rounded,
         size: 18,
-        color: onSurface.withValues(alpha: 0.5),
+        color: onSurface.withValues(alpha: 0.7),
       ),
       trailing: trailing,
       hintText: hintText ?? context.ispectL10n.search,
@@ -75,7 +75,7 @@ class ISpectSearchClearButton extends StatelessWidget {
       padding: EdgeInsets.zero,
       onPressed: onPressed,
       tooltip: context.ispectL10n.clearSearch,
-      icon: Icon(Icons.close_rounded, color: onSurface.withValues(alpha: 0.5)),
+      icon: Icon(Icons.close_rounded, color: onSurface.withValues(alpha: 0.7)),
     );
   }
 }

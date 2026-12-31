@@ -6,12 +6,14 @@ import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/extensions/datetime.dart';
 import 'package:ispect/src/common/utils/copy_clipboard.dart';
-import 'package:ispect/src/common/utils/debug_report.dart';
 import 'package:ispect/src/common/widgets/adaptive_sheet.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_alert_dialog.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
+import 'package:ispect/src/common/widgets/ispect_empty_view.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
+import 'package:ispect/src/common/widgets/ispect_nav_row.dart';
+import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/log_viewer/presentation/launch_ends_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/day_launches_screen.dart';
@@ -101,7 +103,7 @@ class _DailySessionsScreenState extends State<DailySessionsScreen> {
     copyClipboard(
       context,
       value: history.sessionDirectory,
-      title: '✅ ${context.ispectL10n.sessionsPathCopied}',
+      title: context.ispectL10n.sessionsPathCopied,
     );
   }
 
@@ -154,7 +156,7 @@ class _DailySessionsScreenState extends State<DailySessionsScreen> {
       if (isRefreshing) {
         await ISpectToaster.showInfoToast(
           context,
-          title: '✅ ${context.ispectL10n.dailySessionsRefreshed}',
+          title: context.ispectL10n.dailySessionsRefreshed,
         );
       }
     }
@@ -169,19 +171,12 @@ class _DailySessionsScreenState extends State<DailySessionsScreen> {
     appBar: ISpectFlatAppBar(
       title: ISpectAppBarTitle(child: Text(context.ispectL10n.sessions)),
       leading: const ISpectAppBarBackButton(),
-      actionsPadding: const EdgeInsets.only(right: 12),
       actions: [
         ISpectAppBarIconButton(
           icon: Icons.refresh_rounded,
           tooltip: context.ispectL10n.refresh,
           onPressed: _refresh,
         ),
-        if (widget.history != null)
-          ISpectAppBarIconButton(
-            icon: Icons.clear_all_rounded,
-            tooltip: context.ispectL10n.clearAllSessions,
-            onPressed: _showClearAllDialog,
-          ),
         if (widget.history != null)
           PopupMenuButton<Future<void> Function()>(
             style: ispectToolbarButtonStyle(context),
@@ -212,13 +207,22 @@ class _DailySessionsScreenState extends State<DailySessionsScreen> {
                   label: context.ispectL10n.copyPath,
                 ),
               ),
+              const PopupMenuDivider(),
+              PopupMenuItem(
+                value: _showClearAllDialog,
+                child: _MenuRow(
+                  icon: Icons.delete_outline_rounded,
+                  label: context.ispectL10n.clearAllSessions,
+                  color: context.appTheme.colorScheme.error,
+                ),
+              ),
             ],
           ),
       ],
     ),
     body: _isLoading
         ? const Center(child: CircularProgressIndicator.adaptive())
-        : _buildSessions(_launchEnds?.lastLaunch),
+        : ISpectPageWidth(child: _buildSessions(_launchEnds?.lastLaunch)),
   );
 
   Widget _buildSessions(LaunchEnd? lastLaunch) {
@@ -239,15 +243,20 @@ class _DailySessionsScreenState extends State<DailySessionsScreen> {
       if (tile == null) return state;
       return CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(child: tile),
+          SliverPadding(
+            padding: const EdgeInsets.all(12),
+            sliver: SliverToBoxAdapter(child: tile),
+          ),
           SliverFillRemaining(hasScrollBody: false, child: state),
         ],
       );
     }
 
     final header = tile == null ? 0 : 1;
-    return ListView.builder(
+    return ListView.separated(
+      padding: const EdgeInsets.all(12),
       itemCount: _dates.length + header,
+      separatorBuilder: (_, _) => const Gap(8),
       itemBuilder: (context, index) {
         if (tile != null && index == 0) return tile;
         final session = _dates[index - header];
@@ -303,9 +312,9 @@ class _DailySessionsScreenState extends State<DailySessionsScreen> {
     ).push(context);
   }
 
-  void _showClearAllDialog() {
+  Future<void> _showClearAllDialog() async {
     if (_isOpening) return;
-    showISpectDialog<void>(
+    await showISpectDialog<void>(
       context,
       builder: (context) => ISpectAlertDialog(
         title: Text(context.ispectL10n.clearAllSessions),
@@ -411,44 +420,15 @@ class _SessionsLoadError extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.appTheme.colorScheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 56),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.error_outline_rounded,
-              size: 36,
-              color: colorScheme.error,
-            ),
-            const Gap(12),
-            Text(
-              context.ispectL10n.error,
-              style: context.appTheme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const Gap(4),
-            Text(
-              context.ispectL10n.dailySessionsLoadFailed,
-              textAlign: TextAlign.center,
-              style: context.appTheme.textTheme.bodyMedium?.copyWith(
-                color: context.appTheme.textColor.withValues(alpha: 0.6),
-              ),
-            ),
-            const Gap(12),
-            OutlinedButton(
-              onPressed: onRetry,
-              child: Text(context.ispectL10n.retry),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ISpectEmptyView(
+    icon: Icons.error_outline_rounded,
+    title: context.ispectL10n.dailySessionsLoadFailed,
+    isError: true,
+    action: OutlinedButton(
+      onPressed: onRetry,
+      child: Text(context.ispectL10n.retry),
+    ),
+  );
 }
 
 class _SessionListTile extends StatefulWidget {
@@ -498,82 +478,37 @@ class _SessionListTileState extends State<_SessionListTile> {
   }
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    dense: true,
-    title: Text(
-      sessionDayTitle(context, widget.session),
-      style: context.appTheme.textTheme.titleSmall,
-    ),
-    subtitle: _fileSize != null
-        ? Text(
-            '${context.ispectL10n.fileSize}: ${(_fileSize! / 1024).toStringAsFixed(1)} KB',
-            style: const TextStyle(
-              fontSize: 12,
-              color: Colors.grey,
-              fontWeight: FontWeight.w300,
-            ),
-          )
-        : _fileSizeFailed
-        ? null
-        : Text(
-            '${context.ispectL10n.loading}...',
-            style: const TextStyle(
-              fontSize: 12,
-              color: Colors.grey,
-              fontWeight: FontWeight.w300,
-            ),
-          ),
-    trailing: Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 8,
-      children: [
-        if (context.iSpect.options.onOpenFile != null)
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            icon: const Icon(Icons.open_in_new_rounded),
-            onPressed: () {
-              _navigateToSession(widget.session);
-            },
-          ),
-        if (widget.isOpening)
-          SizedBox.square(
-            dimension: 14,
-            child: CircularProgressIndicator.adaptive(
-              strokeWidth: 2,
-              semanticsLabel: context.ispectL10n.loading,
-            ),
-          )
-        else
-          const Icon(Icons.arrow_forward_ios_rounded, size: 14),
-      ],
-    ),
+  Widget build(BuildContext context) => ISpectNavRow(
+    title: sessionDayTitle(context, widget.session),
+    subtitle: switch (_fileSize) {
+      final size? => Text(formatBytes(size)),
+      null when _fileSizeFailed => null,
+      null => Text('${context.ispectL10n.loading}...'),
+    },
+    isLoading: widget.isOpening,
     onTap: widget.onTap,
   );
-
-  Future<void> _navigateToSession(DateTime session) async {
-    final fileLogHistory = ISpect.logger.fileLogHistory;
-    final openFile = context.iSpect.options.onOpenFile;
-    final path = await fileLogHistory?.getLogPathByDate(session);
-    if (path != null && openFile != null) {
-      unawaited(
-        openFile(path).catchError(
-          (Object error) => debugReportFailure('Failed to open file', error),
-        ),
-      );
-    }
-  }
 }
 
 class _MenuRow extends StatelessWidget {
-  const _MenuRow({required this.icon, required this.label});
+  const _MenuRow({required this.icon, required this.label, this.color});
 
   final IconData icon;
   final String label;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
-    children: [Icon(icon, size: 18), const Gap(12), Text(label)],
+    children: [
+      Icon(icon, size: 18, color: color),
+      const Gap(12),
+      Flexible(
+        child: Text(
+          label,
+          style: color == null ? null : TextStyle(color: color),
+        ),
+      ),
+    ],
   );
 }

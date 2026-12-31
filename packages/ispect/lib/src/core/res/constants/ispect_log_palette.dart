@@ -4,31 +4,31 @@ final Map<String, Color> _kLightTypeColors = Map.unmodifiable({
   /// Base logs section
   ISpectLogType.error.key: const Color.fromARGB(255, 192, 38, 38),
   ISpectLogType.critical.key: const Color.fromARGB(255, 142, 22, 22),
-  ISpectLogType.info.key: const Color.fromARGB(255, 25, 118, 210),
+  ISpectLogType.info.key: const Color(0xFF1565C0),
   ISpectLogType.debug.key: const Color.fromARGB(255, 97, 97, 97),
-  ISpectLogType.verbose.key: const Color.fromARGB(255, 117, 117, 117),
-  ISpectLogType.warning.key: const Color.fromARGB(255, 255, 160, 0),
-  ISpectLogType.exception.key: const Color.fromARGB(255, 211, 47, 47),
-  ISpectLogType.good.key: const Color.fromARGB(255, 56, 142, 60),
-  ISpectLogType.print.key: const Color.fromARGB(255, 25, 118, 210),
-  ISpectLogType.provider.key: const Color.fromARGB(255, 25, 118, 210),
-  ISpectLogType.analytics.key: const Color.fromARGB(255, 182, 177, 25),
+  ISpectLogType.verbose.key: const Color(0xFF6B6B6B),
+  ISpectLogType.warning.key: const Color(0xFF9A5B00),
+  ISpectLogType.exception.key: const Color(0xFFC62828),
+  ISpectLogType.good.key: const Color(0xFF2E7D32),
+  ISpectLogType.print.key: const Color(0xFF1565C0),
+  ISpectLogType.provider.key: const Color(0xFF1565C0),
+  ISpectLogType.analytics.key: const Color(0xFF6B6500),
 
   /// Http section
   ISpectLogType.httpError.key: const Color.fromARGB(255, 192, 38, 38),
   ISpectLogType.httpRequest.key: const Color(0xFF9C27B0),
-  ISpectLogType.httpResponse.key: const Color(0xFF00C853),
+  ISpectLogType.httpResponse.key: const Color(0xFF0B7A33),
 
   /// Bloc section
-  ISpectLogType.blocEvent.key: const Color.fromARGB(255, 25, 118, 210),
-  ISpectLogType.blocTransition.key: const Color.fromARGB(255, 85, 139, 47),
+  ISpectLogType.blocEvent.key: const Color(0xFF1565C0),
+  ISpectLogType.blocTransition.key: const Color(0xFF4A7328),
   ISpectLogType.blocClose.key: const Color.fromARGB(255, 192, 38, 38),
-  ISpectLogType.blocCreate.key: const Color.fromARGB(255, 56, 142, 60),
+  ISpectLogType.blocCreate.key: const Color(0xFF2E7D32),
   ISpectLogType.blocState.key: const Color.fromARGB(255, 0, 105, 135),
-  ISpectLogType.blocDone.key: const Color.fromARGB(255, 56, 142, 60),
+  ISpectLogType.blocDone.key: const Color(0xFF2E7D32),
   ISpectLogType.blocError.key: const Color.fromARGB(255, 192, 38, 38),
 
-  ISpectLogType.riverpodAdd.key: const Color.fromARGB(255, 56, 142, 60),
+  ISpectLogType.riverpodAdd.key: const Color(0xFF2E7D32),
   ISpectLogType.riverpodUpdate.key: const Color.fromARGB(255, 0, 105, 135),
   ISpectLogType.riverpodDispose.key: const Color(0xFFD50000),
   ISpectLogType.riverpodFail.key: const Color.fromARGB(255, 192, 38, 38),
@@ -41,64 +41,64 @@ final Map<String, Color> _kLightTypeColors = Map.unmodifiable({
   ISpectLogType.appLifecycle.key: const Color(0xFF546E7A),
   ISpectLogType.appChange.key: const Color(0xFF6D4C41),
   ISpectLogType.launchEnd.key: const Color(0xFFAD1457),
-  ISpectLogType.nativeLog.key: const Color(0xFF558B2F),
+  ISpectLogType.nativeLog.key: const Color(0xFF4A7328),
 
   /// WebSocket
   ISpectLogType.wsSent.key: const Color.fromARGB(255, 162, 0, 190),
-  ISpectLogType.wsReceived.key: const Color.fromARGB(255, 0, 158, 66),
+  ISpectLogType.wsReceived.key: const Color(0xFF0B7A33),
   ISpectLogType.wsError.key: const Color.fromARGB(255, 192, 38, 38),
-  ISpectLogType.wsState.key: const Color.fromARGB(255, 0, 131, 143),
+  ISpectLogType.wsState.key: const Color(0xFF00707A),
 
   /// Database
-  ISpectLogType.dbQuery.key: const Color.fromARGB(255, 25, 118, 210),
-  ISpectLogType.dbResult.key: const Color.fromARGB(255, 56, 142, 60),
+  ISpectLogType.dbQuery.key: const Color(0xFF1565C0),
+  ISpectLogType.dbResult.key: const Color(0xFF2E7D32),
   ISpectLogType.dbError.key: const Color.fromARGB(255, 192, 38, 38),
 
   /// Auth
-  ISpectLogType.authSuccess.key: const Color.fromARGB(255, 56, 142, 60),
+  ISpectLogType.authSuccess.key: const Color(0xFF2E7D32),
   ISpectLogType.authError.key: const Color.fromARGB(255, 192, 38, 38),
 
   /// Storage
-  ISpectLogType.storageResult.key: const Color.fromARGB(255, 56, 142, 60),
-  ISpectLogType.storageQuery.key: const Color.fromARGB(255, 25, 118, 210),
+  ISpectLogType.storageResult.key: const Color(0xFF2E7D32),
+  ISpectLogType.storageQuery.key: const Color(0xFF1565C0),
   ISpectLogType.storageError.key: const Color.fromARGB(255, 192, 38, 38),
 
   /// Push
-  ISpectLogType.pushReceived.key: const Color.fromARGB(255, 245, 124, 0),
+  ISpectLogType.pushReceived.key: const Color(0xFFAD4B00),
   ISpectLogType.pushSent.key: const Color(0xFF9C27B0),
   ISpectLogType.pushError.key: const Color.fromARGB(255, 192, 38, 38),
 
   /// Payment
-  ISpectLogType.paymentSuccess.key: const Color.fromARGB(255, 56, 142, 60),
+  ISpectLogType.paymentSuccess.key: const Color(0xFF2E7D32),
   ISpectLogType.paymentError.key: const Color.fromARGB(255, 192, 38, 38),
 
   /// State
-  ISpectLogType.stateChange.key: const Color.fromARGB(255, 85, 139, 47),
+  ISpectLogType.stateChange.key: const Color(0xFF4A7328),
   ISpectLogType.stateError.key: const Color.fromARGB(255, 192, 38, 38),
 
   /// SSE
-  ISpectLogType.sseReceived.key: const Color.fromARGB(255, 0, 158, 66),
+  ISpectLogType.sseReceived.key: const Color(0xFF0B7A33),
   ISpectLogType.sseError.key: const Color.fromARGB(255, 192, 38, 38),
 
   /// gRPC
   ISpectLogType.grpcRequest.key: const Color(0xFF9C27B0),
-  ISpectLogType.grpcResponse.key: const Color(0xFF00C853),
+  ISpectLogType.grpcResponse.key: const Color(0xFF0B7A33),
   ISpectLogType.grpcError.key: const Color.fromARGB(255, 192, 38, 38),
 
   /// GraphQL
   ISpectLogType.graphqlRequest.key: const Color.fromARGB(255, 106, 27, 154),
-  ISpectLogType.graphqlResponse.key: const Color(0xFF00C853),
+  ISpectLogType.graphqlResponse.key: const Color(0xFF0B7A33),
   ISpectLogType.graphqlError.key: const Color.fromARGB(255, 192, 38, 38),
 
   /// Performance
-  ISpectLogType.performanceJank.key: const Color.fromARGB(255, 255, 160, 0),
+  ISpectLogType.performanceJank.key: const Color(0xFF9A5B00),
   ISpectLogType.performanceError.key: const Color.fromARGB(255, 192, 38, 38),
 });
 
 final Map<String, Color> _kDarkTypeColors = Map.unmodifiable({
   /// Base logs section
   ISpectLogType.error.key: const Color.fromARGB(255, 239, 83, 80),
-  ISpectLogType.critical.key: const Color.fromARGB(255, 198, 40, 40),
+  ISpectLogType.critical.key: const Color(0xFFFF4040),
   ISpectLogType.info.key: const Color.fromARGB(255, 66, 165, 245),
   ISpectLogType.debug.key: const Color.fromARGB(255, 158, 158, 158),
   ISpectLogType.verbose.key: const Color.fromARGB(255, 189, 189, 189),
@@ -117,15 +117,15 @@ final Map<String, Color> _kDarkTypeColors = Map.unmodifiable({
   /// Bloc section
   ISpectLogType.blocEvent.key: const Color(0xFF63FAFE),
   ISpectLogType.blocTransition.key: const Color(0xFF56FEA8),
-  ISpectLogType.blocClose.key: const Color(0xFFFF005F),
+  ISpectLogType.blocClose.key: const Color(0xFFFF2E7A),
   ISpectLogType.blocCreate.key: const Color.fromARGB(255, 120, 230, 129),
-  ISpectLogType.blocState.key: const Color.fromARGB(255, 0, 125, 160),
+  ISpectLogType.blocState.key: const Color(0xFF2BA6C4),
   ISpectLogType.blocDone.key: const Color.fromARGB(255, 120, 230, 129),
   ISpectLogType.blocError.key: const Color.fromARGB(255, 239, 83, 80),
 
   ISpectLogType.riverpodAdd.key: const Color.fromARGB(255, 120, 230, 129),
   ISpectLogType.riverpodUpdate.key: const Color.fromARGB(255, 120, 180, 190),
-  ISpectLogType.riverpodDispose.key: const Color(0xFFFF005F),
+  ISpectLogType.riverpodDispose.key: const Color(0xFFFF2E7A),
   ISpectLogType.riverpodFail.key: const Color.fromARGB(255, 239, 83, 80),
 
   /// Flutter section

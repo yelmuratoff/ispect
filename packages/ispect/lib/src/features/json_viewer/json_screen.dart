@@ -17,6 +17,7 @@ import 'package:ispect/src/features/json_viewer/models/node_view_model.dart';
 import 'package:ispect/src/features/json_viewer/theme.dart';
 import 'package:ispect/src/features/json_viewer/widgets/controller/store.dart';
 import 'package:ispect/src/features/json_viewer/widgets/explorer.dart';
+import 'package:ispect/src/features/json_viewer/widgets/json_screen_banner.dart';
 import 'package:ispect/src/features/json_viewer/widgets/landmark_bar.dart';
 import 'package:ispect/src/features/json_viewer/widgets/store_selector.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/search_bar.dart';
@@ -229,9 +230,9 @@ class _JsonScreenState extends State<JsonScreen> {
         ? LogLevel.values[levelIndex].name
         : null;
     final parts = [
-      if (time != null) ISpectDateTimeFormatter(time).timeAndSeconds,
       if (level != null && level.toLowerCase() != key.toLowerCase())
         level.toUpperCase(),
+      if (time != null) ISpectDateTimeFormatter(time).timeAndSeconds,
     ];
     return parts.isEmpty ? null : parts.join(' · ');
   }
@@ -322,7 +323,7 @@ class _JsonScreenState extends State<JsonScreen> {
                                 fontWeight: FontWeight.w500,
                                 height: 1.2,
                                 color: context.appTheme.textColor.withValues(
-                                  alpha: 0.55,
+                                  alpha: 0.7,
                                 ),
                                 fontFeatures: const [
                                   FontFeature.tabularFigures(),
@@ -373,6 +374,7 @@ class _JsonScreenState extends State<JsonScreen> {
       ),
       body: Column(
         children: [
+          ?JsonScreenBanner.maybeOf(context),
           if (widget.correlatedLogData != null)
             _JsonScreenCorrelationBanner(
               data: widget.data,
@@ -571,7 +573,7 @@ class _SearchNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mutedColor = context.appTheme.colorScheme.onSurface.withValues(
-      alpha: 0.5,
+      alpha: 0.7,
     );
 
     return Padding(
@@ -667,7 +669,7 @@ class _NavButton extends StatelessWidget {
       onPressed: onPressed,
       padding: EdgeInsets.zero,
       visualDensity: VisualDensity.compact,
-      color: context.appTheme.colorScheme.onSurface.withValues(alpha: 0.6),
+      color: context.appTheme.colorScheme.onSurface.withValues(alpha: 0.7),
     ),
   );
 }
@@ -725,7 +727,7 @@ class _JsonScreenCorrelationBanner extends StatelessWidget {
                   child: Text(
                     formatTransactionDuration(d),
                     style: TextStyle(
-                      color: context.appTheme.textColor.withValues(alpha: 0.5),
+                      color: context.appTheme.textColor.withValues(alpha: 0.7),
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
                     ),
@@ -740,7 +742,7 @@ class _JsonScreenCorrelationBanner extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: context.appTheme.textColor.withValues(alpha: 0.6),
+                  color: context.appTheme.textColor.withValues(alpha: 0.7),
                   fontSize: 11,
                 ),
               ),

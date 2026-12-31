@@ -32,7 +32,7 @@ class _CollapsibleSettingsSectionState
 
   @override
   Widget build(BuildContext context) {
-    final mutedColor = context.appTheme.textColor.withValues(alpha: 0.55);
+    final mutedColor = context.appTheme.textColor.withValues(alpha: 0.7);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),

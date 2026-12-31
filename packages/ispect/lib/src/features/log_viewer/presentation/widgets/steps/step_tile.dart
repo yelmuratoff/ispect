@@ -72,7 +72,7 @@ class StepTile extends StatelessWidget {
   /// Adds a trailing button that shows the replay at this step.
   final VoidCallback? onShowMoment;
 
-  /// Replaces the clock time at the start with this text at the end.
+  /// The text at the end; the clock time of [step] by default.
   final String? trailing;
 
   /// How many equal steps the row stands for.
@@ -96,19 +96,15 @@ class StepTile extends StatelessWidget {
             SessionStepKind.change => Icons.tune_rounded,
           };
     final metaStyle = metaStyleOf(context);
-    final trailing = this.trailing;
-    final stacksTrailing = trailing != null && stacksTimes(context);
-    final trailingText = trailing == null
-        ? null
-        : Text(trailing, style: metaStyle);
-    final emphasizesFailure = step.isFailure && trailing != null;
+    final stacksTrailing = stacksTimes(context);
+    final trailingText = Text(trailing ?? time, style: metaStyle);
     final text = Text(
       step.text,
       textDirection: TextDirection.ltr,
       style: TextStyle(
         fontSize: 13,
-        fontWeight: emphasizesFailure ? FontWeight.w600 : null,
-        color: emphasizesFailure ? errorColor : textColor,
+        fontWeight: step.isFailure ? FontWeight.w600 : null,
+        color: step.isFailure ? errorColor : textColor,
       ),
     );
     final highlight = stepHighlight(
@@ -153,10 +149,6 @@ class StepTile extends StatelessWidget {
                     ),
                   ),
                   const Gap(10),
-                  if (trailing == null) ...[
-                    Text(time, style: metaStyle),
-                    const Gap(10),
-                  ],
                   Icon(
                     icon,
                     size: 18,
@@ -178,23 +170,11 @@ class StepTile extends StatelessWidget {
                           )
                         else
                           text,
-                        if (stacksTrailing) ?trailingText,
-                        if (failure != null && trailing == null)
-                          Text(
-                            failure,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: errorColor,
-                            ),
-                          ),
+                        if (stacksTrailing) trailingText,
                       ],
                     ),
                   ),
-                  if (trailingText != null && !stacksTrailing) ...[
-                    const Gap(10),
-                    trailingText,
-                  ],
+                  if (!stacksTrailing) ...[const Gap(10), trailingText],
                 ],
               ),
             ),

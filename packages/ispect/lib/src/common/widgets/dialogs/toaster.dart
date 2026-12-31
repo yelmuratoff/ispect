@@ -247,7 +247,7 @@ final class ISpectToaster {
     final localizations = l10n ?? context?.ispectL10n;
     if (localizations == null) return;
 
-    final copiedText = title ?? '✅ ${localizations.logItemCopied}';
+    final copiedText = title ?? localizations.logItemCopied;
 
     const titleStyle = TextStyle(
       color: Colors.white,
@@ -255,7 +255,7 @@ final class ISpectToaster {
       fontWeight: FontWeight.bold,
     );
 
-    const valueStyle = TextStyle(color: Colors.grey);
+    const valueStyle = TextStyle(color: Colors.white70);
 
     final textSpans = <TextSpan>[
       TextSpan(text: copiedText, style: titleStyle),
@@ -275,11 +275,27 @@ final class ISpectToaster {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Gap(12),
-            Text.rich(
-              TextSpan(children: textSpans),
-              maxLines: 30,
-              softWrap: true,
-              overflow: TextOverflow.ellipsis,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 1),
+                  child: Icon(
+                    Icons.check_circle_rounded,
+                    size: 20,
+                    color: Colors.white,
+                  ),
+                ),
+                const Gap(10),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(children: textSpans),
+                    maxLines: 30,
+                    softWrap: true,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ),
             const Gap(12),
           ],

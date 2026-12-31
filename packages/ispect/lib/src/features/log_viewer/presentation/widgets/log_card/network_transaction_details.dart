@@ -166,7 +166,7 @@ class _DetailSection extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: context.appTheme.textColor.withValues(
-                          alpha: 0.65,
+                          alpha: 0.7,
                         ),
                         fontSize: 11,
                         fontWeight: FontWeight.w500,

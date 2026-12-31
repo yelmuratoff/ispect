@@ -5,7 +5,7 @@ import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.
 import 'package:material_ui/material_ui.dart';
 
 String sessionDayTitle(BuildContext context, DateTime date) => date.isToday
-    ? '📅 ${context.ispectL10n.current}: ${date.toFormattedString()}'
+    ? '${context.ispectL10n.current}: ${date.toFormattedString()}'
     : date.toFormattedString();
 
 /// Browses an independent, immutable set of logs (a file-history session or a

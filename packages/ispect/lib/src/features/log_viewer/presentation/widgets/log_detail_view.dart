@@ -8,6 +8,7 @@ import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/features/http_composer/presentation/screens/http_composer_screen.dart';
+import 'package:ispect/src/features/json_viewer/widgets/json_screen_banner.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_badges.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/network_rule_editor_screen.dart';
@@ -218,23 +219,30 @@ class _LogDetailViewState extends State<LogDetailView> {
         !(widget.correlatedLog != null &&
             widget.onNavigateToCorrelated != null);
 
-    return Column(
-      children: [
-        if (widget.correlatedLog != null &&
-            widget.onNavigateToCorrelated != null)
-          _CorrelationBanner(
+    final onNavigate = widget.onNavigateToCorrelated;
+    final banner = widget.correlatedLog != null && onNavigate != null
+        ? _CorrelationBanner(
             isViewingRequest: _isViewingRequest,
             correlatedMessage: _correlatedMessage,
             duration: widget.correlationDuration,
-            onNavigate: widget.onNavigateToCorrelated!,
-          ),
-        if (hasTraceCorrelation)
-          _TraceCorrelationBanner(
+            onNavigate: onNavigate,
+          )
+        : hasTraceCorrelation
+        ? _TraceCorrelationBanner(
             correlationId: _correlationId,
             transactionId: _transactionId,
             onShowRelated: widget.onShowRelated,
+          )
+        : null;
+
+    return Column(
+      children: [
+        Expanded(
+          child: JsonScreenBanner(
+            banner: banner,
+            child: RepaintBoundary(child: _jsonScreen),
           ),
-        Expanded(child: RepaintBoundary(child: _jsonScreen)),
+        ),
         if (networkRuleActionOf(widget.activeData) case final action?)
           Material(
             type: MaterialType.transparency,
@@ -472,7 +480,7 @@ class _CorrelationBanner extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: context.appTheme.textColor.withValues(alpha: 0.6),
+                  color: context.appTheme.textColor.withValues(alpha: 0.7),
                   fontSize: 11,
                 ),
               ),
@@ -508,7 +516,7 @@ class _DurationChip extends StatelessWidget {
         child: Text(
           text,
           style: TextStyle(
-            color: context.appTheme.textColor.withValues(alpha: 0.5),
+            color: context.appTheme.textColor.withValues(alpha: 0.7),
             fontSize: 10,
             fontWeight: FontWeight.w600,
             fontFeatures: const [FontFeature.tabularFigures()],

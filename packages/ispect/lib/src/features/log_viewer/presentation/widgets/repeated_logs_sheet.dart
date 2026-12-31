@@ -6,6 +6,7 @@ import 'package:ispect/src/common/widgets/adaptive_sheet.dart';
 import 'package:ispect/src/common/widgets/bottom_sheet_header.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
+import 'package:ispect/src/common/widgets/ispect_nav_row.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
 import 'package:ispectify/ispectify.dart';
 import 'package:material_ui/material_ui.dart';
@@ -200,11 +201,7 @@ class _RepeatTile extends StatelessWidget {
                 ),
                 const Gap(4),
               ],
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 16,
-                color: textColor.withValues(alpha: 0.3),
-              ),
+              const ISpectChevron(),
             ],
           ),
         ),

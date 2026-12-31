@@ -296,7 +296,10 @@ class _LogsScreenState extends State<LogsScreen> {
   ISpectActionItem _buildTipsAction(BuildContext context) => ISpectActionItem(
     title: context.ispectL10n.tips,
     icon: Icons.tips_and_updates_outlined,
-    onTap: (_) => ISpectOnboardingDialog.show(context),
+    onTap: (_) => ISpectOnboardingDialog.show(
+      context,
+      hasNavigationFlow: widget.options.observer is ISpectNavigatorObserver,
+    ),
   );
 
   Future<void> _handleImportLogsTap(BuildContext context) async {

@@ -36,6 +36,7 @@ final class ISpectConstants {
   static const double standardGap = 6;
   static const double settingsTileMinWidth = 240;
   static const double wideModalMaxWidth = 720;
+  static const double pageMaxWidth = 720;
 
   // ===== Animation & Limits =====
 

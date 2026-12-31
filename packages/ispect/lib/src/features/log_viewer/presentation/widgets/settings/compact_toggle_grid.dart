@@ -66,8 +66,6 @@ class CompactToggleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primaryColor = context.ispectPrimaryColor;
-    final cardColor = context.ispectRowCardColor;
     final textColor = context.appTheme.textColor;
 
     final disabled = !spec.canEdit;
@@ -86,11 +84,6 @@ class CompactToggleRow extends StatelessWidget {
           constraints: BoxConstraints(minHeight: context.ispectMinTargetSize),
           child: ISpectBorderedSurface(
             onTap: onTap,
-            backgroundColor: enabled
-                ? primaryColor.withValues(alpha: 0.1)
-                : cardColor,
-            borderColor: enabled ? primaryColor.withValues(alpha: 0.45) : null,
-            borderWidth: enabled ? 1.2 : 1,
             borderRadius: const BorderRadius.all(
               Radius.circular(ISpectConstants.largeBorderRadius),
             ),
@@ -100,85 +93,33 @@ class CompactToggleRow extends StatelessWidget {
                 Icon(
                   spec.icon,
                   size: 16,
-                  color: enabled
-                      ? primaryColor
-                      : textColor.withValues(alpha: 0.55),
+                  color: textColor.withValues(alpha: 0.7),
                 ),
                 const Gap(10),
                 Expanded(
                   child: Text(
                     spec.title,
-                    maxLines: 2,
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: context.appTheme.textTheme.labelMedium?.copyWith(
-                      color: enabled
-                          ? primaryColor
-                          : textColor.withValues(alpha: 0.7),
-                      fontWeight: enabled ? FontWeight.w600 : FontWeight.w500,
+                      color: textColor,
+                      fontWeight: FontWeight.w500,
                       fontSize: 13,
                     ),
                   ),
                 ),
                 const Gap(8),
-                _CompactSwitch(enabled: enabled, primaryColor: primaryColor),
+                IgnorePointer(
+                  child: SizedBox(
+                    height: 24,
+                    child: FittedBox(
+                      child: Switch(value: enabled, onChanged: (_) {}),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CompactSwitch extends StatelessWidget {
-  const _CompactSwitch({required this.enabled, required this.primaryColor});
-
-  final bool enabled;
-  final Color primaryColor;
-
-  static const double _trackWidth = 24;
-  static const double _trackHeight = 13;
-  static const double _thumbSize = 9;
-  static const double _thumbPadding = 2;
-
-  @override
-  Widget build(BuildContext context) {
-    final trackOff = context.appTheme.colorScheme.onSurface.withValues(
-      alpha: 0.18,
-    );
-    final thumbOff = context.appTheme.colorScheme.onSurface.withValues(
-      alpha: 0.55,
-    );
-
-    return ExcludeSemantics(
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeInOut,
-        width: _trackWidth,
-        height: _trackHeight,
-        decoration: BoxDecoration(
-          color: enabled ? primaryColor : trackOff,
-          borderRadius: const BorderRadius.all(Radius.circular(_trackHeight)),
-        ),
-        child: Stack(
-          children: [
-            AnimatedPositionedDirectional(
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeInOut,
-              top: _thumbPadding,
-              start: enabled
-                  ? _trackWidth - _thumbSize - _thumbPadding
-                  : _thumbPadding,
-              child: Container(
-                width: _thumbSize,
-                height: _thumbSize,
-                decoration: BoxDecoration(
-                  color: enabled ? Colors.white : thumbOff,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );

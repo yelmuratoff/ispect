@@ -43,6 +43,7 @@ class ISpectFlatAppBar extends StatelessWidget implements PreferredSizeWidget {
     final leadingWidth = (toolbarHeight ?? kToolbarHeight) - 4;
 
     return AppBar(
+      centerTitle: false,
       elevation: 0,
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,

@@ -6,6 +6,7 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
+import 'package:ispect/src/common/widgets/ispect_input.dart';
 import 'package:ispect/src/features/controls/controls_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,6 +34,7 @@ class ControlTile extends StatelessWidget {
       null => null,
     };
     return ISpectBorderedSurface(
+      backgroundColor: context.ispectCardColor,
       child: Material(
         type: MaterialType.transparency,
         child: Column(
@@ -128,6 +130,10 @@ class ControlTile extends StatelessWidget {
                 child: FilledButton.tonal(
                   style: FilledButton.styleFrom(
                     minimumSize: context.ispectMinButtonSize,
+                    backgroundColor:
+                        context.appTheme.colorScheme.secondaryContainer,
+                    foregroundColor:
+                        context.appTheme.colorScheme.onSecondaryContainer,
                   ),
                   onPressed: state.isBusy
                       ? null
@@ -335,10 +341,10 @@ class _NumberFieldState extends State<_NumberField> {
                 decimal: true,
               ),
               textInputAction: TextInputAction.done,
-              decoration: InputDecoration(
+              decoration: ispectInputDecoration(
+                context,
                 suffixText: widget.control.unit,
                 errorText: _error(context),
-                errorMaxLines: 3,
               ),
               onSubmitted: (_) => _submit(),
             ),

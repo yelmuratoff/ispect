@@ -59,7 +59,9 @@ abstract final class ISpectSquircle {
   static ISpectSquircleInputBorder inputBorder({
     double radius = ISpectConstants.cardBorderRadius,
     BorderSide side = BorderSide.none,
+    bool holdsLabel = false,
   }) => ISpectSquircleInputBorder(
+    holdsLabel: holdsLabel,
     borderRadius: BorderRadius.all(Radius.circular(radius)),
     borderSide: side,
   );
@@ -109,27 +111,30 @@ final class _InsetShapeBorder extends ShapeBorder {
 }
 
 /// [InputBorder] that paints squircle corners by delegating to a
-/// [RoundedSuperellipseBorder]. The floating-label gap is ignored - ISpect
-/// inputs use hint text, not floating labels.
+/// [RoundedSuperellipseBorder]. The outline has no gap for a floating label;
+/// set [holdsLabel] to place the label inside the field, above the value.
 class ISpectSquircleInputBorder extends InputBorder {
   const ISpectSquircleInputBorder({
     super.borderSide = BorderSide.none,
     this.borderRadius = const BorderRadius.all(Radius.circular(8)),
+    this.holdsLabel = false,
   });
 
   final BorderRadius borderRadius;
+  final bool holdsLabel;
 
   RoundedSuperellipseBorder get _shape =>
       RoundedSuperellipseBorder(borderRadius: borderRadius, side: borderSide);
 
   @override
-  bool get isOutline => true;
+  bool get isOutline => !holdsLabel;
 
   @override
   ISpectSquircleInputBorder copyWith({
     BorderSide? borderSide,
     BorderRadius? borderRadius,
   }) => ISpectSquircleInputBorder(
+    holdsLabel: holdsLabel,
     borderSide: borderSide ?? this.borderSide,
     borderRadius: borderRadius ?? this.borderRadius,
   );
@@ -139,6 +144,7 @@ class ISpectSquircleInputBorder extends InputBorder {
 
   @override
   ISpectSquircleInputBorder scale(double t) => ISpectSquircleInputBorder(
+    holdsLabel: holdsLabel,
     borderSide: borderSide.scale(t),
     borderRadius: borderRadius * t,
   );
@@ -168,9 +174,10 @@ class ISpectSquircleInputBorder extends InputBorder {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ISpectSquircleInputBorder &&
+          other.holdsLabel == holdsLabel &&
           other.borderSide == borderSide &&
           other.borderRadius == borderRadius;
 
   @override
-  int get hashCode => Object.hash(borderSide, borderRadius);
+  int get hashCode => Object.hash(borderSide, borderRadius, holdsLabel);
 }

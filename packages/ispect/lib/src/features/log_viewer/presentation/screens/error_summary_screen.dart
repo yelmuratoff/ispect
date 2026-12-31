@@ -6,6 +6,8 @@ import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
+import 'package:ispect/src/common/widgets/ispect_nav_row.dart';
+import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
 import 'package:ispect/src/features/log_viewer/controllers/error_summary_controller.dart';
@@ -76,11 +78,13 @@ class _ErrorSummaryScreenState extends State<ErrorSummaryScreen> {
           ),
           leading: const ISpectAppBarBackButton(),
         ),
-        body: ListenableBuilder(
-          listenable: _controller,
-          builder: (_, _) => _ErrorGroupList(
-            groups: _controller.groups,
-            onOpen: (group) => _open(context, group),
+        body: ISpectPageWidth(
+          child: ListenableBuilder(
+            listenable: _controller,
+            builder: (_, _) => _ErrorGroupList(
+              groups: _controller.groups,
+              onOpen: (group) => _open(context, group),
+            ),
           ),
         ),
       ),
@@ -169,6 +173,18 @@ class _ErrorGroupTile extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: Icon(
+                  context.iSpect.theme.getTypeIcon(
+                    context,
+                    key: group.latest.log.key,
+                  ),
+                  size: 18,
+                  color: context.appTheme.colorScheme.error,
+                ),
+              ),
+              const Gap(8),
               Expanded(
                 child: Text(
                   group.title,
@@ -184,6 +200,8 @@ class _ErrorGroupTile extends StatelessWidget {
                 const Gap(8),
                 RepeatCountBadge(count: group.count),
               ],
+              const Gap(4),
+              const ISpectChevron(),
             ],
           ),
           if (group.location case final location?) ...[

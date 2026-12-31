@@ -11,19 +11,28 @@ import 'package:material_ui/material_ui.dart';
 /// Shows a tips sheet with helpful hints about the logs screen.
 class ISpectOnboardingDialog {
   /// Shows the tips sheet as an adaptive bottom-sheet/dialog.
-  static Future<void> show(BuildContext context) => showISpectSheet<void>(
+  static Future<void> show(
+    BuildContext context, {
+    required bool hasNavigationFlow,
+  }) => showISpectSheet<void>(
     context,
     topOnlyRadius: true,
     routeSettings: const RouteSettings(name: 'ISpect Tips Sheet'),
-    builder: (sheetContext, _) =>
-        _OnboardingSheet(isDesktop: sheetContext.screenSize.isDesktop),
+    builder: (sheetContext, _) => _OnboardingSheet(
+      isDesktop: sheetContext.screenSize.isDesktop,
+      hasNavigationFlow: hasNavigationFlow,
+    ),
   );
 }
 
 class _OnboardingSheet extends StatelessWidget {
-  const _OnboardingSheet({required this.isDesktop});
+  const _OnboardingSheet({
+    required this.isDesktop,
+    required this.hasNavigationFlow,
+  });
 
   final bool isDesktop;
+  final bool hasNavigationFlow;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +42,8 @@ class _OnboardingSheet extends StatelessWidget {
       _HintData(Icons.touch_app_rounded, l10n.tipLongPress),
       _HintData(Icons.filter_alt_rounded, l10n.tipFilter),
       if (isDesktop) _HintData(Icons.open_in_full_rounded, l10n.tipExpand),
-      _HintData(Icons.alt_route_rounded, l10n.tipNavigationFlow),
+      if (hasNavigationFlow)
+        _HintData(Icons.alt_route_rounded, l10n.tipNavigationFlow),
       _HintData(Icons.share_rounded, l10n.tipShareSession),
       _HintData(Icons.tune_rounded, l10n.tipReverseLogs),
       if (isDesktop) _HintData(Icons.keyboard_rounded, l10n.tipKeyboard),

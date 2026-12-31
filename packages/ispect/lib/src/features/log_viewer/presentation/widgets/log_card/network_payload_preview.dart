@@ -149,7 +149,7 @@ class _BodyPreviewState extends State<_BodyPreview> {
                         Icon(
                           Icons.more_horiz_rounded,
                           size: 14,
-                          color: color.withValues(alpha: 0.65),
+                          color: color.withValues(alpha: 0.8),
                         ),
                         const Gap(4),
                         Flexible(
@@ -158,7 +158,7 @@ class _BodyPreviewState extends State<_BodyPreview> {
                             textAlign: TextAlign.end,
                             style: TextStyle(
                               color: context.appTheme.textColor.withValues(
-                                alpha: 0.58,
+                                alpha: 0.7,
                               ),
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
@@ -251,7 +251,7 @@ class _HeadersDisclosureState extends State<_HeadersDisclosure> {
                               ? Icons.keyboard_arrow_up_rounded
                               : Icons.keyboard_arrow_down_rounded,
                           size: 17,
-                          color: widget.color.withValues(alpha: 0.55),
+                          color: widget.color.withValues(alpha: 0.8),
                         ),
                       ],
                     ),

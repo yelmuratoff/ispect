@@ -82,7 +82,7 @@ class LimitTile extends StatelessWidget {
                 Text(
                   description,
                   style: context.appTheme.textTheme.bodySmall?.copyWith(
-                    color: textColor.withValues(alpha: 0.55),
+                    color: textColor.withValues(alpha: 0.7),
                   ),
                 ),
               ],
@@ -197,10 +197,10 @@ class _LimitEditorDialogState extends State<_LimitEditorDialog> {
             runSpacing: 8,
             children: [
               for (final preset in widget.presets)
-                _PresetChip(
-                  label: widget.formatter(preset),
+                ChoiceChip(
+                  label: Text(widget.formatter(preset)),
                   selected: preset == int.tryParse(_controller.text.trim()),
-                  onTap: () => _selectPreset(preset),
+                  onSelected: (_) => _selectPreset(preset),
                 ),
             ],
           ),
@@ -213,37 +213,6 @@ class _LimitEditorDialogState extends State<_LimitEditorDialog> {
         ),
         FilledButton(onPressed: _submit, child: Text(l10n.apply)),
       ],
-    );
-  }
-}
-
-class _PresetChip extends StatelessWidget {
-  const _PresetChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final primaryColor = context.ispectPrimaryColor;
-    return ISpectBorderedSurface(
-      onTap: onTap,
-      semanticsLabel: label,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      backgroundColor: selected ? primaryColor.withValues(alpha: 0.12) : null,
-      borderColor: selected ? primaryColor.withValues(alpha: 0.35) : null,
-      child: Text(
-        label,
-        style: context.appTheme.textTheme.labelMedium?.copyWith(
-          color: selected ? primaryColor : context.appTheme.textColor,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
     );
   }
 }
