@@ -127,6 +127,11 @@ class ZoomPainter extends CustomPainter {
       pixelGridColor != oldDelegate.pixelGridColor;
 }
 
+/// Formats a loupe [scale] as `4×`, with a decimal only when it has one.
+String formatZoomScale(double scale) => scale == scale.roundToDouble()
+    ? '${scale.toStringAsFixed(0)}×'
+    : '${scale.toStringAsFixed(1)}×';
+
 /// Auto-hiding zoom level indicator. Visible for 1 s after each [zoomScale]
 /// change, then fades out.
 class ZoomLevelIndicator extends StatefulWidget {
@@ -182,6 +187,6 @@ class _ZoomLevelIndicatorState extends State<ZoomLevelIndicator> {
   Widget build(BuildContext context) => AnimatedOpacity(
     opacity: _isVisible ? 1.0 : 0.0,
     duration: widget.fadeDuration,
-    child: InformationBoxWidget(child: Text('x${widget.zoomScale}')),
+    child: InformationBoxWidget(child: Text(formatZoomScale(widget.zoomScale))),
   );
 }

@@ -5,10 +5,20 @@ import 'package:ispect_layout/src/widgets/components/property_extractors.dart'
     show describeAlignment;
 import 'package:ispect_layout/src/widgets/components/value_descriptors.dart'
     show formatRadius;
+import 'package:ispect_layout/src/widgets/inspector_chrome.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Declarative spec for a single info chip; rendered by [PropSection].
 typedef PropSpec = ({IconData icon, String subtitle, Widget child});
+
+/// Style of a property value.
+TextStyle? propValueStyle(ThemeData theme) => theme.textTheme.bodySmall
+    ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+
+/// Style of the muted name next to a property value.
+TextStyle? propLabelStyle(ThemeData theme) => propValueStyle(
+  theme,
+)?.copyWith(fontSize: 11.0, color: theme.colorScheme.onSurfaceVariant);
 
 // ─── Primitives ──────────────────────────────────────────────────────────────
 
@@ -25,7 +35,7 @@ class ColorDot extends StatelessWidget {
       shape: BoxShape.circle,
       color: color,
       border: Border.all(
-        color: Colors.black.withValues(alpha: 0.18),
+        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.35),
         width: 1.0,
       ),
     ),
@@ -43,34 +53,44 @@ class ColorHexChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hex = colorToDisplayHex(color);
-    return GestureDetector(
-      onTap: () {
-        Clipboard.setData(ClipboardData(text: hex));
-        final messenger = ScaffoldMessenger.maybeOf(context);
-        if (messenger == null) return;
-        messenger.clearSnackBars();
-        messenger.showSnackBar(
-          SnackBar(
-            content: Row(
-              spacing: 8,
-              children: [ColorDot(color), Text('Copied $hex')],
+    final labels = InspectorChrome.labelsOf(context);
+
+    void copy() {
+      Clipboard.setData(ClipboardData(text: hex));
+      showInspectorMessage(
+        context,
+        content: Row(
+          spacing: 8,
+          children: [
+            ColorDot(color),
+            Flexible(child: Text('${labels.copied}: $hex')),
+          ],
+        ),
+      );
+    }
+
+    return Semantics(
+      button: true,
+      label: '${labels.copy} $hex',
+      onTap: copy,
+      excludeSemantics: true,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: copy,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 24),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 6.0,
+              children: [
+                ColorDot(color),
+                Text(hex, style: propValueStyle(Theme.of(context))),
+              ],
             ),
           ),
-        );
-      },
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 6.0,
-        children: [
-          ColorDot(color),
-          Text(
-            hex,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
-              letterSpacing: 0.2,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -123,13 +143,7 @@ class PropChip extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         child,
-        Text(
-          subtitle,
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontSize: 10.0,
-            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.65),
-          ),
-        ),
+        Text(subtitle, style: propLabelStyle(theme)),
       ],
     );
     Widget content = Row(
@@ -211,13 +225,8 @@ class OffsetValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final valueStyle = theme.textTheme.bodySmall?.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    final labelStyle = valueStyle?.copyWith(
-      fontSize: 10.0,
-      color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
-    );
+    final valueStyle = propValueStyle(theme);
+    final labelStyle = propLabelStyle(theme);
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 8,
@@ -253,13 +262,8 @@ class BorderSideValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final valueStyle = theme.textTheme.bodySmall?.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    final labelStyle = valueStyle?.copyWith(
-      fontSize: 10.0,
-      color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
-    );
+    final valueStyle = propValueStyle(theme);
+    final labelStyle = propLabelStyle(theme);
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 6,
@@ -290,13 +294,8 @@ class ShadowsView extends StatelessWidget {
     final separatorColor = theme.colorScheme.outlineVariant.withValues(
       alpha: 0.35,
     );
-    final valueStyle = theme.textTheme.bodySmall?.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    final labelStyle = valueStyle?.copyWith(
-      fontSize: 10.0,
-      color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
-    );
+    final valueStyle = propValueStyle(theme);
+    final labelStyle = propLabelStyle(theme);
 
     String f(double v) =>
         formatInspectorDouble(v, decimalPlaces: decimalPlaces);
@@ -364,8 +363,8 @@ class GradientPreview extends StatelessWidget {
       gradient: gradient,
       borderRadius: BorderRadius.circular(3),
       border: Border.all(
-        color: Colors.black.withValues(alpha: 0.15),
-        width: 0.5,
+        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.35),
+        width: 1.0,
       ),
     ),
   );
@@ -416,13 +415,8 @@ class GradientView extends StatelessWidget {
     };
 
     final theme = Theme.of(context);
-    final valueStyle = theme.textTheme.bodySmall?.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    final labelStyle = valueStyle?.copyWith(
-      fontSize: 10.0,
-      color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
-    );
+    final valueStyle = propValueStyle(theme);
+    final labelStyle = propLabelStyle(theme);
 
     Widget kv(String label, String value) => Row(
       mainAxisSize: MainAxisSize.min,
@@ -511,13 +505,8 @@ class BorderRadiusGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final valueStyle = theme.textTheme.bodySmall?.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    final labelStyle = valueStyle?.copyWith(
-      fontSize: 10.0,
-      color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
-    );
+    final valueStyle = propValueStyle(theme);
+    final labelStyle = propLabelStyle(theme);
     String f(Radius r) => formatRadius(r, decimalPlaces: decimalPlaces);
 
     Widget cell(String label, Radius r) => Row(

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'inspector_state.dart';
 import 'ispect_layout_enabled.dart';
+import 'labels.dart';
 import 'pixel_capture.dart';
 import 'shortcut_registry.dart';
 import 'theme.dart';
@@ -15,6 +16,7 @@ import 'utils.dart';
 import 'widgets/color_picker/color_picker_snackbar.dart';
 import 'widgets/color_picker/utils.dart';
 import 'widgets/inspector/box_info.dart';
+import 'widgets/inspector_chrome.dart';
 
 export 'inspector_state.dart';
 
@@ -34,12 +36,14 @@ class InspectorController {
     this.decimalPlaces = 2,
     int maxRenderTreeClipboardCharacters = 10000,
     InspectorTheme theme = InspectorTheme.defaults,
+    InspectorLabels? labels,
     this.widgetInspectorShortcutActivators,
     this.widgetInspectAndCompareShortcutActivators,
     this.colorPickerShortcutActivators,
     this.zoomShortcutActivators,
   }) : isEnabled = kISpectLayoutEnabled && isEnabled,
        themeNotifier = ValueNotifier<InspectorTheme>(theme),
+       labelsNotifier = ValueNotifier<InspectorLabels?>(labels),
        maxRenderTreeClipboardCharacters =
            _validateRenderTreeClipboardCharacters(
              maxRenderTreeClipboardCharacters,
@@ -68,6 +72,14 @@ class InspectorController {
 
   InspectorTheme get theme => themeNotifier.value;
   set theme(InspectorTheme value) => themeNotifier.value = value;
+
+  /// Texts supplied by the host, or null while the defaults are in use.
+  final ValueNotifier<InspectorLabels?> labelsNotifier;
+
+  /// Texts in use: the ones set by the host, or [InspectorLabels.defaults].
+  InspectorLabels get labels =>
+      labelsNotifier.value ?? InspectorLabels.defaults;
+  set labels(InspectorLabels? value) => labelsNotifier.value = value;
 
   static const int maxAllowedRenderTreeClipboardCharacters = 4 * 1024 * 1024;
 
@@ -213,6 +225,7 @@ class InspectorController {
     zoomScaleNotifier.dispose();
     zoomOverlayOffsetNotifier.dispose();
     themeNotifier.dispose();
+    labelsNotifier.dispose();
     stateNotifier.dispose();
   }
 }

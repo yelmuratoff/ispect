@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:ispect_layout/src/widgets/color_picker/utils.dart';
+import 'package:ispect_layout/src/widgets/squircle.dart';
 import 'package:ispect_layout/src/widgets/zoom/zoom_painter.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -84,7 +85,7 @@ enum HudPlacement { above, right, below, left }
 /// - [_PickerCanvas] - owns the ZoomPainter (repaints on offset/scale/image).
 /// - [_PickerCrosshair] - 1-px crosshair indicating the sampled pixel.
 /// - [_PickerRingPainter] - three concentric rings + drop shadow in one paint.
-/// - [_PickerHud] - hex + WCAG contrast chip.
+/// - [_PickerHud] - hex chip.
 class ZoomableColorPickerOverlay extends StatelessWidget {
   const ZoomableColorPickerOverlay({
     super.key,
@@ -164,9 +165,7 @@ class ZoomableColorPickerOverlay extends StatelessWidget {
             // the picker, putting the chip below would sit under the finger).
             // The caller picks a different side when there's no room - e.g.
             // when the picker hugs the top of the screen.
-            _hudPositioned(
-              child: _PickerHud(color: color, surface: colorScheme.surface),
-            ),
+            _hudPositioned(child: _PickerHud(color: color)),
           ],
         ),
       ),
@@ -461,80 +460,34 @@ class _CrosshairPainter extends CustomPainter {
       gap != oldDelegate.gap;
 }
 
-/// HUD shown below the picker circle. Single fixed-height chip with the
-/// hex value and a WCAG contrast hint - never reflows during pixel hunting.
-///
-/// ColorScheme token matches are intentionally not shown here: they fire too
-/// rarely (anti-aliased pixels almost never equal a pure token), and when
-/// they do, the layout shift jerks the picker. The match is surfaced in the
-/// commit snackbar instead, where it has room and timing on its side.
+/// Hex value of the sampled color, on a chip of one height so that it never
+/// reflows during pixel hunting.
 class _PickerHud extends StatelessWidget {
-  const _PickerHud({required this.color, required this.surface});
+  const _PickerHud({required this.color});
 
   final Color color;
-  final Color surface;
 
   @override
   Widget build(BuildContext context) {
-    final textColor = getTextColorOnBackground(color);
-    final hex = colorToDisplayHex(color);
-    final ratio = contrastRatio(color, surface);
-    final wcag = wcagLevel(ratio);
-
-    final hexStyle = TextStyle(
-      color: textColor.withValues(alpha: 0.9),
-      fontSize: 12,
-      fontFeatures: const [FontFeature.tabularFigures()],
-      fontWeight: FontWeight.w600,
-    );
-    final ratioStyle = TextStyle(
-      color: textColor.withValues(alpha: 0.7),
-      fontSize: 11,
-      fontFeatures: const [FontFeature.tabularFigures()],
-      fontWeight: FontWeight.w500,
-    );
-
-    return _Chip(
-      background: color,
-      border: textColor.withValues(alpha: 0.2),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(hex, softWrap: false, style: hexStyle),
-          const SizedBox(width: 8),
-          Text(
-            '${ratio.toStringAsFixed(2)}:1 $wcag',
+    final theme = Theme.of(context);
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: DecoratedBox(
+        decoration: InspectorSquircle.decoration(
+          color: theme.colorScheme.surface,
+          radius: 8,
+          side: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: Text(
+            colorToDisplayHex(color),
             softWrap: false,
-            style: ratioStyle,
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.background,
-    required this.border,
-    required this.child,
-  });
-
-  final Color background;
-  final Color border;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        border: Border.all(color: border),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: child,
+        ),
       ),
     );
   }

@@ -2,7 +2,12 @@ import 'package:ispect_layout/src/number_format.dart';
 import 'package:material_ui/material_ui.dart';
 
 class InformationBoxWidget extends StatelessWidget {
-  const InformationBoxWidget({super.key, required this.child, this.color});
+  const InformationBoxWidget({
+    super.key,
+    required this.child,
+    this.color,
+    this.foregroundColor,
+  });
 
   factory InformationBoxWidget.size({
     Key? key,
@@ -17,38 +22,46 @@ class InformationBoxWidget extends StatelessWidget {
     );
   }
 
-  factory InformationBoxWidget.number({
-    Key? key,
-    required double number,
-    int decimalPlaces = 1,
-    Color? color,
-  }) {
-    return InformationBoxWidget(
-      key: key,
-      color: color,
-      child: Text(formatInspectorDouble(number, decimalPlaces: decimalPlaces)),
-    );
-  }
-
   final Widget child;
+
+  /// Falls back to the theme's surface.
   final Color? color;
+
+  /// Falls back to white on [color], or to the theme's text color.
+  final Color? foregroundColor;
 
   static const double preferredHeight = 24.0;
 
+  static const double _maxTextScale = 1.3;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: preferredHeight,
-      decoration: BoxDecoration(
-        color: color ?? Colors.blue,
-        borderRadius: BorderRadius.circular(4.0),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 4.0),
-      child: DefaultTextStyle(
-        style: const TextStyle(fontSize: 14.0, color: Colors.white),
-        maxLines: 1,
-        overflow: TextOverflow.visible,
-        child: child,
+    final theme = Theme.of(context);
+    final foreground =
+        foregroundColor ??
+        (color == null ? theme.colorScheme.onSurface : Colors.white);
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: _maxTextScale,
+      child: Container(
+        height: preferredHeight,
+        decoration: BoxDecoration(
+          color: color ?? theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(6.0),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+        child: Center(
+          widthFactor: 1,
+          child: DefaultTextStyle.merge(
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: foreground,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.visible,
+            child: child,
+          ),
+        ),
       ),
     );
   }

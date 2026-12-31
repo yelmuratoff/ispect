@@ -5,8 +5,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:ispect_layout/src/inspector_controller.dart';
 import 'package:ispect_layout/src/ispect_layout_enabled.dart';
+import 'package:ispect_layout/src/labels.dart';
 import 'package:ispect_layout/src/theme.dart';
 import 'package:ispect_layout/src/widgets/ignore_tap_gesture.dart';
+import 'package:ispect_layout/src/widgets/inspector_chrome.dart';
 import 'package:ispect_layout/src/widgets/zoom/zoom_overlay.dart';
 import 'package:ispect_layout/src/widgets/zoomable_color_picker/zoomable_color_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,6 +46,7 @@ class Inspector extends StatefulWidget {
     this.decimalPlaces = 2,
     this.maxRenderTreeClipboardCharacters = 10000,
     this.theme,
+    this.labels,
     this.panelBuilder,
   }) : assert(decimalPlaces >= 0, 'decimalPlaces must be >= 0'),
        assert(
@@ -71,6 +74,11 @@ class Inspector extends StatefulWidget {
   /// this is forwarded to the internally-created [InspectorController].
   /// Ignored if [controller] is supplied (set it there instead).
   final InspectorTheme? theme;
+
+  /// Texts of the inspector's controls, English when null.
+  ///
+  /// Ignored when [controller] is supplied; set them on the controller instead.
+  final InspectorLabels? labels;
 
   final Widget Function(
     BuildContext context,
@@ -117,6 +125,7 @@ class InspectorState extends State<Inspector> {
           maxRenderTreeClipboardCharacters:
               widget.maxRenderTreeClipboardCharacters,
           theme: widget.theme ?? InspectorTheme.defaults,
+          labels: widget.labels,
         );
   }
 
@@ -151,9 +160,15 @@ class InspectorState extends State<Inspector> {
             maxRenderTreeClipboardCharacters:
                 widget.maxRenderTreeClipboardCharacters,
             theme: widget.theme ?? InspectorTheme.defaults,
+            labels: widget.labels,
           );
-    } else if (widget.controller == null && oldWidget.theme != widget.theme) {
-      _controller.theme = widget.theme ?? InspectorTheme.defaults;
+    } else if (widget.controller == null) {
+      if (oldWidget.theme != widget.theme) {
+        _controller.theme = widget.theme ?? InspectorTheme.defaults;
+      }
+      if (oldWidget.labels != widget.labels) {
+        _controller.labels = widget.labels;
+      }
     }
 
     if (widget.isPanelVisible != oldWidget.isPanelVisible) {
@@ -250,10 +265,19 @@ class InspectorState extends State<Inspector> {
             },
           ),
         ),
-        _ColorPickerLayer(controller: _controller),
-        _InspectLayer(controller: _controller),
-        _ZoomLayer(controller: _controller),
-        InspectorActionsBar(controller: _controller),
+        Positioned.fill(
+          child: InspectorChrome(
+            controller: _controller,
+            child: Stack(
+              children: [
+                _ColorPickerLayer(controller: _controller),
+                _InspectLayer(controller: _controller),
+                _ZoomLayer(controller: _controller),
+                InspectorActionsBar(controller: _controller),
+              ],
+            ),
+          ),
+        ),
       ],
     );
 
@@ -435,7 +459,7 @@ class _ColorPickerLayer extends StatelessWidget {
   // Approximate HUD chip footprint and the gap it sits at from the disc.
   // Gap includes the +20 px ring stack drawn outside the disc canvas, so the
   // fit-test mirrors what _hudPositioned actually does in the overlay.
-  static const double _hudWidth = 168;
+  static const double _hudWidth = 124;
   static const double _hudHeight = 32;
   static final double _hudAxialGap =
       ZoomableColorPickerStyle.defaults.hudAxialGap;
@@ -444,7 +468,7 @@ class _ColorPickerLayer extends StatelessWidget {
 
   // Vertical space at the bottom of the screen reserved for the floating
   // action bar (button + paddings); HUD-below should not overlap it.
-  static const double _hudBottomReserved = 96;
+  static const double _hudBottomReserved = 136;
 
   @override
   Widget build(BuildContext context) {

@@ -75,8 +75,8 @@ void main() {
     header.onTap!();
     await tester.pumpAndSettle();
 
-    expect(find.text('LAYOUT'), findsOneWidget);
-    expect(find.text('TYPOGRAPHY'), findsOneWidget);
+    expect(find.text('Layout'), findsOneWidget);
+    expect(find.text('Typography'), findsOneWidget);
     expect(find.text('0.25'), findsOneWidget);
   });
 
@@ -103,7 +103,7 @@ void main() {
 
     await _pumpPanel(tester, decorated);
 
-    expect(find.text('APPEARANCE'), findsOneWidget);
+    expect(find.text('Appearance'), findsOneWidget);
     expect(find.byType(ColorHexChip), findsOneWidget);
     expect(find.text('RoundedRectangleBorder'), findsOneWidget);
   });

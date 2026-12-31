@@ -73,7 +73,7 @@ void main() {
       showColorPickerResultSnackbar(
         context: tester.element(find.byKey(anchorKey)),
         color: const Color(0xFFAABBCC),
-        showColorSchemeMatch: true,
+        hostScheme: const ColorScheme.light(),
       );
       await tester.pump();
 

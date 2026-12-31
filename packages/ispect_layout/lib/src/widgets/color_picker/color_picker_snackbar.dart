@@ -1,73 +1,102 @@
 import 'package:flutter/services.dart';
+import 'package:ispect_layout/src/labels.dart';
+import 'package:ispect_layout/src/widgets/components/property_widgets.dart';
+import 'package:ispect_layout/src/widgets/inspector_chrome.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'color_scheme_inspector.dart';
 import 'utils.dart';
 
-/// Shows a snackbar confirming the picked colour with a Copy action and,
-/// when [showColorSchemeMatch] is true, a subtle line listing matching
-/// `ColorScheme` tokens (e.g. `colorScheme.primary`) - surfaced here rather
-/// than in the live picker overlay so it doesn't reflow during pixel hunting.
+/// Shows the picked [color] with a copy action, the contrast of white and
+/// black text on it, and the roles of [hostScheme] that hold the same color.
+///
+/// The roles appear here rather than in the live picker overlay so that it
+/// doesn't reflow during pixel hunting. Texts and colors come from [labels]
+/// and [chrome], or from the surroundings of [context] when they are null.
 void showColorPickerResultSnackbar({
   required BuildContext context,
   required Color color,
-  bool showColorSchemeMatch = false,
+  ColorScheme? hostScheme,
+  InspectorLabels? labels,
+  ThemeData? chrome,
 }) {
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  if (messenger == null) return;
+  final texts = labels ?? InspectorChrome.labelsOf(context);
+  final hex = colorToDisplayHex(color);
+  final roles = hostScheme == null
+      ? const <String>[]
+      : ColorSchemeInspector.matchingTokens(color, hostScheme);
 
-  final colorString = colorToDisplayHex(color);
-  final tokens = showColorSchemeMatch
-      ? ColorSchemeInspector.matchingTokens(
-          color,
-          Theme.of(context).colorScheme,
-        )
-      : const <String>[];
-
-  messenger.clearSnackBars();
-
-  messenger.showSnackBar(
-    SnackBar(
-      duration: tokens.isEmpty
-          ? const Duration(seconds: 4)
-          : const Duration(seconds: 6),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 16.0,
-                height: 16.0,
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(4.0),
-                ),
-              ),
-              const SizedBox(width: 8.0),
-              Text('Color: $colorString'),
-            ],
-          ),
-          if (tokens.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              tokens.length == 1
-                  ? 'Matches colorScheme.${tokens.first}'
-                  : 'Matches ${tokens.map((t) => 'colorScheme.$t').join(', ')}',
-              style: const TextStyle(fontSize: 12, height: 1.3),
-            ),
-          ],
-        ],
-      ),
-      action: SnackBarAction(
-        label: 'Copy',
-        onPressed: () {
-          Clipboard.setData(ClipboardData(text: colorString));
-          HapticFeedback.lightImpact();
-          messenger.hideCurrentSnackBar();
-        },
-      ),
+  showInspectorMessage(
+    context,
+    chrome: chrome,
+    duration: const Duration(seconds: 6),
+    action: (
+      label: texts.copy,
+      onPressed: () {
+        Clipboard.setData(ClipboardData(text: hex));
+        HapticFeedback.lightImpact();
+      },
+    ),
+    content: _PickedColorSummary(
+      color: color,
+      hex: hex,
+      roles: roles,
+      labels: texts,
     ),
   );
+}
+
+class _PickedColorSummary extends StatelessWidget {
+  const _PickedColorSummary({
+    required this.color,
+    required this.hex,
+    required this.roles,
+    required this.labels,
+  });
+
+  final Color color;
+  final String hex;
+  final List<String> roles;
+  final InspectorLabels labels;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        Row(
+          spacing: 8,
+          children: [
+            ColorDot(color),
+            Flexible(child: Text(hex, style: theme.textTheme.titleSmall)),
+          ],
+        ),
+        if (color.a == 1)
+          Wrap(
+            spacing: 12,
+            runSpacing: 4,
+            children: [
+              Text(
+                '${labels.whiteText} '
+                '${describeContrast(color, Colors.white)}',
+                style: muted,
+              ),
+              Text(
+                '${labels.blackText} '
+                '${describeContrast(color, Colors.black)}',
+                style: muted,
+              ),
+            ],
+          ),
+        if (roles.isNotEmpty)
+          Text('${labels.themeColor}: ${roles.join(', ')}', style: muted),
+      ],
+    );
+  }
 }

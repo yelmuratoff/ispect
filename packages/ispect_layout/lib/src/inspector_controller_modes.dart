@@ -43,13 +43,10 @@ extension InspectorControllerModes on InspectorController {
     if (currentRenderBoxNotifier.value == null) {
       final context = stackKey.currentContext;
       if (context != null) {
-        final messenger = ScaffoldMessenger.maybeOf(context);
-        messenger?.clearSnackBars();
-        messenger?.showSnackBar(
-          const SnackBar(
-            content: Text('Select a widget first, then press Compare.'),
-            duration: Duration(seconds: 2),
-          ),
+        showInspectorMessage(
+          context,
+          chrome: InspectorChrome.themeDataOf(theme),
+          content: Text(labels.selectFirst),
         );
       }
       return;
@@ -76,11 +73,20 @@ extension InspectorControllerModes on InspectorController {
         showColorPickerResultSnackbar(
           context: context,
           color: color,
-          showColorSchemeMatch: isColorSchemeHintEnabled,
+          hostScheme: _hostColorScheme,
+          labels: labels,
+          chrome: InspectorChrome.themeDataOf(theme),
         );
       }
     }
     setMode(InspectorMode.none);
+  }
+
+  /// The app's own scheme, read above the inspector's chrome.
+  ColorScheme? get _hostColorScheme {
+    final hostContext = stackKey.currentContext;
+    if (!isColorSchemeHintEnabled || hostContext == null) return null;
+    return Theme.of(hostContext).colorScheme;
   }
 
   void cancelCurrentMode() {

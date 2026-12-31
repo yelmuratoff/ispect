@@ -88,13 +88,18 @@ class _InspectorPanelState extends State<InspectorPanel> {
     // Inspector.build (e.g., via a custom panelBuilder that doesn't wrap
     // InspectorPanel in its own ValueListenableBuilder).
     return MultiValueListenableBuilder(
-      valueListenables: [controller.modeNotifier, controller.themeNotifier],
+      valueListenables: [
+        controller.modeNotifier,
+        controller.themeNotifier,
+        controller.labelsNotifier,
+      ],
       builder: _build,
     );
   }
 
   Widget _build(BuildContext context) {
     final mode = controller.modeNotifier.value;
+    final labels = controller.labels;
 
     final height =
         16.0 +
@@ -113,7 +118,10 @@ class _InspectorPanelState extends State<InspectorPanel> {
             onPressed: _toggleVisibility,
             backgroundColor: _visibilityButtonBackgroundColor,
             foregroundColor: _visibilityButtonForegroundColor,
-            child: Icon(_visibilityButtonIcon),
+            child: Icon(
+              _visibilityButtonIcon,
+              semanticLabel: labels.togglePanel,
+            ),
           ),
           if (_isVisible) ...[
             const SizedBox(height: 16.0),
@@ -130,7 +138,10 @@ class _InspectorPanelState extends State<InspectorPanel> {
                 foregroundColor: mode.isInspecting
                     ? _onActiveColor
                     : _onSurfaceColor,
-                child: const Icon(Icons.format_shapes),
+                child: Icon(
+                  Icons.format_shapes,
+                  semanticLabel: labels.inspectWidget,
+                ),
               ),
             if (controller.isColorPickerEnabled) ...[
               const SizedBox(height: 8.0),
@@ -147,7 +158,7 @@ class _InspectorPanelState extends State<InspectorPanel> {
                 foregroundColor: mode == InspectorMode.colorPicker
                     ? _onActiveColor
                     : _onSurfaceColor,
-                child: const Icon(Icons.colorize),
+                child: Icon(Icons.colorize, semanticLabel: labels.pickColor),
               ),
             ],
             if (controller.isZoomEnabled) ...[
@@ -164,7 +175,7 @@ class _InspectorPanelState extends State<InspectorPanel> {
                 foregroundColor: mode == InspectorMode.zoom
                     ? _onActiveColor
                     : _onSurfaceColor,
-                child: const Icon(Icons.zoom_in),
+                child: Icon(Icons.zoom_in, semanticLabel: labels.zoom),
               ),
             ],
           ] else
