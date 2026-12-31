@@ -12,6 +12,7 @@ import 'package:ispectify/src/network/network_transaction.dart';
 import 'package:ispectify/src/redaction/redaction_service.dart';
 import 'package:ispectify/src/redaction/redaction_toggle.dart';
 import 'package:ispectify/src/trace/trace_keys.dart';
+import 'package:ispectify/src/utils/event_loop_slice.dart';
 
 /// Exports HTTP transactions as a HAR 1.2 document.
 ///
@@ -19,8 +20,6 @@ import 'package:ispectify/src/trace/trace_keys.dart';
 /// place for logs, WebSocket messages or database calls, so use another format
 /// for a complete session.
 abstract final class HarExporter {
-  static const _maxSlice = Duration(milliseconds: 4);
-
   static const _timingNote =
       'ISpect measures the whole request, so "wait" holds the total time.';
 
@@ -90,12 +89,9 @@ abstract final class HarExporter {
         tail(total).length;
     final output = StringBuffer(head);
     var written = 0;
-    final slice = Stopwatch()..start();
+    final slice = EventLoopSlice();
     for (final transaction in transactions) {
-      if (slice.elapsed >= _maxSlice) {
-        await Future<void>.delayed(Duration.zero);
-        slice.reset();
-      }
+      if (slice.isSpent) await slice.renew();
       final entry = _encodeEntry(
         transaction,
         redactor: redactor,
