@@ -45,8 +45,49 @@ class ColorDot extends StatelessWidget {
 /// Named with a `Chip` suffix to avoid colliding with Flutter's
 /// [ColorSwatch] generic palette type from `material.dart`.
 class ColorHexChip extends StatelessWidget {
-  const ColorHexChip(this.color, {super.key});
+  const ColorHexChip(this.color, {super.key, this.copyOnTap = true});
   final Color color;
+  final bool copyOnTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6.0,
+      children: [
+        ColorDot(color),
+        Text(
+          colorToDisplayHex(color),
+          style: propValueStyle(Theme.of(context)),
+          strutStyle: StrutStyle.fromTextStyle(
+            DefaultTextStyle.of(context).style,
+          ),
+        ),
+      ],
+    );
+    if (!copyOnTap) return value;
+    return _ColorCopyTarget(
+      color: color,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: InspectorChrome.minTapTargetOf(context),
+        ),
+        child: value,
+      ),
+    );
+  }
+}
+
+class _ColorCopyTarget extends StatelessWidget {
+  const _ColorCopyTarget({
+    required this.color,
+    required this.child,
+    this.detail,
+  });
+
+  final Color color;
+  final String? detail;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +111,7 @@ class ColorHexChip extends StatelessWidget {
     return Semantics(
       button: true,
       label: '${labels.copy} $hex',
+      value: detail,
       onTap: copy,
       excludeSemantics: true,
       child: MouseRegion(
@@ -77,19 +119,7 @@ class ColorHexChip extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: copy,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: InspectorChrome.minTapTargetOf(context),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 6.0,
-              children: [
-                ColorDot(color),
-                Text(hex, style: propValueStyle(Theme.of(context))),
-              ],
-            ),
-          ),
+          child: child,
         ),
       ),
     );
@@ -139,10 +169,23 @@ class PropChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final (value, copyColor, copyDetail) = switch (child) {
+      ColorHexChip(:final color) => (
+        ColorHexChip(color, copyOnTap: false),
+        color,
+        subtitle,
+      ),
+      BorderSideValue(:final color, :final width) => (
+        BorderSideValue(color: color, width: width, copyOnTap: false),
+        color,
+        '$subtitle, width:$width',
+      ),
+      _ => (child, null, null),
+    };
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        child,
+        value,
         Text(subtitle, style: propLabelStyle(theme)),
       ],
     );
@@ -176,11 +219,22 @@ class PropChip extends StatelessWidget {
           color: backgroundColor,
           borderRadius: BorderRadius.circular(4.0),
         ),
-        padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 8.0),
+        padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 8.0),
         child: content,
       );
     }
-    return content;
+    content = ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: InspectorChrome.minTapTargetOf(context),
+      ),
+      child: content,
+    );
+    if (copyColor == null) return content;
+    return _ColorCopyTarget(
+      color: copyColor,
+      detail: copyDetail,
+      child: content,
+    );
   }
 }
 
@@ -254,10 +308,16 @@ class OffsetValue extends StatelessWidget {
 
 /// Color swatch + muted `width:` label + value for a single border side.
 class BorderSideValue extends StatelessWidget {
-  const BorderSideValue({super.key, required this.color, required this.width});
+  const BorderSideValue({
+    super.key,
+    required this.color,
+    required this.width,
+    this.copyOnTap = true,
+  });
 
   final Color color;
   final String width;
+  final bool copyOnTap;
 
   @override
   Widget build(BuildContext context) {
@@ -268,7 +328,7 @@ class BorderSideValue extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 6,
       children: [
-        ColorHexChip(color),
+        ColorHexChip(color, copyOnTap: copyOnTap),
         Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 2,

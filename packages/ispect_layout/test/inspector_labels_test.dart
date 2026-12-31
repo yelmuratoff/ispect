@@ -155,6 +155,31 @@ void main() {
     expect(find.byType(SnackBar), findsOneWidget);
   });
 
+  testWidgets('identifies every floating panel button', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(_app());
+
+    for (final (id, label) in [
+      ('toggle-panel', InspectorLabels.defaults.togglePanel),
+      ('inspect-widget', InspectorLabels.defaults.inspectWidget),
+      ('pick-color', InspectorLabels.defaults.pickColor),
+      ('zoom', InspectorLabels.defaults.zoom),
+    ]) {
+      expect(
+        tester.getSemantics(find.bySemanticsIdentifier('ispect-inspector-$id')),
+        isSemantics(label: label, isButton: true, hasTapAction: true),
+        reason: id,
+      );
+    }
+
+    await tester.tap(
+      find.bySemanticsIdentifier('ispect-inspector-inspect-widget'),
+    );
+    await tester.pump();
+    expect(_controller(tester).modeNotifier.value, InspectorMode.inspector);
+    semantics.dispose();
+  });
+
   testWidgets('closes the magnifier with Done', (tester) async {
     await tester.pumpWidget(_app());
     final controller = _controller(tester)..setMode(InspectorMode.zoom);

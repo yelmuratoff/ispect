@@ -844,6 +844,9 @@ class _BreadcrumbChip extends StatelessWidget {
         ? theme.colorScheme.onPrimaryContainer
         : theme.colorScheme.onSurfaceVariant;
     final target = InspectorChrome.minTapTargetOf(context);
+    final side = isSelected
+        ? BorderSide.none
+        : BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.6));
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -858,10 +861,11 @@ class _BreadcrumbChip extends StatelessWidget {
               decoration: InspectorSquircle.decoration(
                 color: background,
                 radius: 8,
+                side: side,
               ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 10.0,
-                vertical: 8.0,
+              padding: EdgeInsets.symmetric(
+                horizontal: 10.0 - side.width,
+                vertical: 8.0 - side.width,
               ),
               child: Text(
                 _shortTypeName(box),
