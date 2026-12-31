@@ -16,6 +16,7 @@ import 'package:ispect/src/features/bug_report/presentation/screens/bug_report_s
 import 'package:ispect/src/features/display/display_overrides_host.dart';
 import 'package:ispect/src/features/http_composer/presentation/screens/http_composer_screen.dart';
 import 'package:ispect/src/features/inspector/src/layout_aware_traversal_policy.dart';
+import 'package:ispect/src/features/inspector/src/themed_inspector.dart';
 import 'package:ispect/src/features/log_viewer/controllers/log_page_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/paused_request_screen.dart';
@@ -349,8 +350,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
         );
 
         // Add inspector from the inspector package.
-        currentChild = pkg_inspector.Inspector(
-          isPanelVisible: model.isISpectEnabled,
+        currentChild = ThemedInspector(
           isEnabled: model.isISpectEnabled,
           panelBuilder: _buildPanel,
           child: currentChild,
