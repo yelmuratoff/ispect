@@ -22,6 +22,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **Logs panel button** can no longer be hidden from the in-app menu. Control it with `ISpectSettingsState.isLogPageEnabled`.
 - **ISpect panel** hides while an ISpect sheet or dialog is open. A custom panel reads this from `ISpectPanelData.isVisible`.
 - **Desktop density:** On macOS, Windows and Linux, ISpect uses compact rows, buttons and app bars at any window width. Phones and tablets keep 48 px touch targets.
+- **One look:** Screens, rows, fields, dialogs and empty states share one style in both themes. On wide windows, forms and settings keep a readable width.
 - **Closed dialogs and sheets:** `ISpectNavigatorObserver` logs "Returned to …" only for a route type that it also logs when it opens.
 
 ### New Packages
@@ -42,7 +43,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 
 ### Changing the App While Testing
 
-- **Network rules:** Simulate offline or a slow network, mock a captured request, or pause one to edit, answer or fail it. Add `ISpectDioRulesInterceptor` or `ISpectHttpRulesClient`. Results that ISpect caused are marked in logs and exports. Rules are gone after a restart unless the tester pins them.
+- **Network rules:** Simulate offline or a slow network, mock a captured request, or pause one to edit, answer or fail it. Add `ISpectDioRulesInterceptor` or `ISpectHttpRulesClient`. Results that ISpect caused are marked in logs and exports. Rules are gone after a restart unless the tester pins them. Removing or resetting rules can be undone.
 - **Tools screen:** Testers switch the values you register as `ISpectOptions.controls`, open deep links through `onOpenLink`, browse storage through `ISpectStorage`, and change text size, theme and direction with `displayOverrides: true`.
 - **Active changes:** The panel and the log viewer say what ISpect has changed, and "Reset all" puts it back.
 
@@ -50,10 +51,10 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 
 - **Timeline:** Lists requests, GraphQL operations, database entries, WebSocket and SSE messages and app errors in time order under the screen that was open, with a bar for each duration. It says how soon the first data came, marks the slowest request and lists calls that repeat too often.
 - **Errors:** Arrows go to the next or previous error, and an error summary lists unique errors with their counts. Tap the warning or error count to show only those logs. The panel counts errors that are not seen yet.
-- **HTTP composer:** New requests start from the client's base URL, and `QUERY` and custom methods are available.
+- **HTTP composer:** New requests start from the client's base URL, and `QUERY` and custom methods are available. The response scrolls into view when it arrives.
 - **Hosting it yourself:** `ISpectLogsScreen` is the log viewer as a public widget.
 - **Screen readers:** Settings, filter chips, menus and floating buttons are announced once with their state, and touch targets are larger.
-- **Contrast:** Hints, counters and empty states are readable in the dark and light themes.
+- **Contrast and large text:** Hints, counters, empty states and log type colors are readable in both themes, and labels wrap at large text sizes instead of being cut.
 - **Long histories:** The app stays responsive while the log viewer exports or imports them, on web too.
 
 ### Capture
@@ -75,6 +76,8 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **Accessibility tree:** While no ISpect page is open, the app's own elements stay available to TalkBack, VoiceOver and UI test tools such as Appium and Maestro.
 - **Keyboard focus on the web:** Focus returns to your app when its browser tab becomes active again, and the app starts without a "RenderBox was not laid out" error.
 - **Performance overlay:** Turning it on or off no longer recreates the ISpect panel or reports a null check error on the web.
+- **Performance overlay taps:** The overlay no longer blocks taps on the app under it.
+- **HTTP composer errors:** A validation error disappears once the field is corrected.
 - **Edit & resend and Copy as cURL** work for Dio and http logs, and Copy as cURL for Dio keeps `queryParameters`.
 - **Stack traces on failed traces:** Errors logged through `ISpectLogger.trace` and by the BLoC, Riverpod, WebSocket and database packages keep their redacted stack trace.
 - **Plugin screens that replace their route:** A screen opened with `pushReplacement` takes taps and stays visible to screen readers.
