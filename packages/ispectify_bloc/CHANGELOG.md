@@ -80,6 +80,10 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **Performance overlay taps:** The overlay no longer blocks taps on the app under it, except around its pause button.
 - **Performance overlay on touch screens:** The pause button has a 48 px touch target, and the text is larger and readable in both themes.
 - **Layout inspector with large text:** The color picker controls wrap instead of overflowing, and a widget name takes up to two lines.
+- **Layout inspector with a screen reader:** Path chips are announced as buttons with their selected state, and each property is read together with its name.
+- **Layout inspector in right-to-left apps:** Sizes, constraints and color codes keep their left-to-right order.
+- **Leaving inspector modes with the keyboard:** Esc closes the inspector, color picker and magnifier. In compare mode it returns to the inspector.
+- **Copied color message** appears above the color picker controls instead of behind them.
 - **Picked color message:** It closes after 6 seconds instead of staying until dismissed. With a screen reader on, it stays.
 - **HTTP composer errors:** A validation error disappears once the field is corrected.
 - **Edit & resend and Copy as cURL** work for Dio and http logs, and Copy as cURL for Dio keeps `queryParameters`.

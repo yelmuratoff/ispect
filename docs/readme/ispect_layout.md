@@ -83,6 +83,7 @@ Default keyboard shortcuts are chosen so they do not collide with normal typing:
 - `Alt+Y`, compare the selected widget with another widget.
 - `Alt+C`, color picker.
 - `Alt+Z`, zoom overlay.
+- `Esc`, leave the current mode. In compare mode it returns to the widget inspector.
 
 Panel state and value precision are configured on `Inspector` itself:
 
