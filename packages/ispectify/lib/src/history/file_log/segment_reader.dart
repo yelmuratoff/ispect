@@ -1,12 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:ispectify/ispectify.dart';
 import 'package:ispectify/src/history/file_log/file_log_codec.dart';
 import 'package:ispectify/src/history/file_log/file_log_layout.dart';
 import 'package:ispectify/src/history/file_log/file_log_limits.dart';
 import 'package:ispectify/src/history/file_log/managed_log_store.dart';
-import 'package:ispectify/src/models/log_id.dart';
+import 'package:ispectify/src/history/file_log/segment_decoder.dart';
 
 /// Decodes stored segments, archives, and legacy day files back into
 /// [ISpectLogData], newest file first, deduplicated by id and sorted by time.
@@ -38,21 +39,6 @@ final class SegmentReader {
   final String _sessionId;
   final void Function(FileLogHistoryException error) _onError;
 
-  ISpectLogData _roundTrip(
-    ISpectLogData data, {
-    required String sessionId,
-  }) =>
-      _codec.roundTrip(
-        data,
-        sessionId: sessionId,
-        maxBytes: _limits.recordBytes,
-      );
-
-  ISpectLogData _roundTripWithoutSession(ISpectLogData data) =>
-      FileLogCodec.withoutSessionId(
-        _roundTrip(FileLogCodec.withoutSessionId(data), sessionId: _sessionId),
-      );
-
   Future<List<ISpectLogData>> readDirectory(Directory directory) async {
     final validated = await _store.validatedDateDirectory(
       directory.path,
@@ -70,82 +56,45 @@ final class SegmentReader {
   }
 
   Future<List<ISpectLogData>> readFiles(Iterable<File> files) async {
-    final byId = <String, ISpectLogData>{};
+    final decoder = SegmentDecoder(
+      codec: _codec,
+      loggerOptions: _loggerOptions,
+      limits: _limits,
+      sessionId: _sessionId,
+    );
+    final byId = <String, DecodedLog>{};
     var decodedBytes = 0;
     var inspectedRecords = 0;
-    final orderedFiles = files.toList(growable: false);
-    fileLoop:
-    for (final file in orderedFiles.reversed) {
-      final name = FileLogLayout.basename(file.path);
-      if (FileLogLayout.legacyNamePattern.hasMatch(name)) {
-        try {
-          final legacyLength = await _store.managedFileLength(
-            file,
-            operation: 'readLegacy',
-          );
-          if (decodedBytes + legacyLength > _options.maxTotalSize) {
-            _onError(
-              FileLogLimitException(
-                operation: 'readTotalSize',
-                path: file.path,
-              ),
-            );
-            break;
-          }
-          decodedBytes += legacyLength;
-          final input = await _store.readLegacyText(file);
-          final legacyLogs = _codec.decodeLegacyArray(
-            input,
-            maxCharacters: _limits.importCharacters,
-            maxEncodedBytes: _limits.importBytes,
-            maxDepth: _loggerOptions.resourceLimits.maxTraversalDepth,
-            maxNodes: _limits.readNodes,
-            maxCollectionItems:
-                _loggerOptions.resourceLimits.maxCollectionItems,
-            maxRootCollectionItems: _limits.readRecords,
-          );
-          for (final log in legacyLogs.reversed) {
-            if (inspectedRecords >= _limits.readRecords) {
-              _onError(
-                const FileLogLimitException(operation: 'readRecordCount'),
-              );
-              break fileLoop;
-            }
-            inspectedRecords++;
-            final safeLog =
-                ISpectRedaction.enabled ? _roundTripWithoutSession(log) : log;
-            final safeId = captureISpectLogDataForEgress(safeLog).id;
-            byId.putIfAbsent(safeId, () => safeLog);
-          }
-        } on FileLogAccessException {
-          rethrow;
-        } on FileLogHistoryException catch (error) {
-          _onError(error);
-        } catch (error, stackTrace) {
-          _onError(
-            FileLogFormatException(
-              operation: 'readLegacy',
-              path: file.path,
-              cause: error,
-              stackTrace: stackTrace,
-            ),
-          );
-        }
-        continue;
-      }
-
-      List<int> bytes;
+    for (final file in files.toList(growable: false).reversed) {
+      final isLegacy = FileLogLayout.legacyNamePattern.hasMatch(
+        FileLogLayout.basename(file.path),
+      );
+      final maxBytes = _options.maxTotalSize - decodedBytes;
+      final maxRecords = _limits.readRecords - inspectedRecords;
+      final ({int bytes, DecodedFile decoded})? content;
       try {
-        bytes = await _store.readArtifactBytes(file);
-      } on FileLogLimitException catch (error) {
-        _onError(error);
-        continue;
+        content = isLegacy
+            ? await _readLegacy(
+                file,
+                decoder: decoder,
+                maxBytes: maxBytes,
+                maxRecords: maxRecords,
+              )
+            : await _readSegment(
+                file,
+                decoder: decoder,
+                maxBytes: maxBytes,
+                maxRecords: maxRecords,
+              );
       } on FileLogAccessException {
         rethrow;
+      } on FileLogHistoryException catch (error) {
+        _onError(error);
+        continue;
       } catch (error, stackTrace) {
         _onError(
           FileLogFormatException(
-            operation: 'readSegment',
+            operation: isLegacy ? 'readLegacy' : 'readSegment',
             path: file.path,
             cause: error,
             stackTrace: stackTrace,
@@ -153,92 +102,67 @@ final class SegmentReader {
         );
         continue;
       }
-      if (bytes.isEmpty) continue;
-      if (decodedBytes + bytes.length > _options.maxTotalSize) {
+      if (content == null) {
         _onError(
-          FileLogLimitException(
-            operation: 'readTotalSize',
-            path: file.path,
-          ),
+          FileLogLimitException(operation: 'readTotalSize', path: file.path),
         );
         break;
       }
-      decodedBytes += bytes.length;
-      final completeLength =
-          bytes.last == 0x0A ? bytes.length : bytes.lastIndexOf(0x0A) + 1;
-      if (completeLength == 0) continue;
-      String text;
-      try {
-        text = utf8.decoder.convert(bytes, 0, completeLength);
-      } on FormatException catch (_, stackTrace) {
-        _onError(
-          FileLogFormatException(
-            operation: 'decodeSegmentUtf8',
-            path: file.path,
-            cause: const FormatException('Invalid file-log UTF-8'),
-            stackTrace: stackTrace,
-          ),
-        );
-        continue;
+      final (:bytes, :decoded) = content;
+      decodedBytes += bytes;
+      inspectedRecords += decoded.inspectedRecords;
+      decoded.errors.forEach(_onError);
+      for (final entry in decoded.logs) {
+        byId.putIfAbsent(entry.id, () => entry);
       }
-      var lineEnd = text.length;
-      for (var index = text.length - 1; index >= -1; index--) {
-        if (index >= 0 && text.codeUnitAt(index) != 0x0a) continue;
-        final lineStart = index + 1;
-        if (lineStart == lineEnd) {
-          lineEnd = index;
-          continue;
-        }
-        if (inspectedRecords >= _limits.readRecords) {
-          _onError(
-            const FileLogLimitException(operation: 'readRecordCount'),
-          );
-          break fileLoop;
-        }
-        inspectedRecords++;
-        final line = text.substring(lineStart, lineEnd);
-        lineEnd = index;
-        try {
-          final log = _codec.decodeLine(
-            line,
-            maxCharacters: _limits.recordBytes,
-            maxEncodedBytes: _limits.recordBytes,
-            maxDepth: _loggerOptions.resourceLimits.maxTraversalDepth,
-            maxNodes: _loggerOptions.resourceLimits.maxImportNodes,
-            maxCollectionItems:
-                _loggerOptions.resourceLimits.maxCollectionItems,
-          );
-          final storedSessionId = captureISpectLogDataForEgress(
-            log,
-          ).additionalData?[TraceKeys.sessionId];
-          final hasTrustedSession =
-              storedSessionId is String && LogId.isValid(storedSessionId);
-          final safeLog = !ISpectRedaction.enabled
-              ? log
-              : hasTrustedSession
-                  ? _roundTrip(log, sessionId: storedSessionId)
-                  : _roundTripWithoutSession(log);
-          final safeId = captureISpectLogDataForEgress(safeLog).id;
-          byId.putIfAbsent(safeId, () => safeLog);
-        } on FileLogLimitException catch (error) {
-          _onError(error);
-        } on FileLogAccessException {
-          rethrow;
-        } on FileLogFormatException catch (error) {
-          _onError(error);
-        }
+      if (decoded.hasReachedRecordLimit) {
+        _onError(const FileLogLimitException(operation: 'readRecordCount'));
+        break;
       }
     }
-    final logs = byId.values.toList()
+    final entries = byId.values.toList()
       ..sort((left, right) {
-        final capturedLeft = captureISpectLogDataForEgress(left);
-        final capturedRight = captureISpectLogDataForEgress(right);
-        final byTime = capturedLeft.time.compareTo(capturedRight.time);
-        return byTime != 0
-            ? byTime
-            : capturedLeft.id.compareTo(capturedRight.id);
+        final byTime = left.time.compareTo(right.time);
+        return byTime != 0 ? byTime : left.id.compareTo(right.id);
       });
-    return logs;
+    return [for (final entry in entries) entry.log];
+  }
+
+  /// Returns null when [file] is larger than [maxBytes].
+  Future<({int bytes, DecodedFile decoded})?> _readLegacy(
+    File file, {
+    required SegmentDecoder decoder,
+    required int maxBytes,
+    required int maxRecords,
+  }) async {
+    final length = await _store.managedFileLength(
+      file,
+      operation: 'readLegacy',
+    );
+    if (length > maxBytes) return null;
+    final decoded = await decoder.decodeLegacy(
+      await _store.readLegacyText(file),
+      path: file.path,
+      maxRecords: maxRecords,
+    );
+    return (bytes: length, decoded: decoded);
+  }
+
+  /// Returns null when [file] holds more than [maxBytes].
+  Future<({int bytes, DecodedFile decoded})?> _readSegment(
+    File file, {
+    required SegmentDecoder decoder,
+    required int maxBytes,
+    required int maxRecords,
+  }) async {
+    final bytes = await _store.readArtifactBytes(file);
+    if (bytes.length > maxBytes) return null;
+    final decoded = await decoder.decodeSegment(
+      bytes is Uint8List ? bytes : Uint8List.fromList(bytes),
+      path: file.path,
+      maxRecords: maxRecords,
+    );
+    return (bytes: bytes.length, decoded: decoded);
   }
 
   Future<int> countDateEntries(DateTime date) async {
