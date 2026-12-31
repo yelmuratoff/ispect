@@ -2547,4 +2547,60 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
 
   @override
   String get replayEnlarge => 'चित्र बड़ा करें';
+
+  @override
+  String get inspectorSelectFirst =>
+      'पहले एक विजेट चुनें, फिर \"तुलना करें\" दबाएँ।';
+
+  @override
+  String get inspectorCopyRenderTree => 'रेंडर ट्री कॉपी करें';
+
+  @override
+  String get inspectorRenderTreeCopied => 'रेंडर ट्री कॉपी किया गया';
+
+  @override
+  String get inspectorRenderTreePartlyCopied =>
+      'रेंडर ट्री का केवल शुरुआती भाग कॉपी किया गया';
+
+  @override
+  String get inspectorDetails => 'विवरण';
+
+  @override
+  String get inspectorZoomIn => 'ज़ूम इन करें';
+
+  @override
+  String get inspectorZoomOut => 'ज़ूम आउट करें';
+
+  @override
+  String get inspectorSelectColor => 'चुनें';
+
+  @override
+  String get inspectorChooseColorHint => 'स्क्रीन पर कोई रंग चुनें';
+
+  @override
+  String get inspectorThemeColor => 'थीम का रंग';
+
+  @override
+  String get inspectorWhiteText => 'सफ़ेद टेक्स्ट';
+
+  @override
+  String get inspectorBlackText => 'काला टेक्स्ट';
+
+  @override
+  String get inspectorCopied => 'कॉपी किया गया';
+
+  @override
+  String get performanceOverlay => 'प्रदर्शन मॉनिटर';
+
+  @override
+  String get performanceOverlayPause => 'प्रदर्शन मॉनिटर रोकें';
+
+  @override
+  String get performanceOverlayResume => 'प्रदर्शन मॉनिटर फिर से शुरू करें';
+
+  @override
+  String get performanceOverlayReset => 'सत्र के आँकड़े रीसेट करें';
+
+  @override
+  String get performanceOverlayPaused => 'रुका हुआ';
 }

@@ -2560,4 +2560,58 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get replayEnlarge => 'تكبير الصورة';
+
+  @override
+  String get inspectorSelectFirst => 'اختر عنصرًا أولاً، ثم اضغط على «مقارنة».';
+
+  @override
+  String get inspectorCopyRenderTree => 'نسخ شجرة العرض';
+
+  @override
+  String get inspectorRenderTreeCopied => 'تم نسخ شجرة العرض';
+
+  @override
+  String get inspectorRenderTreePartlyCopied => 'تم نسخ بداية شجرة العرض فقط';
+
+  @override
+  String get inspectorDetails => 'التفاصيل';
+
+  @override
+  String get inspectorZoomIn => 'تكبير';
+
+  @override
+  String get inspectorZoomOut => 'تصغير';
+
+  @override
+  String get inspectorSelectColor => 'اختيار';
+
+  @override
+  String get inspectorChooseColorHint => 'اختر لونًا من الشاشة';
+
+  @override
+  String get inspectorThemeColor => 'لون السمة';
+
+  @override
+  String get inspectorWhiteText => 'نص أبيض';
+
+  @override
+  String get inspectorBlackText => 'نص أسود';
+
+  @override
+  String get inspectorCopied => 'تم النسخ';
+
+  @override
+  String get performanceOverlay => 'مراقب الأداء';
+
+  @override
+  String get performanceOverlayPause => 'إيقاف مراقب الأداء مؤقتًا';
+
+  @override
+  String get performanceOverlayResume => 'استئناف مراقب الأداء';
+
+  @override
+  String get performanceOverlayReset => 'إعادة ضبط إحصاءات الجلسة';
+
+  @override
+  String get performanceOverlayPaused => 'متوقف مؤقتًا';
 }

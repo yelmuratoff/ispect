@@ -2591,4 +2591,62 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
 
   @override
   String get replayEnlarge => 'Agrandir l’image';
+
+  @override
+  String get inspectorSelectFirst =>
+      'Sélectionnez d’abord un widget, puis appuyez sur Comparer.';
+
+  @override
+  String get inspectorCopyRenderTree => 'Copier l’arbre de rendu';
+
+  @override
+  String get inspectorRenderTreeCopied => 'Arbre de rendu copié';
+
+  @override
+  String get inspectorRenderTreePartlyCopied =>
+      'Seul le début de l’arbre de rendu a été copié';
+
+  @override
+  String get inspectorDetails => 'Détails';
+
+  @override
+  String get inspectorZoomIn => 'Zoom avant';
+
+  @override
+  String get inspectorZoomOut => 'Zoom arrière';
+
+  @override
+  String get inspectorSelectColor => 'Choisir';
+
+  @override
+  String get inspectorChooseColorHint => 'Choisissez une couleur à l’écran';
+
+  @override
+  String get inspectorThemeColor => 'Couleur du thème';
+
+  @override
+  String get inspectorWhiteText => 'Texte blanc';
+
+  @override
+  String get inspectorBlackText => 'Texte noir';
+
+  @override
+  String get inspectorCopied => 'Copié';
+
+  @override
+  String get performanceOverlay => 'Moniteur de performances';
+
+  @override
+  String get performanceOverlayPause => 'Suspendre le moniteur de performances';
+
+  @override
+  String get performanceOverlayResume =>
+      'Reprendre le moniteur de performances';
+
+  @override
+  String get performanceOverlayReset =>
+      'Réinitialiser les statistiques de la session';
+
+  @override
+  String get performanceOverlayPaused => 'En pause';
 }

@@ -2465,4 +2465,58 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get replayEnlarge => '사진 확대';
+
+  @override
+  String get inspectorSelectFirst => '먼저 위젯을 선택한 다음 비교를 누르세요.';
+
+  @override
+  String get inspectorCopyRenderTree => '렌더 트리 복사';
+
+  @override
+  String get inspectorRenderTreeCopied => '렌더 트리 복사됨';
+
+  @override
+  String get inspectorRenderTreePartlyCopied => '렌더 트리의 앞부분만 복사됨';
+
+  @override
+  String get inspectorDetails => '세부정보';
+
+  @override
+  String get inspectorZoomIn => '확대';
+
+  @override
+  String get inspectorZoomOut => '축소';
+
+  @override
+  String get inspectorSelectColor => '선택';
+
+  @override
+  String get inspectorChooseColorHint => '화면에서 색상을 선택하세요';
+
+  @override
+  String get inspectorThemeColor => '테마 색상';
+
+  @override
+  String get inspectorWhiteText => '흰색 텍스트';
+
+  @override
+  String get inspectorBlackText => '검은색 텍스트';
+
+  @override
+  String get inspectorCopied => '복사됨';
+
+  @override
+  String get performanceOverlay => '성능 모니터';
+
+  @override
+  String get performanceOverlayPause => '성능 모니터 일시중지';
+
+  @override
+  String get performanceOverlayResume => '성능 모니터 재개';
+
+  @override
+  String get performanceOverlayReset => '세션 통계 초기화';
+
+  @override
+  String get performanceOverlayPaused => '일시중지됨';
 }

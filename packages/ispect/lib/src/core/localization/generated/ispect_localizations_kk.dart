@@ -2556,4 +2556,60 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
 
   @override
   String get replayEnlarge => 'Суретті үлкейту';
+
+  @override
+  String get inspectorSelectFirst =>
+      'Алдымен виджетті таңдап, содан кейін «Салыстыру» түймесін басыңыз.';
+
+  @override
+  String get inspectorCopyRenderTree => 'Рендер ағашын көшіру';
+
+  @override
+  String get inspectorRenderTreeCopied => 'Рендер ағашы көшірілді';
+
+  @override
+  String get inspectorRenderTreePartlyCopied =>
+      'Рендер ағашының тек басы көшірілді';
+
+  @override
+  String get inspectorDetails => 'Толығырақ';
+
+  @override
+  String get inspectorZoomIn => 'Үлкейту';
+
+  @override
+  String get inspectorZoomOut => 'Кішірейту';
+
+  @override
+  String get inspectorSelectColor => 'Таңдау';
+
+  @override
+  String get inspectorChooseColorHint => 'Экраннан түс таңдаңыз';
+
+  @override
+  String get inspectorThemeColor => 'Тақырып түсі';
+
+  @override
+  String get inspectorWhiteText => 'Ақ мәтін';
+
+  @override
+  String get inspectorBlackText => 'Қара мәтін';
+
+  @override
+  String get inspectorCopied => 'Көшірілді';
+
+  @override
+  String get performanceOverlay => 'Өнімділік мониторы';
+
+  @override
+  String get performanceOverlayPause => 'Өнімділік мониторын кідірту';
+
+  @override
+  String get performanceOverlayResume => 'Өнімділік мониторын жалғастыру';
+
+  @override
+  String get performanceOverlayReset => 'Сеанс статистикасын ысыру';
+
+  @override
+  String get performanceOverlayPaused => 'Кідіртілді';
 }

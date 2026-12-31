@@ -2566,4 +2566,60 @@ class ISpectGeneratedLocalizationEs extends ISpectGeneratedLocalization {
 
   @override
   String get replayEnlarge => 'Ampliar imagen';
+
+  @override
+  String get inspectorSelectFirst =>
+      'Primero selecciona un widget y luego pulsa Comparar.';
+
+  @override
+  String get inspectorCopyRenderTree => 'Copiar árbol de renderizado';
+
+  @override
+  String get inspectorRenderTreeCopied => 'Árbol de renderizado copiado';
+
+  @override
+  String get inspectorRenderTreePartlyCopied =>
+      'Solo se copió el principio del árbol de renderizado';
+
+  @override
+  String get inspectorDetails => 'Detalles';
+
+  @override
+  String get inspectorZoomIn => 'Acercar';
+
+  @override
+  String get inspectorZoomOut => 'Alejar';
+
+  @override
+  String get inspectorSelectColor => 'Elegir';
+
+  @override
+  String get inspectorChooseColorHint => 'Elige un color en la pantalla';
+
+  @override
+  String get inspectorThemeColor => 'Color del tema';
+
+  @override
+  String get inspectorWhiteText => 'Texto blanco';
+
+  @override
+  String get inspectorBlackText => 'Texto negro';
+
+  @override
+  String get inspectorCopied => 'Copiado';
+
+  @override
+  String get performanceOverlay => 'Panel de rendimiento';
+
+  @override
+  String get performanceOverlayPause => 'Pausar panel de rendimiento';
+
+  @override
+  String get performanceOverlayResume => 'Reanudar panel de rendimiento';
+
+  @override
+  String get performanceOverlayReset => 'Restablecer estadísticas de la sesión';
+
+  @override
+  String get performanceOverlayPaused => 'En pausa';
 }

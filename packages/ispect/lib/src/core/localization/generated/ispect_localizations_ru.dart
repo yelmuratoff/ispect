@@ -2576,4 +2576,62 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
 
   @override
   String get replayEnlarge => 'Увеличить картинку';
+
+  @override
+  String get inspectorSelectFirst =>
+      'Сначала выберите виджет, затем нажмите «Сравнить».';
+
+  @override
+  String get inspectorCopyRenderTree => 'Скопировать дерево рендеринга';
+
+  @override
+  String get inspectorRenderTreeCopied => 'Дерево рендеринга скопировано';
+
+  @override
+  String get inspectorRenderTreePartlyCopied =>
+      'Скопировано только начало дерева рендеринга';
+
+  @override
+  String get inspectorDetails => 'Подробности';
+
+  @override
+  String get inspectorZoomIn => 'Увеличить';
+
+  @override
+  String get inspectorZoomOut => 'Уменьшить';
+
+  @override
+  String get inspectorSelectColor => 'Выбрать';
+
+  @override
+  String get inspectorChooseColorHint => 'Выберите цвет на экране';
+
+  @override
+  String get inspectorThemeColor => 'Цвет темы';
+
+  @override
+  String get inspectorWhiteText => 'Белый текст';
+
+  @override
+  String get inspectorBlackText => 'Чёрный текст';
+
+  @override
+  String get inspectorCopied => 'Скопировано';
+
+  @override
+  String get performanceOverlay => 'Монитор производительности';
+
+  @override
+  String get performanceOverlayPause =>
+      'Приостановить монитор производительности';
+
+  @override
+  String get performanceOverlayResume =>
+      'Возобновить монитор производительности';
+
+  @override
+  String get performanceOverlayReset => 'Сбросить статистику сеанса';
+
+  @override
+  String get performanceOverlayPaused => 'Пауза';
 }

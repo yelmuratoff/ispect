@@ -2588,4 +2588,61 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
 
   @override
   String get replayEnlarge => 'Bild vergrößern';
+
+  @override
+  String get inspectorSelectFirst =>
+      'Wählen Sie zuerst ein Widget aus und tippen Sie dann auf „Vergleichen“.';
+
+  @override
+  String get inspectorCopyRenderTree => 'Render-Baum kopieren';
+
+  @override
+  String get inspectorRenderTreeCopied => 'Render-Baum kopiert';
+
+  @override
+  String get inspectorRenderTreePartlyCopied =>
+      'Nur der Anfang des Render-Baums wurde kopiert';
+
+  @override
+  String get inspectorDetails => 'Details';
+
+  @override
+  String get inspectorZoomIn => 'Vergrößern';
+
+  @override
+  String get inspectorZoomOut => 'Verkleinern';
+
+  @override
+  String get inspectorSelectColor => 'Auswählen';
+
+  @override
+  String get inspectorChooseColorHint =>
+      'Wählen Sie eine Farbe auf dem Bildschirm';
+
+  @override
+  String get inspectorThemeColor => 'Themenfarbe';
+
+  @override
+  String get inspectorWhiteText => 'Weißer Text';
+
+  @override
+  String get inspectorBlackText => 'Schwarzer Text';
+
+  @override
+  String get inspectorCopied => 'Kopiert';
+
+  @override
+  String get performanceOverlay => 'Leistungsanzeige';
+
+  @override
+  String get performanceOverlayPause => 'Leistungsanzeige pausieren';
+
+  @override
+  String get performanceOverlayResume => 'Leistungsanzeige fortsetzen';
+
+  @override
+  String get performanceOverlayReset => 'Sitzungsstatistik zurücksetzen';
+
+  @override
+  String get performanceOverlayPaused => 'Pausiert';
 }

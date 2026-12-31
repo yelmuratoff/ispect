@@ -2459,4 +2459,58 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get replayEnlarge => '放大图片';
+
+  @override
+  String get inspectorSelectFirst => '请先选择一个组件，然后点按“比较”。';
+
+  @override
+  String get inspectorCopyRenderTree => '复制渲染树';
+
+  @override
+  String get inspectorRenderTreeCopied => '渲染树已复制';
+
+  @override
+  String get inspectorRenderTreePartlyCopied => '仅复制了渲染树的开头部分';
+
+  @override
+  String get inspectorDetails => '详情';
+
+  @override
+  String get inspectorZoomIn => '放大';
+
+  @override
+  String get inspectorZoomOut => '缩小';
+
+  @override
+  String get inspectorSelectColor => '选择';
+
+  @override
+  String get inspectorChooseColorHint => '请在屏幕上选择颜色';
+
+  @override
+  String get inspectorThemeColor => '主题颜色';
+
+  @override
+  String get inspectorWhiteText => '白色文字';
+
+  @override
+  String get inspectorBlackText => '黑色文字';
+
+  @override
+  String get inspectorCopied => '已复制';
+
+  @override
+  String get performanceOverlay => '性能监视器';
+
+  @override
+  String get performanceOverlayPause => '暂停性能监视器';
+
+  @override
+  String get performanceOverlayResume => '恢复性能监视器';
+
+  @override
+  String get performanceOverlayReset => '重置会话统计';
+
+  @override
+  String get performanceOverlayPaused => '已暂停';
 }

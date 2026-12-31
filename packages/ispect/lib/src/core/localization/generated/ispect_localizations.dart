@@ -4486,6 +4486,114 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Enlarge picture'**
   String get replayEnlarge;
+
+  /// No description provided for @inspectorSelectFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a widget first, then press Compare.'**
+  String get inspectorSelectFirst;
+
+  /// No description provided for @inspectorCopyRenderTree.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy render tree'**
+  String get inspectorCopyRenderTree;
+
+  /// No description provided for @inspectorRenderTreeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Render tree copied'**
+  String get inspectorRenderTreeCopied;
+
+  /// No description provided for @inspectorRenderTreePartlyCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the start of the render tree was copied'**
+  String get inspectorRenderTreePartlyCopied;
+
+  /// No description provided for @inspectorDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get inspectorDetails;
+
+  /// No description provided for @inspectorZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get inspectorZoomIn;
+
+  /// No description provided for @inspectorZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get inspectorZoomOut;
+
+  /// No description provided for @inspectorSelectColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get inspectorSelectColor;
+
+  /// No description provided for @inspectorChooseColorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a color on the screen'**
+  String get inspectorChooseColorHint;
+
+  /// No description provided for @inspectorThemeColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme color'**
+  String get inspectorThemeColor;
+
+  /// No description provided for @inspectorWhiteText.
+  ///
+  /// In en, this message translates to:
+  /// **'White text'**
+  String get inspectorWhiteText;
+
+  /// No description provided for @inspectorBlackText.
+  ///
+  /// In en, this message translates to:
+  /// **'Black text'**
+  String get inspectorBlackText;
+
+  /// No description provided for @inspectorCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get inspectorCopied;
+
+  /// No description provided for @performanceOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance overlay'**
+  String get performanceOverlay;
+
+  /// No description provided for @performanceOverlayPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause performance overlay'**
+  String get performanceOverlayPause;
+
+  /// No description provided for @performanceOverlayResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume performance overlay'**
+  String get performanceOverlayResume;
+
+  /// No description provided for @performanceOverlayReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset session stats'**
+  String get performanceOverlayReset;
+
+  /// No description provided for @performanceOverlayPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get performanceOverlayPaused;
 }
 
 class _ISpectGeneratedLocalizationDelegate

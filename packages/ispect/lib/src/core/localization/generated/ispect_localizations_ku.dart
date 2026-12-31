@@ -2540,4 +2540,60 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
 
   @override
   String get replayEnlarge => 'وێنەی مەزن بکە';
+
+  @override
+  String get inspectorSelectFirst =>
+      'بەری هەر تشتەکی ویجێتەکێ هەلبژێره، پاشی «بەراوردکرن» داگرە.';
+
+  @override
+  String get inspectorCopyRenderTree => 'دارا ڕێندەرێ کۆپی بکە';
+
+  @override
+  String get inspectorRenderTreeCopied => 'دارا ڕێندەرێ هاتە کۆپیکرن';
+
+  @override
+  String get inspectorRenderTreePartlyCopied =>
+      'بتنێ دەستپێکا دارا ڕێندەرێ هاتە کۆپیکرن';
+
+  @override
+  String get inspectorDetails => 'هویرکاری';
+
+  @override
+  String get inspectorZoomIn => 'مەزنکرن';
+
+  @override
+  String get inspectorZoomOut => 'بچووککرن';
+
+  @override
+  String get inspectorSelectColor => 'هەلبژارتن';
+
+  @override
+  String get inspectorChooseColorHint => 'ڕەنگەکێ ل سەر شاشەیێ هەلبژێره';
+
+  @override
+  String get inspectorThemeColor => 'ڕەنگێ ڕووکاری';
+
+  @override
+  String get inspectorWhiteText => 'نڤیسینا سپی';
+
+  @override
+  String get inspectorBlackText => 'نڤیسینا ڕەش';
+
+  @override
+  String get inspectorCopied => 'هاتە کۆپیکرن';
+
+  @override
+  String get performanceOverlay => 'چاڤدێریا کاراییێ';
+
+  @override
+  String get performanceOverlayPause => 'چاڤدێریا کاراییێ ڕاوەستینە';
+
+  @override
+  String get performanceOverlayResume => 'چاڤدێریا کاراییێ بەردەوام بکە';
+
+  @override
+  String get performanceOverlayReset => 'ئامارێن دانیشتنێ ژنوو ڕێک بخە';
+
+  @override
+  String get performanceOverlayPaused => 'ڕاوەستاندی';
 }

@@ -2549,4 +2549,60 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
 
   @override
   String get replayEnlarge => 'گەورەکردنی وێنە';
+
+  @override
+  String get inspectorSelectFirst =>
+      'سەرەتا ویجێتێک هەڵبژێرە، پاشان «بەراوردکردن» دابگرە.';
+
+  @override
+  String get inspectorCopyRenderTree => 'کۆپیکردنی درەختی ڕێندەر';
+
+  @override
+  String get inspectorRenderTreeCopied => 'درەختی ڕێندەر کۆپی کرا';
+
+  @override
+  String get inspectorRenderTreePartlyCopied =>
+      'تەنها سەرەتای درەختی ڕێندەر کۆپی کرا';
+
+  @override
+  String get inspectorDetails => 'وردەکاری';
+
+  @override
+  String get inspectorZoomIn => 'گەورەکردن';
+
+  @override
+  String get inspectorZoomOut => 'بچووککردنەوە';
+
+  @override
+  String get inspectorSelectColor => 'هەڵبژاردن';
+
+  @override
+  String get inspectorChooseColorHint => 'ڕەنگێک لەسەر شاشە هەڵبژێرە';
+
+  @override
+  String get inspectorThemeColor => 'ڕەنگی ڕووکار';
+
+  @override
+  String get inspectorWhiteText => 'دەقی سپی';
+
+  @override
+  String get inspectorBlackText => 'دەقی ڕەش';
+
+  @override
+  String get inspectorCopied => 'کۆپی کرا';
+
+  @override
+  String get performanceOverlay => 'چاودێری کارایی';
+
+  @override
+  String get performanceOverlayPause => 'ڕاگرتنی چاودێری کارایی';
+
+  @override
+  String get performanceOverlayResume => 'بەردەوامبوونەوەی چاودێری کارایی';
+
+  @override
+  String get performanceOverlayReset => 'ڕێکخستنەوەی ئاماری دانیشتن';
+
+  @override
+  String get performanceOverlayPaused => 'ڕاگیراوە';
 }

@@ -2464,4 +2464,58 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
 
   @override
   String get replayEnlarge => '画像を拡大';
+
+  @override
+  String get inspectorSelectFirst => '先にウィジェットを選択してから「比較」を押してください。';
+
+  @override
+  String get inspectorCopyRenderTree => 'レンダーツリーをコピー';
+
+  @override
+  String get inspectorRenderTreeCopied => 'レンダーツリーをコピーしました';
+
+  @override
+  String get inspectorRenderTreePartlyCopied => 'レンダーツリーの先頭部分のみコピーしました';
+
+  @override
+  String get inspectorDetails => '詳細';
+
+  @override
+  String get inspectorZoomIn => '拡大';
+
+  @override
+  String get inspectorZoomOut => '縮小';
+
+  @override
+  String get inspectorSelectColor => '選択';
+
+  @override
+  String get inspectorChooseColorHint => '画面上の色を選択してください';
+
+  @override
+  String get inspectorThemeColor => 'テーマの色';
+
+  @override
+  String get inspectorWhiteText => '白い文字';
+
+  @override
+  String get inspectorBlackText => '黒い文字';
+
+  @override
+  String get inspectorCopied => 'コピーしました';
+
+  @override
+  String get performanceOverlay => 'パフォーマンスモニター';
+
+  @override
+  String get performanceOverlayPause => 'パフォーマンスモニターを一時停止';
+
+  @override
+  String get performanceOverlayResume => 'パフォーマンスモニターを再開';
+
+  @override
+  String get performanceOverlayReset => 'セッションの統計をリセット';
+
+  @override
+  String get performanceOverlayPaused => '一時停止中';
 }
