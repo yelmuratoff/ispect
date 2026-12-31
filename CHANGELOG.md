@@ -23,7 +23,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **ISpect panel** hides while an ISpect sheet or dialog is open. A custom panel reads this from `ISpectPanelData.isVisible`.
 - **Desktop density:** On macOS, Windows and Linux, ISpect uses compact rows, buttons and app bars at any window width. Phones and tablets keep 48 px touch targets.
 - **One look:** Screens, rows, fields, dialogs and empty states share one style in both themes. On wide windows, forms and settings keep a readable width.
-- **Layout inspector, color picker and magnifier** follow the ISpect theme and language. Their buttons have text labels, and the picked color shows how well white and black text read on it. Without `ispect`, set colors with `InspectorTheme` and texts with the new `InspectorLabels`.
+- **Layout inspector, color picker and magnifier** follow the ISpect theme and language, and the picked color shows how well white and black text read on it. Without `ispect`, set colors with `InspectorTheme` and texts with the new `InspectorLabels`. The default `InspectorTheme` colors changed and now also apply to the details panel.
 - **Closed dialogs and sheets:** `ISpectNavigatorObserver` logs "Returned to …" only for a route type that it also logs when it opens.
 
 ### New Packages
@@ -77,9 +77,10 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **Accessibility tree:** While no ISpect page is open, the app's own elements stay available to TalkBack, VoiceOver and UI test tools such as Appium and Maestro.
 - **Keyboard focus on the web:** Focus returns to your app when its browser tab becomes active again, and the app starts without a "RenderBox was not laid out" error.
 - **Performance overlay:** Turning it on or off no longer recreates the ISpect panel or reports a null check error on the web.
-- **Performance overlay taps:** The overlay no longer blocks taps on the app under it.
+- **Performance overlay taps:** The overlay no longer blocks taps on the app under it, except around its pause button.
 - **Performance overlay on touch screens:** The pause button has a 48 px touch target, and the text is larger and readable in both themes.
-- **Layout inspector with large text:** The color picker controls and widget names wrap instead of overflowing or being cut.
+- **Layout inspector with large text:** The color picker controls wrap instead of overflowing, and a widget name takes up to two lines.
+- **Picked color message:** It closes after 6 seconds instead of staying until dismissed. With a screen reader on, it stays.
 - **HTTP composer errors:** A validation error disappears once the field is corrected.
 - **Edit & resend and Copy as cURL** work for Dio and http logs, and Copy as cURL for Dio keeps `queryParameters`.
 - **Stack traces on failed traces:** Errors logged through `ISpectLogger.trace` and by the BLoC, Riverpod, WebSocket and database packages keep their redacted stack trace.
