@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show VertexMode, Vertices;
 
@@ -28,6 +29,10 @@ const double _kStatsLineHeight = 1.15;
 const double _kCapMarkerHeight = 4;
 const double _kColumnDividerWidth = 1;
 const double _kCompactHeight = 24;
+const double _kChartHeadroom = 18;
+const double _kStackedChartHeadroom = 10;
+const double _kStackedDividerHeight = 1;
+const double _kMaxTextScale = 2;
 const EdgeInsets _kStatsPadding = EdgeInsets.fromLTRB(4, 2, 4, 0);
 const EdgeInsets _kHeaderPadding = EdgeInsets.symmetric(
   horizontal: 6,
@@ -40,6 +45,139 @@ const EdgeInsets _kCompactPadding = EdgeInsets.symmetric(
 
 const double _kFpsHealthyRatio = 0.95;
 const double _kFpsWarningRatio = 0.80;
+
+typedef _OverlayLayout = ({
+  TextScaler textScaler,
+  double growth,
+  double rowHeight,
+  double headerHeight,
+  int headerLines,
+  double? stackedRowHeight,
+  double height,
+});
+
+_OverlayLayout _resolveLayout({
+  required PerformanceOverlayConfig config,
+  required TextScaler textScaler,
+  required double width,
+  required String? pausedLabel,
+}) {
+  final fontSize = textScaler.scale(_kStatsFontSize);
+  final growth = math.max<double>(1, fontSize / _kStatsFontSize);
+  final baseRowHeight = config.compact ? _kCompactHeight : _kHeaderHeight;
+  final rowHeight = baseRowHeight * growth;
+  final statLines = config.showP90 ? 4 : 3;
+  final textBlock =
+      math.max(_kStatsFontSize, fontSize) * _kStatsLineHeight * statLines;
+  final unscaled = (
+    textScaler: textScaler,
+    growth: growth,
+    rowHeight: rowHeight,
+    headerHeight: rowHeight,
+    headerLines: 1,
+    stackedRowHeight: null,
+    height: config.compact
+        ? rowHeight
+        : rowHeight + textBlock + _kChartHeadroom,
+  );
+  if (growth == 1) return unscaled;
+
+  ({double width, double height, int lines}) measure(
+    String text, {
+    double maxWidth = double.infinity,
+    double? lineHeight,
+    FontWeight fontWeight = FontWeight.w700,
+  }) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          fontSize: _kStatsFontSize,
+          height: lineHeight,
+          fontWeight: fontWeight,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: textScaler,
+    )..layout(maxWidth: math.max(0, maxWidth));
+    final result = (
+      width: painter.width,
+      height: painter.height,
+      lines: painter.computeLineMetrics().length,
+    );
+    painter.dispose();
+    return result;
+  }
+
+  final pauseWidth = config.allowFreeze ? _kPauseReservedWidth * growth : 0;
+  final memory = config.showMemory ? ' · 000 MB' : '';
+  final peaks = config.showMemory ? ' · base 000MB · peak 000MB' : '';
+  final session = config.showAllTimeStats
+      ? ' · min 000 · drop 000$peaks'
+      : ' · 000 drops';
+  final paused = pausedLabel == null ? '' : ' · $pausedLabel';
+
+  if (config.compact) {
+    final text = measure(
+      '000Hz · 000.0 FPS · UI 00.0/000.0ms · R 00.0/000.0ms · '
+      'T 00.0/000.0ms · 000 jank$memory$session$paused',
+      maxWidth: width - _kCompactPadding.horizontal - pauseWidth,
+      lineHeight: _kStatsLineHeight,
+    );
+    final height = math.max(rowHeight, text.height + _kCompactPadding.vertical);
+    return (
+      textScaler: textScaler,
+      growth: growth,
+      rowHeight: rowHeight,
+      headerHeight: height,
+      headerLines: text.lines,
+      stackedRowHeight: null,
+      height: height,
+    );
+  }
+
+  final header = measure(
+    '000Hz · 000.0 FPS$memory · +0$session$paused',
+    fontWeight: FontWeight.w400,
+    maxWidth: width - _kHeaderPadding.horizontal - pauseWidth,
+  );
+  final headerHeight = math.max(
+    rowHeight,
+    header.height + rowHeight - header.height / header.lines,
+  );
+  final columnWidth =
+      (width - 2 * _kColumnDividerWidth) / 3 - _kStatsPadding.horizontal;
+  double? stackedRowHeight;
+  if (measure('Raster  00 jank\navg 000.0ms').width > columnWidth) {
+    final percentiles = config.showP90 ? '  p90 000.0ms' : '';
+    final stats = measure(
+      'Raster  000 jank\navg 000.0ms$percentiles  p99 000.0ms',
+      maxWidth: width - _kStatsPadding.horizontal,
+      lineHeight: _kStatsLineHeight,
+    );
+    stackedRowHeight =
+        stats.height + _kStatsPadding.top + _kStackedChartHeadroom;
+  }
+  return (
+    textScaler: textScaler,
+    growth: growth,
+    rowHeight: rowHeight,
+    headerHeight: headerHeight,
+    headerLines: header.lines,
+    stackedRowHeight: stackedRowHeight,
+    height: stackedRowHeight == null
+        ? headerHeight + textBlock + _kChartHeadroom
+        : headerHeight + 3 * stackedRowHeight + 2 * _kStackedDividerHeight,
+  );
+}
+
+ISpectGeneratedLocalization _l10nOf(BuildContext context) =>
+    Localizations.of<ISpectGeneratedLocalization>(
+      context,
+      ISpectGeneratedLocalization,
+    ) ??
+    ISpectGeneratedLocalizationEn();
 
 /// The default overlay is not color-blind safe. Opt in by passing each
 /// `colorBlind*` value into the matching overlay parameter - including
@@ -254,41 +392,63 @@ class _ISpectPerformanceOverlayState extends State<ISpectPerformanceOverlay> {
   Widget _buildOverlay(BuildContext context) {
     final target = widget.targetFrameTime ?? _resolveTargetFromDisplay(context);
     final refreshRate = _resolveRefreshRate(context);
-    final resolvedHeight = widget.height ?? _defaultHeight();
+    final config = PerformanceOverlayConfig(
+      sampleSize: widget.sampleSize,
+      target: target,
+      refreshRate: refreshRate,
+      barRangeMax: widget.barRangeMax,
+      backgroundColor: widget.backgroundColor,
+      textColor: widget.textColor,
+      uiColor: widget.uiColor,
+      rasterColor: widget.rasterColor,
+      totalColor: widget.totalColor,
+      overTargetColor: widget.overTargetColor,
+      compact: widget.compact,
+      showP90: widget.showP90,
+      allowFreeze: widget.allowFreeze,
+      enableJankLogging: widget.enableJankLogging,
+      severeJankFactor: widget.severeJankFactor,
+      jankLogCooldown: widget.jankLogCooldown,
+      showMemory: widget.showMemory,
+      memoryWarnRatio: widget.memoryWarnRatio,
+      memoryDangerRatio: widget.memoryDangerRatio,
+      showAllTimeStats: widget.showAllTimeStats,
+      jankBurstWindow: widget.jankBurstWindow,
+      jankBurstCooldown: widget.jankBurstCooldown,
+    );
+    final textScaler = MediaQuery.textScalerOf(
+      context,
+    ).clamp(maxScaleFactor: _kMaxTextScale);
+    final pausedLabel = _paused
+        ? _l10nOf(context).performanceOverlayPaused
+        : null;
 
-    Widget overlay = SizedBox(
-      width: widget.width,
-      height: resolvedHeight,
-      child: _OverlayBody(
-        config: PerformanceOverlayConfig(
-          sampleSize: widget.sampleSize,
-          target: target,
-          refreshRate: refreshRate,
-          barRangeMax: widget.barRangeMax,
-          backgroundColor: widget.backgroundColor,
-          textColor: widget.textColor,
-          uiColor: widget.uiColor,
-          rasterColor: widget.rasterColor,
-          totalColor: widget.totalColor,
-          overTargetColor: widget.overTargetColor,
-          compact: widget.compact,
-          showP90: widget.showP90,
-          allowFreeze: widget.allowFreeze,
-          enableJankLogging: widget.enableJankLogging,
-          severeJankFactor: widget.severeJankFactor,
-          jankLogCooldown: widget.jankLogCooldown,
-          showMemory: widget.showMemory,
-          memoryWarnRatio: widget.memoryWarnRatio,
-          memoryDangerRatio: widget.memoryDangerRatio,
-          showAllTimeStats: widget.showAllTimeStats,
-          jankBurstWindow: widget.jankBurstWindow,
-          jankBurstCooldown: widget.jankBurstCooldown,
-        ),
-        paused: _paused,
-        onTogglePause: _togglePause,
-        onFrameTiming: widget.onFrameTiming,
-        onJankBurst: widget.onJankBurst,
-      ),
+    Widget overlay = LayoutBuilder(
+      builder: (_, constraints) {
+        final layout = _resolveLayout(
+          config: config,
+          textScaler: textScaler,
+          width: constraints.constrainWidth(widget.width ?? double.infinity),
+          pausedLabel: pausedLabel,
+        );
+        final height = widget.height;
+        return SizedBox(
+          width: widget.width,
+          height: height == null
+              ? layout.height
+              : layout.growth == 1
+              ? height
+              : math.max(height, layout.height),
+          child: _OverlayBody(
+            config: config,
+            layout: layout,
+            paused: _paused,
+            onTogglePause: _togglePause,
+            onFrameTiming: widget.onFrameTiming,
+            onJankBurst: widget.onJankBurst,
+          ),
+        );
+      },
     );
     // Skip the Transform layer in the common (default) case so the engine
     // does not allocate one just to apply an identity matrix.
@@ -328,13 +488,6 @@ class _ISpectPerformanceOverlayState extends State<ISpectPerformanceOverlay> {
   }
 
   void _togglePause() => setState(() => _paused = !_paused);
-
-  double _defaultHeight() {
-    if (widget.compact) return _kCompactHeight;
-    final statLines = widget.showP90 ? 4 : 3;
-    final textBlock = _kStatsFontSize * _kStatsLineHeight * statLines;
-    return _kHeaderHeight + textBlock + 18;
-  }
 
   static Duration _resolveTargetFromDisplay(BuildContext context) =>
       Duration(microseconds: (1e6 / _resolveRefreshRate(context)).round());
@@ -414,6 +567,7 @@ class _OverlaySnapshot {
 class _OverlayBody extends StatefulWidget {
   const _OverlayBody({
     required this.config,
+    required this.layout,
     required this.paused,
     required this.onTogglePause,
     required this.onFrameTiming,
@@ -421,6 +575,7 @@ class _OverlayBody extends StatefulWidget {
   });
 
   final PerformanceOverlayConfig config;
+  final _OverlayLayout layout;
   final bool paused;
   final VoidCallback onTogglePause;
   final void Function(FrameTiming timing)? onFrameTiming;
@@ -614,12 +769,7 @@ class _OverlayBodyState extends State<_OverlayBody> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n =
-        Localizations.of<ISpectGeneratedLocalization>(
-          context,
-          ISpectGeneratedLocalization,
-        ) ??
-        ISpectGeneratedLocalizationEn();
+    final l10n = _l10nOf(context);
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -633,6 +783,7 @@ class _OverlayBodyState extends State<_OverlayBody> {
                   painter: _ChartPainter(
                     snapshot: _snapshot,
                     config: _config,
+                    layout: widget.layout,
                     pausedLabel: widget.paused
                         ? l10n.performanceOverlayPaused
                         : null,
@@ -648,7 +799,8 @@ class _OverlayBodyState extends State<_OverlayBody> {
               child: _FreezeButton(
                 l10n: l10n,
                 paused: widget.paused,
-                rowHeight: _config.compact ? _kCompactHeight : _kHeaderHeight,
+                rowHeight: widget.layout.rowHeight,
+                growth: widget.layout.growth,
                 onTap: widget.onTogglePause,
                 onLongPress: _resetSessionStats,
                 color: _config.textColor,
@@ -668,6 +820,7 @@ class _ChartPainter extends CustomPainter {
   _ChartPainter({
     required this.snapshot,
     required this.config,
+    required this.layout,
     required this.pausedLabel,
   }) : _underBuffer = Float32List(config.sampleSize * 12),
        _overBuffer = Float32List(config.sampleSize * 12),
@@ -676,10 +829,12 @@ class _ChartPainter extends CustomPainter {
 
   final ValueListenable<_OverlaySnapshot> snapshot;
   final PerformanceOverlayConfig config;
+  final _OverlayLayout layout;
 
   final String? pausedLabel;
 
-  double get _pauseInset => config.allowFreeze ? _kPauseReservedWidth : 0;
+  double get _pauseInset =>
+      config.allowFreeze ? _kPauseReservedWidth * layout.growth : 0;
 
   // Paints are mutated in place each frame; the loop never allocates one.
   final Paint _bgPaint = Paint();
@@ -699,24 +854,29 @@ class _ChartPainter extends CustomPainter {
   final Float32List _overBuffer;
   final Float32List _capBuffer;
 
-  final TextPainter _headerPainter = TextPainter(
+  late final TextPainter _headerPainter = TextPainter(
     textDirection: TextDirection.ltr,
-    maxLines: 1,
+    textScaler: layout.textScaler,
+    maxLines: layout.headerLines,
     ellipsis: '…',
   );
-  final TextPainter _compactPainter = TextPainter(
+  late final TextPainter _compactPainter = TextPainter(
     textDirection: TextDirection.ltr,
-    maxLines: 1,
+    textScaler: layout.textScaler,
+    maxLines: layout.headerLines,
     ellipsis: '…',
   );
-  final TextPainter _uiStatsPainter = TextPainter(
+  late final TextPainter _uiStatsPainter = TextPainter(
     textDirection: TextDirection.ltr,
+    textScaler: layout.textScaler,
   );
-  final TextPainter _rasterStatsPainter = TextPainter(
+  late final TextPainter _rasterStatsPainter = TextPainter(
     textDirection: TextDirection.ltr,
+    textScaler: layout.textScaler,
   );
-  final TextPainter _totalStatsPainter = TextPainter(
+  late final TextPainter _totalStatsPainter = TextPainter(
     textDirection: TextDirection.ltr,
+    textScaler: layout.textScaler,
   );
 
   late final TextStyle _statsStyle = TextStyle(
@@ -787,33 +947,52 @@ class _ChartPainter extends CustomPainter {
       return;
     }
 
-    _paintHeader(canvas, Rect.fromLTWH(0, 0, size.width, _kHeaderHeight), s);
+    final headerHeight = layout.headerHeight;
+    _paintHeader(canvas, Rect.fromLTWH(0, 0, size.width, headerHeight), s);
 
-    const chartTop = _kHeaderHeight;
-    final chartHeight = size.height - _kHeaderHeight;
+    final chartHeight = size.height - headerHeight;
     if (chartHeight <= 0 || size.width <= 2 * _kColumnDividerWidth) return;
 
+    final stackedRowHeight = layout.stackedRowHeight;
     final columnWidth = (size.width - 2 * _kColumnDividerWidth) / 3;
+    Rect cell(int index) => stackedRowHeight == null
+        ? Rect.fromLTWH(
+            index * (columnWidth + _kColumnDividerWidth),
+            headerHeight,
+            columnWidth,
+            chartHeight,
+          )
+        : Rect.fromLTWH(
+            0,
+            headerHeight + index * (stackedRowHeight + _kStackedDividerHeight),
+            size.width,
+            stackedRowHeight,
+          );
 
     _dividerPaint.color = _dividerColor;
-    canvas
-      ..drawRect(
-        Rect.fromLTWH(columnWidth, chartTop, _kColumnDividerWidth, chartHeight),
-        _dividerPaint,
-      )
-      ..drawRect(
-        Rect.fromLTWH(
-          2 * columnWidth + _kColumnDividerWidth,
-          chartTop,
-          _kColumnDividerWidth,
-          chartHeight,
-        ),
+    for (var index = 1; index < 3; index++) {
+      final next = cell(index);
+      canvas.drawRect(
+        stackedRowHeight == null
+            ? Rect.fromLTWH(
+                next.left - _kColumnDividerWidth,
+                next.top,
+                _kColumnDividerWidth,
+                next.height,
+              )
+            : Rect.fromLTWH(
+                0,
+                next.top - _kStackedDividerHeight,
+                size.width,
+                _kStackedDividerHeight,
+              ),
         _dividerPaint,
       );
+    }
 
     _paintColumn(
       canvas: canvas,
-      rect: Rect.fromLTWH(0, chartTop, columnWidth, chartHeight),
+      rect: cell(0),
       samplesUs: s.uiUs,
       targetUs: targetUs,
       barColor: config.uiColor,
@@ -824,12 +1003,7 @@ class _ChartPainter extends CustomPainter {
     );
     _paintColumn(
       canvas: canvas,
-      rect: Rect.fromLTWH(
-        columnWidth + _kColumnDividerWidth,
-        chartTop,
-        columnWidth,
-        chartHeight,
-      ),
+      rect: cell(1),
       samplesUs: s.rasterUs,
       targetUs: targetUs,
       barColor: config.rasterColor,
@@ -840,12 +1014,7 @@ class _ChartPainter extends CustomPainter {
     );
     _paintColumn(
       canvas: canvas,
-      rect: Rect.fromLTWH(
-        2 * (columnWidth + _kColumnDividerWidth),
-        chartTop,
-        columnWidth,
-        chartHeight,
-      ),
+      rect: cell(2),
       samplesUs: s.totalUs,
       targetUs: targetUs,
       barColor: config.totalColor,
@@ -907,7 +1076,10 @@ class _ChartPainter extends CustomPainter {
     final maxWidth = (rect.width - _kHeaderPadding.horizontal - _pauseInset)
         .clamp(0.0, double.infinity);
     _headerPainter.layout(maxWidth: maxWidth);
-    final y = rect.top + (rect.height - _headerPainter.height) / 2;
+    final y = layout.growth == 1
+        ? rect.top + (rect.height - _headerPainter.height) / 2
+        : rect.top +
+              (layout.rowHeight - _headerPainter.preferredLineHeight) / 2;
     final origin = Offset(rect.left + _kHeaderPadding.left, y);
     _paintTextBackplate(canvas, _headerPainter, origin);
     _headerPainter.paint(canvas, origin);
@@ -1176,6 +1348,7 @@ class _ChartPainter extends CustomPainter {
     required String labelText,
     required TextStyle labelStyle,
   }) {
+    final separator = layout.stackedRowHeight == null ? '\n' : '  ';
     statsPainter.text = TextSpan(
       style: _statsStyle,
       children: <TextSpan>[
@@ -1185,12 +1358,12 @@ class _ChartPainter extends CustomPainter {
           style: stats.jankCount > 0 ? _overTargetStyle : null,
         ),
         TextSpan(
-          text: 'avg ${_formatMs(stats.avg)}ms\n',
+          text: 'avg ${_formatMs(stats.avg)}ms$separator',
           style: stats.avg > config.target ? _overTargetStyle : null,
         ),
         if (config.showP90)
           TextSpan(
-            text: 'p90 ${_formatMs(stats.p90)}ms\n',
+            text: 'p90 ${_formatMs(stats.p90)}ms$separator',
             style: stats.p90 > config.target ? _overTargetStyle : null,
           ),
         TextSpan(
@@ -1216,6 +1389,7 @@ class _ChartPainter extends CustomPainter {
   bool shouldRepaint(covariant _ChartPainter old) =>
       old.snapshot != snapshot ||
       old.config != config ||
+      old.layout != layout ||
       old.pausedLabel != pausedLabel;
 }
 
@@ -1226,6 +1400,7 @@ class _FreezeButton extends StatelessWidget {
     required this.l10n,
     required this.paused,
     required this.rowHeight,
+    required this.growth,
     required this.onTap,
     required this.onLongPress,
     required this.color,
@@ -1235,6 +1410,7 @@ class _FreezeButton extends StatelessWidget {
   final bool paused;
 
   final double rowHeight;
+  final double growth;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
   final Color color;
@@ -1258,11 +1434,11 @@ class _FreezeButton extends StatelessWidget {
           child: Align(
             alignment: Alignment.topRight,
             child: SizedBox(
-              width: _kPauseReservedWidth,
+              width: _kPauseReservedWidth * growth,
               height: rowHeight,
               child: Icon(
                 paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-                size: _kPauseIconSize,
+                size: _kPauseIconSize * growth,
                 color: color,
               ),
             ),
