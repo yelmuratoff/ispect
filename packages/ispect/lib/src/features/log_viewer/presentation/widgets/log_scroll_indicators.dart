@@ -13,6 +13,9 @@ class NewLogsIndicator extends StatelessWidget {
     super.key,
   });
 
+  /// Least height of the tap target around the button.
+  static const double height = kMinInteractiveDimension;
+
   final VoidCallback onTap;
   final bool pointUp;
 
@@ -25,40 +28,59 @@ class NewLogsIndicator extends StatelessWidget {
         container: true,
         identifier: 'ispect-new-logs',
         button: true,
-        child: Material(
-          color: primary,
-          shape: ISpectSquircle.border(
-            radius: ISpectConstants.snackbarBorderRadius,
-          ),
-          elevation: 4,
-          shadowColor: Colors.black26,
-          child: InkWell(
-            customBorder: ISpectSquircle.border(
-              radius: ISpectConstants.snackbarBorderRadius,
-            ),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    pointUp
-                        ? Icons.arrow_upward_rounded
-                        : Icons.arrow_downward_rounded,
-                    size: 14,
-                    color: context.appTheme.colorScheme.onPrimary,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: height),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Material(
+                color: primary,
+                shape: ISpectSquircle.border(
+                  radius: ISpectConstants.snackbarBorderRadius,
+                ),
+                elevation: 4,
+                shadowColor: Colors.black26,
+                child: InkWell(
+                  customBorder: ISpectSquircle.border(
+                    radius: ISpectConstants.snackbarBorderRadius,
                   ),
-                  const Gap(6),
-                  Text(
-                    context.ispectL10n.newLogs,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: context.appTheme.colorScheme.onPrimary,
+                  onTap: onTap,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          pointUp
+                              ? Icons.arrow_upward_rounded
+                              : Icons.arrow_downward_rounded,
+                          size: 14,
+                          color: context.appTheme.colorScheme.onPrimary,
+                        ),
+                        const Gap(6),
+                        Flexible(
+                          child: Text(
+                            context.ispectL10n.newLogs,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: context.appTheme.colorScheme.onPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
+                ),
               ),
             ),
           ),

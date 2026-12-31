@@ -13,6 +13,7 @@ import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controlle
 import 'package:ispect/src/features/log_viewer/controllers/log_rows.dart';
 import 'package:ispect/src/features/log_viewer/controllers/logs_screen_controller.dart';
 import 'package:ispect/src/features/log_viewer/controllers/logs_view_pipeline.dart';
+import 'package:ispect/src/features/log_viewer/controllers/view_mode_places.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/desktop_status_bar.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/empty_logs_widget.dart';
@@ -79,6 +80,9 @@ class _MainLogsViewState extends State<MainLogsView> {
   final _stepsListController = ListController();
   SessionStepList? _steps;
   bool _isTapsNoticeDismissed = false;
+  final _places = ViewModePlaces();
+  LogsViewMode? _shownMode;
+  InitialRow? _initialRow;
 
   bool get _isList => widget.logsViewController.viewMode == LogsViewMode.list;
 
@@ -95,6 +99,7 @@ class _MainLogsViewState extends State<MainLogsView> {
       logsViewController: widget.logsViewController,
       logsScrollController: widget.logsScrollController,
       searchFocusNode: widget.searchFocusNode,
+      rowOf: (logId) => _pipeline.visualIndexOf(logId),
       onStateChanged: () {
         if (mounted) setState(_refreshState);
       },
@@ -124,12 +129,15 @@ class _MainLogsViewState extends State<MainLogsView> {
 
   void _refreshState() {
     _hasCustomRows = widget.iSpectTheme.options.logBuilder != null;
+    final viewMode = widget.logsViewController.viewMode;
+    final previousMode = _shownMode;
+    final isModeChanged = previousMode != null && previousMode != viewMode;
+    if (isModeChanged) _savePlace(previousMode);
     final state = _pipeline.compute(
       widget.logsData,
       hasCustomRows: _hasCustomRows,
     );
     _state = state;
-    final viewMode = widget.logsViewController.viewMode;
     NetworkTimeline? timeline;
     var findings = const <RepeatedRequestFinding>[];
     RepeatedRequestFinding? narrowedTo;
@@ -165,6 +173,8 @@ class _MainLogsViewState extends State<MainLogsView> {
           )
         : null;
     _steps = steps;
+    _shownMode = viewMode;
+    if (isModeChanged) _restorePlace(viewMode);
     var matches = state.searchMatches;
     if (timeline != null && matches != null) {
       matches = timeline.matchesInRowOrder(
@@ -189,12 +199,44 @@ class _MainLogsViewState extends State<MainLogsView> {
         widget.logsViewController.updateSearchMatches(latestMatches);
       }
       _controller.checkForNewLogs(
-        widget.logsData.lastOrNull?.id,
-        isDesktop: context.screenSize.isDesktop,
+        widget.logsData,
         onMount: () {
           if (mounted && _isList) _controller.scrollToNewest();
         },
       );
+    });
+  }
+
+  ListController _listControllerOf(LogsViewMode mode) => switch (mode) {
+    LogsViewMode.list => _controller.listController,
+    LogsViewMode.timeline => _timelineListController,
+    LogsViewMode.steps => _stepsListController,
+  };
+
+  void _savePlace(LogsViewMode mode) => _places.save(
+    mode,
+    scrollController: widget.logsScrollController,
+    listController: _listControllerOf(mode),
+    logIdOf: (row) => switch (mode) {
+      LogsViewMode.list => logsInRow(_state.rowAt(row)).first.id,
+      LogsViewMode.timeline => _timeline!.requests[row].transaction.request.id,
+      LogsViewMode.steps => _steps!.steps[row].logId,
+    },
+  );
+
+  void _restorePlace(LogsViewMode mode) {
+    _initialRow = _places.restore(
+      mode,
+      scrollController: widget.logsScrollController,
+      rowOf: switch (mode) {
+        LogsViewMode.list => _pipeline.visualIndexOf,
+        LogsViewMode.timeline => _timeline!.rowOf,
+        LogsViewMode.steps => _steps!.rowOf,
+      },
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initialRow = null;
+      if (mounted) _controller.updateScrollState();
     });
   }
 
@@ -215,27 +257,32 @@ class _MainLogsViewState extends State<MainLogsView> {
     final focusedId = widget.logsViewController.focusedMatchId;
     if (focusedId == null) return;
 
-    if (_timeline case final timeline?) {
-      final row = timeline.rowOf(focusedId);
-      if (row != null) _scrollToViewRow(_timelineListController, row);
+    if (_timeline != null) {
+      _scrollToViewRow(
+        _timelineListController,
+        () => _timeline?.rowOf(focusedId),
+      );
       return;
     }
 
-    if (_steps case final steps?) {
-      final row = steps.rowOf(focusedId);
-      if (row != null) _scrollToViewRow(_stepsListController, row);
+    if (_steps != null) {
+      _scrollToViewRow(_stepsListController, () => _steps?.rowOf(focusedId));
       return;
     }
 
-    final visualIndex = _pipeline.visualIndexOf(focusedId);
-    if (visualIndex == null) return;
+    if (_pipeline.visualIndexOf(focusedId) == null) return;
 
     _controller
       ..clearFocusedError()
-      ..scrollToRow(visualIndex);
+      ..scrollToLog(focusedId);
   }
 
-  void _scrollToViewRow(ListController listController, int row) {
+  void _scrollToViewRow(
+    ListController listController,
+    ValueGetter<int?> currentRow,
+  ) {
+    final row = currentRow();
+    if (row == null) return;
     if (MediaQuery.disableAnimationsOf(context)) {
       listController.jumpToItem(
         index: row,
@@ -246,7 +293,7 @@ class _MainLogsViewState extends State<MainLogsView> {
     }
     unawaited(
       listController.animateToItem(
-        index: () => row,
+        index: currentRow,
         scrollController: widget.logsScrollController,
         alignment: 0.3,
         duration: (_) => ISpectMotion.short,
@@ -298,6 +345,11 @@ class _MainLogsViewState extends State<MainLogsView> {
     final viewController = widget.logsViewController;
     final bottomInset = isDesktop ? 0.0 : MediaQuery.paddingOf(context).bottom;
     final navigatorInset = canJumpBetweenErrors ? ErrorNavigator.height : 0.0;
+    final newLogsTop = isDesktop
+        ? 90.0
+        : MediaQuery.paddingOf(context).top +
+              ISpectAppBar.heightOf(context) +
+              4;
 
     // Sort column/direction as ints for the header
     final sortColumnIdx = viewController.sortColumn.index;
@@ -393,7 +445,7 @@ class _MainLogsViewState extends State<MainLogsView> {
                 ),
               ),
               // New logs indicator - near the newest-logs edge
-              if (isDesktop && isList)
+              if (isList)
                 ValueListenableBuilder(
                   valueListenable: _controller.hasNewLogs,
                   builder: (context, hasNew, _) {
@@ -401,16 +453,20 @@ class _MainLogsViewState extends State<MainLogsView> {
                     return AnimatedPositioned(
                       duration: ISpectMotion.short,
                       curve: ISpectMotion.standardCurve,
-                      left: 0,
-                      right: 0,
-                      top: newestAtTop ? (hasNew ? 100 : -40) : null,
+                      left: 12,
+                      right: 12,
+                      top: newestAtTop
+                          ? (hasNew ? newLogsTop : -2 * NewLogsIndicator.height)
+                          : null,
                       bottom: newestAtTop
                           ? null
                           : !hasNew
-                          ? -40
-                          : state.canJumpBetweenErrors
-                          ? 12 + ErrorNavigator.height
-                          : 12,
+                          ? -2 * NewLogsIndicator.height
+                          : 2 +
+                                bottomInset +
+                                (state.canJumpBetweenErrors
+                                    ? ErrorNavigator.height
+                                    : 0),
                       child: _OffscreenControl(
                         isOffscreen: !hasNew,
                         child: NewLogsIndicator(
@@ -534,6 +590,9 @@ class _MainLogsViewState extends State<MainLogsView> {
       SuperSliverList.builder(
         key: const ValueKey('timeline-rows'),
         listController: _timelineListController,
+        keepVisibleItem: true,
+        initialIndex: _initialRow?.index,
+        initialOffset: _initialRow?.offset ?? 0,
         itemCount: timeline.requests.length,
         findChildIndexCallback: (key) =>
             key is ValueKey<String> ? timeline.rowOf(key.value) : null,
@@ -602,6 +661,7 @@ class _MainLogsViewState extends State<MainLogsView> {
         key: const ValueKey('steps-rows'),
         steps: steps,
         listController: _stepsListController,
+        initialRow: _initialRow,
         viewController: viewController,
         onOpen: (log) => _openStepLog(log, isDesktop: isDesktop),
       ),
@@ -726,6 +786,9 @@ class _MainLogsViewState extends State<MainLogsView> {
     ISpectOptions options,
   ) => SuperSliverList.builder(
     listController: _controller.listController,
+    keepVisibleItem: true,
+    initialIndex: _initialRow?.index,
+    initialOffset: _initialRow?.offset ?? 0,
     itemCount: state.rowCount,
     findChildIndexCallback: _visualIndexForKey,
     itemBuilder: (context, index) {
