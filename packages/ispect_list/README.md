@@ -32,6 +32,7 @@ A standalone package. It works on its own, without the rest of the [ISpect toolk
 - Jump or animate to an index, including items that were never built.
 - Open at a given index or at the end of the list on the first frame.
 - Keep the visible item in place when items above it change height or the width changes.
+- Keep the visible item in place when items are inserted, removed or filtered, with `keepVisibleItem`.
 - Stay at the end while content arrives, as in a chat or a log.
 - Report which items are visible and where.
 - Replace `scrollable_positioned_list` with a list that has a real `ScrollController`.
@@ -126,6 +127,25 @@ StickToTarget(
 ```
 
 The list has to be at the end when you set the target, so open it there with `initialScrollPosition: InitialScrollPosition.end` or await `jumpToIndex` with the last index first. Scrolling away releases the list, and scrolling back near the end attaches it again. `StickTarget(index: ..., alignment: ...)` holds a specific item instead.
+
+## Keep the visible item in place
+
+A list that gets new items at the top normally pushes what the user is reading down. Set `keepVisibleItem` to hold it still:
+
+```dart
+SuperListView.builder(
+  keepVisibleItem: true,
+  itemCount: messages.length,
+  findChildIndexCallback: (key) =>
+      indexOfMessage((key as ValueKey<String>).value),
+  itemBuilder: (context, index) => MessageTile(
+    messages[index],
+    key: ValueKey(messages[index].id),
+  ),
+)
+```
+
+Items are matched by key, so give each one a unique key and return its new index from `findChildIndexCallback`, or null if it is gone. It also works for sorting and filtering: the first visible item that is still in the list stays where it was. A drag or a fling goes on during the change. A list that is at its start stays there and shows the new items.
 
 ## Read the visible items
 

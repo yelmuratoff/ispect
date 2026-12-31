@@ -500,6 +500,9 @@ class ListController extends ChangeNotifier {
 
   bool get hasActiveHeaderAnchor => _headerAnchor?.isActive ?? false;
 
+  @internal
+  bool get isAnimatingToItem => _animations.isNotEmpty;
+
   /// Cancels pending reveal work and package-driven animations, including work
   /// that has reached its target but has not yet corrected estimated extents.
   void cancelPositioning() {
@@ -971,6 +974,7 @@ class SuperSliverList extends SliverMultiBoxAdaptorWidget {
     this.initialOffset = 0.0,
     this.initialTargetRectResolver,
     this.overscrollToTarget = OverscrollToTarget.none,
+    this.keepVisibleItem = false,
   });
 
   /// Creates a SuperSliverList from widget builder.
@@ -994,6 +998,7 @@ class SuperSliverList extends SliverMultiBoxAdaptorWidget {
     this.initialOffset = 0.0,
     this.initialTargetRectResolver,
     this.overscrollToTarget = OverscrollToTarget.none,
+    this.keepVisibleItem = false,
     bool addAutomaticKeepAlives = true,
     bool addRepaintBoundaries = true,
     bool addSemanticIndexes = true,
@@ -1034,6 +1039,7 @@ class SuperSliverList extends SliverMultiBoxAdaptorWidget {
     this.initialOffset = 0.0,
     this.initialTargetRectResolver,
     this.overscrollToTarget = OverscrollToTarget.none,
+    this.keepVisibleItem = false,
     int? itemCount,
     bool addAutomaticKeepAlives = true,
     bool addRepaintBoundaries = true,
@@ -1097,6 +1103,7 @@ class SuperSliverList extends SliverMultiBoxAdaptorWidget {
     this.initialOffset = 0.0,
     this.initialTargetRectResolver,
     this.overscrollToTarget = OverscrollToTarget.none,
+    this.keepVisibleItem = false,
     bool addAutomaticKeepAlives = true,
     bool addRepaintBoundaries = true,
     bool addSemanticIndexes = true,
@@ -1189,6 +1196,19 @@ class SuperSliverList extends SliverMultiBoxAdaptorWidget {
   /// programmatic jump computes it again. Intended for a list that is the only
   /// sliver of its viewport.
   final OverscrollToTarget overscrollToTarget;
+
+  /// Whether the first visible item stays where it is on screen when items are
+  /// inserted, removed or reordered. An item that starts on screen is preferred
+  /// to one that starts above it or under a pinned header.
+  ///
+  /// The item is recognised by its key, so every item needs a unique key and
+  /// the delegate needs a `findChildIndexCallback`. When the item is removed,
+  /// the next visible item that is still in the list stays instead. The
+  /// position is corrected during layout and doesn't stop a drag or a fling.
+  ///
+  /// Has no effect while the list is at its start, sticks to a target or
+  /// animates to an item, nor for a jump that is already pending.
+  final bool keepVisibleItem;
 
   static SuperSliverListLayoutBudget layoutBudget =
       _TimeSuperSliverListLayoutBudget(budget: const Duration(milliseconds: 3));

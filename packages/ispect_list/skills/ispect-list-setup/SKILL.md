@@ -73,6 +73,15 @@ already at the end: open it with `InitialScrollPosition.end`, or await
 releases the list, and scrolling back near the end attaches it again. Set
 `target` to `null` to turn it off, and do so before a jump elsewhere.
 
+## Keep the visible item in place
+
+Set `keepVisibleItem: true` when items are inserted above the visible ones,
+filtered or sorted. It needs a unique key on every item and a
+`findChildIndexCallback` that returns the new index of a key, or null when the
+item is gone. Make that lookup cheap, for example with a map from id to index:
+it runs for every built item on each rebuild. A list at its start stays there
+and shows the new items.
+
 ## Migration
 
 - From `scrollable_positioned_list`: import
@@ -95,6 +104,7 @@ releases the list, and scrolling back near the end attaches it again. Set
   `overscrollToTarget: OverscrollToTarget.always`.
 - State or heights end up on the wrong item after a reorder: give items stable
   keys and pass `findChildIndexCallback`.
+- New items at the top push the content down: set `keepVisibleItem: true`.
 - A jump is ignored with a logged warning: the sliver is before the `center` of
   its `CustomScrollView`, which index jumps do not support.
 
