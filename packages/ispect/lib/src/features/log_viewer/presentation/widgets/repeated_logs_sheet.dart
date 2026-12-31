@@ -10,6 +10,7 @@ import 'package:ispect/src/common/widgets/ispect_nav_row.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
 import 'package:ispectify/ispectify.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:super_sliver_list/super_sliver_list.dart';
 
 /// Lists every log behind [repeats] and resolves to the one the user picked,
 /// or null when the sheet is dismissed.
@@ -121,7 +122,7 @@ class _RepeatsSheet<T extends Object> extends StatelessWidget {
           ),
         ),
       Flexible(
-        child: ListView.builder(
+        child: SuperListView.builder(
           shrinkWrap: true,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           itemCount: entries.length,

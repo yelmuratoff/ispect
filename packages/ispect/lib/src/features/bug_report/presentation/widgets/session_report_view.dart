@@ -8,6 +8,7 @@ import 'package:ispect/src/features/bug_report/services/session_file_loader.dart
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:ispect/src/features/replay/replay_player.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:super_sliver_list/super_sliver_list.dart';
 
 /// The report of a session: its texts, its context and its steps.
 ///
@@ -97,7 +98,7 @@ class SessionReportView extends StatelessWidget {
     return CustomScrollView(
       slivers: [
         texts,
-        SliverList.builder(
+        SuperSliverList.builder(
           itemCount: report.steps.length,
           itemBuilder: (context, index) {
             final step = report.steps[index];

@@ -15,6 +15,7 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/empty_logs_w
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/repeated_logs_sheet.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:super_sliver_list/super_sliver_list.dart';
 
 /// Lists the errors among [logs] grouped by cause, or those of the live
 /// [ISpect.logger] history when [logs] is null.
@@ -114,7 +115,7 @@ class _ErrorGroupList extends StatelessWidget {
     }
     return SafeArea(
       top: false,
-      child: ListView.separated(
+      child: SuperListView.separated(
         padding: const EdgeInsets.all(12),
         itemCount: groups.length,
         separatorBuilder: (_, _) => const Gap(8),

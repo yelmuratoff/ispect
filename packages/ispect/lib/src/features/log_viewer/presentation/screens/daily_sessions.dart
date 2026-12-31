@@ -21,6 +21,7 @@ import 'package:ispect/src/features/log_viewer/presentation/screens/session_logs
 import 'package:ispect/src/features/log_viewer/presentation/widgets/empty_logs_widget.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/last_launch_tile.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:super_sliver_list/super_sliver_list.dart';
 
 class DailySessionsScreen extends StatefulWidget {
   const DailySessionsScreen({required this.history, super.key});
@@ -253,7 +254,7 @@ class _DailySessionsScreenState extends State<DailySessionsScreen> {
     }
 
     final header = tile == null ? 0 : 1;
-    return ListView.separated(
+    return SuperListView.separated(
       padding: const EdgeInsets.all(12),
       itemCount: _dates.length + header,
       separatorBuilder: (_, _) => const Gap(8),

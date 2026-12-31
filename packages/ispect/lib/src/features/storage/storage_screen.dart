@@ -16,6 +16,7 @@ import 'package:ispect/src/features/storage/storage_entry_screen.dart';
 import 'package:ispect/src/features/tools/controllers/app_tools.dart';
 import 'package:ispect/src/features/tools/presentation/widgets/active_changes_bar.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:super_sliver_list/super_sliver_list.dart';
 
 /// The keys of a storage, or the storages when there are several.
 class StorageScreen extends StatelessWidget {
@@ -212,7 +213,7 @@ class _KeyListState extends State<_KeyList> {
               ),
       );
     }
-    return ListView.builder(
+    return SuperListView.builder(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       itemCount: keys.length,
       itemBuilder: (context, index) {

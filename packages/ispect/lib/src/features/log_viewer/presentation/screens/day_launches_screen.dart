@@ -10,6 +10,7 @@ import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/session_logs_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/last_launch_tile.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:super_sliver_list/super_sliver_list.dart';
 
 class DayLaunchesScreen extends StatelessWidget {
   DayLaunchesScreen({
@@ -49,32 +50,34 @@ class DayLaunchesScreen extends StatelessWidget {
       leading: const ISpectAppBarBackButton(),
     ),
     body: ISpectPageWidth(
-      child: ListView(
+      child: SuperListView.separated(
         padding: const EdgeInsets.all(12),
-        children: [
-          _LaunchTile(
-            key: const ValueKey('ispect-launch-all'),
-            title: context.ispectL10n.allLaunches,
-            logCount: dayLogs.length,
-            errorCount: _dayErrorCount,
-            onTap: () => _openLogs(context, logs: dayLogs, title: null),
-          ),
-          for (final launch in launches) ...[
-            const Gap(8),
-            _LaunchTile(
-              key: ValueKey('ispect-launch-${launch.id ?? 'unknown'}'),
-              title: _launchTitle(context, launch),
-              logCount: launch.logs.length,
-              errorCount: launch.errorCount,
-              end: ends[launch.id],
-              onTap: () => _openLogs(
-                context,
-                logs: launch.logs,
-                title: _launchLogsTitle(context, launch),
-              ),
+        itemCount: launches.length + 1,
+        separatorBuilder: (_, _) => const Gap(8),
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return _LaunchTile(
+              key: const ValueKey('ispect-launch-all'),
+              title: context.ispectL10n.allLaunches,
+              logCount: dayLogs.length,
+              errorCount: _dayErrorCount,
+              onTap: () => _openLogs(context, logs: dayLogs, title: null),
+            );
+          }
+          final launch = launches[index - 1];
+          return _LaunchTile(
+            key: ValueKey('ispect-launch-${launch.id ?? 'unknown'}'),
+            title: _launchTitle(context, launch),
+            logCount: launch.logs.length,
+            errorCount: launch.errorCount,
+            end: ends[launch.id],
+            onTap: () => _openLogs(
+              context,
+              logs: launch.logs,
+              title: _launchLogsTitle(context, launch),
             ),
-          ],
-        ],
+          );
+        },
       ),
     ),
   );

@@ -11,6 +11,7 @@ import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_e
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:ispect/src/features/replay/replay_player.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:super_sliver_list/super_sliver_list.dart';
 
 /// The "What is included" part of the form, as a sliver.
 class BugReportPreview extends StatelessWidget {
@@ -109,7 +110,7 @@ class BugReportPreview extends StatelessWidget {
           ],
         ),
         if (isStepsExpanded)
-          SliverList.builder(
+          SuperSliverList.builder(
             itemCount: contents.steps.length,
             itemBuilder: (context, index) => StepTile(
               number: index + 1,
