@@ -5,6 +5,7 @@ import 'dart:developer';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
 import 'package:dio/dio.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
@@ -13,6 +14,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http_interceptor/http_interceptor.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect_example/interceptors/ws_interceptor.dart';
+import 'package:ispect_example/src/demo/checkout_page.dart';
+import 'package:ispect_example/src/demo/demo_app_tools.dart';
+import 'package:ispect_native/ispect_native.dart';
 import 'package:ispectify_bloc/ispectify_bloc.dart';
 import 'package:ispectify_db/ispectify_db.dart';
 import 'package:ispectify_dio/ispectify_dio.dart';
@@ -182,13 +186,20 @@ final class CounterBloc extends Bloc<CounterEvent, int> {
 // ---------------------------------------------------------------------------
 
 void main() {
+  final native = ISpectNative();
+  final preferences = DemoPreferences();
   ISpect.run(
-    () => runApp(
-      ProviderScope(
-        observers: [ISpectRiverpodObserver(logger: ISpect.logger)],
-        child: const MyApp(),
-      ),
-    ),
+    () {
+      WidgetsFlutterBinding.ensureInitialized();
+      unawaited(native.start(ISpect.logger));
+      unawaited(ISpectNetworkRules.shared.restorePinned(preferences));
+      runApp(
+        ProviderScope(
+          observers: [ISpectRiverpodObserver(logger: ISpect.logger)],
+          child: MyApp(native: native, preferences: preferences),
+        ),
+      );
+    },
     logger: ISpectFlutter.init(
       options: ISpectLoggerOptions(maxHistoryItems: 10000),
       fileHistory: const FileLogHistoryOptions(
@@ -207,7 +218,11 @@ void main() {
 // ---------------------------------------------------------------------------
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key});
+  const MyApp({required this.native, required this.preferences, super.key});
+
+  final ISpectNative native;
+  final DemoPreferences preferences;
+
   @override
   State<MyApp> createState() => _MyAppState();
 }
@@ -215,6 +230,9 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   final _observer = ISpectNavigatorObserver();
   final _clients = _NetworkClients(ISpect.logger);
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  final _settings = DemoSettings();
+  late final _storages = [widget.preferences, DemoSecrets()];
 
   @override
   void initState() {
@@ -225,7 +243,35 @@ class _MyAppState extends State<MyApp> {
   @override
   void dispose() {
     _clients.dispose();
+    _settings.dispose();
     super.dispose();
+  }
+
+  void _openLink(Uri link) {
+    final route = switch (link.path) {
+      CheckoutPage.routeName =>
+        CheckoutPage.route(dio: _clients.dio, settings: _settings),
+      _DetailPage.routeName => _DetailPage.route(),
+      _ => throw ArgumentError('The demo has no page for this link'),
+    };
+    _navigatorKey.currentState?.push(route);
+  }
+
+  Future<String?> _pickLogFile(BuildContext context) async {
+    final file = await _pickFile();
+    return file == null ? null : utf8.decode(file.bytes!);
+  }
+
+  Future<ComposerPickedFile?> _pickComposerFile() async {
+    final file = await _pickFile();
+    return file == null
+        ? null
+        : ComposerPickedFile(filename: file.name, bytes: file.bytes!);
+  }
+
+  Future<PlatformFile?> _pickFile() async {
+    final picked = await FilePicker.pickFiles(withData: true);
+    return picked?.files.single;
   }
 
   ThemeMode _themeMode = ThemeMode.system;
@@ -235,6 +281,7 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       locale: _locale,
       showPerformanceOverlay: false,
       debugShowCheckedModeBanner: false,
@@ -265,10 +312,16 @@ class _MyAppState extends State<MyApp> {
         options: ISpectOptions(
           observer: _observer,
           enableJankLogging: true,
-          panelButtons: [
-            PanelActionButton(
-                icon: Icons.bug_report, label: 'Bug', onPressed: () {}),
-          ],
+          recordUserActions: true,
+          recordScreen: true,
+          displayOverrides: true,
+          controls: _settings.controls,
+          storages: _storages,
+          onOpenLink: _openLink,
+          launchEnds: widget.native,
+          nativeLogs: widget.native,
+          metadataProvider: () => _settings.metadata,
+          onLoadLogContent: _pickLogFile,
           onSettingsChanged: (settings) {
             ISpect.logger.log('Settings changed: ${settings.toString()}',
                 additionalData: settings.toMap());
@@ -279,14 +332,7 @@ class _MyAppState extends State<MyApp> {
             subject: req.subject,
             files: req.filePaths.map(XFile.new).toList(),
           )),
-          // Demo stub for the HTTP composer's multipart "attach file". A real
-          // app wires file_picker / image_picker here; this returns a canned
-          // in-memory file so the flow is testable without a native picker.
-          onPickComposerFile: () async => ComposerPickedFile(
-            filename: 'sample.txt',
-            bytes: utf8.encode('Hello from the ISpect HTTP composer'),
-            contentType: 'text/plain',
-          ),
+          onPickComposerFile: _pickComposerFile,
         ),
         theme: ISpectTheme(
           primary: _preset.primary,
@@ -295,6 +341,7 @@ class _MyAppState extends State<MyApp> {
       ),
       home: _HomePage(
         clients: _clients,
+        settings: _settings,
         themeMode: _themeMode,
         preset: _preset,
         locale: _locale,
@@ -313,6 +360,7 @@ class _MyAppState extends State<MyApp> {
 class _HomePage extends StatefulWidget {
   const _HomePage({
     required this.clients,
+    required this.settings,
     required this.themeMode,
     required this.preset,
     required this.locale,
@@ -322,6 +370,7 @@ class _HomePage extends StatefulWidget {
   });
 
   final _NetworkClients clients;
+  final DemoSettings settings;
   final ThemeMode themeMode;
   final _ThemePreset preset;
   final Locale locale;
@@ -417,6 +466,24 @@ class _HomePageState extends State<_HomePage> {
             ),
           ),
           const SizedBox(height: 16),
+
+          // Bug report
+          _SectionHeader(title: 'Bug Report'),
+          const SizedBox(height: 8),
+          _ScenarioCard(
+            key: const ValueKey('home-open-checkout'),
+            icon: Icons.shopping_cart_outlined,
+            title: 'Checkout with a bug',
+            subtitle: 'The payment fails. Report it from the ISpect panel',
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              CheckoutPage.route(
+                dio: widget.clients.dio,
+                settings: widget.settings,
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
 
           // Color presets
           _SectionHeader(title: 'Color Preset'),
@@ -1212,30 +1279,7 @@ class _HomePageState extends State<_HomePage> {
 
   void _navigateToDetail(BuildContext context) {
     ISpect.logger.info('Navigating to detail page');
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        settings: const RouteSettings(name: '/detail'),
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('Detail Page')),
-          body: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('This tests navigation observer logging.'),
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: () {
-                    ISpect.logger.info('Going back from detail');
-                    Navigator.of(context).pop();
-                  },
-                  child: const Text('Go Back'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+    Navigator.of(context).push(_DetailPage.route());
   }
 
   void _simulateCrash() {
@@ -1507,6 +1551,44 @@ class _QuickLogsGrid extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
+// Detail page
+// ---------------------------------------------------------------------------
+
+class _DetailPage extends StatelessWidget {
+  const _DetailPage();
+
+  static const routeName = '/detail';
+
+  static Route<void> route() => MaterialPageRoute<void>(
+        settings: const RouteSettings(name: routeName),
+        builder: (_) => const _DetailPage(),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Detail Page')),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('This tests navigation observer logging.'),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () {
+                ISpect.logger.info('Going back from detail');
+                Navigator.of(context).pop();
+              },
+              child: const Text('Go Back'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Scenario card
 // ---------------------------------------------------------------------------
 
@@ -1517,6 +1599,7 @@ class _ScenarioCard extends StatelessWidget {
     required this.subtitle,
     required this.trailing,
     this.onTap,
+    super.key,
   });
 
   final IconData icon;
@@ -1754,7 +1837,7 @@ class _CounterView extends StatelessWidget {
 final class _NetworkClients {
   _NetworkClients(ISpectLogger logger)
       : dio = Dio(BaseOptions(baseUrl: _apiBaseUrl))
-          ..interceptors.add(
+          ..interceptors.addAll([
             ISpectDioInterceptor(
               logger: logger,
               settings: const ISpectDioInterceptorSettings(
@@ -1765,8 +1848,10 @@ final class _NetworkClients {
                 enableRedaction: true,
               ),
             ),
-          ),
+            ISpectDioRulesInterceptor(),
+          ]),
         http = InterceptedClient.build(
+          client: ISpectHttpRulesClient(Client()),
           interceptors: [
             ISpectHttpInterceptor(
               logger: logger,

@@ -67,6 +67,8 @@ dependencies:
 
   material_ui: ^1.11.0
   cupertino_ui: ^1.1.6
+  file_picker: ^11.0.3
+  path_provider: ^2.1.7
 
 dev_dependencies:
   ispect_devtools: ^8.0.0
