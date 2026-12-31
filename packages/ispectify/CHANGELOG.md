@@ -22,7 +22,8 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **Logs panel button** can no longer be hidden from the in-app menu. Control it with `ISpectSettingsState.isLogPageEnabled`.
 - **ISpect panel** hides while an ISpect sheet or dialog is open. A custom panel reads this from `ISpectPanelData.isVisible`.
 - **Desktop density:** On macOS, Windows and Linux, ISpect uses compact rows, buttons and app bars at any window width. Phones and tablets keep 48 px touch targets.
-- **One look:** Screens, rows, badges, fields, dialogs and empty states share one style in both themes. The list, the timeline and the steps show methods, statuses and durations the same way. On wide windows, forms and settings keep a readable width.
+- **One look:** Screens, rows, badges, fields, dialogs, messages and empty states share one style in both themes. The list, the timeline and the steps show methods, statuses and durations the same way. On wide windows, forms and settings keep a readable width.
+- **Motion:** Cards, payloads and settings sections open and fold smoothly with the same arrow, and the list, the timeline and the steps fade in when you switch between them. With "Remove animations" on Android or "Reduce Motion" on iOS, these changes happen at once.
 - **Layout inspector, color picker and magnifier** follow the ISpect theme and language, and the picked color shows how well white and black text read on it. Without `ispect`, set colors with `InspectorTheme` and texts with the new `InspectorLabels`. The default `InspectorTheme` colors changed and now also apply to the details panel.
 - **Closed dialogs and sheets:** `ISpectNavigatorObserver` logs "Returned to …" only for a route type that it also logs when it opens.
 
