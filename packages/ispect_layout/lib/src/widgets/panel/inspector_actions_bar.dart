@@ -80,7 +80,7 @@ class _BarSurface extends StatelessWidget {
             children: [
               _ZoomStepper(controller: controller),
               if (mode == InspectorMode.colorPicker)
-                _PickedColor(controller: controller),
+                _PickedColor(controller: controller, barContext: context),
               _ModeButtons(controller: controller, mode: mode),
             ],
           ),
@@ -159,13 +159,17 @@ class _ZoomStepper extends StatelessWidget {
               icon: Icon(Icons.remove, semanticLabel: labels.zoomOut),
             ),
           ),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 40),
-            child: Text(
-              formatZoomScale(scale),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                fontFeatures: const [FontFeature.tabularFigures()],
+          Semantics(
+            container: true,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 40),
+              child: Text(
+                formatZoomScale(scale),
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.ltr,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
             ),
           ),
@@ -185,16 +189,22 @@ class _ZoomStepper extends StatelessWidget {
 }
 
 class _PickedColor extends StatelessWidget {
-  const _PickedColor({required this.controller});
+  const _PickedColor({required this.controller, required this.barContext});
 
   final InspectorController controller;
+  final BuildContext barContext;
 
   void _copy(BuildContext context, String hex) {
     Clipboard.setData(ClipboardData(text: hex));
     HapticFeedback.lightImpact();
+    final bar = barContext.findRenderObject()! as RenderBox;
     showInspectorMessage(
       context,
-      content: Text('${InspectorChrome.labelsOf(context).copied}: $hex'),
+      content: Text(
+        '${InspectorChrome.labelsOf(context).copied}: \u2066$hex\u2069',
+      ),
+      bottomClearance:
+          MediaQuery.sizeOf(context).height - bar.localToGlobal(Offset.zero).dy,
     );
   }
 
@@ -231,6 +241,7 @@ class _PickedColor extends StatelessWidget {
                 Flexible(
                   child: Text(
                     hex,
+                    textDirection: TextDirection.ltr,
                     style: const TextStyle(
                       fontFeatures: [FontFeature.tabularFigures()],
                     ),

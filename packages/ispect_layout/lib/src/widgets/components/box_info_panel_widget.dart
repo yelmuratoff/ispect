@@ -327,7 +327,11 @@ class _BoxInfoPanelWidgetState extends State<BoxInfoPanelWidget> {
         const _SectionHeader('Wrapper'),
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
-          child: Text(_describeIdentity(box), style: theme.textTheme.bodySmall),
+          child: Text(
+            _describeIdentity(box),
+            textDirection: TextDirection.ltr,
+            style: theme.textTheme.bodySmall,
+          ),
         ),
         PropSection(props: typeProps(box, decimalPlaces: widget.decimalPlaces)),
       ],
@@ -436,12 +440,17 @@ class _PanelTitleBar extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  Text('#${shortHash(target)}', style: propLabelStyle(theme)),
+                  Text(
+                    '#${shortHash(target)}',
+                    textDirection: TextDirection.ltr,
+                    style: propLabelStyle(theme),
+                  ),
                 ],
               ),
               const SizedBox(height: 2),
               Text(
                 formatInspectorSize(size, decimalPlaces: decimalPlaces),
+                textDirection: TextDirection.ltr,
                 style: propValueStyle(
                   theme,
                 )?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -847,7 +856,7 @@ class _BreadcrumbChip extends StatelessWidget {
     final side = isSelected
         ? BorderSide.none
         : BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.6));
-    return Material(
+    final chip = Material(
       type: MaterialType.transparency,
       child: InkWell(
         customBorder: InspectorSquircle.border(radius: 8),
@@ -878,6 +887,9 @@ class _BreadcrumbChip extends StatelessWidget {
           ),
         ),
       ),
+    );
+    return MergeSemantics(
+      child: Semantics(button: true, selected: isSelected, child: chip),
     );
   }
 }

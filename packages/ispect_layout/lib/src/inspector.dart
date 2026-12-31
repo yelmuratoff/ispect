@@ -403,7 +403,22 @@ class InspectorState extends State<Inspector> {
       return KeyEventResult.handled;
     }
 
+    if (event is KeyDownEvent &&
+        event.logicalKey == LogicalKeyboardKey.escape &&
+        _controller.modeNotifier.value != InspectorMode.none) {
+      _leaveMode();
+      return KeyEventResult.handled;
+    }
+
     return KeyEventResult.ignored;
+  }
+
+  void _leaveMode() {
+    if (_controller.modeNotifier.value == InspectorMode.compareSelect) {
+      _controller.exitCompareMode();
+    } else {
+      _controller.setMode(InspectorMode.none);
+    }
   }
 
   void _enterHeldShortcut(InspectorMode mode, VoidCallback enter) {

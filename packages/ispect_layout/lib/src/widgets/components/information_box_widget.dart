@@ -40,7 +40,7 @@ class InformationBoxWidget extends StatelessWidget {
     final foreground =
         foregroundColor ??
         (color == null ? theme.colorScheme.onSurface : Colors.white);
-    return MediaQuery.withClampedTextScaling(
+    final box = MediaQuery.withClampedTextScaling(
       maxScaleFactor: _maxTextScale,
       child: Container(
         height: preferredHeight,
@@ -63,6 +63,9 @@ class InformationBoxWidget extends StatelessWidget {
           ),
         ),
       ),
+    );
+    return ExcludeSemantics(
+      child: Directionality(textDirection: TextDirection.ltr, child: box),
     );
   }
 }

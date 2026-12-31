@@ -102,13 +102,14 @@ class _ColorCopyTarget extends StatelessWidget {
           spacing: 8,
           children: [
             ColorDot(color),
-            Flexible(child: Text('${labels.copied}: $hex')),
+            Flexible(child: Text('${labels.copied}: \u2066$hex\u2069')),
           ],
         ),
       );
     }
 
     return Semantics(
+      container: true,
       button: true,
       label: '${labels.copy} $hex',
       value: detail,
@@ -185,7 +186,10 @@ class PropChip extends StatelessWidget {
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        value,
+        if (expandChild)
+          value
+        else
+          Directionality(textDirection: TextDirection.ltr, child: value),
         Text(subtitle, style: propLabelStyle(theme)),
       ],
     );
@@ -229,7 +233,7 @@ class PropChip extends StatelessWidget {
       ),
       child: content,
     );
-    if (copyColor == null) return content;
+    if (copyColor == null) return Semantics(container: true, child: content);
     return _ColorCopyTarget(
       color: copyColor,
       detail: copyDetail,

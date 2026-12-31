@@ -470,7 +470,7 @@ class _PickerHud extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return MediaQuery.withClampedTextScaling(
+    final chip = MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
       child: DecoratedBox(
         decoration: InspectorSquircle.decoration(
@@ -483,6 +483,7 @@ class _PickerHud extends StatelessWidget {
           child: Text(
             colorToDisplayHex(color),
             softWrap: false,
+            textDirection: TextDirection.ltr,
             style: theme.textTheme.labelLarge?.copyWith(
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
@@ -490,5 +491,6 @@ class _PickerHud extends StatelessWidget {
         ),
       ),
     );
+    return ExcludeSemantics(child: chip);
   }
 }

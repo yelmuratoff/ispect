@@ -74,7 +74,13 @@ class _PickedColorSummary extends StatelessWidget {
           spacing: 8,
           children: [
             ColorDot(color),
-            Flexible(child: Text(hex, style: theme.textTheme.titleSmall)),
+            Flexible(
+              child: Text(
+                hex,
+                textDirection: TextDirection.ltr,
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
           ],
         ),
         if (color.a == 1)

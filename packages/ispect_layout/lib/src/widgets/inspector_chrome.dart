@@ -128,6 +128,7 @@ void showInspectorMessage(
   ThemeData? chrome,
   Duration duration = const Duration(seconds: 3),
   ({String label, VoidCallback onPressed})? action,
+  double? bottomClearance,
 }) {
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (messenger == null) return;
@@ -139,6 +140,16 @@ void showInspectorMessage(
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
+        margin: bottomClearance == null
+            ? null
+            : EdgeInsets.fromLTRB(
+                15,
+                5,
+                15,
+                bottomClearance -
+                    MediaQuery.viewPaddingOf(messenger.context).bottom +
+                    8,
+              ),
         backgroundColor: scheme.surface,
         elevation: 6,
         shape: InspectorSquircle.border(
