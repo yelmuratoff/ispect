@@ -2,18 +2,19 @@ import 'dart:async';
 
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
+import 'package:ispect/src/common/widgets/bottom_sheet_header.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
-import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_input.dart';
+import 'package:ispect/src/common/widgets/ispect_nav_row.dart';
+import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/links/links_controller.dart';
 import 'package:ispect/src/features/tools/controllers/app_tools.dart';
 import 'package:ispect/src/features/tools/presentation/widgets/active_changes_bar.dart';
 import 'package:material_ui/material_ui.dart';
-
-const double _kContentMaxWidth = 720;
 
 /// Opens a link in the app.
 class LinksScreen extends StatefulWidget {
@@ -103,25 +104,21 @@ class _LinksScreenState extends State<LinksScreen> {
         leading: const ISpectAppBarBackButton(),
       ),
       body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _kContentMaxWidth),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ActiveChangesBar(tools: widget.tools, opensTools: false),
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.all(12),
-                    children: [
-                      ..._form(context),
-                      if (recent.isNotEmpty) ..._recents(context, recent),
-                    ],
-                  ),
+        child: ISpectPageWidth(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ActiveChangesBar(tools: widget.tools, opensTools: false),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(12),
+                  children: [
+                    ..._form(context),
+                    if (recent.isNotEmpty) ..._recents(context, recent),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -136,26 +133,17 @@ class _LinksScreenState extends State<LinksScreen> {
         child: ISpectTextField(
           controller: _input,
           labelText: l10n.linksField,
+          errorText: _isInvalid ? l10n.linksInvalid : null,
           keyboardType: TextInputType.url,
           onSubmitted: (_) => _submit(),
         ),
       ),
-      if (_isInvalid) ...[
-        const Gap(8),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            l10n.linksInvalid,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
-        ),
-      ],
       const Gap(8),
       Semantics(
         identifier: 'ispect-tools-links-open',
         child: FilledButton(
           style: FilledButton.styleFrom(
-            minimumSize: const Size.square(kMinInteractiveDimension),
+            minimumSize: context.ispectMinButtonSize,
           ),
           onPressed: _submit,
           child: Text(l10n.open),
@@ -172,18 +160,12 @@ class _LinksScreenState extends State<LinksScreen> {
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              l10n.linksRecent,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-          ),
+          ISpectSectionLabel(title: l10n.linksRecent),
           Semantics(
             identifier: 'ispect-tools-links-clear',
             child: TextButton(
               style: TextButton.styleFrom(
-                minimumSize: const Size.square(kMinInteractiveDimension),
+                minimumSize: context.ispectMinButtonSize,
               ),
               onPressed: widget.tools.links.clear,
               child: Text(l10n.linksClear),
@@ -193,26 +175,17 @@ class _LinksScreenState extends State<LinksScreen> {
       ),
       for (final (index, entry) in recent.indexed) ...[
         const Gap(8),
-        ISpectBorderedSurface(
-          padding: EdgeInsets.zero,
-          child: Material(
-            type: MaterialType.transparency,
-            child: Semantics(
-              identifier: 'ispect-tools-links-recent-$index',
-              button: true,
-              child: ListTile(
-                title: Text(entry.masked.text),
-                subtitle: entry.masked.parameters.isEmpty
-                    ? null
-                    : Text(
-                        entry.masked.parameters
-                            .map((pair) => '${pair.name}: ${pair.value}')
-                            .join('\n'),
-                      ),
-                onTap: () => _open(context, entry.link),
-              ),
-            ),
-          ),
+        ISpectNavRow(
+          identifier: 'ispect-tools-links-recent-$index',
+          title: entry.masked.text,
+          subtitle: entry.masked.parameters.isEmpty
+              ? null
+              : Text(
+                  entry.masked.parameters
+                      .map((pair) => '${pair.name}: ${pair.value}')
+                      .join('\n'),
+                ),
+          onTap: () => _open(context, entry.link),
         ),
       ],
     ];

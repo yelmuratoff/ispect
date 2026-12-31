@@ -2,6 +2,7 @@ import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/common/utils/copy_clipboard.dart';
 import 'package:ispect/src/common/utils/default_curl_redactor.dart';
+import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/widgets/bottom_sheet_header.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/share_sheet.dart';
@@ -20,22 +21,22 @@ Color transactionColor(NetworkTransaction tx) {
   return JsonColors.statusSuccess;
 }
 
-String formatTransactionDuration(Duration duration) {
-  if (duration.inMilliseconds < 1000) {
-    return '${duration.inMilliseconds}ms';
-  }
-  return '${(duration.inMilliseconds / 1000).toStringAsFixed(1)}s';
-}
+/// The color of the method of [tx], or of its status when the method has no
+/// color.
+Color transactionMethodColor(NetworkTransaction tx, Brightness brightness) =>
+    JsonColors.methodColorFor(tx.method ?? '', brightness) ??
+    (tx.isGrpc ? JsonColors.grpcColorFor(brightness) : transactionColor(tx));
 
 /// Duration of [tx], or the span of durations when it stands for [repeats].
 String? transactionDurationText(
+  ISpectGeneratedLocalization l10n,
   NetworkTransaction tx,
   RepeatedRequests? repeats,
 ) {
   final range = repeats?.durationRange;
   final longest = range?.longest ?? tx.duration;
   if (longest == null) return null;
-  final text = formatTransactionDuration(longest);
+  final text = l10n.durationLabel(longest);
   final shortest = range?.shortest.inMilliseconds;
   return shortest == null || shortest == longest.inMilliseconds
       ? text

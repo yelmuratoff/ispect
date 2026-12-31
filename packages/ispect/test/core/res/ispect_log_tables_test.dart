@@ -1,9 +1,17 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/ispect_default_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/pump_ispect.dart';
+
+double _contrast(Color a, Color b) {
+  final (first, second) = (a.computeLuminance(), b.computeLuminance());
+  return (math.max(first, second) + 0.05) / (math.min(first, second) + 0.05);
+}
 
 void main() {
   final builtInKeys = ISpectLogType.builtIn.map((t) => t.key).toList();
@@ -37,6 +45,33 @@ void main() {
       expect(table.keys.toSet(), builtInKeys.toSet());
     }
   });
+
+  for (final (name, table, pick) in [
+    (
+      'light',
+      ISpectConstants.lightTypeColors,
+      (ISpectDynamicColor color) => color.light!,
+    ),
+    (
+      'dark',
+      ISpectConstants.darkTypeColors,
+      (ISpectDynamicColor color) => color.dark!,
+    ),
+  ]) {
+    test('every $name log color reads as text on the $name surfaces', () {
+      final surfaces = [
+        ISpectDefaultPalette.background,
+        ISpectDefaultPalette.card,
+        ISpectDefaultPalette.rowCard,
+      ].map(pick);
+      final tooPale = {
+        for (final MapEntry(:key, :value) in table.entries)
+          if (surfaces.any((surface) => _contrast(value, surface) < 4.5)) key,
+      };
+
+      expect(tooPale, isEmpty);
+    });
+  }
 
   test('icon and color tables reject mutation', () {
     expect(

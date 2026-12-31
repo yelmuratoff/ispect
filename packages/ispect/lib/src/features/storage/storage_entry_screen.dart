@@ -2,22 +2,22 @@ import 'dart:async';
 
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/adaptive_sheet.dart';
+import 'package:ispect/src/common/widgets/bottom_sheet_header.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_alert_dialog.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_input.dart';
+import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
-import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/common/widgets/undo_snack_bar.dart';
 import 'package:ispect/src/features/storage/storage_controller.dart';
 import 'package:ispect/src/features/tools/controllers/app_tools.dart';
 import 'package:ispect/src/features/tools/presentation/widgets/active_changes_bar.dart';
 import 'package:material_ui/material_ui.dart';
-
-const double _kContentMaxWidth = 720;
-const Duration _kUndoDuration = Duration(seconds: 10);
 
 /// One key of a storage and its masked value.
 class StorageEntryScreen extends StatefulWidget {
@@ -126,7 +126,13 @@ class _StorageEntryScreenState extends State<StorageEntryScreen> {
       widget.entryKey,
     );
     if (deletion.done && messenger != null && messenger.mounted) {
-      _announce(messenger, l10n, deletion.undo);
+      showUndoSnackBar(
+        messenger,
+        message: l10n.storageDeleted(widget.entryKey),
+        undoLabel: l10n.screenshotEditorUndo,
+        undoFailedMessage: l10n.controlWriteFailed,
+        undo: deletion.undo,
+      );
     }
     if (!mounted) return;
     if (!deletion.done) {
@@ -171,49 +177,6 @@ class _StorageEntryScreenState extends State<StorageEntryScreen> {
     return confirmed ?? false;
   }
 
-  void _announce(
-    ScaffoldMessengerState messenger,
-    ISpectGeneratedLocalization l10n,
-    Future<bool> Function()? undo,
-  ) {
-    messenger.hideCurrentSnackBar();
-    final snackBar = messenger.showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: ISpectConstants.toastBackgroundColor,
-        duration: _kUndoDuration,
-        content: Text(
-          l10n.storageDeleted(widget.entryKey),
-          style: const TextStyle(color: Colors.white),
-        ),
-        action: undo == null
-            ? null
-            : SnackBarAction(
-                label: l10n.screenshotEditorUndo,
-                textColor: Colors.white,
-                onPressed: () => unawaited(_undo(messenger, l10n, undo)),
-              ),
-      ),
-    );
-    final timer = Timer(_kUndoDuration, () {
-      if (messenger.mounted) snackBar.close();
-    });
-    unawaited(snackBar.closed.whenComplete(timer.cancel));
-  }
-
-  static Future<void> _undo(
-    ScaffoldMessengerState messenger,
-    ISpectGeneratedLocalization l10n,
-    Future<bool> Function() undo,
-  ) async {
-    if (await undo() || !messenger.mounted) return;
-    await ISpectToaster.showErrorToast(
-      null,
-      title: l10n.controlWriteFailed,
-      messenger: messenger,
-    );
-  }
-
   @override
   Widget build(BuildContext context) => ISpectThemeScope(
     child: Builder(
@@ -233,27 +196,23 @@ class _StorageEntryScreenState extends State<StorageEntryScreen> {
         leading: const ISpectAppBarBackButton(),
       ),
       body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _kContentMaxWidth),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ActiveChangesBar(tools: widget.tools, opensTools: false),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: storage == null
-                          ? const []
-                          : _content(context, storage),
-                    ),
+        child: ISpectPageWidth(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ActiveChangesBar(tools: widget.tools, opensTools: false),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: storage == null
+                        ? const []
+                        : _content(context, storage),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -268,9 +227,19 @@ class _StorageEntryScreenState extends State<StorageEntryScreen> {
         storage.allowsChanges && (storage.hidesValues || value != null);
     final failure = _failure?.call(l10n);
     return [
-      Semantics(header: true, child: SelectableText(widget.entryKey)),
+      ISpectSectionLabel(
+        title: l10n.composerKeyHint,
+        padding: const EdgeInsets.only(bottom: 4),
+      ),
+      SelectableText(widget.entryKey),
       if (!storage.allowsChanges) ...[const Gap(8), Text(l10n.storageReadOnly)],
-      const Gap(12),
+      if (!_editing)
+        ISpectSectionLabel(
+          title: l10n.storageValue,
+          padding: const EdgeInsets.only(top: 16, bottom: 4),
+        )
+      else
+        const Gap(16),
       if (storage.hidesValues)
         Text(l10n.storageValuesHidden)
       else if (read == null)
@@ -358,20 +327,25 @@ class _Button extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const minimumSize = Size.square(kMinInteractiveDimension);
+    final minimumSize = context.ispectMinButtonSize;
+    final scheme = context.appTheme.colorScheme;
     return Semantics(
       identifier: identifier,
       child: isDestructive
           ? TextButton(
               style: TextButton.styleFrom(
                 minimumSize: minimumSize,
-                foregroundColor: context.appTheme.colorScheme.error,
+                foregroundColor: scheme.error,
               ),
               onPressed: onPressed,
               child: Text(label),
             )
           : FilledButton.tonal(
-              style: FilledButton.styleFrom(minimumSize: minimumSize),
+              style: FilledButton.styleFrom(
+                minimumSize: minimumSize,
+                backgroundColor: scheme.secondaryContainer,
+                foregroundColor: scheme.onSecondaryContainer,
+              ),
               onPressed: onPressed,
               child: Text(label),
             ),

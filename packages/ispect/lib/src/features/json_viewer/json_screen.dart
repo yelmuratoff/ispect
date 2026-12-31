@@ -3,24 +3,27 @@ import 'dart:async';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/debug_report.dart';
+import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/utils/json_input_preflight.dart';
 import 'package:ispect/src/common/utils/resource_limits.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
+import 'package:ispect/src/common/widgets/ispect_badge.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/json_viewer/breadcrumb_bar.dart';
 import 'package:ispect/src/features/json_viewer/models/json_outline.dart';
 import 'package:ispect/src/features/json_viewer/models/node_view_model.dart';
 import 'package:ispect/src/features/json_viewer/theme.dart';
 import 'package:ispect/src/features/json_viewer/widgets/controller/store.dart';
 import 'package:ispect/src/features/json_viewer/widgets/explorer.dart';
+import 'package:ispect/src/features/json_viewer/widgets/json_screen_banner.dart';
 import 'package:ispect/src/features/json_viewer/widgets/landmark_bar.dart';
 import 'package:ispect/src/features/json_viewer/widgets/store_selector.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/search_bar.dart';
-import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/network_log_outline.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/share_log_bottom_sheet.dart';
 import 'package:ispect_list/ispect_list.dart';
@@ -229,9 +232,9 @@ class _JsonScreenState extends State<JsonScreen> {
         ? LogLevel.values[levelIndex].name
         : null;
     final parts = [
-      if (time != null) ISpectDateTimeFormatter(time).timeAndSeconds,
       if (level != null && level.toLowerCase() != key.toLowerCase())
         level.toUpperCase(),
+      if (time != null) ISpectDateTimeFormatter(time).timeAndSeconds,
     ];
     return parts.isEmpty ? null : parts.join(' · ');
   }
@@ -307,7 +310,7 @@ class _JsonScreenState extends State<JsonScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: ISpectFontSize.heading,
                               fontWeight: FontWeight.w600,
                               color: logColor,
                             ),
@@ -318,12 +321,10 @@ class _JsonScreenState extends State<JsonScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: ISpectFontSize.meta,
                                 fontWeight: FontWeight.w500,
                                 height: 1.2,
-                                color: context.appTheme.textColor.withValues(
-                                  alpha: 0.55,
-                                ),
+                                color: context.ispectMutedColor,
                                 fontFeatures: const [
                                   FontFeature.tabularFigures(),
                                 ],
@@ -373,6 +374,7 @@ class _JsonScreenState extends State<JsonScreen> {
       ),
       body: Column(
         children: [
+          ?JsonScreenBanner.maybeOf(context),
           if (widget.correlatedLogData != null)
             _JsonScreenCorrelationBanner(
               data: widget.data,
@@ -544,11 +546,19 @@ class _JsonScreenState extends State<JsonScreen> {
   }
 
   void _scrollToIndex(int index, {double alignment = 0.5}) {
+    if (context.ispectReducesMotion) {
+      _listController.jumpToItem(
+        index: index,
+        scrollController: _scrollController,
+        alignment: alignment,
+      );
+      return;
+    }
     unawaited(
       _listController.animateToItem(
         index: () => index,
-        duration: (estimatedDistance) => const Duration(milliseconds: 250),
-        curve: (estimatedDistance) => Curves.easeOutCubic,
+        duration: (_) => ISpectMotion.scroll,
+        curve: (_) => ISpectMotion.standardCurve,
         scrollController: _scrollController,
         alignment: alignment,
       ),
@@ -572,9 +582,7 @@ class _SearchNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mutedColor = context.appTheme.colorScheme.onSurface.withValues(
-      alpha: 0.5,
-    );
+    final mutedColor = context.ispectMutedColor;
 
     return Padding(
       padding: const EdgeInsets.only(left: 8),
@@ -598,7 +606,7 @@ class _SearchNavigation extends StatelessWidget {
             child: Text(
               '$focusedIndex/$totalCount',
               style: TextStyle(
-                fontSize: 12,
+                fontSize: ISpectFontSize.body,
                 fontWeight: FontWeight.w500,
                 color: mutedColor,
               ),
@@ -646,7 +654,7 @@ class _NoResultsLabel extends StatelessWidget {
     child: Text(
       '0/0',
       style: TextStyle(
-        fontSize: 12,
+        fontSize: ISpectFontSize.body,
         fontWeight: FontWeight.w500,
         color: context.appTheme.colorScheme.error.withValues(alpha: 0.7),
       ),
@@ -669,7 +677,7 @@ class _NavButton extends StatelessWidget {
       onPressed: onPressed,
       padding: EdgeInsets.zero,
       visualDensity: VisualDensity.compact,
-      color: context.appTheme.colorScheme.onSurface.withValues(alpha: 0.6),
+      color: context.ispectMutedColor,
     ),
   );
 }
@@ -714,26 +722,7 @@ class _JsonScreenCorrelationBanner extends StatelessWidget {
             ),
             const Gap(6),
             if (correlationDuration case final d?) ...[
-              DecoratedBox(
-                decoration: ISpectSquircle.decoration(
-                  color: context.appTheme.textColor.withValues(alpha: 0.08),
-                  radius: ISpectConstants.smallBorderRadius,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 5,
-                    vertical: 2,
-                  ),
-                  child: Text(
-                    formatTransactionDuration(d),
-                    style: TextStyle(
-                      color: context.appTheme.textColor.withValues(alpha: 0.5),
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
+              ISpectBadge.neutral(label: context.ispectL10n.durationLabel(d)),
               const Gap(8),
             ],
             Expanded(
@@ -742,8 +731,8 @@ class _JsonScreenCorrelationBanner extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: context.appTheme.textColor.withValues(alpha: 0.6),
-                  fontSize: 11,
+                  color: context.ispectMutedColor,
+                  fontSize: ISpectFontSize.meta,
                 ),
               ),
             ),
@@ -785,7 +774,7 @@ class _JsonScreenCorrelationBanner extends StatelessWidget {
                           correlatedLogLabel ?? context.ispectL10n.detail,
                           style: TextStyle(
                             color: targetColor,
-                            fontSize: 11,
+                            fontSize: ISpectFontSize.meta,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

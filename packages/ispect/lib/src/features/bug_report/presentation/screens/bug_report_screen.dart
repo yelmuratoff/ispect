@@ -5,20 +5,16 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
+import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_field.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_preview.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_screenshot.dart';
-import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_setup_line.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_setup.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_submit_bar.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_window_selector.dart';
 import 'package:material_ui/material_ui.dart';
-
-const double _kContentMaxWidth = 720;
-
-const bugReportShareSetupLine =
-    'ISpectOptions(onShare: (request) async { /* send request.filePaths */ })';
 
 /// The form of a bug report. [controller] outlives the screen and keeps the
 /// draft.
@@ -63,6 +59,7 @@ class _BugReportScreenState extends State<BugReportScreen> {
   final _whatHappenedFocus = FocusNode();
   final _expectedFocus = FocusNode();
   bool _isStepsExpanded = false;
+  bool _isSetupExpanded = false;
   late final int _sentCountAtOpening;
   late final int _opening;
 
@@ -160,65 +157,55 @@ class _BugReportScreenState extends State<BugReportScreen> {
         leading: const ISpectAppBarBackButton(),
       ),
       body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _kContentMaxWidth),
-            child: Column(
-              children: [
-                Expanded(
-                  child: CustomScrollView(
-                    slivers: [
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                        sliver: SliverToBoxAdapter(
-                          child: _buildFields(context),
+        child: ISpectPageWidth(
+          child: Column(
+            children: [
+              Expanded(
+                child: CustomScrollView(
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                      sliver: SliverToBoxAdapter(child: _buildFields(context)),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      sliver: BugReportPreview(
+                        controller: controller,
+                        isStepsExpanded: _isStepsExpanded,
+                        onToggleSteps: () => setState(
+                          () => _isStepsExpanded = !_isStepsExpanded,
                         ),
                       ),
-                      SliverPadding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        sliver: BugReportPreview(
-                          controller: controller,
-                          recordsTaps: options.recordUserActions,
-                          recordsScreen: options.recordScreen,
-                          isStepsExpanded: _isStepsExpanded,
-                          onToggleSteps: () => setState(
-                            () => _isStepsExpanded = !_isStepsExpanded,
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      sliver: SliverToBoxAdapter(
+                        child: BugReportSetup(
+                          needsMetadata:
+                              controller.metadataState ==
+                              BugReportMetadataState.notConfigured,
+                          needsTaps: !options.recordUserActions,
+                          needsShare: controller.needsShareSetup(
+                            options.onShare,
+                          ),
+                          isExpanded: _isSetupExpanded,
+                          onToggle: () => setState(
+                            () => _isSetupExpanded = !_isSetupExpanded,
                           ),
                         ),
                       ),
-                      if (controller.needsShareSetup(options.onShare))
-                        SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
-                          sliver: SliverList.list(
-                            children: [
-                              Text(
-                                l10n.bugReportShareSetup,
-                                style: TextStyle(
-                                  color: context.appTheme.textColor,
-                                ),
-                              ),
-                              const Gap(4),
-                              const BugReportSetupLine(
-                                line: bugReportShareSetupLine,
-                                identifier:
-                                    'ispect-bug-report-share-setup-copy',
-                              ),
-                            ],
-                          ),
-                        ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 12)),
-                    ],
-                  ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                  ],
                 ),
-                BugReportSubmitBar(
-                  canShare: canShare,
-                  isSending: isSending,
-                  hasFailed: controller.hasFailed,
-                  onSubmit: _submit,
-                ),
-              ],
-            ),
+              ),
+              BugReportSubmitBar(
+                canShare: canShare,
+                isSending: isSending,
+                hasFailed: controller.hasFailed,
+                onSubmit: _submit,
+              ),
+            ],
           ),
         ),
       ),

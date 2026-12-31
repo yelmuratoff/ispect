@@ -5,16 +5,23 @@ const double kCompactTypeColumnWidth = 52;
 const double kDesktopLogCompactBreakpoint = 480;
 
 /// Below this width the HTTP transaction row hides its hover-action cluster.
-const double kTransactionActionsMinWidth = 560;
+const double kTransactionActionsMinWidth = 585;
+
+/// Below this width the HTTP transaction row drops its type, which the method
+/// badge already implies.
+const double kTransactionTypeMinWidth = 320;
 
 /// Below this width Request/Response chips render as icon-only buttons.
-const double kFullChipLabelsMinWidth = 780;
+const double kFullChipLabelsMinWidth = 800;
 
 /// Width the repeat count and its action take from a folded transaction row.
 const double kRepeatControlsWidth = 100;
 
 /// Width a gRPC status name takes from a row beyond an HTTP status code.
 const double kGrpcStatusWidth = 110;
+
+/// Width the icon of a network rule takes from a transaction row.
+const double kNetworkRuleIconWidth = 32;
 
 ({double typeWidth, double timeWidth}) scaleColumnWidths({
   required double available,

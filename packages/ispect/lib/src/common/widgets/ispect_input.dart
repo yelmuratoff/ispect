@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 abstract final class ISpectInputStyle {
   static const double radius = 10;
   static const double fontSize = 14;
+  static const int hintMaxLines = 2;
   static const int errorMaxLines = 3;
   static const EdgeInsets denseContentPadding = EdgeInsets.symmetric(
     horizontal: 12,
@@ -27,7 +28,7 @@ abstract final class ISpectInputStyle {
   /// Hint/placeholder text style for ISpect inputs.
   static TextStyle hintStyle(BuildContext context) => TextStyle(
     fontSize: fontSize,
-    color: context.appTheme.colorScheme.onSurface.withValues(alpha: 0.5),
+    color: context.appTheme.colorScheme.onSurfaceVariant,
   );
 }
 
@@ -38,6 +39,8 @@ InputDecoration ispectInputDecoration(
   BuildContext context, {
   String? hintText,
   String? labelText,
+  String? helperText,
+  String? suffixText,
   String? errorText,
   Widget? prefixIcon,
   Widget? suffixIcon,
@@ -48,10 +51,12 @@ InputDecoration ispectInputDecoration(
   final fill = fillColor ?? context.ispectCardColor;
   final borderColor = context.ispectSubtleBorderColor;
   final primary = context.ispectPrimaryColor;
+  final error = context.appTheme.colorScheme.error;
 
   InputBorder border(Color color, {double width = 1}) =>
       ISpectSquircle.inputBorder(
         radius: ISpectInputStyle.radius,
+        holdsLabel: labelText != null,
         side: BorderSide(color: color, width: width),
       );
 
@@ -59,8 +64,13 @@ InputDecoration ispectInputDecoration(
     filled: true,
     fillColor: fill,
     labelText: labelText,
+    floatingLabelBehavior: FloatingLabelBehavior.always,
     hintText: hintText,
     hintStyle: ISpectInputStyle.hintStyle(context),
+    hintMaxLines: ISpectInputStyle.hintMaxLines,
+    helperText: helperText,
+    helperMaxLines: ISpectInputStyle.errorMaxLines,
+    suffixText: suffixText,
     errorText: errorText,
     errorMaxLines: ISpectInputStyle.errorMaxLines,
     prefixIcon: prefixIcon,
@@ -70,6 +80,8 @@ InputDecoration ispectInputDecoration(
     border: border(borderColor),
     enabledBorder: border(borderColor),
     focusedBorder: border(primary, width: 1.2),
+    errorBorder: border(error),
+    focusedErrorBorder: border(error, width: 1.2),
   );
 }
 

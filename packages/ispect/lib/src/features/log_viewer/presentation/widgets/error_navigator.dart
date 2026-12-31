@@ -1,6 +1,7 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/screen_size.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/floating_control.dart';
 import 'package:material_ui/material_ui.dart';
@@ -81,7 +82,7 @@ class _ErrorPosition extends StatelessWidget {
             ).clamp(maxScaleFactor: 1.5),
             style: TextStyle(
               color: context.appTheme.textColor,
-              fontSize: 12,
+              fontSize: ISpectFontSize.body,
               fontWeight: FontWeight.w600,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),

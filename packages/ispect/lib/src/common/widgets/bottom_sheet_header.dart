@@ -28,7 +28,6 @@ class _HeaderTitleSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final textColor = context.appTheme.textColor;
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (icon != null) ...[
           ISpectIconBadge(icon: icon!, color: iconColor),
@@ -50,7 +49,7 @@ class _HeaderTitleSection extends StatelessWidget {
                 Text(
                   subtitle!,
                   style: context.appTheme.textTheme.bodySmall?.copyWith(
-                    color: textColor.withValues(alpha: 0.5),
+                    color: context.ispectMutedColor,
                   ),
                 ),
             ],
@@ -85,7 +84,6 @@ class ISpectBottomSheetHeader extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(20, 0, 12, 4),
     child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: _HeaderTitleSection(
@@ -108,7 +106,7 @@ class ISpectBottomSheetHeader extends StatelessWidget {
           ),
           icon: Icon(
             Icons.close_rounded,
-            color: context.appTheme.textColor.withValues(alpha: 0.6),
+            color: context.ispectMutedColor,
             size: 20,
           ),
         ),
@@ -158,11 +156,11 @@ class ISpectDragHandle extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(top: 12, bottom: 4),
         child: DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: context.appTheme.colorScheme.onSurface.withValues(
               alpha: 0.2,
             ),
-            borderRadius: const BorderRadius.all(Radius.circular(2)),
+            shape: const StadiumBorder(),
           ),
           child: const SizedBox(width: 36, height: 4),
         ),
@@ -171,7 +169,7 @@ class ISpectDragHandle extends StatelessWidget {
   }
 }
 
-/// An uppercase section label for grouping content in sheets.
+/// The label of a group of content in a sheet or on a screen.
 ///
 /// Pass [trailing] to add a right-aligned action (e.g. "Select all"); the
 /// label then renders as a baseline-aligned [Row].
@@ -189,12 +187,14 @@ class ISpectSectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = Text(
-      title.toUpperCase(),
-      style: context.appTheme.textTheme.labelSmall?.copyWith(
-        color: context.appTheme.textColor.withValues(alpha: 0.45),
-        fontWeight: FontWeight.w600,
-        letterSpacing: 1.2,
+    final label = Semantics(
+      header: true,
+      child: Text(
+        title,
+        style: context.appTheme.textTheme.titleSmall?.copyWith(
+          color: context.ispectMutedColor,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
     return Padding(
@@ -203,7 +203,10 @@ class ISpectSectionLabel extends StatelessWidget {
           ? label
           : Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [label, trailing!],
+              children: [
+                Flexible(child: label),
+                trailing!,
+              ],
             ),
     );
   }

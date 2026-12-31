@@ -1,8 +1,11 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/common/widgets/ispect_badge.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -88,7 +91,7 @@ class GrpcStatusRowSlot extends StatelessWidget {
             constraints: BoxConstraints(maxWidth: constraints.maxWidth),
             child: Padding(
               padding: const EdgeInsetsDirectional.only(start: 8),
-              child: StatusBadge(text: status, color: color),
+              child: ISpectBadge(label: status, color: color),
             ),
           ),
         ],
@@ -118,197 +121,25 @@ class NetworkRuleBadge extends StatelessWidget {
       'fail' => context.ispectL10n.failedByIspect,
       _ => context.ispectL10n.delayedByIspect,
     };
-    final color = JsonColors.statusTextColorFor(
-      JsonColors.statusWarning,
-      context.appTheme.brightness,
-    );
-    return Semantics(
-      container: true,
+    return ISpectBadge(
       label: label,
-      excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: ISpectSquircle.decoration(
-          color: JsonColors.statusWarning.withValues(alpha: 0.16),
-          radius: ISpectConstants.smallBorderRadius,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-          child: compact
-              ? Tooltip(
-                  message: label,
-                  excludeFromSemantics: true,
-                  child: Icon(Icons.bolt_rounded, size: 14, color: color),
-                )
-              : Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: color,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-        ),
-      ),
+      color: JsonColors.statusWarning,
+      icon: compact ? Icons.bolt_rounded : null,
+      semanticsLabel: label,
     );
   }
 }
 
-class MethodBadge extends StatelessWidget {
-  const MethodBadge({required this.method, required this.color, super.key});
-
-  final String method;
-
-  /// Fallback color for unknown methods (e.g. the `HTTP` placeholder).
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final badgeColor =
-        JsonColors.methodColorFor(method, Theme.of(context).brightness) ??
-        color;
-    return DecoratedBox(
-      decoration: ISpectSquircle.decoration(
-        color: badgeColor.withValues(alpha: 0.12),
-        radius: ISpectConstants.smallBorderRadius,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-        child: Text(
-          method,
-          style: TextStyle(
-            color: badgeColor,
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.3,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class StatusBadge extends StatelessWidget {
-  const StatusBadge({required this.text, required this.color, super.key});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: ISpectSquircle.decoration(
-      color: color.withValues(alpha: 0.12),
-      radius: ISpectConstants.mediumBorderRadius,
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-      child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: JsonColors.statusTextColorFor(
-            color,
-            context.appTheme.brightness,
-          ),
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
-      ),
-    ),
-  );
-}
-
-class DesktopStatusBadge extends StatelessWidget {
-  const DesktopStatusBadge({required this.statusCode, super.key});
+class StatusCodeBadge extends StatelessWidget {
+  const StatusCodeBadge({required this.statusCode, super.key});
 
   final int statusCode;
 
   @override
-  Widget build(BuildContext context) {
-    final (color, _) = JsonColors.statusCodeColors(statusCode);
-    return Semantics(
-      container: true,
-      label: context.ispectL10n.httpStatus(statusCode),
-      excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: ISpectSquircle.decoration(
-          color: color.withValues(alpha: 0.12),
-          radius: ISpectConstants.smallBorderRadius,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-          child: Text(
-            '$statusCode',
-            style: TextStyle(
-              color: JsonColors.statusTextColorFor(
-                color,
-                context.appTheme.brightness,
-              ),
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class DurationBadge extends StatelessWidget {
-  const DurationBadge({required this.text, super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: ISpectSquircle.decoration(
-      color: context.appTheme.textColor.withValues(alpha: 0.06),
-      radius: ISpectConstants.smallBorderRadius,
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: context.appTheme.textColor.withValues(alpha: 0.7),
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
-      ),
-    ),
-  );
-}
-
-class PendingBadge extends StatelessWidget {
-  const PendingBadge({required this.label, super.key});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: ISpectSquircle.decoration(
-      color: JsonColors.statusWarning.withValues(alpha: 0.12),
-      radius: ISpectConstants.smallBorderRadius,
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: JsonColors.statusTextColorFor(
-            JsonColors.statusWarning,
-            context.appTheme.brightness,
-          ),
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => ISpectBadge(
+    label: '$statusCode',
+    color: JsonColors.statusCodeColors(statusCode).$1,
+    semanticsLabel: context.ispectL10n.httpStatus(statusCode),
   );
 }
 
@@ -334,8 +165,8 @@ class DetailChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const feedbackInset =
-        (kMinInteractiveDimension - ISpectConstants.actionControlHeight) / 2;
+    final feedbackInset =
+        (context.ispectMinTargetSize - ISpectConstants.actionControlHeight) / 2;
     final content = Padding(
       padding: iconOnly
           ? const EdgeInsets.all(4)
@@ -349,7 +180,7 @@ class DetailChip extends StatelessWidget {
               label,
               style: TextStyle(
                 color: color,
-                fontSize: 11,
+                fontSize: ISpectFontSize.meta,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -400,7 +231,7 @@ class DetailChip extends StatelessWidget {
             radius: ISpectConstants.mediumBorderRadius,
             insets: iconOnly || dense
                 ? EdgeInsets.zero
-                : const EdgeInsets.symmetric(vertical: feedbackInset),
+                : EdgeInsets.symmetric(vertical: feedbackInset),
           ),
           onTap: onTap,
           child: iconOnly
@@ -408,8 +239,8 @@ class DetailChip extends StatelessWidget {
               : dense
               ? chip
               : ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: kMinInteractiveDimension,
+                  constraints: BoxConstraints(
+                    minHeight: context.ispectMinTargetSize,
                   ),
                   child: Center(widthFactor: 1, child: chip),
                 ),

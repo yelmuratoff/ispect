@@ -12,6 +12,7 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_v
 import 'package:ispect/src/features/log_viewer/presentation/widgets/logs_viewer_body.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../helpers/expand_button.dart';
 import '../../../../helpers/pump_ispect.dart';
 
 void main() {
@@ -142,20 +143,14 @@ void main() {
       final card = find.byType(NetworkTransactionCard);
 
       await tester.tap(
-        find.descendant(
-          of: card,
-          matching: find.byIcon(Icons.keyboard_arrow_down_rounded),
-        ),
+        find.descendant(of: card, matching: expandButton(isExpanded: false)),
       );
       await tester.pumpAndSettle();
       expect(find.byType(LogDetailView), findsNothing);
       expect(find.text('Request'), findsWidgets);
 
       await tester.tap(
-        find.descendant(
-          of: card,
-          matching: find.byIcon(Icons.keyboard_arrow_up_rounded),
-        ),
+        find.descendant(of: card, matching: expandButton(isExpanded: true)),
       );
       await tester.pumpAndSettle();
       expect(find.text('Request'), findsNothing);

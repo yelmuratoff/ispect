@@ -5,7 +5,7 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/bottom_sheet_header.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
-import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/common/widgets/ispect_toggle_chip.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/settings/compact_toggle_grid.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/settings/toggle_spec.dart';
@@ -182,6 +182,7 @@ class _SearchModeSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final primaryColor = context.ispectPrimaryColor;
     final borderColor = context.ispectFaintBorderColor;
+    final isLargeText = MediaQuery.textScalerOf(context).scale(10) > 13;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,6 +193,7 @@ class _SearchModeSection extends StatelessWidget {
           child: SizedBox(
             width: double.infinity,
             child: SegmentedButton<SearchMode>(
+              direction: isLargeText ? Axis.vertical : Axis.horizontal,
               segments: [
                 ButtonSegment<SearchMode>(
                   value: SearchMode.highlight,
@@ -262,83 +264,18 @@ class _LogTypeChipsWrap extends StatelessWidget {
             theme.getTypeColor(context, key: title) ?? Colors.grey;
         final typeIcon = theme.getTypeIcon(context, key: title);
 
-        return _LogTypeChip(
+        final name = theme.getTypeTitle(context, key: title) ?? title ?? '';
+        final isSelected = selectedTitles.contains(title);
+        return ISpectToggleChip(
           key: ValueKey('log-type-chip-$title'),
-          title: theme.getTypeTitle(context, key: title) ?? title ?? '',
-          count: count,
-          isSelected: selectedTitles.contains(title),
-          typeColor: typeColor,
-          typeIcon: typeIcon,
-          onSelected: (selected) => onToggle(title ?? '', selected),
+          icon: typeIcon,
+          color: typeColor,
+          label: '$count  $name',
+          semanticsLabel: '$name ($count)',
+          isSelected: isSelected,
+          onTap: () => onToggle(title ?? '', !isSelected),
         );
       }),
     ),
   );
-}
-
-class _LogTypeChip extends StatelessWidget {
-  const _LogTypeChip({
-    required this.title,
-    required this.count,
-    required this.isSelected,
-    required this.typeColor,
-    required this.typeIcon,
-    required this.onSelected,
-    super.key,
-  });
-
-  final String title;
-  final int count;
-  final bool isSelected;
-  final Color typeColor;
-  final IconData typeIcon;
-  final ValueChanged<bool> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final cardColor = context.ispectRowCardColor;
-    final borderColor = context.ispectFaintBorderColor;
-
-    return Semantics(
-      toggled: isSelected,
-      label: '$title ($count)',
-      excludeSemantics: true,
-      onTap: () => onSelected(!isSelected),
-      child: GestureDetector(
-        excludeFromSemantics: true,
-        onTap: () => onSelected(!isSelected),
-        child: AnimatedContainer(
-          duration: ISpectMotion.short,
-          curve: ISpectMotion.standardCurve,
-          decoration: ISpectSquircle.decoration(
-            color: isSelected ? typeColor.withValues(alpha: 0.1) : cardColor,
-            radius: ISpectConstants.largeBorderRadius,
-            side: BorderSide(
-              color: isSelected
-                  ? typeColor.withValues(alpha: 0.4)
-                  : borderColor,
-            ),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(typeIcon, size: 14, color: typeColor),
-              const Gap(6),
-              Text(
-                '$count  $title',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                  color: isSelected
-                      ? typeColor
-                      : context.appTheme.textTheme.bodyMedium?.color,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

@@ -159,17 +159,15 @@ class ToggleButton extends StatelessWidget {
     listenable: node,
     builder: (context, child) =>
         collapsableToggleBuilder?.call(context, node) ??
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 200),
-          transitionBuilder: (child, animation) =>
-              ScaleTransition(scale: animation, child: child),
-          child: Icon(
-            node.isCollapsed
-                ? Icons.arrow_right_rounded
-                : Icons.arrow_drop_down_rounded,
-            key: ValueKey(node.isCollapsed),
-            color: iconColor,
-          ),
+        AnimatedRotation(
+          turns: !node.isCollapsed
+              ? 0
+              : Directionality.of(context) == TextDirection.rtl
+              ? 0.25
+              : -0.25,
+          duration: context.ispectMotion(ISpectMotion.short),
+          curve: ISpectMotion.standardCurve,
+          child: Icon(Icons.arrow_drop_down_rounded, color: iconColor),
         ),
   );
 }

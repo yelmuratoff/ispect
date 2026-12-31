@@ -11,6 +11,24 @@ import 'package:material_ui/material_ui.dart';
 
 const double _kMaxPreviewHeight = 240;
 
+/// Opens [provider] full screen with zoom until the user goes back.
+Future<void> openReportImage(
+  BuildContext context, {
+  required ImageProvider provider,
+  required String title,
+}) {
+  final model = ISpect.read(context);
+  return Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => ISpectScopeController(
+        model: model,
+        child: _ReportImageScreen(provider: provider, title: title),
+      ),
+      settings: const RouteSettings(name: 'ISpect Report Image'),
+    ),
+  );
+}
+
 /// A picture of a report that opens full screen with zoom.
 class ReportImageView extends StatefulWidget {
   const ReportImageView({
@@ -41,23 +59,6 @@ class _ReportImageViewState extends State<ReportImageView> {
   void dispose() {
     unawaited(_provider.evict());
     super.dispose();
-  }
-
-  void _open() {
-    final model = ISpect.read(context);
-    final provider = _provider;
-    final title = widget.semanticsLabel;
-    unawaited(
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ISpectScopeController(
-            model: model,
-            child: _ReportImageScreen(provider: provider, title: title),
-          ),
-          settings: const RouteSettings(name: 'ISpect Report Image'),
-        ),
-      ),
-    );
   }
 
   @override
@@ -92,7 +93,13 @@ class _ReportImageViewState extends State<ReportImageView> {
                     type: MaterialType.transparency,
                     child: InkWell(
                       customBorder: ISpectSquircle.border(),
-                      onTap: _open,
+                      onTap: () => unawaited(
+                        openReportImage(
+                          context,
+                          provider: _provider,
+                          title: widget.semanticsLabel,
+                        ),
+                      ),
                     ),
                   ),
                 ],

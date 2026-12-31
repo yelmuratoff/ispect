@@ -1,15 +1,18 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/copy_clipboard.dart';
+import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/utils/resource_limits.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/common/widgets/ispect_badge.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/http_composer/presentation/screens/http_composer_screen.dart';
+import 'package:ispect/src/features/json_viewer/widgets/json_screen_banner.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_badges.dart';
-import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/network_rule_editor_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -218,23 +221,30 @@ class _LogDetailViewState extends State<LogDetailView> {
         !(widget.correlatedLog != null &&
             widget.onNavigateToCorrelated != null);
 
-    return Column(
-      children: [
-        if (widget.correlatedLog != null &&
-            widget.onNavigateToCorrelated != null)
-          _CorrelationBanner(
+    final onNavigate = widget.onNavigateToCorrelated;
+    final banner = widget.correlatedLog != null && onNavigate != null
+        ? _CorrelationBanner(
             isViewingRequest: _isViewingRequest,
             correlatedMessage: _correlatedMessage,
             duration: widget.correlationDuration,
-            onNavigate: widget.onNavigateToCorrelated!,
-          ),
-        if (hasTraceCorrelation)
-          _TraceCorrelationBanner(
+            onNavigate: onNavigate,
+          )
+        : hasTraceCorrelation
+        ? _TraceCorrelationBanner(
             correlationId: _correlationId,
             transactionId: _transactionId,
             onShowRelated: widget.onShowRelated,
+          )
+        : null;
+
+    return Column(
+      children: [
+        Expanded(
+          child: JsonScreenBanner(
+            banner: banner,
+            child: RepaintBoundary(child: _jsonScreen),
           ),
-        Expanded(child: RepaintBoundary(child: _jsonScreen)),
+        ),
         if (networkRuleActionOf(widget.activeData) case final action?)
           Material(
             type: MaterialType.transparency,
@@ -401,7 +411,7 @@ class _IdChip extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: color,
-                    fontSize: 10,
+                    fontSize: ISpectFontSize.meta,
                     fontWeight: FontWeight.w600,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
@@ -463,7 +473,9 @@ class _CorrelationBanner extends StatelessWidget {
             ),
             const Gap(6),
             if (duration != null) ...[
-              _DurationChip(duration: duration!),
+              ISpectBadge.neutral(
+                label: context.ispectL10n.durationLabel(duration!),
+              ),
               const Gap(8),
             ],
             Expanded(
@@ -472,8 +484,8 @@ class _CorrelationBanner extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: context.appTheme.textColor.withValues(alpha: 0.6),
-                  fontSize: 11,
+                  color: context.ispectMutedColor,
+                  fontSize: ISpectFontSize.meta,
                 ),
               ),
             ),
@@ -484,35 +496,6 @@ class _CorrelationBanner extends StatelessWidget {
               onTap: onNavigate,
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DurationChip extends StatelessWidget {
-  const _DurationChip({required this.duration});
-
-  final Duration duration;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = formatTransactionDuration(duration);
-    return DecoratedBox(
-      decoration: ISpectSquircle.decoration(
-        color: context.appTheme.textColor.withValues(alpha: 0.08),
-        radius: ISpectConstants.smallBorderRadius,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-        child: Text(
-          text,
-          style: TextStyle(
-            color: context.appTheme.textColor.withValues(alpha: 0.5),
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
         ),
       ),
     );
@@ -549,7 +532,7 @@ class _GoToButton extends StatelessWidget {
                 label,
                 style: TextStyle(
                   color: color,
-                  fontSize: 11,
+                  fontSize: ISpectFontSize.meta,
                   fontWeight: FontWeight.w600,
                 ),
               ),

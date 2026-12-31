@@ -9,13 +9,13 @@ typedef InitialRow = ({int index, double offset});
 /// share one scroll position.
 final class ViewModePlaces {
   final _places =
-      <LogsViewMode, ({double pixels, String? logId, double offset})>{};
+      <LogsViewMode, ({double pixels, String? key, double offset})>{};
 
   void save(
     LogsViewMode mode, {
     required ScrollController scrollController,
     required ListController listController,
-    required String Function(int row) logIdOf,
+    required String Function(int row) keyOf,
   }) {
     if (!scrollController.hasClients) return;
     final anchor = listController.isAttached ? listController.anchor : null;
@@ -23,7 +23,7 @@ final class ViewModePlaces {
         anchor != null && (anchor.index > 0 || anchor.offsetInItem > 0);
     _places[mode] = (
       pixels: scrollController.offset,
-      logId: isScrolledIntoList ? logIdOf(anchor.index) : null,
+      key: isScrolledIntoList ? keyOf(anchor.index) : null,
       offset: isScrolledIntoList ? -anchor.offsetInItem : 0,
     );
   }
@@ -33,14 +33,14 @@ final class ViewModePlaces {
   InitialRow? restore(
     LogsViewMode mode, {
     required ScrollController scrollController,
-    required int? Function(String logId) rowOf,
+    required int? Function(String key) rowOf,
   }) {
     final place = _places[mode];
     if (scrollController.hasClients) {
       scrollController.jumpTo(place?.pixels ?? 0);
     }
-    final logId = place?.logId;
-    final row = logId == null ? null : rowOf(logId);
+    final key = place?.key;
+    final row = key == null ? null : rowOf(key);
     return row == null ? null : (index: row, offset: place!.offset);
   }
 }

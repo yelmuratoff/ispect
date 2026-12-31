@@ -340,7 +340,10 @@ void main() {
           tester.state<InspectorState>(find.byType(Inspector)).controller;
 
       await tester.pumpWidget(build(InspectorTheme.defaults));
-      expect(zoomButton().backgroundColor, const Color(0xFF1E1E1E));
+      expect(
+        zoomButton().backgroundColor,
+        InspectorTheme.defaults.chromeSurfaceColor,
+      );
 
       await tester.tap(find.text('count: 0'));
       await tester.pump();
@@ -422,20 +425,35 @@ void main() {
       FloatingActionButton getButton() =>
           tester.widget(finder) as FloatingActionButton;
 
-      expect(getButton().backgroundColor, const Color(0xFF1E1E1E));
-      expect(getButton().foregroundColor, Colors.white70);
+      expect(
+        getButton().backgroundColor,
+        InspectorTheme.defaults.chromeSurfaceColor,
+      );
+      expect(
+        getButton().foregroundColor,
+        InspectorTheme.defaults.chromeOnSurfaceColor,
+      );
 
       await tester.tap(find.byIcon(Icons.format_shapes));
       await tester.pump();
 
-      expect(getButton().backgroundColor, const Color(0xFF3B82F6));
+      expect(
+        getButton().backgroundColor,
+        InspectorTheme.defaults.chromeAccentColor,
+      );
       expect(getButton().foregroundColor, Colors.white);
 
       await tester.tap(find.byIcon(Icons.format_shapes));
       await tester.pump();
 
-      expect(getButton().backgroundColor, const Color(0xFF1E1E1E));
-      expect(getButton().foregroundColor, Colors.white70);
+      expect(
+        getButton().backgroundColor,
+        InspectorTheme.defaults.chromeSurfaceColor,
+      );
+      expect(
+        getButton().foregroundColor,
+        InspectorTheme.defaults.chromeOnSurfaceColor,
+      );
     });
 
     testWidgets('can be toggled via keyboard shortcut', (tester) async {
@@ -449,22 +467,37 @@ void main() {
       FloatingActionButton getButton() =>
           tester.widget(finder) as FloatingActionButton;
 
-      expect(getButton().backgroundColor, const Color(0xFF1E1E1E));
-      expect(getButton().foregroundColor, Colors.white70);
+      expect(
+        getButton().backgroundColor,
+        InspectorTheme.defaults.chromeSurfaceColor,
+      );
+      expect(
+        getButton().foregroundColor,
+        InspectorTheme.defaults.chromeOnSurfaceColor,
+      );
 
       await tester.sendKeyDownEvent(LogicalKeyboardKey.alt);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.keyW);
       await tester.pump();
 
-      expect(getButton().backgroundColor, const Color(0xFF3B82F6));
+      expect(
+        getButton().backgroundColor,
+        InspectorTheme.defaults.chromeAccentColor,
+      );
       expect(getButton().foregroundColor, Colors.white);
 
       await tester.sendKeyUpEvent(LogicalKeyboardKey.keyW);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.alt);
       await tester.pump();
 
-      expect(getButton().backgroundColor, const Color(0xFF1E1E1E));
-      expect(getButton().foregroundColor, Colors.white70);
+      expect(
+        getButton().backgroundColor,
+        InspectorTheme.defaults.chromeSurfaceColor,
+      );
+      expect(
+        getButton().foregroundColor,
+        InspectorTheme.defaults.chromeOnSurfaceColor,
+      );
     });
 
     testWidgets('zoom can be toggled via keyboard shortcut', (tester) async {
@@ -478,22 +511,37 @@ void main() {
       FloatingActionButton getButton() =>
           tester.widget(finder) as FloatingActionButton;
 
-      expect(getButton().backgroundColor, const Color(0xFF1E1E1E));
-      expect(getButton().foregroundColor, Colors.white70);
+      expect(
+        getButton().backgroundColor,
+        InspectorTheme.defaults.chromeSurfaceColor,
+      );
+      expect(
+        getButton().foregroundColor,
+        InspectorTheme.defaults.chromeOnSurfaceColor,
+      );
 
       await tester.sendKeyDownEvent(LogicalKeyboardKey.alt);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.keyZ);
       await tester.pump();
 
-      expect(getButton().backgroundColor, const Color(0xFF3B82F6));
+      expect(
+        getButton().backgroundColor,
+        InspectorTheme.defaults.chromeAccentColor,
+      );
       expect(getButton().foregroundColor, Colors.white);
 
       await tester.sendKeyUpEvent(LogicalKeyboardKey.keyZ);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.alt);
       await tester.pump();
 
-      expect(getButton().backgroundColor, const Color(0xFF1E1E1E));
-      expect(getButton().foregroundColor, Colors.white70);
+      expect(
+        getButton().backgroundColor,
+        InspectorTheme.defaults.chromeSurfaceColor,
+      );
+      expect(
+        getButton().foregroundColor,
+        InspectorTheme.defaults.chromeOnSurfaceColor,
+      );
     });
 
     testWidgets('supports custom multikey zoom shortcuts', (tester) async {
@@ -507,15 +555,24 @@ void main() {
       FloatingActionButton getButton() =>
           tester.widget(finder) as FloatingActionButton;
 
-      expect(getButton().backgroundColor, const Color(0xFF1E1E1E));
-      expect(getButton().foregroundColor, Colors.white70);
+      expect(
+        getButton().backgroundColor,
+        InspectorTheme.defaults.chromeSurfaceColor,
+      );
+      expect(
+        getButton().foregroundColor,
+        InspectorTheme.defaults.chromeOnSurfaceColor,
+      );
 
       await tester.sendKeyDownEvent(LogicalKeyboardKey.alt);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.meta);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.keyZ);
       await tester.pump();
 
-      expect(getButton().backgroundColor, const Color(0xFF3B82F6));
+      expect(
+        getButton().backgroundColor,
+        InspectorTheme.defaults.chromeAccentColor,
+      );
       expect(getButton().foregroundColor, Colors.white);
 
       await tester.sendKeyUpEvent(LogicalKeyboardKey.keyZ);
@@ -523,8 +580,14 @@ void main() {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.alt);
       await tester.pump();
 
-      expect(getButton().backgroundColor, const Color(0xFF1E1E1E));
-      expect(getButton().foregroundColor, Colors.white70);
+      expect(
+        getButton().backgroundColor,
+        InspectorTheme.defaults.chromeSurfaceColor,
+      );
+      expect(
+        getButton().foregroundColor,
+        InspectorTheme.defaults.chromeOnSurfaceColor,
+      );
     });
 
     testWidgets(
@@ -672,7 +735,10 @@ void main() {
       expect(clipboardText, isNotNull);
       expect(clipboardText, hasLength(40));
       expect(clipboardText, endsWith('\n…'));
-      expect(find.textContaining('Copied render tree (40 /'), findsOneWidget);
+      expect(
+        find.textContaining('Only the start of the render tree was copied'),
+        findsOneWidget,
+      );
     });
 
     test('rejects unsafe render-tree clipboard budgets', () {

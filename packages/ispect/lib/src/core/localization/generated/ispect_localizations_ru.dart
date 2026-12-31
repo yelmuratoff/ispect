@@ -296,7 +296,7 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get retry => 'Повторить';
 
   @override
-  String get reverseLogs => 'Обратный порядок логов';
+  String get reverseLogs => 'Сначала новые';
 
   @override
   String get riverpodAddLogDesc => 'Провайдер данных создан';
@@ -1894,12 +1894,6 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   String get requestFailed => 'Ошибка';
 
   @override
-  String get timelineWebSocket => 'WebSocket';
-
-  @override
-  String get timelineDatabase => 'База данных';
-
-  @override
   String get timelineSuccess => 'Успешно';
 
   @override
@@ -1907,12 +1901,7 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'HTTP-запросы отображаются здесь полосами на общей оси времени.';
-
-  @override
-  String timelineLaneEvents(String lane, int count) {
-    return '$lane, событий: $count';
-  }
+      'Здесь по порядку времени показаны запросы, записи базы данных, сообщения WebSocket и SSE и ошибки приложения.';
 
   @override
   String timelineRowSemantics(
@@ -1923,11 +1912,6 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
     String duration,
   ) {
     return '$method $path, $status, начало на $offset, длительность $duration';
-  }
-
-  @override
-  String timelineIdleGaps(String gaps) {
-    return 'Свёрнутое время простоя: $gaps';
   }
 
   @override
@@ -1958,6 +1942,19 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   @override
   String logsViewCurrent(String view) {
     return 'Вид: $view';
+  }
+
+  @override
+  String stepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count шага',
+      many: '$count шагов',
+      few: '$count шага',
+      one: '$count шаг',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2426,4 +2423,215 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => 'Не удалось прочитать системный лог';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '$count мс';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count мин';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes мин $seconds с';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count ч';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours ч $minutes мин';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count экрана',
+      many: '$count экранов',
+      few: '$count экрана',
+      one: '$count экран',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => 'Экран без имени';
+
+  @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': 'Подключение',
+      'open': 'Открыто',
+      'closing': 'Закрывается',
+      'closed': 'Закрыто',
+      'reconnecting': 'Переподключение',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String timelineIdle(String duration) {
+    return 'Пауза $duration';
+  }
+
+  @override
+  String timelineDataAfter(String duration) {
+    return 'данные за $duration';
+  }
+
+  @override
+  String get timelineSlowest => 'самый долгий запрос';
+
+  @override
+  String timelineMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count сообщения',
+      many: '$count сообщений',
+      few: '$count сообщения',
+      one: '$count сообщение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count события',
+      many: '$count событий',
+      few: '$count события',
+      one: '$count событие',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get networkRuleRemoved => 'Правило удалено';
+
+  @override
+  String get networkRulesWereReset => 'Правила сброшены';
+
+  @override
+  String get networkRulesEmptyHint =>
+      'Правило может ответить на подходящий запрос, задержать его, завершить ошибкой или приостановить.';
+
+  @override
+  String get networkRuleMatchGroup => 'Какие запросы';
+
+  @override
+  String get networkRuleActionGroup => 'Что происходит';
+
+  @override
+  String get networkRuleMatchesAll =>
+      'Без условий правило действует на все запросы.';
+
+  @override
+  String get navigationEmptyHint =>
+      'Откройте другой экран приложения, и переход появится здесь.';
+
+  @override
+  String get storageNoKeysHint =>
+      'Здесь появятся значения, которые приложение сохранит в этом хранилище.';
+
+  @override
+  String get composerSending => 'Отправка…';
+
+  @override
+  String get composerClearUrl => 'Очистить URL';
+
+  @override
+  String get metadataApp => 'Приложение';
+
+  @override
+  String get metadataEnvironment => 'Окружение';
+
+  @override
+  String get metadataDevice => 'Устройство';
+
+  @override
+  String get metadataSystem => 'Система';
+
+  @override
+  String get metadataLanguage => 'Язык';
+
+  @override
+  String get bugReportSetup => 'Добавить в отчёты больше сведений';
+
+  @override
+  String get replayEnlarge => 'Увеличить картинку';
+
+  @override
+  String get inspectorSelectFirst =>
+      'Сначала выберите виджет, затем нажмите «Сравнить».';
+
+  @override
+  String get inspectorCopyRenderTree => 'Скопировать дерево рендеринга';
+
+  @override
+  String get inspectorRenderTreeCopied => 'Дерево рендеринга скопировано';
+
+  @override
+  String get inspectorRenderTreePartlyCopied =>
+      'Скопировано только начало дерева рендеринга';
+
+  @override
+  String get inspectorDetails => 'Подробности';
+
+  @override
+  String get inspectorZoomIn => 'Увеличить';
+
+  @override
+  String get inspectorZoomOut => 'Уменьшить';
+
+  @override
+  String get inspectorSelectColor => 'Выбрать';
+
+  @override
+  String get inspectorChooseColorHint => 'Выберите цвет на экране';
+
+  @override
+  String get inspectorThemeColor => 'Цвет темы';
+
+  @override
+  String get inspectorWhiteText => 'Белый текст';
+
+  @override
+  String get inspectorBlackText => 'Чёрный текст';
+
+  @override
+  String get inspectorCopied => 'Скопировано';
+
+  @override
+  String get performanceOverlay => 'Монитор производительности';
+
+  @override
+  String get performanceOverlayPause =>
+      'Приостановить монитор производительности';
+
+  @override
+  String get performanceOverlayResume =>
+      'Возобновить монитор производительности';
+
+  @override
+  String get performanceOverlayReset => 'Сбросить статистику сеанса';
+
+  @override
+  String get performanceOverlayPaused => 'Пауза';
 }

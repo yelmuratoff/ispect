@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/adaptive_sheet.dart';
 import 'package:ispect/src/common/widgets/ispect_alert_dialog.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
@@ -164,7 +165,7 @@ class _ScreenshotEditorScreenState extends State<ScreenshotEditorScreen> {
     final l10n = context.ispectL10n;
     final isSaving = _controller.isSaving;
     final buttonStyle = TextButton.styleFrom(
-      minimumSize: const Size.square(kMinInteractiveDimension),
+      minimumSize: context.ispectMinButtonSize,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -217,7 +218,7 @@ class _ScreenshotEditorScreenState extends State<ScreenshotEditorScreen> {
               identifier: 'ispect-screenshot-editor-done',
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size.square(kMinInteractiveDimension),
+                  minimumSize: context.ispectMinButtonSize,
                 ),
                 onPressed: isSaving ? null : () => unawaited(_done()),
                 icon: isSaving
@@ -242,8 +243,9 @@ class _ScreenshotEditorScreenState extends State<ScreenshotEditorScreen> {
   }) => Semantics(
     identifier: identifier,
     child: ChoiceChip(
+      showCheckmark: false,
       label: Text(label),
-      materialTapTargetSize: MaterialTapTargetSize.padded,
+      materialTapTargetSize: context.ispectTapTargetSize,
       selected: _controller.tool == tool,
       onSelected: _controller.isSaving ? null : (_) => _controller.tool = tool,
     ),

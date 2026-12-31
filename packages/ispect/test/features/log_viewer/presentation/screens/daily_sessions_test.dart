@@ -105,6 +105,15 @@ ISpectLogData _launchLog(
   additionalData: launchId == null ? null : {TraceKeys.sessionId: launchId},
 );
 
+Future<void> _chooseClearAll(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('More options'));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+  await tester.tap(find.text('Clear all sessions'));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -330,8 +339,7 @@ void main() {
       await tester.tap(find.text('02.03.2024'));
       await tester.pump();
 
-      await tester.tap(find.byIcon(Icons.clear_all_rounded));
-      await tester.pump();
+      await _chooseClearAll(tester);
 
       expect(find.byType(AlertDialog), findsNothing);
       history.pendingLogs.single.complete(const []);
@@ -376,7 +384,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.text('Error'), findsOneWidget);
+      expect(find.text('Failed to load sessions'), findsOneWidget);
 
       history
         ..failDates = false
@@ -384,7 +392,7 @@ void main() {
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Error'), findsNothing);
+      expect(find.text('Failed to load sessions'), findsNothing);
       expect(find.textContaining('2.0 KB'), findsOneWidget);
     });
 
@@ -401,7 +409,7 @@ void main() {
       await tester.tap(find.text('Retry'));
       await tester.pump();
 
-      expect(find.text('Error'), findsNothing);
+      expect(find.text('Failed to load sessions'), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(history.pendingDates, hasLength(1));
 
@@ -443,13 +451,12 @@ void main() {
       await tester.pumpWidget(appShell(DailySessionsScreen(history: history)));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.clear_all_rounded));
-      await tester.pumpAndSettle();
+      await _chooseClearAll(tester);
       await tester.tap(find.widgetWithText(TextButton, 'Clear all sessions'));
       await tester.pumpAndSettle();
 
       expect(find.byType(AlertDialog), findsNothing);
-      expect(find.text('Error'), findsOneWidget);
+      expect(find.text('Failed to clear sessions'), findsOneWidget);
       expect(find.textContaining('2.0 KB'), findsOneWidget);
     });
 
@@ -465,7 +472,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Ошибка'), findsOneWidget);
       expect(find.text('Не удалось загрузить сессии'), findsOneWidget);
       expect(find.text('Повторить'), findsOneWidget);
     });
@@ -475,8 +481,7 @@ void main() {
       await tester.pumpWidget(appShell(DailySessionsScreen(history: history)));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.clear_all_rounded));
-      await tester.pumpAndSettle();
+      await _chooseClearAll(tester);
       await tester.tap(find.widgetWithText(TextButton, 'Clear all sessions'));
       await tester.pumpAndSettle();
 
@@ -695,8 +700,7 @@ void main() {
     testWidgets('forgets the reasons with all sessions', (tester) async {
       await pumpSessions(tester);
 
-      await tester.tap(find.byIcon(Icons.clear_all_rounded));
-      await tester.pumpAndSettle();
+      await _chooseClearAll(tester);
       await tester.tap(find.widgetWithText(TextButton, 'Clear all sessions'));
       await tester.pumpAndSettle();
 

@@ -6,12 +6,15 @@ import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
+import 'package:ispect/src/common/widgets/ispect_nav_row.dart';
+import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
 import 'package:ispect/src/features/log_viewer/controllers/error_summary_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/empty_logs_widget.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/repeated_logs_sheet.dart';
+import 'package:ispect_list/ispect_list.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Lists the errors among [logs] grouped by cause, or those of the live
@@ -76,11 +79,13 @@ class _ErrorSummaryScreenState extends State<ErrorSummaryScreen> {
           ),
           leading: const ISpectAppBarBackButton(),
         ),
-        body: ListenableBuilder(
-          listenable: _controller,
-          builder: (_, _) => _ErrorGroupList(
-            groups: _controller.groups,
-            onOpen: (group) => _open(context, group),
+        body: ISpectPageWidth(
+          child: ListenableBuilder(
+            listenable: _controller,
+            builder: (_, _) => _ErrorGroupList(
+              groups: _controller.groups,
+              onOpen: (group) => _open(context, group),
+            ),
           ),
         ),
       ),
@@ -110,7 +115,7 @@ class _ErrorGroupList extends StatelessWidget {
     }
     return SafeArea(
       top: false,
-      child: ListView.separated(
+      child: SuperListView.separated(
         padding: const EdgeInsets.all(12),
         itemCount: groups.length,
         separatorBuilder: (_, _) => const Gap(8),
@@ -143,7 +148,7 @@ class _ErrorGroupTile extends StatelessWidget {
     final textTheme = context.appTheme.textTheme;
     final textColor = context.appTheme.textColor;
     final subtle = textTheme.bodySmall?.copyWith(
-      color: textColor.withValues(alpha: 0.7),
+      color: context.ispectMutedColor,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final latestTime = _timeOf(group, group.latest);
@@ -169,6 +174,18 @@ class _ErrorGroupTile extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: Icon(
+                  context.iSpect.theme.getTypeIcon(
+                    context,
+                    key: group.latest.log.key,
+                  ),
+                  size: 18,
+                  color: context.appTheme.colorScheme.error,
+                ),
+              ),
+              const Gap(8),
               Expanded(
                 child: Text(
                   group.title,
@@ -184,6 +201,8 @@ class _ErrorGroupTile extends StatelessWidget {
                 const Gap(8),
                 RepeatCountBadge(count: group.count),
               ],
+              const Gap(4),
+              const ISpectChevron(),
             ],
           ),
           if (group.location case final location?) ...[

@@ -127,6 +127,39 @@ class JsonColors {
       (brightness == Brightness.dark ? methodColorsDark : methodColors)[method
           .toUpperCase()];
 
+  /// Returns the color that marks database entries on the given [brightness].
+  static Color databaseColorFor(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? const Color(0xFFB39DDB)
+      : const Color(0xFF5E35B1);
+
+  /// Returns the color that marks WebSocket messages on the given
+  /// [brightness].
+  static Color webSocketColorFor(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? const Color(0xFF4DD0E1)
+      : const Color(0xFF00697A);
+
+  /// Returns the color that marks server-sent events on the given
+  /// [brightness].
+  static Color sseColorFor(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? const Color(0xFF80CBC4)
+      : const Color(0xFF00695C);
+
+  /// Returns the color that marks GraphQL operations on the given
+  /// [brightness].
+  static Color graphqlColorFor(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? const Color(0xFFF48FB1)
+      : const Color(0xFFAD1457);
+
+  /// Returns the color that marks gRPC calls on the given [brightness].
+  static Color grpcColorFor(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? const Color(0xFFCE93D8)
+      : const Color(0xFF7B1FA2);
+
   /// Semantic status palette (`base` / `dark` pairs) shared by network badges,
   /// status indicators, and slow-call warnings.
   static const Color statusSuccess = Color(0xFF4CAF50);

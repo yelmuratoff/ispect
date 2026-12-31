@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -5,8 +6,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:ispect_layout/src/inspector_controller.dart';
 import 'package:ispect_layout/src/ispect_layout_enabled.dart';
+import 'package:ispect_layout/src/labels.dart';
 import 'package:ispect_layout/src/theme.dart';
 import 'package:ispect_layout/src/widgets/ignore_tap_gesture.dart';
+import 'package:ispect_layout/src/widgets/inspector_chrome.dart';
 import 'package:ispect_layout/src/widgets/zoom/zoom_overlay.dart';
 import 'package:ispect_layout/src/widgets/zoomable_color_picker/zoomable_color_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,7 +47,9 @@ class Inspector extends StatefulWidget {
     this.decimalPlaces = 2,
     this.maxRenderTreeClipboardCharacters = 10000,
     this.theme,
+    this.labels,
     this.panelBuilder,
+    this.underlay,
   }) : assert(decimalPlaces >= 0, 'decimalPlaces must be >= 0'),
        assert(
          maxRenderTreeClipboardCharacters > 0 &&
@@ -72,12 +77,23 @@ class Inspector extends StatefulWidget {
   /// Ignored if [controller] is supplied (set it there instead).
   final InspectorTheme? theme;
 
+  /// Texts of the inspector's controls, English when null.
+  ///
+  /// Ignored when [controller] is supplied; set them on the controller instead.
+  final InspectorLabels? labels;
+
   final Widget Function(
     BuildContext context,
     InspectorController controller,
     Widget child,
   )?
   panelBuilder;
+
+  /// A widget painted above [child] and below the inspector's own controls.
+  ///
+  /// It fills the inspector's area, stays out of color picker and magnifier
+  /// captures, and is shown while the inspector is disabled too.
+  final Widget? underlay;
 
   @override
   InspectorState createState() => InspectorState();
@@ -88,6 +104,7 @@ class InspectorState extends State<Inspector> {
   Size? _lastObservedSize;
   InspectorMode? _heldShortcutMode;
   final GlobalKey _childKey = GlobalKey();
+  final GlobalKey _underlayKey = GlobalKey();
 
   bool get isPanelVisible => _isPanelVisible;
 
@@ -95,6 +112,8 @@ class InspectorState extends State<Inspector> {
     if (!_isEnabled) return;
     setState(() => _isPanelVisible = !_isPanelVisible);
   }
+
+  final _actionsBarKey = GlobalKey();
 
   late InspectorController _controller;
   InspectorController get controller => _controller;
@@ -117,6 +136,7 @@ class InspectorState extends State<Inspector> {
           maxRenderTreeClipboardCharacters:
               widget.maxRenderTreeClipboardCharacters,
           theme: widget.theme ?? InspectorTheme.defaults,
+          labels: widget.labels,
         );
   }
 
@@ -151,9 +171,15 @@ class InspectorState extends State<Inspector> {
             maxRenderTreeClipboardCharacters:
                 widget.maxRenderTreeClipboardCharacters,
             theme: widget.theme ?? InspectorTheme.defaults,
+            labels: widget.labels,
           );
-    } else if (widget.controller == null && oldWidget.theme != widget.theme) {
-      _controller.theme = widget.theme ?? InspectorTheme.defaults;
+    } else if (widget.controller == null) {
+      if (oldWidget.theme != widget.theme) {
+        _controller.theme = widget.theme ?? InspectorTheme.defaults;
+      }
+      if (oldWidget.labels != widget.labels) {
+        _controller.labels = widget.labels;
+      }
     }
 
     if (widget.isPanelVisible != oldWidget.isPanelVisible) {
@@ -197,8 +223,19 @@ class InspectorState extends State<Inspector> {
     if (!kISpectLayoutEnabled) return widget.child;
 
     final child = KeyedSubtree(key: _childKey, child: widget.child);
+    final underlay = switch (widget.underlay) {
+      final underlay? => Positioned.fill(
+        child: KeyedSubtree(key: _underlayKey, child: underlay),
+      ),
+      null => null,
+    };
     if (!_isEnabled) {
-      return child;
+      if (underlay == null) return child;
+      return Stack(
+        alignment: Alignment.topLeft,
+        fit: StackFit.passthrough,
+        children: [child, underlay],
+      );
     }
 
     final content = Stack(
@@ -250,10 +287,26 @@ class InspectorState extends State<Inspector> {
             },
           ),
         ),
-        _ColorPickerLayer(controller: _controller),
-        _InspectLayer(controller: _controller),
-        _ZoomLayer(controller: _controller),
-        InspectorActionsBar(controller: _controller),
+        ?underlay,
+        Positioned.fill(
+          child: InspectorChrome(
+            controller: _controller,
+            child: Stack(
+              children: [
+                _ColorPickerLayer(
+                  controller: _controller,
+                  actionsBarKey: _actionsBarKey,
+                ),
+                _InspectLayer(controller: _controller),
+                _ZoomLayer(controller: _controller),
+                InspectorActionsBar(
+                  controller: _controller,
+                  footprintKey: _actionsBarKey,
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
 
@@ -370,7 +423,22 @@ class InspectorState extends State<Inspector> {
       return KeyEventResult.handled;
     }
 
+    if (event is KeyDownEvent &&
+        event.logicalKey == LogicalKeyboardKey.escape &&
+        _controller.modeNotifier.value != InspectorMode.none) {
+      _leaveMode();
+      return KeyEventResult.handled;
+    }
+
     return KeyEventResult.ignored;
+  }
+
+  void _leaveMode() {
+    if (_controller.modeNotifier.value == InspectorMode.compareSelect) {
+      _controller.exitCompareMode();
+    } else {
+      _controller.setMode(InspectorMode.none);
+    }
   }
 
   void _enterHeldShortcut(InspectorMode mode, VoidCallback enter) {
@@ -420,9 +488,13 @@ double _zoomSizeProgress(double zoomScale) =>
     ((zoomScale - 2.0) / 10.0).clamp(0.0, 1.0);
 
 class _ColorPickerLayer extends StatelessWidget {
-  const _ColorPickerLayer({required this.controller});
+  const _ColorPickerLayer({
+    required this.controller,
+    required this.actionsBarKey,
+  });
 
   final InspectorController controller;
+  final GlobalKey actionsBarKey;
 
   // Picker disc canvas size - image-only area; the visible disc is +40 px
   // wider on each axis because the rings are painted outside the canvas.
@@ -435,16 +507,12 @@ class _ColorPickerLayer extends StatelessWidget {
   // Approximate HUD chip footprint and the gap it sits at from the disc.
   // Gap includes the +20 px ring stack drawn outside the disc canvas, so the
   // fit-test mirrors what _hudPositioned actually does in the overlay.
-  static const double _hudWidth = 168;
+  static const double _hudWidth = 124;
   static const double _hudHeight = 32;
   static final double _hudAxialGap =
       ZoomableColorPickerStyle.defaults.hudAxialGap;
   static final double _hudLateralGap =
       ZoomableColorPickerStyle.defaults.hudLateralGap;
-
-  // Vertical space at the bottom of the screen reserved for the floating
-  // action bar (button + paddings); HUD-below should not overlap it.
-  static const double _hudBottomReserved = 96;
 
   @override
   Widget build(BuildContext context) {
@@ -482,9 +550,13 @@ class _ColorPickerLayer extends StatelessWidget {
         }
 
         final pickerLeft = offset.dx.clamp(0.0, screenSize.width - overlaySize);
+        final actionsBarHeight = _actionsBarHeight;
         final pickerTop = (offset.dy - overlaySize - _overlayOffsetY).clamp(
           0.0,
-          screenSize.height - overlaySize,
+          math.max<double>(
+            0.0,
+            screenSize.height - actionsBarHeight - overlaySize,
+          ),
         );
 
         // Pick the side of the disc where the HUD chip fully fits in
@@ -496,8 +568,7 @@ class _ColorPickerLayer extends StatelessWidget {
           pickerTop: pickerTop,
           overlaySize: overlaySize,
           screenSize: screenSize,
-          bottomReserved:
-              MediaQuery.paddingOf(context).bottom + _hudBottomReserved,
+          bottomReserved: actionsBarHeight,
         );
 
         return Positioned(
@@ -518,6 +589,12 @@ class _ColorPickerLayer extends StatelessWidget {
       },
     );
   }
+
+  double get _actionsBarHeight =>
+      switch (actionsBarKey.currentContext?.findRenderObject()) {
+        final RenderBox bar when bar.hasSize => bar.size.height,
+        _ => 0,
+      };
 
   /// Picks the first placement (in priority order) where the HUD chip's full
   /// bounding box is on-screen. Falls back to [HudPlacement.above] if no

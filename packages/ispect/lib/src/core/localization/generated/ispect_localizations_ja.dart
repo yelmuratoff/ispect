@@ -289,7 +289,7 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get retry => '再試行';
 
   @override
-  String get reverseLogs => 'ログを反転';
+  String get reverseLogs => '新しい順';
 
   @override
   String get riverpodAddLogDesc => 'プロバイダー追加ログ';
@@ -1814,24 +1814,14 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get requestFailed => '失敗';
 
   @override
-  String get timelineWebSocket => 'WebSocket';
-
-  @override
-  String get timelineDatabase => 'データベース';
-
-  @override
   String get timelineSuccess => '成功';
 
   @override
   String get timelineEmpty => '表示するリクエストはありません';
 
   @override
-  String get timelineEmptyHint => 'HTTPリクエストは、共通の時間軸上のバーとしてここに表示されます。';
-
-  @override
-  String timelineLaneEvents(String lane, int count) {
-    return '$lane、イベント: $count';
-  }
+  String get timelineEmptyHint =>
+      'リクエスト、データベースの記録、WebSocketとSSEのメッセージ、アプリのエラーが時刻順にここに表示されます。';
 
   @override
   String timelineRowSemantics(
@@ -1842,11 +1832,6 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
     String duration,
   ) {
     return '$method $path、$status、開始 $offset、所要時間 $duration';
-  }
-
-  @override
-  String timelineIdleGaps(String gaps) {
-    return '省略した待機時間: $gaps';
   }
 
   @override
@@ -1877,6 +1862,16 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   @override
   String logsViewCurrent(String view) {
     return '表示: $view';
+  }
+
+  @override
+  String stepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の手順',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2329,4 +2324,198 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => 'システムログを読み込めませんでした';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '$countミリ秒';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds秒';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count分';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes分$seconds秒';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count時間';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours時間$minutes分';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count画面',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => '名前のない画面';
+
+  @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': '接続中',
+      'open': '接続済み',
+      'closing': '切断中',
+      'closed': '切断済み',
+      'reconnecting': '再接続中',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String timelineIdle(String duration) {
+    return '$durationの空き時間';
+  }
+
+  @override
+  String timelineDataAfter(String duration) {
+    return '$durationでデータ取得';
+  }
+
+  @override
+  String get timelineSlowest => '最も遅いリクエスト';
+
+  @override
+  String timelineMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のメッセージ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のイベント',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get networkRuleRemoved => 'ルールを削除しました';
+
+  @override
+  String get networkRulesWereReset => 'ルールをリセットしました';
+
+  @override
+  String get networkRulesEmptyHint => '条件に合うリクエストに応答したり、遅延・失敗・一時停止させたりできます。';
+
+  @override
+  String get networkRuleMatchGroup => '対象のリクエスト';
+
+  @override
+  String get networkRuleActionGroup => '実行する動作';
+
+  @override
+  String get networkRuleMatchesAll => '条件がない場合、すべてのリクエストに適用されます。';
+
+  @override
+  String get navigationEmptyHint => 'アプリの別の画面を開くと、遷移がここに表示されます。';
+
+  @override
+  String get storageNoKeysHint => 'アプリがこのストレージに保存した値がここに表示されます。';
+
+  @override
+  String get composerSending => '送信中…';
+
+  @override
+  String get composerClearUrl => 'URL を消去';
+
+  @override
+  String get metadataApp => 'アプリ';
+
+  @override
+  String get metadataEnvironment => '環境';
+
+  @override
+  String get metadataDevice => '端末';
+
+  @override
+  String get metadataSystem => 'システム';
+
+  @override
+  String get metadataLanguage => '言語';
+
+  @override
+  String get bugReportSetup => 'レポートに詳細を追加';
+
+  @override
+  String get replayEnlarge => '画像を拡大';
+
+  @override
+  String get inspectorSelectFirst => '先にウィジェットを選択してから「比較」を押してください。';
+
+  @override
+  String get inspectorCopyRenderTree => 'レンダーツリーをコピー';
+
+  @override
+  String get inspectorRenderTreeCopied => 'レンダーツリーをコピーしました';
+
+  @override
+  String get inspectorRenderTreePartlyCopied => 'レンダーツリーの先頭部分のみコピーしました';
+
+  @override
+  String get inspectorDetails => '詳細';
+
+  @override
+  String get inspectorZoomIn => '拡大';
+
+  @override
+  String get inspectorZoomOut => '縮小';
+
+  @override
+  String get inspectorSelectColor => '選択';
+
+  @override
+  String get inspectorChooseColorHint => '画面上の色を選択してください';
+
+  @override
+  String get inspectorThemeColor => 'テーマの色';
+
+  @override
+  String get inspectorWhiteText => '白い文字';
+
+  @override
+  String get inspectorBlackText => '黒い文字';
+
+  @override
+  String get inspectorCopied => 'コピーしました';
+
+  @override
+  String get performanceOverlay => 'パフォーマンスモニター';
+
+  @override
+  String get performanceOverlayPause => 'パフォーマンスモニターを一時停止';
+
+  @override
+  String get performanceOverlayResume => 'パフォーマンスモニターを再開';
+
+  @override
+  String get performanceOverlayReset => 'セッションの統計をリセット';
+
+  @override
+  String get performanceOverlayPaused => '一時停止中';
 }

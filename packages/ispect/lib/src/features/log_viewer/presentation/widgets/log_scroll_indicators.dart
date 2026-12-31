@@ -2,6 +2,7 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/floating_control.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -71,7 +72,7 @@ class NewLogsIndicator extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: ISpectFontSize.body,
                               fontWeight: FontWeight.w600,
                               color: context.appTheme.colorScheme.onPrimary,
                             ),

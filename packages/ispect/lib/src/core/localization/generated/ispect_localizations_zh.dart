@@ -289,7 +289,7 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get retry => '重试';
 
   @override
-  String get reverseLogs => '反转日志';
+  String get reverseLogs => '最新优先';
 
   @override
   String get riverpodAddLogDesc => 'Provider 添加日志';
@@ -1812,24 +1812,14 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get requestFailed => '失败';
 
   @override
-  String get timelineWebSocket => 'WebSocket';
-
-  @override
-  String get timelineDatabase => '数据库';
-
-  @override
   String get timelineSuccess => '成功';
 
   @override
   String get timelineEmpty => '没有可显示的请求';
 
   @override
-  String get timelineEmptyHint => 'HTTP 请求将以条形显示在此处的同一时间轴上。';
-
-  @override
-  String timelineLaneEvents(String lane, int count) {
-    return '$lane，事件：$count';
-  }
+  String get timelineEmptyHint =>
+      '请求、数据库记录、WebSocket 和 SSE 消息以及应用错误将按时间顺序显示在此处。';
 
   @override
   String timelineRowSemantics(
@@ -1840,11 +1830,6 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
     String duration,
   ) {
     return '$method $path，$status，开始于 $offset，耗时 $duration';
-  }
-
-  @override
-  String timelineIdleGaps(String gaps) {
-    return '已折叠的空闲时间：$gaps';
   }
 
   @override
@@ -1875,6 +1860,16 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   @override
   String logsViewCurrent(String view) {
     return '视图：$view';
+  }
+
+  @override
+  String stepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个步骤',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2324,4 +2319,198 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => '无法读取系统日志';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '$count 毫秒';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count 分钟';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes 分钟 $seconds 秒';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count 小时';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours 小时 $minutes 分钟';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个页面',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => '未命名页面';
+
+  @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': '正在连接',
+      'open': '已连接',
+      'closing': '正在关闭',
+      'closed': '已关闭',
+      'reconnecting': '正在重新连接',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String timelineIdle(String duration) {
+    return '停顿 $duration';
+  }
+
+  @override
+  String timelineDataAfter(String duration) {
+    return '$duration内收到数据';
+  }
+
+  @override
+  String get timelineSlowest => '最慢的请求';
+
+  @override
+  String timelineMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条消息',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个事件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get networkRuleRemoved => '规则已删除';
+
+  @override
+  String get networkRulesWereReset => '规则已重置';
+
+  @override
+  String get networkRulesEmptyHint => '规则可以对匹配的请求作出响应，或使其延迟、失败、暂停。';
+
+  @override
+  String get networkRuleMatchGroup => '哪些请求';
+
+  @override
+  String get networkRuleActionGroup => '执行什么操作';
+
+  @override
+  String get networkRuleMatchesAll => '未设置条件时，规则适用于所有请求。';
+
+  @override
+  String get navigationEmptyHint => '打开应用的其他页面后，转换会显示在此处。';
+
+  @override
+  String get storageNoKeysHint => '应用保存到此存储中的值会显示在此处。';
+
+  @override
+  String get composerSending => '正在发送…';
+
+  @override
+  String get composerClearUrl => '清除 URL';
+
+  @override
+  String get metadataApp => '应用';
+
+  @override
+  String get metadataEnvironment => '环境';
+
+  @override
+  String get metadataDevice => '设备';
+
+  @override
+  String get metadataSystem => '系统';
+
+  @override
+  String get metadataLanguage => '语言';
+
+  @override
+  String get bugReportSetup => '为报告添加更多信息';
+
+  @override
+  String get replayEnlarge => '放大图片';
+
+  @override
+  String get inspectorSelectFirst => '请先选择一个组件，然后点按“比较”。';
+
+  @override
+  String get inspectorCopyRenderTree => '复制渲染树';
+
+  @override
+  String get inspectorRenderTreeCopied => '渲染树已复制';
+
+  @override
+  String get inspectorRenderTreePartlyCopied => '仅复制了渲染树的开头部分';
+
+  @override
+  String get inspectorDetails => '详情';
+
+  @override
+  String get inspectorZoomIn => '放大';
+
+  @override
+  String get inspectorZoomOut => '缩小';
+
+  @override
+  String get inspectorSelectColor => '选择';
+
+  @override
+  String get inspectorChooseColorHint => '请在屏幕上选择颜色';
+
+  @override
+  String get inspectorThemeColor => '主题颜色';
+
+  @override
+  String get inspectorWhiteText => '白色文字';
+
+  @override
+  String get inspectorBlackText => '黑色文字';
+
+  @override
+  String get inspectorCopied => '已复制';
+
+  @override
+  String get performanceOverlay => '性能监视器';
+
+  @override
+  String get performanceOverlayPause => '暂停性能监视器';
+
+  @override
+  String get performanceOverlayResume => '恢复性能监视器';
+
+  @override
+  String get performanceOverlayReset => '重置会话统计';
+
+  @override
+  String get performanceOverlayPaused => '已暂停';
 }

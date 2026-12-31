@@ -23,6 +23,14 @@ final class ComposerKeyValue {
   String value;
 }
 
+/// A file attached to a multipart body and the form field it is sent as.
+final class ComposerFile {
+  ComposerFile({required this.field, required this.file});
+
+  String field;
+  final ComposerPickedFile file;
+}
+
 /// Holds the editable state of the HTTP composer and assembles it into a
 /// [NetworkReplayRequest] for sending.
 ///
@@ -73,7 +81,7 @@ final class HttpComposerController extends ChangeNotifier {
   String _bodyText = '';
   final List<ComposerKeyValue> _formFields = [];
   final List<ComposerKeyValue> _multipartFields = [];
-  final List<MultipartReplayFile> _multipartFiles = [];
+  final List<ComposerFile> _multipartFiles = [];
 
   String? _selectedSenderId;
   bool _isSending = false;
@@ -94,8 +102,7 @@ final class HttpComposerController extends ChangeNotifier {
   List<ComposerKeyValue> get formFields => List.unmodifiable(_formFields);
   List<ComposerKeyValue> get multipartFields =>
       List.unmodifiable(_multipartFields);
-  List<MultipartReplayFile> get multipartFiles =>
-      List.unmodifiable(_multipartFiles);
+  List<ComposerFile> get multipartFiles => List.unmodifiable(_multipartFiles);
   bool get isSending => _isSending;
   NetworkReplayResult? get result => _result;
 
@@ -145,6 +152,7 @@ final class HttpComposerController extends ChangeNotifier {
 
   void setUrl(String value) {
     _url = value;
+    _validationError = null;
     notifyListeners();
   }
 
@@ -154,6 +162,7 @@ final class HttpComposerController extends ChangeNotifier {
   /// replaced with the new client's base URL; a URL the user edited is kept.
   void selectSender(String id) {
     _selectedSenderId = id;
+    _validationError = null;
     final url = _url.trim();
     if (url.isEmpty || url == _prefilledUrl) _prefillBaseUrl();
     notifyListeners();
@@ -177,11 +186,13 @@ final class HttpComposerController extends ChangeNotifier {
 
   void setBodyKind(ComposerBodyKind kind) {
     _bodyKind = kind;
+    _validationError = null;
     notifyListeners();
   }
 
   void setBodyText(String value) {
     _bodyText = value;
+    _validationError = null;
     notifyListeners();
   }
 
@@ -208,7 +219,13 @@ final class HttpComposerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Picks a file through the host-supplied picker and attaches it to [field].
+  void updateFileField(int index, String field) {
+    _multipartFiles[index].field = field;
+    notifyListeners();
+  }
+
+  /// Picks a file through the host-supplied picker and attaches it to [field],
+  /// numbered when another file already uses that name.
   ///
   /// No-op when no picker was injected or the user cancels.
   Future<void> attachFile(String field) async {
@@ -216,8 +233,17 @@ final class HttpComposerController extends ChangeNotifier {
     if (picker == null) return;
     final picked = await picker();
     if (picked == null || _disposed) return;
-    _multipartFiles.add(MultipartReplayFile(field: field, file: picked));
+    _multipartFiles.add(ComposerFile(field: _freeField(field), file: picked));
     notifyListeners();
+  }
+
+  String _freeField(String field) {
+    final taken = {for (final file in _multipartFiles) file.field};
+    var name = field;
+    for (var i = 2; taken.contains(name); i++) {
+      name = '$field$i';
+    }
+    return name;
   }
 
   static bool _isHttpScheme(Uri uri) =>
@@ -273,7 +299,10 @@ final class HttpComposerController extends ChangeNotifier {
               .where((row) => row.key.isNotEmpty)
               .map((row) => MultipartReplayField(row.key, row.value))
               .toList(),
-          files: List.of(_multipartFiles),
+          files: [
+            for (final ComposerFile(:field, :file) in _multipartFiles)
+              MultipartReplayFile(field: field, file: file),
+          ],
         );
     }
 
@@ -496,7 +525,9 @@ final class HttpComposerController extends ChangeNotifier {
             ComposerKeyValue(key: field.name, value: field.value),
           );
         }
-        _multipartFiles.addAll(files);
+        for (final MultipartReplayFile(:field, :file) in files) {
+          _multipartFiles.add(ComposerFile(field: field, file: file));
+        }
     }
   }
 }

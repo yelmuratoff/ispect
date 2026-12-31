@@ -44,6 +44,8 @@ class MainLogsView extends StatefulWidget {
     super.key,
     this.onShareTap,
     this.shareTooltip,
+    this.onShareStepsTap,
+    this.shareStepsTooltip,
     this.onMoreTap,
     this.appBarTitle,
   });
@@ -55,6 +57,11 @@ class MainLogsView extends StatefulWidget {
   final ISpectViewController logsViewController;
   final VoidCallback? onShareTap;
   final String? shareTooltip;
+
+  /// Shares the steps while the steps view shows any, in place of
+  /// [onShareTap].
+  final ValueChanged<SessionStepList>? onShareStepsTap;
+  final String? shareStepsTooltip;
   final VoidCallback? onMoreTap;
   final String? appBarTitle;
 
@@ -62,7 +69,13 @@ class MainLogsView extends StatefulWidget {
   State<MainLogsView> createState() => _MainLogsViewState();
 }
 
-class _MainLogsViewState extends State<MainLogsView> {
+class _MainLogsViewState extends State<MainLogsView>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _viewFade = AnimationController(
+    vsync: this,
+    duration: ISpectMotion.quick,
+    value: 1,
+  );
   late final LogsScreenController _controller;
   late final LogsViewPipeline _pipeline;
   late LogsViewState _state;
@@ -74,8 +87,8 @@ class _MainLogsViewState extends State<MainLogsView> {
   List<RepeatedRequestFinding> _findings = const [];
   RepeatedRequestFinding? _narrowedTo;
   List<ISpectLogData>? _searchMatches;
-  bool _showWebSocketLane = true;
-  bool _showDatabaseLane = true;
+  Set<String> _expandedRuns = const {};
+  Set<String> _collapsedGroups = const {};
   final _stepsService = SessionStepsService();
   final _stepsListController = ListController();
   SessionStepList? _steps;
@@ -121,6 +134,7 @@ class _MainLogsViewState extends State<MainLogsView> {
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_globalKeyHandler);
+    _viewFade.dispose();
     _controller.dispose();
     _timelineListController.dispose();
     _stepsListController.dispose();
@@ -132,7 +146,10 @@ class _MainLogsViewState extends State<MainLogsView> {
     final viewMode = widget.logsViewController.viewMode;
     final previousMode = _shownMode;
     final isModeChanged = previousMode != null && previousMode != viewMode;
-    if (isModeChanged) _savePlace(previousMode);
+    if (isModeChanged) {
+      _savePlace(previousMode);
+      if (!context.ispectReducesMotion) _viewFade.forward(from: 0);
+    }
     final state = _pipeline.compute(
       widget.logsData,
       hasCustomRows: _hasCustomRows,
@@ -159,6 +176,9 @@ class _MainLogsViewState extends State<MainLogsView> {
             ? state.filtered
             : _repeatedRequestsService.logsOf(narrowedTo, state.filtered),
         source: widget.logsData,
+        expanded: _expandedRuns,
+        collapsed: _collapsedGroups,
+        isNewestFirst: widget.logsViewController.isLogOrderReversed,
         generation: generation,
       );
     }
@@ -217,10 +237,10 @@ class _MainLogsViewState extends State<MainLogsView> {
     mode,
     scrollController: widget.logsScrollController,
     listController: _listControllerOf(mode),
-    logIdOf: (row) => switch (mode) {
+    keyOf: (row) => switch (mode) {
       LogsViewMode.list => logsInRow(_state.rowAt(row)).first.id,
-      LogsViewMode.timeline => _timeline!.requests[row].transaction.request.id,
-      LogsViewMode.steps => _steps!.steps[row].logId,
+      LogsViewMode.timeline => _timeline!.rows[row].key,
+      LogsViewMode.steps => _steps!.rows[row].key,
     },
   );
 
@@ -230,8 +250,8 @@ class _MainLogsViewState extends State<MainLogsView> {
       scrollController: widget.logsScrollController,
       rowOf: switch (mode) {
         LogsViewMode.list => _pipeline.visualIndexOf,
-        LogsViewMode.timeline => _timeline!.rowOf,
-        LogsViewMode.steps => _steps!.rowOf,
+        LogsViewMode.timeline => _timeline!.rowOfKey,
+        LogsViewMode.steps => _steps!.rowOfKey,
       },
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -283,7 +303,7 @@ class _MainLogsViewState extends State<MainLogsView> {
   ) {
     final row = currentRow();
     if (row == null) return;
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (context.ispectReducesMotion) {
       listController.jumpToItem(
         index: row,
         scrollController: widget.logsScrollController,
@@ -296,7 +316,7 @@ class _MainLogsViewState extends State<MainLogsView> {
         index: currentRow,
         scrollController: widget.logsScrollController,
         alignment: 0.3,
-        duration: (_) => ISpectMotion.short,
+        duration: (_) => ISpectMotion.scroll,
         curve: (_) => ISpectMotion.standardCurve,
       ),
     );
@@ -322,12 +342,21 @@ class _MainLogsViewState extends State<MainLogsView> {
     });
   }
 
-  void _toggleWebSocketLane() {
-    setState(() => _showWebSocketLane = !_showWebSocketLane);
+  static Set<String> _toggled(Set<String> keys, String key) =>
+      keys.contains(key) ? keys.difference({key}) : {...keys, key};
+
+  void _toggleTimelineRun(String key) {
+    setState(() {
+      _expandedRuns = _toggled(_expandedRuns, key);
+      _refreshState();
+    });
   }
 
-  void _toggleDatabaseLane() {
-    setState(() => _showDatabaseLane = !_showDatabaseLane);
+  void _toggleTimelineGroup(String key) {
+    setState(() {
+      _collapsedGroups = _toggled(_collapsedGroups, key);
+      _refreshState();
+    });
   }
 
   @override
@@ -336,6 +365,9 @@ class _MainLogsViewState extends State<MainLogsView> {
     final timeline = _timeline;
     final steps = _steps;
     final isList = timeline == null && steps == null;
+    final shareSteps = steps != null && steps.steps.isNotEmpty
+        ? widget.onShareStepsTap
+        : null;
     final canJumpBetweenErrors = isList && state.canJumpBetweenErrors;
     final background =
         widget.iSpectTheme.theme.background?.resolve(context) ??
@@ -374,8 +406,12 @@ class _MainLogsViewState extends State<MainLogsView> {
                       counts: state.logTypeKeys.counts,
                       uniqTitles: state.logTypeKeys.unique,
                       controller: viewController,
-                      onShareTap: widget.onShareTap,
-                      shareTooltip: widget.shareTooltip,
+                      onShareTap: shareSteps == null
+                          ? widget.onShareTap
+                          : () => shareSteps(steps!),
+                      shareTooltip: shareSteps == null
+                          ? widget.shareTooltip
+                          : widget.shareStepsTooltip,
                       onMoreTap: widget.onMoreTap,
                       onToggleTitle: (key, selected) =>
                           viewController.handleLogTypeKeyFilterToggle(
@@ -384,14 +420,16 @@ class _MainLogsViewState extends State<MainLogsView> {
                           ),
                       backgroundColor: widget.iSpectTheme.theme.background
                           ?.resolve(context),
-                      totalCount: state.headerCounts.total,
+                      totalCount: steps == null
+                          ? state.headerCounts.total
+                          : null,
                       errorCount: state.headerCounts.errors,
                       warningCount: state.headerCounts.warnings,
                       onScrollToFocusedMatch: _scrollToFocusedMatch,
                     ),
                     const PinnedHeaderSliver(child: ActiveChangesBar()),
                     if (timeline != null)
-                      ..._buildTimeline(state, timeline, isDesktop, background),
+                      ..._buildTimeline(state, timeline, isDesktop),
                     if (steps != null)
                       ..._buildSteps(state, steps, isDesktop, background),
                     if (isList && isDesktop)
@@ -439,7 +477,12 @@ class _MainLogsViewState extends State<MainLogsView> {
                                 reason: EmptyLogsReason.noLogs,
                               ),
                       ),
-                    if (isList) _buildList(state, isDesktop, options),
+                    if (isList)
+                      SliverFadeTransition(
+                        key: const ValueKey('list-rows'),
+                        opacity: _viewFade,
+                        sliver: _buildList(state, isDesktop, options),
+                      ),
                     SliverGap(8 + bottomInset + navigatorInset),
                   ],
                 ),
@@ -451,7 +494,7 @@ class _MainLogsViewState extends State<MainLogsView> {
                   builder: (context, hasNew, _) {
                     final newestAtTop = viewController.isNewestFirst;
                     return AnimatedPositioned(
-                      duration: ISpectMotion.short,
+                      duration: context.ispectMotion(ISpectMotion.short),
                       curve: ISpectMotion.standardCurve,
                       left: 12,
                       right: 12,
@@ -480,7 +523,7 @@ class _MainLogsViewState extends State<MainLogsView> {
               ValueListenableBuilder(
                 valueListenable: _controller.scrollDirection,
                 builder: (context, direction, _) => AnimatedPositioned(
-                  duration: ISpectMotion.short,
+                  duration: context.ispectMotion(ISpectMotion.short),
                   curve: ISpectMotion.standardCurve,
                   right: 12,
                   bottom: direction != null ? 12 + bottomInset : -56,
@@ -497,7 +540,7 @@ class _MainLogsViewState extends State<MainLogsView> {
                 ValueListenableBuilder(
                   valueListenable: _controller.scrollDirection,
                   builder: (context, direction, child) => AnimatedPositioned(
-                    duration: ISpectMotion.short,
+                    duration: context.ispectMotion(ISpectMotion.short),
                     curve: ISpectMotion.standardCurve,
                     right: direction != null ? 12 + ErrorNavigator.height : 12,
                     bottom: 12 + bottomInset,
@@ -551,23 +594,9 @@ class _MainLogsViewState extends State<MainLogsView> {
     LogsViewState state,
     NetworkTimeline timeline,
     bool isDesktop,
-    Color background,
   ) {
     final viewController = widget.logsViewController;
-    final activeId = viewController.activeData?.id;
-    final selectedRow = activeId == null ? null : timeline.rowOf(activeId);
     return [
-      PinnedHeaderSliver(
-        key: const ValueKey('timeline-header'),
-        child: NetworkTimelineHeader(
-          timeline: timeline,
-          showWebSocket: _showWebSocketLane,
-          showDatabase: _showDatabaseLane,
-          onToggleWebSocket: _toggleWebSocketLane,
-          onToggleDatabase: _toggleDatabaseLane,
-          backgroundColor: background,
-        ),
-      ),
       if (_findings.isNotEmpty)
         SliverToBoxAdapter(
           key: const ValueKey('timeline-frequent-calls'),
@@ -578,7 +607,7 @@ class _MainLogsViewState extends State<MainLogsView> {
             onShowAll: () => _narrowTo(null),
           ),
         ),
-      if (timeline.requests.isEmpty)
+      if (timeline.rows.isEmpty)
         SliverToBoxAdapter(
           child: state.isFiltered && viewController.hasClearableFilters
               ? EmptyLogsWidget(
@@ -587,33 +616,23 @@ class _MainLogsViewState extends State<MainLogsView> {
                 )
               : const EmptyLogsWidget(reason: EmptyLogsReason.noRequests),
         ),
-      SuperSliverList.builder(
+      SliverFadeTransition(
         key: const ValueKey('timeline-rows'),
-        listController: _timelineListController,
-        keepVisibleItem: true,
-        initialIndex: _initialRow?.index,
-        initialOffset: _initialRow?.offset ?? 0,
-        itemCount: timeline.requests.length,
-        findChildIndexCallback: (key) =>
-            key is ValueKey<String> ? timeline.rowOf(key.value) : null,
-        itemBuilder: (context, index) {
-          final request = timeline.requests[index];
-          final transaction = request.transaction;
-          final match = viewController.matchStateForRow(transaction);
-          return NetworkTimelineRow(
-            key: ValueKey(transaction.request.id),
-            request: request,
-            timeline: timeline,
-            isSelected: selectedRow == index,
-            isMatch: match == SearchMatchState.match,
-            isFocusedMatch: match == SearchMatchState.focused,
-            onTap: () => _openTransactionLog(
-              transaction,
-              primaryLogOf(transaction) ?? transaction.request,
-              isDesktop: isDesktop,
-            ),
-          );
-        },
+        opacity: _viewFade,
+        sliver: NetworkTimelineList(
+          timeline: timeline,
+          listController: _timelineListController,
+          initialRow: _initialRow,
+          viewController: viewController,
+          onOpenRequest: (transaction) => _openTransactionLog(
+            transaction,
+            primaryLogOf(transaction) ?? transaction.request,
+            isDesktop: isDesktop,
+          ),
+          onOpenLog: (log) => _openLog(log, isDesktop: isDesktop),
+          onToggleRun: _toggleTimelineRun,
+          onToggleGroup: _toggleTimelineGroup,
+        ),
       ),
     ];
   }
@@ -633,8 +652,8 @@ class _MainLogsViewState extends State<MainLogsView> {
     return [
       if (steps.steps.isNotEmpty) ...[
         PinnedHeaderSliver(
-          key: const ValueKey('steps-actions'),
-          child: StepsActions(steps: steps.steps, backgroundColor: background),
+          key: const ValueKey('steps-summary'),
+          child: StepsSummary(steps: steps, backgroundColor: background),
         ),
         if (!recordsTaps && !_isTapsNoticeDismissed)
           SliverToBoxAdapter(
@@ -657,18 +676,21 @@ class _MainLogsViewState extends State<MainLogsView> {
                   action: StepsSetupLine(),
                 ),
         ),
-      StepsList(
+      SliverFadeTransition(
         key: const ValueKey('steps-rows'),
-        steps: steps,
-        listController: _stepsListController,
-        initialRow: _initialRow,
-        viewController: viewController,
-        onOpen: (log) => _openStepLog(log, isDesktop: isDesktop),
+        opacity: _viewFade,
+        sliver: StepsList(
+          steps: steps,
+          listController: _stepsListController,
+          initialRow: _initialRow,
+          viewController: viewController,
+          onOpen: (log) => _openLog(log, isDesktop: isDesktop),
+        ),
       ),
     ];
   }
 
-  void _openStepLog(ISpectLogData log, {required bool isDesktop}) {
+  void _openLog(ISpectLogData log, {required bool isDesktop}) {
     if (isDesktop) {
       widget.logsViewController.selectAndFollowDetail(log);
       return;

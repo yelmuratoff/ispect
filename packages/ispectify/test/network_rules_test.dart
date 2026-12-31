@@ -122,6 +122,16 @@ void main() {
       expect(ids(), ['offline', 'slow-network', 'a', 'b']);
     });
 
+    test('puts a new rule at the given index within the list', () {
+      rules
+        ..put(_rule('a'))
+        ..put(_rule('c'))
+        ..put(_rule('b'), index: 1)
+        ..put(_rule('d'), index: 99);
+
+      expect(ids(), ['a', 'b', 'c', 'd']);
+    });
+
     test('keeps the count of an unchanged rule', () {
       rules
         ..put(_rule('a'))

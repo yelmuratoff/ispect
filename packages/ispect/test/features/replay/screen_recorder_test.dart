@@ -584,7 +584,7 @@ void main() {
       await pumpApp(tester, recordScreen: true);
       await openForm(tester);
 
-      expect(replayRow(0), findsOneWidget);
+      expect(find.byType(SwitchListTile, skipOffstage: false), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
 

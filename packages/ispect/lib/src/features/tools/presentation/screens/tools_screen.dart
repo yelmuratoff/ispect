@@ -2,8 +2,9 @@ import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
-import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
+import 'package:ispect/src/common/widgets/ispect_nav_row.dart';
+import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/controls/controls_screen.dart';
 import 'package:ispect/src/features/display/display_overrides_screen.dart';
@@ -18,8 +19,6 @@ import 'package:ispect/src/features/tools/controllers/app_tools.dart';
 import 'package:ispect/src/features/tools/presentation/widgets/active_changes_bar.dart';
 import 'package:ispect/src/features/tools/presentation/widgets/tool_setup_line.dart';
 import 'package:material_ui/material_ui.dart';
-
-const double _kContentMaxWidth = 720;
 
 /// Everything ISpect can change in the app.
 class ToolsScreen extends StatelessWidget {
@@ -60,22 +59,18 @@ class ToolsScreen extends StatelessWidget {
         leading: const ISpectAppBarBackButton(),
       ),
       body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _kContentMaxWidth),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ActiveChangesBar(tools: tools, opensTools: false),
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.all(12),
-                    children: _entries(context, tools),
-                  ),
+        child: ISpectPageWidth(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ActiveChangesBar(tools: tools, opensTools: false),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(12),
+                  children: _entries(context, tools),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -108,7 +103,7 @@ class ToolsScreen extends StatelessWidget {
         ),
       if (tools.controls.controls.isNotEmpty) ...[
         const Gap(8),
-        _ToolEntry(
+        ISpectNavRow(
           identifier: 'ispect-tools-controls',
           icon: Icons.toggle_on_outlined,
           title: l10n.controls,
@@ -119,7 +114,7 @@ class ToolsScreen extends StatelessWidget {
       ],
       if (tools.storage.storages.isNotEmpty) ...[
         const Gap(8),
-        _ToolEntry(
+        ISpectNavRow(
           identifier: 'ispect-tools-storage',
           icon: Icons.storage_rounded,
           title: l10n.storage,
@@ -130,7 +125,7 @@ class ToolsScreen extends StatelessWidget {
       ],
       if (tools.links.onOpenLink != null) ...[
         const Gap(8),
-        _ToolEntry(
+        ISpectNavRow(
           identifier: 'ispect-tools-links',
           icon: Icons.link_rounded,
           title: l10n.links,
@@ -141,7 +136,7 @@ class ToolsScreen extends StatelessWidget {
       ],
       if (tools.options.displayOverrides) ...[
         const Gap(8),
-        _ToolEntry(
+        ISpectNavRow(
           identifier: 'ispect-tools-display',
           icon: Icons.text_fields_rounded,
           title: l10n.displayOverrides,
@@ -154,7 +149,7 @@ class ToolsScreen extends StatelessWidget {
         ),
       ],
       const Gap(8),
-      _ToolEntry(
+      ISpectNavRow(
         identifier: 'ispect-tools-network-rules',
         icon: Icons.rule_rounded,
         title: l10n.networkRules,
@@ -172,7 +167,7 @@ class ToolsScreen extends StatelessWidget {
         ],
       if (history != null) ...[
         const Gap(8),
-        _ToolEntry(
+        ISpectNavRow(
           identifier: 'ispect-tools-launches',
           icon: Icons.history_rounded,
           title: l10n.launches,
@@ -181,36 +176,4 @@ class ToolsScreen extends StatelessWidget {
       ],
     ];
   }
-}
-
-class _ToolEntry extends StatelessWidget {
-  const _ToolEntry({
-    required this.identifier,
-    required this.icon,
-    required this.title,
-    required this.onTap,
-  });
-
-  final String identifier;
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => ISpectBorderedSurface(
-    padding: EdgeInsets.zero,
-    child: Material(
-      type: MaterialType.transparency,
-      child: Semantics(
-        identifier: identifier,
-        button: true,
-        child: ListTile(
-          leading: Icon(icon),
-          title: Text(title),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: onTap,
-        ),
-      ),
-    ),
-  );
 }

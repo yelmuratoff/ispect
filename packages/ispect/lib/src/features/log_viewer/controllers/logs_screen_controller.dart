@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
-import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:ispect/ispect.dart';
+import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/copy_clipboard.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/controllers/log_rows.dart';
@@ -143,14 +143,14 @@ class LogsScreenController {
   }
 
   void _scrollToOffset(double target) {
-    if (SemanticsBinding.instance.disableAnimations) {
+    if (ISpectMotion.isReducedByPlatform) {
       logsScrollController.jumpTo(target);
       return;
     }
     logsScrollController.animateTo(
       target,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOutCubic,
+      duration: ISpectMotion.scroll,
+      curve: ISpectMotion.standardCurve,
     );
   }
 
@@ -293,11 +293,7 @@ class LogsScreenController {
 
       _select(nextEntry);
 
-      _scrollToLog(
-        nextEntry.id,
-        alignment: 0.5,
-        duration: const Duration(milliseconds: 200),
-      );
+      _scrollToLog(nextEntry.id, alignment: 0.5, duration: ISpectMotion.short);
 
       return KeyEventResult.handled;
     }
@@ -314,8 +310,6 @@ class LogsScreenController {
   }
 
   // --- Error navigation ---
-
-  static const _rowScrollDuration = Duration(milliseconds: 250);
 
   String? _focusedErrorId;
   String? _lastActiveId;
@@ -345,7 +339,7 @@ class LogsScreenController {
     _onStateChanged();
     scrollToLog(entry.id);
     _errorJumpTimer?.cancel();
-    _errorJumpTimer = Timer(_rowScrollDuration, () => _errorJumpTimer = null);
+    _errorJumpTimer = Timer(ISpectMotion.scroll, () => _errorJumpTimer = null);
   }
 
   /// Place of the focused error among the error rows of [state], counted from
@@ -389,7 +383,7 @@ class LogsScreenController {
 
   void scrollToLog(String logId) {
     try {
-      _scrollToLog(logId, alignment: 0.3, duration: _rowScrollDuration);
+      _scrollToLog(logId, alignment: 0.3, duration: ISpectMotion.scroll);
     } on Object catch (error, stackTrace) {
       ISpect.logger.handle(exception: error, stackTrace: stackTrace);
     }
@@ -402,7 +396,7 @@ class LogsScreenController {
   }) {
     final row = rowOf(logId);
     if (row == null) return;
-    if (SemanticsBinding.instance.disableAnimations) {
+    if (ISpectMotion.isReducedByPlatform) {
       listController.jumpToItem(
         index: row,
         scrollController: logsScrollController,
@@ -416,7 +410,7 @@ class LogsScreenController {
         scrollController: logsScrollController,
         alignment: alignment,
         duration: (_) => duration,
-        curve: (_) => Curves.easeOutCubic,
+        curve: (_) => ISpectMotion.standardCurve,
       ),
     );
   }

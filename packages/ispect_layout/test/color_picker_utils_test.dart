@@ -72,6 +72,20 @@ void main() {
     });
   });
 
+  group('describeContrast', () {
+    test('adds the WCAG level that the contrast reaches', () {
+      expect(describeContrast(Colors.black, Colors.white), '21.0:1 AAA');
+      expect(
+        describeContrast(const Color(0xFF808080), Colors.white),
+        '3.9:1 AA Large',
+      );
+    });
+
+    test('shows only the ratio when no level is reached', () {
+      expect(describeContrast(Colors.white, Colors.white), '1.0:1');
+    });
+  });
+
   group('getPixelFromByteData', () {
     ByteData buildBuffer({
       required int width,

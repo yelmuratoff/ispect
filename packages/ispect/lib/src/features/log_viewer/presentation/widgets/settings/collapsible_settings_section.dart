@@ -1,7 +1,11 @@
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
+import 'package:ispect/src/common/widgets/ispect_expand_icon.dart';
+import 'package:ispect/src/common/widgets/ispect_reveal.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CollapsibleSettingsSection extends StatefulWidget {
@@ -31,7 +35,7 @@ class _CollapsibleSettingsSectionState
 
   @override
   Widget build(BuildContext context) {
-    final mutedColor = context.appTheme.textColor.withValues(alpha: 0.55);
+    final mutedColor = context.ispectMutedColor;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -42,8 +46,8 @@ class _CollapsibleSettingsSectionState
             button: true,
             expanded: _expanded,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: kMinInteractiveDimension,
+              constraints: BoxConstraints(
+                minHeight: context.ispectMinTargetSize,
               ),
               child: ISpectBorderedSurface(
                 onTap: _toggle,
@@ -64,7 +68,7 @@ class _CollapsibleSettingsSectionState
                         style: context.appTheme.textTheme.labelMedium?.copyWith(
                           color: context.appTheme.textColor,
                           fontWeight: FontWeight.w600,
-                          fontSize: 13,
+                          fontSize: ISpectFontSize.title,
                         ),
                       ),
                     ),
@@ -72,31 +76,18 @@ class _CollapsibleSettingsSectionState
                       trailing,
                       const Gap(8),
                     ],
-                    AnimatedRotation(
-                      turns: _expanded ? 0.5 : 0,
-                      duration: ISpectMotion.short,
-                      curve: ISpectMotion.standardCurve,
-                      child: Icon(
-                        Icons.expand_more_rounded,
-                        size: 20,
-                        color: mutedColor,
-                      ),
-                    ),
+                    ISpectExpandIcon(isExpanded: _expanded, color: mutedColor),
                   ],
                 ),
               ),
             ),
           ),
-          AnimatedSize(
-            duration: ISpectMotion.short,
-            curve: ISpectMotion.standardCurve,
-            alignment: Alignment.topCenter,
-            child: _expanded
-                ? Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: widget.child,
-                  )
-                : const SizedBox(width: double.infinity),
+          ISpectReveal(
+            isExpanded: _expanded,
+            builder: (context) => Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: widget.child,
+            ),
           ),
         ],
       ),

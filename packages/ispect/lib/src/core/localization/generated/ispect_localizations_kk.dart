@@ -295,7 +295,7 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get retry => 'Қайталау';
 
   @override
-  String get reverseLogs => 'Журналды кері бұру';
+  String get reverseLogs => 'Алдымен жаңалары';
 
   @override
   String get riverpodAddLogDesc => 'Провайдер қосу журналы';
@@ -1884,12 +1884,6 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get requestFailed => 'Сәтсіз';
 
   @override
-  String get timelineWebSocket => 'WebSocket';
-
-  @override
-  String get timelineDatabase => 'Дерекқор';
-
-  @override
   String get timelineSuccess => 'Сәтті';
 
   @override
@@ -1897,12 +1891,7 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'HTTP сұраулары мұнда ортақ уақыт осіндегі жолақтар түрінде көрсетіледі.';
-
-  @override
-  String timelineLaneEvents(String lane, int count) {
-    return '$lane, оқиғалар: $count';
-  }
+      'Мұнда сұраулар, дерекқор жазбалары, WebSocket пен SSE хабарлары және қолданба қателері уақыт ретімен көрсетіледі.';
 
   @override
   String timelineRowSemantics(
@@ -1913,11 +1902,6 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
     String duration,
   ) {
     return '$method $path, $status, басталуы $offset, ұзақтығы $duration';
-  }
-
-  @override
-  String timelineIdleGaps(String gaps) {
-    return 'Жиырылған бос уақыт: $gaps';
   }
 
   @override
@@ -1948,6 +1932,17 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   @override
   String logsViewCurrent(String view) {
     return 'Көрініс: $view';
+  }
+
+  @override
+  String stepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count қадам',
+      one: '$count қадам',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2414,4 +2409,207 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => 'Жүйелік логты оқу мүмкін болмады';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '$count мс';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds сек';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count мин';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes мин $seconds сек';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count сағ';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours сағ $minutes мин';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count экран',
+      one: '$count экран',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => 'Атаусыз экран';
+
+  @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': 'Қосылуда',
+      'open': 'Ашық',
+      'closing': 'Жабылуда',
+      'closed': 'Жабылды',
+      'reconnecting': 'Қайта қосылуда',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String timelineIdle(String duration) {
+    return '$duration үзіліс';
+  }
+
+  @override
+  String timelineDataAfter(String duration) {
+    return 'деректер $duration ішінде';
+  }
+
+  @override
+  String get timelineSlowest => 'ең ұзақ сұрау';
+
+  @override
+  String timelineMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count хабар',
+      one: '$count хабар',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count оқиға',
+      one: '$count оқиға',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get networkRuleRemoved => 'Ереже жойылды';
+
+  @override
+  String get networkRulesWereReset => 'Ережелер бастапқы күйге қайтарылды';
+
+  @override
+  String get networkRulesEmptyHint =>
+      'Ереже сәйкес сұрауға жауап бере алады, оны кідірте, қатемен аяқтай немесе тоқтата тұра алады.';
+
+  @override
+  String get networkRuleMatchGroup => 'Қай сұраулар';
+
+  @override
+  String get networkRuleActionGroup => 'Не болады';
+
+  @override
+  String get networkRuleMatchesAll =>
+      'Шарт қойылмаса, ереже барлық сұрауға қолданылады.';
+
+  @override
+  String get navigationEmptyHint =>
+      'Қолданбаның басқа экранын ашыңыз, ауысу осында көрінеді.';
+
+  @override
+  String get storageNoKeysHint =>
+      'Қолданба осы қоймаға сақтаған мәндер мұнда көрінеді.';
+
+  @override
+  String get composerSending => 'Жіберілуде…';
+
+  @override
+  String get composerClearUrl => 'URL мекенжайын тазалау';
+
+  @override
+  String get metadataApp => 'Қолданба';
+
+  @override
+  String get metadataEnvironment => 'Орта';
+
+  @override
+  String get metadataDevice => 'Құрылғы';
+
+  @override
+  String get metadataSystem => 'Жүйе';
+
+  @override
+  String get metadataLanguage => 'Тіл';
+
+  @override
+  String get bugReportSetup => 'Есептерге көбірек мәлімет қосу';
+
+  @override
+  String get replayEnlarge => 'Суретті үлкейту';
+
+  @override
+  String get inspectorSelectFirst =>
+      'Алдымен виджетті таңдап, содан кейін «Салыстыру» түймесін басыңыз.';
+
+  @override
+  String get inspectorCopyRenderTree => 'Рендер ағашын көшіру';
+
+  @override
+  String get inspectorRenderTreeCopied => 'Рендер ағашы көшірілді';
+
+  @override
+  String get inspectorRenderTreePartlyCopied =>
+      'Рендер ағашының тек басы көшірілді';
+
+  @override
+  String get inspectorDetails => 'Толығырақ';
+
+  @override
+  String get inspectorZoomIn => 'Үлкейту';
+
+  @override
+  String get inspectorZoomOut => 'Кішірейту';
+
+  @override
+  String get inspectorSelectColor => 'Таңдау';
+
+  @override
+  String get inspectorChooseColorHint => 'Экраннан түс таңдаңыз';
+
+  @override
+  String get inspectorThemeColor => 'Тақырып түсі';
+
+  @override
+  String get inspectorWhiteText => 'Ақ мәтін';
+
+  @override
+  String get inspectorBlackText => 'Қара мәтін';
+
+  @override
+  String get inspectorCopied => 'Көшірілді';
+
+  @override
+  String get performanceOverlay => 'Өнімділік мониторы';
+
+  @override
+  String get performanceOverlayPause => 'Өнімділік мониторын кідірту';
+
+  @override
+  String get performanceOverlayResume => 'Өнімділік мониторын жалғастыру';
+
+  @override
+  String get performanceOverlayReset => 'Сеанс статистикасын ысыру';
+
+  @override
+  String get performanceOverlayPaused => 'Кідіртілді';
 }

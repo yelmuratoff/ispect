@@ -289,7 +289,7 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get retry => '재시도';
 
   @override
-  String get reverseLogs => '로그 뒤집기';
+  String get reverseLogs => '최신순';
 
   @override
   String get riverpodAddLogDesc => '프로바이더 추가 로그';
@@ -1814,24 +1814,14 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get requestFailed => '실패';
 
   @override
-  String get timelineWebSocket => 'WebSocket';
-
-  @override
-  String get timelineDatabase => '데이터베이스';
-
-  @override
   String get timelineSuccess => '성공';
 
   @override
   String get timelineEmpty => '표시할 요청이 없습니다';
 
   @override
-  String get timelineEmptyHint => 'HTTP 요청이 공통 시간 축의 막대로 여기에 표시됩니다.';
-
-  @override
-  String timelineLaneEvents(String lane, int count) {
-    return '$lane, 이벤트: $count';
-  }
+  String get timelineEmptyHint =>
+      '요청, 데이터베이스 기록, WebSocket 및 SSE 메시지, 앱 오류가 시간순으로 여기에 표시됩니다.';
 
   @override
   String timelineRowSemantics(
@@ -1842,11 +1832,6 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
     String duration,
   ) {
     return '$method $path, $status, 시작 $offset, 소요 시간 $duration';
-  }
-
-  @override
-  String timelineIdleGaps(String gaps) {
-    return '축약된 유휴 시간: $gaps';
   }
 
   @override
@@ -1877,6 +1862,16 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   @override
   String logsViewCurrent(String view) {
     return '보기: $view';
+  }
+
+  @override
+  String stepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '단계 $count개',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2329,4 +2324,199 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => '시스템 로그를 읽지 못했습니다';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '${count}ms';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds초';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count분';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes분 $seconds초';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count시간';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours시간 $minutes분';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '화면 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => '이름 없는 화면';
+
+  @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': '연결 중',
+      'open': '연결됨',
+      'closing': '종료 중',
+      'closed': '종료됨',
+      'reconnecting': '재연결 중',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String timelineIdle(String duration) {
+    return '$duration 공백';
+  }
+
+  @override
+  String timelineDataAfter(String duration) {
+    return '$duration 만에 데이터 수신';
+  }
+
+  @override
+  String get timelineSlowest => '가장 느린 요청';
+
+  @override
+  String timelineMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '메시지 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '이벤트 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get networkRuleRemoved => '규칙을 삭제했습니다';
+
+  @override
+  String get networkRulesWereReset => '규칙을 초기화했습니다';
+
+  @override
+  String get networkRulesEmptyHint =>
+      '규칙은 조건에 맞는 요청에 응답하거나 요청을 지연, 실패, 일시 중지시킬 수 있습니다.';
+
+  @override
+  String get networkRuleMatchGroup => '대상 요청';
+
+  @override
+  String get networkRuleActionGroup => '수행할 동작';
+
+  @override
+  String get networkRuleMatchesAll => '조건이 없으면 모든 요청에 적용됩니다.';
+
+  @override
+  String get navigationEmptyHint => '앱의 다른 화면을 열면 전환이 여기에 표시됩니다.';
+
+  @override
+  String get storageNoKeysHint => '앱이 이 저장소에 저장한 값이 여기에 표시됩니다.';
+
+  @override
+  String get composerSending => '보내는 중…';
+
+  @override
+  String get composerClearUrl => 'URL 지우기';
+
+  @override
+  String get metadataApp => '앱';
+
+  @override
+  String get metadataEnvironment => '환경';
+
+  @override
+  String get metadataDevice => '기기';
+
+  @override
+  String get metadataSystem => '시스템';
+
+  @override
+  String get metadataLanguage => '언어';
+
+  @override
+  String get bugReportSetup => '보고서에 정보 더 추가하기';
+
+  @override
+  String get replayEnlarge => '사진 확대';
+
+  @override
+  String get inspectorSelectFirst => '먼저 위젯을 선택한 다음 비교를 누르세요.';
+
+  @override
+  String get inspectorCopyRenderTree => '렌더 트리 복사';
+
+  @override
+  String get inspectorRenderTreeCopied => '렌더 트리 복사됨';
+
+  @override
+  String get inspectorRenderTreePartlyCopied => '렌더 트리의 앞부분만 복사됨';
+
+  @override
+  String get inspectorDetails => '세부정보';
+
+  @override
+  String get inspectorZoomIn => '확대';
+
+  @override
+  String get inspectorZoomOut => '축소';
+
+  @override
+  String get inspectorSelectColor => '선택';
+
+  @override
+  String get inspectorChooseColorHint => '화면에서 색상을 선택하세요';
+
+  @override
+  String get inspectorThemeColor => '테마 색상';
+
+  @override
+  String get inspectorWhiteText => '흰색 텍스트';
+
+  @override
+  String get inspectorBlackText => '검은색 텍스트';
+
+  @override
+  String get inspectorCopied => '복사됨';
+
+  @override
+  String get performanceOverlay => '성능 모니터';
+
+  @override
+  String get performanceOverlayPause => '성능 모니터 일시중지';
+
+  @override
+  String get performanceOverlayResume => '성능 모니터 재개';
+
+  @override
+  String get performanceOverlayReset => '세션 통계 초기화';
+
+  @override
+  String get performanceOverlayPaused => '일시중지됨';
 }

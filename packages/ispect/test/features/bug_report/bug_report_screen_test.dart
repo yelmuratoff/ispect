@@ -8,6 +8,7 @@ import 'package:ispect/ispect.dart';
 import 'package:ispect/src/core/localization/generated/ispect_localizations_en.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:ispect/src/features/bug_report/presentation/screens/bug_report_screen.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_setup.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/steps_view.dart';
 import 'package:ispect/src/features/replay/replay_player.dart';
@@ -200,18 +201,10 @@ void main() {
       expect(find.byType(SwitchListTile), findsNothing);
     });
 
-    testWidgets('has nothing to leave out without replay frames', (
-      tester,
-    ) async {
+    testWidgets('has no replay row without replay frames', (tester) async {
       await openForm(tester, recordScreen: true);
 
-      final row = find.byType(SwitchListTile, skipOffstage: false);
-      expect(
-        find.text(l10n.bugReportReplay(0, '0:00'), skipOffstage: false),
-        findsOneWidget,
-      );
-      expect(tester.widget<SwitchListTile>(row).onChanged, isNull);
-      expect(tester.widget<SwitchListTile>(row).value, isFalse);
+      expect(find.byType(SwitchListTile, skipOffstage: false), findsNothing);
     });
 
     Future<ScreenRecorder> recordTwoFrames(WidgetTester tester) async {
@@ -349,7 +342,7 @@ void main() {
       expect(find.text(l10n.logCount(1)), findsOneWidget);
       expect(find.text(l10n.bugReportRequestCount(0)), findsOneWidget);
       expect(find.text(l10n.errorCount(1)), findsOneWidget);
-      expect(find.text('appName: Shop'), findsOneWidget);
+      expect(find.text('App: Shop'), findsOneWidget);
       expect(find.text(l10n.bugReportMasked), findsOneWidget);
       expect(find.text(l10n.bugReportTextAsWritten), findsOneWidget);
       expect(find.byType(StepTile), findsNothing);
@@ -375,7 +368,7 @@ void main() {
       metadata.complete(const ISpectMetadata(appName: 'Shop'));
       await tester.pumpAndSettle();
 
-      expect(find.text('appName: Shop'), findsOneWidget);
+      expect(find.text('App: Shop'), findsOneWidget);
     });
 
     testWidgets('offers a longer window when there are no entries', (
@@ -398,6 +391,16 @@ void main() {
 
       expect(find.text(l10n.bugReportSave), findsOneWidget);
       expect(find.text(l10n.composerSend), findsNothing);
+      final setup = find.text(l10n.bugReportSetup, skipOffstage: false);
+      expect(find.text(stepsSetupLine, skipOffstage: false), findsNothing);
+      await tester.dragUntilVisible(
+        setup,
+        find.byType(CustomScrollView),
+        const Offset(0, -100),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(setup);
+      await tester.pumpAndSettle();
       expect(find.text(stepsSetupLine, skipOffstage: false), findsOneWidget);
       final position = tester
           .state<ScrollableState>(

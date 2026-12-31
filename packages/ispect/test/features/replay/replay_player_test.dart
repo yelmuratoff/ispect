@@ -387,6 +387,34 @@ void main() {
     );
   });
 
+  testWidgets('pauses and opens the current frame in full size', (
+    tester,
+  ) async {
+    final image = (await tester.runAsync(
+      () => createTestImage(width: 2, cache: false),
+    ))!;
+    addTearDown(image.dispose);
+    final controller = ReplayController(frames: _frames(3), steps: const []);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      shell(
+        ReplayPlayer(
+          controller: controller,
+          decode: (_) async => image.clone(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    controller.play();
+    await tester.pump();
+
+    await tester.tap(find.byTooltip(l10n.replayEnlarge));
+    await tester.pumpAndSettle();
+
+    expect(controller.isPlaying, isFalse);
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+  });
+
   testWidgets('shows one frame without steps and cannot play', (tester) async {
     await pumpLayout(tester, frames: 1, steps: 0);
 

@@ -134,7 +134,7 @@ void main() {
     await openMenu(tester);
     final l10n = ISpectGeneratedLocalizationEn();
 
-    expect(find.text(l10n.panelButtons.toUpperCase()), findsOneWidget);
+    expect(find.text(l10n.panelButtons), findsOneWidget);
     expect(find.text(l10n.performance), findsOneWidget);
     expect(find.text(l10n.logViewer), findsNothing);
     expect(find.text(l10n.logs), findsNothing);
@@ -335,7 +335,7 @@ void main() {
             )
             .first,
       );
-      expect(processFill.color, const Color(0xFF3B82F6));
+      expect(processFill.color, const Color(0xFF2F6FE0));
     });
 
     testWidgets('reports empty loaded content in the active locale', (

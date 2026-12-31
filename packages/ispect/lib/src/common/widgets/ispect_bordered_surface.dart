@@ -1,5 +1,6 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
+import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A squircle, subtly bordered container used as the visual shell for tiles,
@@ -16,7 +17,9 @@ class ISpectBorderedSurface extends StatelessWidget {
     this.borderColor,
     this.borderWidth = 1,
     this.padding = const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-    this.borderRadius = const BorderRadius.all(Radius.circular(12)),
+    this.borderRadius = const BorderRadius.all(
+      Radius.circular(ISpectConstants.cardBorderRadius),
+    ),
     this.semanticsLabel,
     this.semanticsIdentifier,
     super.key,

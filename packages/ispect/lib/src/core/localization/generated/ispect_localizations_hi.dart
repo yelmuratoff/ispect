@@ -295,7 +295,7 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get retry => 'पुनः प्रयास करें';
 
   @override
-  String get reverseLogs => 'लॉग उलटें';
+  String get reverseLogs => 'नवीनतम पहले';
 
   @override
   String get riverpodAddLogDesc => 'प्रोवाइडर जोड़ने का लॉग';
@@ -1876,12 +1876,6 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   String get requestFailed => 'विफल';
 
   @override
-  String get timelineWebSocket => 'WebSocket';
-
-  @override
-  String get timelineDatabase => 'डेटाबेस';
-
-  @override
   String get timelineSuccess => 'सफल';
 
   @override
@@ -1889,12 +1883,7 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'HTTP अनुरोध यहाँ एक साझा समय अक्ष पर पट्टियों के रूप में दिखते हैं।';
-
-  @override
-  String timelineLaneEvents(String lane, int count) {
-    return '$lane, इवेंट: $count';
-  }
+      'अनुरोध, डेटाबेस प्रविष्टियाँ, WebSocket और SSE संदेश और ऐप की त्रुटियाँ यहाँ समय के क्रम में दिखती हैं।';
 
   @override
   String timelineRowSemantics(
@@ -1905,11 +1894,6 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
     String duration,
   ) {
     return '$method $path, $status, $offset पर शुरू, अवधि $duration';
-  }
-
-  @override
-  String timelineIdleGaps(String gaps) {
-    return 'संक्षिप्त किया गया निष्क्रिय समय: $gaps';
   }
 
   @override
@@ -1940,6 +1924,17 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   @override
   String logsViewCurrent(String view) {
     return 'दृश्य: $view';
+  }
+
+  @override
+  String stepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count चरण',
+      one: '$count चरण',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2405,4 +2400,207 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => 'सिस्टम लॉग पढ़ा नहीं जा सका';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '$count मि.से.';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds से.';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count मिनट';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes मिनट $seconds से.';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count घंटे';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours घंटे $minutes मिनट';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count स्क्रीन',
+      one: '$count स्क्रीन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => 'बिना नाम की स्क्रीन';
+
+  @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': 'कनेक्ट हो रहा है',
+      'open': 'खुला',
+      'closing': 'बंद हो रहा है',
+      'closed': 'बंद',
+      'reconnecting': 'फिर से कनेक्ट हो रहा है',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String timelineIdle(String duration) {
+    return '$duration का विराम';
+  }
+
+  @override
+  String timelineDataAfter(String duration) {
+    return '$duration में डेटा';
+  }
+
+  @override
+  String get timelineSlowest => 'सबसे धीमा अनुरोध';
+
+  @override
+  String timelineMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count संदेश',
+      one: '$count संदेश',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count घटनाएँ',
+      one: '$count घटना',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get networkRuleRemoved => 'नियम हटाया गया';
+
+  @override
+  String get networkRulesWereReset => 'नियम रीसेट किए गए';
+
+  @override
+  String get networkRulesEmptyHint =>
+      'नियम मेल खाने वाले अनुरोधों का जवाब दे सकता है, उन्हें देर से भेज सकता है, विफल कर सकता है या रोक सकता है।';
+
+  @override
+  String get networkRuleMatchGroup => 'कौन से अनुरोध';
+
+  @override
+  String get networkRuleActionGroup => 'क्या होगा';
+
+  @override
+  String get networkRuleMatchesAll =>
+      'कोई शर्त न होने पर नियम हर अनुरोध पर लागू होता है।';
+
+  @override
+  String get navigationEmptyHint =>
+      'ऐप की कोई दूसरी स्क्रीन खोलें, ट्रांजिशन यहाँ दिखेगा।';
+
+  @override
+  String get storageNoKeysHint =>
+      'ऐप इस स्टोरेज में जो मान सहेजता है, वे यहाँ दिखते हैं।';
+
+  @override
+  String get composerSending => 'भेजा जा रहा है…';
+
+  @override
+  String get composerClearUrl => 'URL साफ़ करें';
+
+  @override
+  String get metadataApp => 'ऐप';
+
+  @override
+  String get metadataEnvironment => 'परिवेश';
+
+  @override
+  String get metadataDevice => 'डिवाइस';
+
+  @override
+  String get metadataSystem => 'सिस्टम';
+
+  @override
+  String get metadataLanguage => 'भाषा';
+
+  @override
+  String get bugReportSetup => 'रिपोर्ट में और विवरण जोड़ें';
+
+  @override
+  String get replayEnlarge => 'चित्र बड़ा करें';
+
+  @override
+  String get inspectorSelectFirst =>
+      'पहले एक विजेट चुनें, फिर \"तुलना करें\" दबाएँ।';
+
+  @override
+  String get inspectorCopyRenderTree => 'रेंडर ट्री कॉपी करें';
+
+  @override
+  String get inspectorRenderTreeCopied => 'रेंडर ट्री कॉपी किया गया';
+
+  @override
+  String get inspectorRenderTreePartlyCopied =>
+      'रेंडर ट्री का केवल शुरुआती भाग कॉपी किया गया';
+
+  @override
+  String get inspectorDetails => 'विवरण';
+
+  @override
+  String get inspectorZoomIn => 'ज़ूम इन करें';
+
+  @override
+  String get inspectorZoomOut => 'ज़ूम आउट करें';
+
+  @override
+  String get inspectorSelectColor => 'चुनें';
+
+  @override
+  String get inspectorChooseColorHint => 'स्क्रीन पर कोई रंग चुनें';
+
+  @override
+  String get inspectorThemeColor => 'थीम का रंग';
+
+  @override
+  String get inspectorWhiteText => 'सफ़ेद टेक्स्ट';
+
+  @override
+  String get inspectorBlackText => 'काला टेक्स्ट';
+
+  @override
+  String get inspectorCopied => 'कॉपी किया गया';
+
+  @override
+  String get performanceOverlay => 'प्रदर्शन मॉनिटर';
+
+  @override
+  String get performanceOverlayPause => 'प्रदर्शन मॉनिटर रोकें';
+
+  @override
+  String get performanceOverlayResume => 'प्रदर्शन मॉनिटर फिर से शुरू करें';
+
+  @override
+  String get performanceOverlayReset => 'सत्र के आँकड़े रीसेट करें';
+
+  @override
+  String get performanceOverlayPaused => 'रुका हुआ';
 }

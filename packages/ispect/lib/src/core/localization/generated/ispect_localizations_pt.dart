@@ -298,7 +298,7 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   String get retry => 'Tentar novamente';
 
   @override
-  String get reverseLogs => 'Inverter logs';
+  String get reverseLogs => 'Mais recentes primeiro';
 
   @override
   String get riverpodAddLogDesc => 'Log de adição de provedor';
@@ -1892,12 +1892,6 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   String get requestFailed => 'Falhou';
 
   @override
-  String get timelineWebSocket => 'WebSocket';
-
-  @override
-  String get timelineDatabase => 'Banco de dados';
-
-  @override
   String get timelineSuccess => 'Sucesso';
 
   @override
@@ -1905,12 +1899,7 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'As requisições HTTP aparecem aqui como barras em um eixo de tempo comum.';
-
-  @override
-  String timelineLaneEvents(String lane, int count) {
-    return '$lane, eventos: $count';
-  }
+      'As requisições, as entradas do banco de dados, as mensagens WebSocket e SSE e os erros do app aparecem aqui em ordem cronológica.';
 
   @override
   String timelineRowSemantics(
@@ -1921,11 +1910,6 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
     String duration,
   ) {
     return '$method $path, $status, começa em $offset, duração $duration';
-  }
-
-  @override
-  String timelineIdleGaps(String gaps) {
-    return 'Tempo ocioso recolhido: $gaps';
   }
 
   @override
@@ -1956,6 +1940,17 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   @override
   String logsViewCurrent(String view) {
     return 'Visualização: $view';
+  }
+
+  @override
+  String stepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passos',
+      one: '$count passo',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2425,4 +2420,207 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => 'Não foi possível ler o registro';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '$count ms';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes min $seconds s';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count h';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count telas',
+      one: '$count tela',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => 'Tela sem nome';
+
+  @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': 'Conectando',
+      'open': 'Aberta',
+      'closing': 'Fechando',
+      'closed': 'Fechada',
+      'reconnecting': 'Reconectando',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String timelineIdle(String duration) {
+    return 'Pausa de $duration';
+  }
+
+  @override
+  String timelineDataAfter(String duration) {
+    return 'dados em $duration';
+  }
+
+  @override
+  String get timelineSlowest => 'requisição mais lenta';
+
+  @override
+  String timelineMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mensagens',
+      one: '$count mensagem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eventos',
+      one: '$count evento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get networkRuleRemoved => 'Regra removida';
+
+  @override
+  String get networkRulesWereReset => 'Regras redefinidas';
+
+  @override
+  String get networkRulesEmptyHint =>
+      'Uma regra pode responder, atrasar, fazer falhar ou pausar as requisições que correspondem a ela.';
+
+  @override
+  String get networkRuleMatchGroup => 'Quais requisições';
+
+  @override
+  String get networkRuleActionGroup => 'O que acontece';
+
+  @override
+  String get networkRuleMatchesAll =>
+      'Sem condições, a regra vale para todas as requisições.';
+
+  @override
+  String get navigationEmptyHint =>
+      'Abra outra tela do app e a transição aparecerá aqui.';
+
+  @override
+  String get storageNoKeysHint =>
+      'Os valores que o app salva neste armazenamento aparecem aqui.';
+
+  @override
+  String get composerSending => 'Enviando…';
+
+  @override
+  String get composerClearUrl => 'Limpar URL';
+
+  @override
+  String get metadataApp => 'App';
+
+  @override
+  String get metadataEnvironment => 'Ambiente';
+
+  @override
+  String get metadataDevice => 'Aparelho';
+
+  @override
+  String get metadataSystem => 'Sistema';
+
+  @override
+  String get metadataLanguage => 'Idioma';
+
+  @override
+  String get bugReportSetup => 'Adicionar mais dados aos relatórios';
+
+  @override
+  String get replayEnlarge => 'Ampliar imagem';
+
+  @override
+  String get inspectorSelectFirst =>
+      'Selecione um widget primeiro e depois toque em Comparar.';
+
+  @override
+  String get inspectorCopyRenderTree => 'Copiar árvore de renderização';
+
+  @override
+  String get inspectorRenderTreeCopied => 'Árvore de renderização copiada';
+
+  @override
+  String get inspectorRenderTreePartlyCopied =>
+      'Apenas o início da árvore de renderização foi copiado';
+
+  @override
+  String get inspectorDetails => 'Detalhes';
+
+  @override
+  String get inspectorZoomIn => 'Ampliar';
+
+  @override
+  String get inspectorZoomOut => 'Reduzir';
+
+  @override
+  String get inspectorSelectColor => 'Escolher';
+
+  @override
+  String get inspectorChooseColorHint => 'Escolha uma cor na tela';
+
+  @override
+  String get inspectorThemeColor => 'Cor do tema';
+
+  @override
+  String get inspectorWhiteText => 'Texto branco';
+
+  @override
+  String get inspectorBlackText => 'Texto preto';
+
+  @override
+  String get inspectorCopied => 'Copiado';
+
+  @override
+  String get performanceOverlay => 'Monitor de desempenho';
+
+  @override
+  String get performanceOverlayPause => 'Pausar monitor de desempenho';
+
+  @override
+  String get performanceOverlayResume => 'Retomar monitor de desempenho';
+
+  @override
+  String get performanceOverlayReset => 'Redefinir estatísticas da sessão';
+
+  @override
+  String get performanceOverlayPaused => 'Pausado';
 }

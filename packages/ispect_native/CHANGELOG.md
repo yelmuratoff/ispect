@@ -21,6 +21,11 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **Clear history** asks for confirmation.
 - **Logs panel button** can no longer be hidden from the in-app menu. Control it with `ISpectSettingsState.isLogPageEnabled`.
 - **ISpect panel** hides while an ISpect sheet or dialog is open. A custom panel reads this from `ISpectPanelData.isVisible`.
+- **Desktop density:** On macOS, Windows and Linux, ISpect uses compact rows, buttons and app bars at any window width. Phones and tablets keep 48 px touch targets.
+- **One look:** Screens, rows, badges, fields, dialogs, messages and empty states share one style in both themes. The list, the timeline and the steps show methods, statuses and durations the same way. On wide windows, forms and settings keep a readable width.
+- **Motion:** Cards, payloads and settings sections open and fold smoothly with the same arrow, and the list, the timeline and the steps fade in when you switch between them. With "Remove animations" on Android or "Reduce Motion" on iOS, these changes happen at once.
+- **Layout inspector, color picker and magnifier** follow the ISpect theme and language, and the picked color shows how well white and black text read on it. Without `ispect`, set colors with `InspectorTheme` and texts with the new `InspectorLabels`. The default `InspectorTheme` colors changed and now also apply to the details panel.
+- **Closed dialogs and sheets:** `ISpectNavigatorObserver` logs "Returned to …" only for a route type that it also logs when it opens.
 
 ### New Packages
 
@@ -33,7 +38,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 
 ### Reports and Sessions
 
-- **Steps:** The log viewer lists screens, taps, app state changes, failed requests and errors in order. Set `ISpectOptions(recordUserActions: true)` to record taps, long presses, backgrounding and memory pressure. It is off by default and never keeps a label, typed text or position.
+- **Steps:** The log viewer lists taps, app state changes, failed requests and errors in order, under the screen they happened on. The share button sends, saves or copies them as Markdown. Set `ISpectOptions(recordUserActions: true)` to record taps, long presses, backgrounding and memory pressure. It is off by default and never keeps a label, typed text or position.
 - **Bug reports:** "Report a bug" in the panel collects what went wrong with the steps and logs in one session file, sent through `onShare` or saved. ISpect 7.2.0 imports the file but does not show the report.
 - **Screenshots and replay:** A report can include a picture of the open screen, which the tester can edit. `ISpectOptions(recordScreen: true)` adds a short replay and is off by default. Text, images and custom painting are masked before a picture exists. `ISpectMask` covers or uncovers a region.
 - **Launches:** A day with several launches opens as a list with the time span, log count and error count of each. `LaunchLogs.groupByLaunch` does the same in code.
@@ -41,21 +46,22 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 
 ### Changing the App While Testing
 
-- **Network rules:** Simulate offline or a slow network, mock a captured request, or pause one to edit, answer or fail it. Add `ISpectDioRulesInterceptor` or `ISpectHttpRulesClient`. Results that ISpect caused are marked in logs and exports. Rules are gone after a restart unless the tester pins them.
+- **Network rules:** Simulate offline or a slow network, mock a captured request, or pause one to edit, answer or fail it. Add `ISpectDioRulesInterceptor` or `ISpectHttpRulesClient`. Results that ISpect caused are marked in logs and exports. Rules are gone after a restart unless the tester pins them. Removing or resetting rules can be undone.
 - **Tools screen:** Testers switch the values you register as `ISpectOptions.controls`, open deep links through `onOpenLink`, browse storage through `ISpectStorage`, and change text size, theme and direction with `displayOverrides: true`.
 - **Active changes:** The panel and the log viewer say what ISpect has changed, and "Reset all" puts it back.
 
 ### Log Viewer
 
-- **Request timeline:** Shows requests on one time axis with lanes for WebSocket and database entries, and lists calls that repeat too often.
+- **Timeline:** Lists requests, GraphQL operations, database entries, WebSocket and SSE messages and app errors under the screen that was open, newest first, with a bar for each duration. Equal database entries and errors in a row share one line with a count. A screen folds to one row that keeps its error count. It says how soon the first data came, marks the slowest request and lists calls that repeat too often.
 - **Errors:** Arrows go to the next or previous error, and an error summary lists unique errors with their counts. Tap the warning or error count to show only those logs. The panel counts errors that are not seen yet.
-- **HTTP composer:** New requests start from the client's base URL, and `QUERY` and custom methods are available.
+- **HTTP composer:** New requests start from the client's base URL, and `QUERY` and custom methods are available. The response scrolls into view when it arrives.
 - **Reading while logs arrive:** The row you are reading stays in place when new logs come in, and when you change a filter or the sort order and the row is still in the list. JSON rows stay in place when you expand everything.
 - **New logs on phones:** The "New logs" button and following the newest log work on phones too. Logs that your filter hides no longer bring up the button.
 - **Switching views:** The log list, request timeline and steps each return to the row where you left them.
 - **Hosting it yourself:** `ISpectLogsScreen` is the log viewer as a public widget.
 - **Screen readers:** Settings, filter chips, menus and floating buttons are announced once with their state, and touch targets are larger.
-- **Long histories:** The app stays responsive while the log viewer exports or imports them, on web too.
+- **Contrast and large text:** Hints, counters, empty states and log type colors are readable in both themes, and labels wrap at large text sizes instead of being cut.
+- **Long histories:** The app stays responsive while the log viewer exports or imports them, on web too. Opening a stored day no longer freezes the screen and takes less time, and long lists scroll and jump without building every row.
 
 ### Capture
 
@@ -76,6 +82,17 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **Accessibility tree:** While no ISpect page is open, the app's own elements stay available to TalkBack, VoiceOver and UI test tools such as Appium and Maestro.
 - **Keyboard focus on the web:** Focus returns to your app when its browser tab becomes active again, and the app starts without a "RenderBox was not laid out" error.
 - **Performance overlay:** Turning it on or off no longer recreates the ISpect panel or reports a null check error on the web.
+- **Performance overlay taps:** The overlay no longer blocks taps on the app under it, except around its pause button.
+- **Performance overlay on touch screens:** The pause button has a 48 px touch target, and the text is larger and readable in both themes.
+- **Performance overlay with large text:** The text follows the system text size up to 200%, and the charts stack when they no longer fit side by side.
+- **Performance overlay and the layout inspector:** The overlay stays under the inspector's details panel instead of covering its buttons. `Inspector` has a new `underlay` parameter for such widgets.
+- **Layout inspector with large text:** The color picker controls wrap instead of overflowing, and a widget name takes up to two lines.
+- **Layout inspector with a screen reader:** Path chips are announced as buttons with their selected state, and each property is read together with its name.
+- **Layout inspector in right-to-left apps:** Sizes, constraints and color codes keep their left-to-right order.
+- **Leaving inspector modes with the keyboard:** Esc closes the inspector, color picker and magnifier. In compare mode it returns to the inspector.
+- **Copied color message** appears above the color picker controls instead of behind them.
+- **Picked color message:** It closes after 6 seconds instead of staying until dismissed. With a screen reader on, it stays.
+- **HTTP composer errors:** A validation error disappears once the field is corrected.
 - **Edit & resend and Copy as cURL** work for Dio and http logs, and Copy as cURL for Dio keeps `queryParameters`.
 - **Stack traces on failed traces:** Errors logged through `ISpectLogger.trace` and by the BLoC, Riverpod, WebSocket and database packages keep their redacted stack trace.
 - **Plugin screens that replace their route:** A screen opened with `pushReplacement` takes taps and stays visible to screen readers.

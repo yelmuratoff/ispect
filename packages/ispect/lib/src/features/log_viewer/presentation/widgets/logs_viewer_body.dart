@@ -1,6 +1,7 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/log_correlation_index.dart';
+import 'package:ispect/src/common/services/session_steps_service.dart';
 import 'package:ispect/src/common/utils/screen_size.dart';
 import 'package:ispect/src/common/widgets/resizable_split_view.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
@@ -25,6 +26,8 @@ class LogsViewerBody extends StatefulWidget {
     this.appBarTitle,
     this.onShareTap,
     this.shareTooltip,
+    this.onShareStepsTap,
+    this.shareStepsTooltip,
     this.onMoreTap,
   });
 
@@ -36,6 +39,11 @@ class LogsViewerBody extends StatefulWidget {
   final String? appBarTitle;
   final VoidCallback? onShareTap;
   final String? shareTooltip;
+
+  /// Shares the steps while the steps view shows any, in place of
+  /// [onShareTap].
+  final ValueChanged<SessionStepList>? onShareStepsTap;
+  final String? shareStepsTooltip;
   final VoidCallback? onMoreTap;
 
   @override
@@ -100,6 +108,8 @@ class _LogsViewerBodyState extends State<LogsViewerBody> {
           appBarTitle: widget.appBarTitle,
           onShareTap: widget.onShareTap,
           shareTooltip: widget.shareTooltip,
+          onShareStepsTap: widget.onShareStepsTap,
+          shareStepsTooltip: widget.shareStepsTooltip,
           onMoreTap: widget.onMoreTap,
         );
 

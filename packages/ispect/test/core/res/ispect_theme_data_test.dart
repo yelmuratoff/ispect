@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 ShapeBorder? _shapeOf(WidgetStateProperty<OutlinedBorder?>? property) =>
     property?.resolve({});
 
+BorderRadiusGeometry _radiusOf(ShapeBorder? shape) =>
+    (shape! as RoundedSuperellipseBorder).borderRadius;
+
 void main() {
   group('buildISpectThemeData', () {
     final theme = buildISpectThemeData(dark: true);
@@ -51,6 +54,14 @@ void main() {
       );
     });
 
+    test('a dialog is outlined in the divider color of its theme', () {
+      for (final data in [theme, buildISpectThemeData(dark: false)]) {
+        final shape = data.dialogTheme.shape! as RoundedSuperellipseBorder;
+
+        expect(shape.side.color, data.dividerTheme.color);
+      }
+    });
+
     test('the tooltip is a squircle rather than Material default', () {
       final decoration = theme.tooltipTheme.decoration! as ShapeDecoration;
 
@@ -61,7 +72,10 @@ void main() {
       final light = buildISpectThemeData(dark: false);
 
       expect(light.cardTheme.shape, theme.cardTheme.shape);
-      expect(light.dialogTheme.shape, theme.dialogTheme.shape);
+      expect(
+        _radiusOf(light.dialogTheme.shape),
+        _radiusOf(theme.dialogTheme.shape),
+      );
       expect(
         _shapeOf(light.iconButtonTheme.style?.shape),
         _shapeOf(theme.iconButtonTheme.style?.shape),

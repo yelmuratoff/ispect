@@ -10,6 +10,7 @@ import 'package:ispectify/src/redaction/redaction_service.dart';
 import 'package:ispectify/src/redaction/redaction_toggle.dart';
 import 'package:ispectify/src/trace/trace_keys.dart';
 import 'package:ispectify/src/utils/datetime_formatter.dart';
+import 'package:ispectify/src/utils/event_loop_slice.dart';
 import 'package:ispectify/src/utils/json_value_normalizer.dart';
 
 /// Utility class for batch export of log data.
@@ -607,8 +608,6 @@ abstract final class LogExporter {
 final class _ExportDocument {
   const _ExportDocument(this._logs, this._output, this._addLog);
 
-  static const _maxSlice = Duration(milliseconds: 4);
-
   final List<ISpectLogData> _logs;
   final _BoundedExportBuffer _output;
   final bool Function(ISpectLogData log) _addLog;
@@ -621,12 +620,9 @@ final class _ExportDocument {
   }
 
   Future<String> writeAsync() async {
-    final slice = Stopwatch()..start();
+    final slice = EventLoopSlice();
     for (final log in _logs) {
-      if (slice.elapsed >= _maxSlice) {
-        await Future<void>.delayed(Duration.zero);
-        slice.reset();
-      }
+      if (slice.isSpent) await slice.renew();
       if (!_addLog(log)) break;
     }
     return _output.toString();

@@ -8,6 +8,7 @@ import 'package:ispect_layout/src/widgets/components/render_tree_dump.dart';
 import 'package:ispect_layout/src/widgets/inspector/box_info.dart';
 import 'package:ispect_layout/src/widgets/inspector/compare_distances.dart';
 import 'package:ispect_layout/src/widgets/inspector/render_box_extension.dart';
+import 'package:ispect_layout/src/widgets/inspector_chrome.dart';
 import 'package:ispect_layout/src/widgets/squircle.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,44 +39,11 @@ class BoxInfoPanelWidget extends StatefulWidget {
 class _BoxInfoPanelWidgetState extends State<BoxInfoPanelWidget> {
   bool _isExpanded = false;
 
-  // Inside the inspector overlay Theme.of(context) is the host app's
-  // ColorScheme; an owned dark, blue-accented scheme keeps the panel in
-  // ISpect's design language instead of inheriting a stray host accent.
-  static const ColorScheme _ownedScheme = ColorScheme(
-    brightness: Brightness.dark,
-    primary: Color(0xFF3B82F6),
-    onPrimary: Colors.white,
-    primaryContainer: Color(0xFF1F3658),
-    onPrimaryContainer: Color(0xFFCFE0FF),
-    secondary: Color(0xFF3B82F6),
-    onSecondary: Colors.white,
-    error: Color(0xFFFF6B6B),
-    onError: Colors.white,
-    surface: Color(0xFF1B1B1F),
-    onSurface: Color(0xFFF5F5F7),
-    surfaceContainerHighest: Color(0xFF26262B),
-    onSurfaceVariant: Color(0xFFAFAFB8),
-    outlineVariant: Color(0xFF3A3A40),
-  );
-
-  static final ThemeData _panelTheme = ThemeData(
-    useMaterial3: true,
-    brightness: Brightness.dark,
-    colorScheme: _ownedScheme,
-  );
-
   @override
-  Widget build(BuildContext context) => Theme(
-    data: _panelTheme,
-    child: Builder(builder: _buildPanel),
-  );
-
-  Widget _buildPanel(BuildContext context) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final target = widget.boxInfo.targetRenderBox;
-    final dividerColor = theme.colorScheme.outlineVariant.withValues(
-      alpha: 0.4,
-    );
+    final dividerColor = theme.colorScheme.outlineVariant;
     final hasCompare =
         target.attached &&
         widget.comparedBoxInfo?.targetRenderBox.attached == true;
@@ -86,41 +54,41 @@ class _BoxInfoPanelWidgetState extends State<BoxInfoPanelWidget> {
       clipBehavior: Clip.antiAlias,
       color: theme.colorScheme.surface,
       shape: InspectorSquircle.border(
-        side: BorderSide(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4),
-          width: 1,
-        ),
+        radius: 16,
+        side: BorderSide(color: dividerColor),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          InkWell(
-            onTap: () => setState(() => _isExpanded = !_isExpanded),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+          Semantics(
+            button: true,
+            expanded: _isExpanded,
+            child: InkWell(
+              onTap: () => setState(() => _isExpanded = !_isExpanded),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        _PanelTitleBar(
-                          target: target,
-                          decimalPlaces: widget.decimalPlaces,
-                          maxRenderTreeClipboardCharacters:
-                              widget.maxRenderTreeClipboardCharacters,
-                          onCompare: widget.onCompare,
-                          isCompareActive: widget.isCompareActive,
+                        Expanded(
+                          child: _PanelTitleBar(
+                            target: target,
+                            decimalPlaces: widget.decimalPlaces,
+                            maxRenderTreeClipboardCharacters:
+                                widget.maxRenderTreeClipboardCharacters,
+                            onCompare: widget.onCompare,
+                            isCompareActive: widget.isCompareActive,
+                          ),
                         ),
-                        ?breadcrumb,
+                        _ExpandArrow(isExpanded: _isExpanded),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  _buildTrailing(theme),
-                ],
+                    ?breadcrumb,
+                  ],
+                ),
               ),
             ),
           ),
@@ -147,25 +115,6 @@ class _BoxInfoPanelWidgetState extends State<BoxInfoPanelWidget> {
     );
   }
 
-  Widget _buildTrailing(ThemeData theme) => AnimatedRotation(
-    turns: _isExpanded ? 0.5 : 0.0,
-    duration: const Duration(milliseconds: 250),
-    curve: Curves.easeInOut,
-    child: Container(
-      width: 28,
-      height: 28,
-      decoration: InspectorSquircle.decoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        radius: 8,
-      ),
-      child: Icon(
-        Icons.keyboard_arrow_down_rounded,
-        size: 18,
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
-    ),
-  );
-
   /// The breadcrumb only earns space when there is somewhere to navigate to -
   /// a single meaningful entry means the chips would just echo the title.
   Widget? _buildBreadcrumb() {
@@ -191,7 +140,7 @@ class _BoxInfoPanelWidgetState extends State<BoxInfoPanelWidget> {
 
     // LAYOUT: size, padding, constraints.
     out
-      ..add(const _SectionHeader('layout'))
+      ..add(const _SectionHeader('Layout'))
       ..add(
         _MainRow(boxInfo: widget.boxInfo, decimalPlaces: widget.decimalPlaces),
       )
@@ -211,7 +160,7 @@ class _BoxInfoPanelWidgetState extends State<BoxInfoPanelWidget> {
     if (hasCompare) {
       divider();
       out
-        ..add(const _SectionHeader('compare'))
+        ..add(const _SectionHeader('Compare'))
         ..add(
           _ComparedRow(
             boxInfo: widget.boxInfo,
@@ -247,14 +196,14 @@ class _BoxInfoPanelWidgetState extends State<BoxInfoPanelWidget> {
       if (tProps.isNotEmpty) {
         divider();
         out
-          ..add(const _SectionHeader('type'))
+          ..add(const _SectionHeader('Type'))
           ..add(PropSection(props: tProps));
       }
       final dProps = _resolvedDecorationProps();
       if (dProps.isNotEmpty) {
         divider();
         out
-          ..add(const _SectionHeader('appearance'))
+          ..add(const _SectionHeader('Appearance'))
           ..add(PropSection(props: dProps));
       }
       final svgWidget = resolveSvgPicture(target);
@@ -263,7 +212,7 @@ class _BoxInfoPanelWidgetState extends State<BoxInfoPanelWidget> {
         if (sProps.isNotEmpty) {
           divider();
           out
-            ..add(const _SectionHeader('svg'))
+            ..add(const _SectionHeader('SVG'))
             ..add(PropSection(props: sProps));
         }
       }
@@ -297,7 +246,7 @@ class _BoxInfoPanelWidgetState extends State<BoxInfoPanelWidget> {
     if (iconGlyphs != null) {
       out
         ..add(Divider(height: 20.0, color: dividerColor))
-        ..add(const _SectionHeader('icon'))
+        ..add(const _SectionHeader('Icon'))
         ..add(_IconGlyphPreview(glyphs: iconGlyphs, chipBg: chipBg));
       if (textProps.isNotEmpty) {
         out
@@ -309,7 +258,7 @@ class _BoxInfoPanelWidgetState extends State<BoxInfoPanelWidget> {
       if (preview.isNotEmpty || textProps.isNotEmpty) {
         out
           ..add(Divider(height: 20.0, color: dividerColor))
-          ..add(const _SectionHeader('text'));
+          ..add(const _SectionHeader('Text'));
         if (preview.isNotEmpty) {
           out.add(
             PropChip(
@@ -338,7 +287,7 @@ class _BoxInfoPanelWidgetState extends State<BoxInfoPanelWidget> {
     if (spanSections.isNotEmpty) {
       out
         ..add(Divider(height: 20.0, color: dividerColor))
-        ..add(const _SectionHeader('typography'));
+        ..add(const _SectionHeader('Typography'));
 
       final multiSpan = spanSections.length > 1;
       for (var i = 0; i < spanSections.length; i++) {
@@ -356,10 +305,7 @@ class _BoxInfoPanelWidgetState extends State<BoxInfoPanelWidget> {
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall?.copyWith(
                   fontStyle: FontStyle.italic,
-                  fontSize: 10,
-                  color: theme.colorScheme.onSurfaceVariant.withValues(
-                    alpha: 0.55,
-                  ),
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -378,10 +324,14 @@ class _BoxInfoPanelWidgetState extends State<BoxInfoPanelWidget> {
     return [
       for (final box in wrappers) ...[
         Divider(height: 20.0, color: dividerColor),
-        const _SectionHeader('wrapper'),
+        const _SectionHeader('Wrapper'),
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
-          child: Text(_describeIdentity(box), style: theme.textTheme.bodySmall),
+          child: Text(
+            _describeIdentity(box),
+            textDirection: TextDirection.ltr,
+            style: theme.textTheme.bodySmall,
+          ),
         ),
         PropSection(props: typeProps(box, decimalPlaces: widget.decimalPlaces)),
       ],
@@ -472,6 +422,7 @@ class _PanelTitleBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final size = target.displaySize;
+    final labels = InspectorChrome.labelsOf(context);
     return Row(
       children: [
         Expanded(
@@ -479,76 +430,57 @@ class _PanelTitleBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
+              Wrap(
+                spacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Flexible(
-                    child: Text(
-                      _shortTypeName(target),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                  Text(
+                    _shortTypeName(target),
+                    style: theme.textTheme.titleSmall,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   Text(
-                    ' #${shortHash(target)}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 10,
-                      color: theme.colorScheme.onSurfaceVariant.withValues(
-                        alpha: 0.45,
-                      ),
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
+                    '#${shortHash(target)}',
+                    textDirection: TextDirection.ltr,
+                    style: propLabelStyle(theme),
                   ),
                 ],
               ),
               const SizedBox(height: 2),
               Text(
                 formatInspectorSize(size, decimalPlaces: decimalPlaces),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+                textDirection: TextDirection.ltr,
+                style: propValueStyle(
+                  theme,
+                )?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ],
           ),
         ),
-        if (onCompare != null) ...[
-          const SizedBox(width: 4),
-          SizedBox(
-            width: 32,
-            height: 32,
+        if (onCompare != null)
+          InspectorControlId(
+            'compare',
             child: IconButton(
-              padding: EdgeInsets.zero,
-              iconSize: 16.0,
-              style: IconButton.styleFrom(
-                backgroundColor: isCompareActive
-                    ? theme.colorScheme.primaryContainer
-                    : theme.colorScheme.surfaceContainerHighest,
-                foregroundColor: isCompareActive
-                    ? theme.colorScheme.onPrimaryContainer
-                    : theme.colorScheme.onSurfaceVariant,
-                shape: InspectorSquircle.border(radius: 8),
-              ),
+              isSelected: isCompareActive,
+              style: isCompareActive
+                  ? IconButton.styleFrom(
+                      backgroundColor: theme.colorScheme.primaryContainer,
+                      foregroundColor: theme.colorScheme.onPrimaryContainer,
+                    )
+                  : null,
               onPressed: onCompare,
-              icon: const Icon(Icons.compare),
+              icon: Icon(Icons.compare, semanticLabel: labels.compare),
             ),
           ),
-        ],
-        const SizedBox(width: 4),
-        SizedBox(
-          width: 32,
-          height: 32,
+        InspectorControlId(
+          'copy-render-tree',
           child: IconButton(
-            padding: EdgeInsets.zero,
-            iconSize: 16.0,
-            style: IconButton.styleFrom(
-              backgroundColor: theme.colorScheme.surfaceContainerHighest,
-              foregroundColor: theme.colorScheme.onSurfaceVariant,
-              shape: InspectorSquircle.border(radius: 8),
-            ),
             onPressed: () => _copyRenderTreeToClipboard(context, target),
-            icon: const Icon(Icons.copy_rounded),
+            icon: Icon(
+              Icons.copy_rounded,
+              semanticLabel: labels.copyRenderTree,
+            ),
           ),
         ),
       ],
@@ -574,20 +506,37 @@ class _PanelTitleBar extends StatelessWidget {
     await Clipboard.setData(ClipboardData(text: truncated));
 
     if (!context.mounted) return;
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-    messenger
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            full.length > limit
-                ? 'Copied render tree ($limit / ${full.length} chars)'
-                : 'Copied render tree (${full.length} chars)',
-          ),
-        ),
-      );
+    final labels = InspectorChrome.labelsOf(context);
+    showInspectorMessage(
+      context,
+      content: Text(
+        full.length > limit
+            ? labels.renderTreePartlyCopied
+            : labels.renderTreeCopied,
+      ),
+    );
   }
+}
+
+class _ExpandArrow extends StatelessWidget {
+  const _ExpandArrow({required this.isExpanded});
+
+  final bool isExpanded;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: InspectorChrome.controlHeight,
+    child: AnimatedRotation(
+      turns: isExpanded ? 0.5 : 0.0,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeInOut,
+      child: Icon(
+        Icons.keyboard_arrow_down_rounded,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+        semanticLabel: InspectorChrome.labelsOf(context).details,
+      ),
+    ),
+  );
 }
 
 class _MainRow extends StatelessWidget {
@@ -725,13 +674,8 @@ class _PaddingBoxModel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final valueStyle = theme.textTheme.bodySmall?.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    final labelStyle = valueStyle?.copyWith(
-      fontSize: 10.0,
-      color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
-    );
+    final valueStyle = propValueStyle(theme);
+    final labelStyle = propLabelStyle(theme);
     String f(double v) =>
         formatInspectorDouble(v, decimalPlaces: decimalPlaces);
 
@@ -773,19 +717,13 @@ class _SectionHeader extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 4, bottom: 8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: InspectorSquircle.decoration(
-          color: theme.colorScheme.primaryContainer,
-          radius: 6,
-        ),
+      child: Semantics(
+        header: true,
         child: Text(
-          label.toUpperCase(),
-          style: theme.textTheme.labelSmall?.copyWith(
-            letterSpacing: 1.0,
-            fontSize: 10.0,
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(
             fontWeight: FontWeight.w700,
-            color: theme.colorScheme.onPrimaryContainer,
+            color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
       ),
@@ -884,21 +822,11 @@ class _HitTestBreadcrumbState extends State<_HitTestBreadcrumb> {
       );
     }
 
-    return Padding(
-      padding: const EdgeInsets.only(top: 6.0),
-      child: SizedBox(
-        height: 26.0,
-        child: SingleChildScrollView(
-          controller: _scrollController,
-          scrollDirection: Axis.horizontal,
-          physics: const ClampingScrollPhysics(),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: children,
-          ),
-        ),
-      ),
+    return SingleChildScrollView(
+      controller: _scrollController,
+      scrollDirection: Axis.horizontal,
+      physics: const ClampingScrollPhysics(),
+      child: Row(mainAxisSize: MainAxisSize.min, children: children),
     );
   }
 }
@@ -919,28 +847,49 @@ class _BreadcrumbChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final background = isSelected
-        ? theme.colorScheme.primary.withValues(alpha: 0.16)
-        : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6);
+        ? theme.colorScheme.primaryContainer
+        : theme.colorScheme.surfaceContainerHighest;
     final foreground = isSelected
-        ? theme.colorScheme.primary
+        ? theme.colorScheme.onPrimaryContainer
         : theme.colorScheme.onSurfaceVariant;
-    return Material(
-      color: background,
-      shape: InspectorSquircle.border(radius: 6),
+    final target = InspectorChrome.minTapTargetOf(context);
+    final side = isSelected
+        ? BorderSide.none
+        : BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.6));
+    final chip = Material(
+      type: MaterialType.transparency,
       child: InkWell(
-        customBorder: InspectorSquircle.border(radius: 6),
+        customBorder: InspectorSquircle.border(radius: 8),
         onTap: isSelected ? null : onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
-          child: Text(
-            _shortTypeName(box),
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: foreground,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minWidth: target, minHeight: target),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Ink(
+              decoration: InspectorSquircle.decoration(
+                color: background,
+                radius: 8,
+                side: side,
+              ),
+              padding: EdgeInsets.symmetric(
+                horizontal: 10.0 - side.width,
+                vertical: 8.0 - side.width,
+              ),
+              child: Text(
+                _shortTypeName(box),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: foreground,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
             ),
           ),
         ),
       ),
+    );
+    return MergeSemantics(
+      child: Semantics(button: true, selected: isSelected, child: chip),
     );
   }
 }

@@ -1,5 +1,4 @@
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
-import 'package:ispect/src/common/utils/screen_size.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Wraps an AppBar title so every `Text` inside scales down on desktop via
@@ -11,7 +10,7 @@ class ISpectAppBarTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!context.screenSize.isDesktop) return child;
+    if (!context.isIspectCompact) return child;
     final mediaQuery = MediaQuery.of(context);
     return MediaQuery(
       data: mediaQuery.copyWith(

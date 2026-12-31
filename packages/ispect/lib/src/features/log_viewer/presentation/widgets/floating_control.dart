@@ -68,13 +68,7 @@ class FloatingControlButton extends StatelessWidget {
           onTap: onTap,
           child: SizedBox.square(
             dimension: kMinInteractiveDimension,
-            child: Icon(
-              icon,
-              size: 22,
-              color: context.appTheme.colorScheme.onSurface.withValues(
-                alpha: 0.7,
-              ),
-            ),
+            child: Icon(icon, size: 22, color: context.ispectMutedColor),
           ),
         ),
       ),

@@ -138,7 +138,7 @@ class _DragDivider extends StatelessWidget {
           child: SizedBox(
             width: width,
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
+              duration: context.ispectMotion(ISpectMotion.quick),
               decoration: BoxDecoration(color: lineColor),
             ),
           ),

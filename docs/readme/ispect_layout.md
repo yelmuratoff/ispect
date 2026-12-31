@@ -83,6 +83,7 @@ Default keyboard shortcuts are chosen so they do not collide with normal typing:
 - `Alt+Y`, compare the selected widget with another widget.
 - `Alt+C`, color picker.
 - `Alt+Z`, zoom overlay.
+- `Esc`, leave the current mode. In compare mode it returns to the widget inspector.
 
 Panel state and value precision are configured on `Inspector` itself:
 
@@ -101,6 +102,20 @@ from the selection panel. Its balanced default is 10,000 characters. Set a
 smaller value for constrained test devices or raise it, up to the finite
 host-protection ceiling, for controlled internal sessions. When you provide an
 `InspectorController`, configure the limit on that controller instead.
+
+The inspector's own controls keep their colors over any app. Change them with
+`InspectorTheme`, and translate their texts with `InspectorLabels`:
+
+```dart
+Inspector(
+  theme: const InspectorTheme(chromeAccentColor: Color(0xFF00796B)),
+  labels: const InspectorLabels(cancel: 'Abbrechen', selectColor: 'Auswählen'),
+  child: child!,
+)
+```
+
+Texts you leave out stay in English, and so do the names of Flutter properties.
+Inside `ispect`, the inspector follows the ISpect theme and language on its own.
 
 For custom multi-key shortcuts, pass `ShortcutActivator`s to `InspectorController`:
 

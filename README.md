@@ -261,7 +261,7 @@ cd packages/ispectify_riverpod/example && dart run -DISPECT_ENABLED=true main.da
 ## Network workspace
 
 - **Network rules:** switch the app "Offline" or to a "Slow network" from the panel, turn a captured request into a mock with "Mock this request", or pause a request and edit it before it continues. ISpect marks every result it caused, and "Reset all" removes the rules.
-- **Timeline:** the log viewer shows requests on one time axis and lists frequent calls, at least 5 of the same method and path within 3 seconds.
+- **Timeline:** the log viewer lists requests, GraphQL operations, database entries, WebSocket and SSE messages and app errors under the screen that was open, newest first, with a bar for each duration. A screen folds to one row. It also lists frequent calls, at least 5 of the same method and path within 3 seconds.
 - **Capture:** server-sent events through `ispectify_dio` and `ispectify_http`, and `HttpClient` traffic through `ispectify_io`.
 - **Trace context:** `traceparent` for the hosts you list, none by default.
 - **gRPC:** with [`ispectify_grpc`](https://pub.dev/packages/ispectify_grpc), a call is one row in the grouped list and the timeline. It is not exported to HAR or replayed.
@@ -310,7 +310,7 @@ ISpectOptions(
 )
 ```
 
-- **Steps:** the log viewer lists screens, taps, app state changes, failed requests and errors in order, and copies them as Markdown. A tap keeps the widget type, a string `ValueKey` or `Semantics.identifier` and the route, never a label, typed text or position.
+- **Steps:** the log viewer lists screens, taps, app state changes, failed requests and errors in order. The share button sends, saves or copies them as Markdown. A tap keeps the widget type, a string `ValueKey` or `Semantics.identifier` and the route, never a label, typed text or position.
 - **Report a bug:** from the panel, a tester writes what went wrong, checks what will be included and sends a session file through `onShare`. Without `onShare`, and on web, the file is saved.
 - **Screenshot:** the tester can add a picture of the screen that was open, draw on it and hide more of it. Text, images and custom painting are masked.
 - **Replay:** with `recordScreen`, the report carries masked frames of what led to the bug, at most one per second.

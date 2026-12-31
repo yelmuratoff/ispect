@@ -1,20 +1,29 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
+import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/json_color.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/viewer_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One [SessionStep] as a row.
 class StepTile extends StatelessWidget {
   const StepTile({
+    required this.number,
     required this.step,
     required this.onTap,
     this.isSelected = false,
     this.isMatch = false,
     this.isFocusedMatch = false,
     this.onShowMoment,
+    this.trailing,
+    this.repeats = 1,
     super.key,
   });
 
+  final int number;
   final SessionStep step;
   final VoidCallback? onTap;
   final bool isSelected;
@@ -24,126 +33,137 @@ class StepTile extends StatelessWidget {
   /// Adds a trailing button that shows the replay at this step.
   final VoidCallback? onShowMoment;
 
+  /// The text at the end; the clock time of [step] by default.
+  final String? trailing;
+
+  /// How many equal steps the row stands for.
+  final int repeats;
+
   @override
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     final textColor = theme.textColor;
-    final errorColor = theme.colorScheme.error;
-    final primary = theme.colorScheme.primary;
-    final time = [
-      step.time.hour,
-      step.time.minute,
-      step.time.second,
-    ].map((part) => part.toString().padLeft(2, '0')).join(':');
+    final errorColor = JsonColors.statusTextColorFor(
+      JsonColors.statusError,
+      theme.brightness,
+    );
+    final time = formatClockTime(step.time);
     final failure = step.isFailure ? context.ispectL10n.requestFailed : null;
     final icon = step.isFailure
         ? Icons.error_outline_rounded
         : switch (step.kind) {
             SessionStepKind.navigation => Icons.route_rounded,
             SessionStepKind.action => Icons.touch_app_rounded,
-            SessionStepKind.lifecycle => Icons.phone_android_rounded,
+            SessionStepKind.lifecycle => Icons.web_asset_rounded,
             SessionStepKind.request => Icons.cloud_off_rounded,
             SessionStepKind.error => Icons.bug_report_rounded,
             SessionStepKind.change => Icons.tune_rounded,
           };
-    final highlight = isFocusedMatch
-        ? primary.withValues(alpha: 0.2)
-        : isSelected
-        ? primary.withValues(alpha: 0.12)
-        : isMatch
-        ? primary.withValues(alpha: 0.07)
-        : Colors.transparent;
+    final metaStyle = context.ispectMetaStyle;
+    final stacksTrailing = stacksRowFacts(context);
+    final trailingText = Text(trailing ?? time, style: metaStyle);
+    final text = Text(
+      step.text,
+      textDirection: TextDirection.ltr,
+      style: context.ispectRowTitleStyle.copyWith(
+        color: step.isFailure ? errorColor : textColor,
+      ),
+    );
+    final highlight = rowHighlight(
+      context,
+      isSelected: isSelected,
+      isMatch: isMatch,
+      isFocusedMatch: isFocusedMatch,
+    );
 
-    final row = Semantics(
-      identifier: 'ispect-step',
-      container: true,
-      button: onTap != null,
-      selected: isSelected,
-      label: [time, step.text, ?failure].join(', '),
-      excludeSemantics: true,
+    return ViewerRowSurface(
       onTap: onTap,
-      child: Material(
-        color: onShowMoment == null ? highlight : Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: kMinInteractiveDimension,
+      color: highlight,
+      semantics: (child) => Semantics(
+        identifier: 'ispect-step',
+        container: true,
+        button: onTap != null,
+        selected: isSelected,
+        label: [
+          '$number',
+          time,
+          step.text,
+          if (repeats > 1) '×$repeats',
+          ?failure,
+        ].join(', '),
+        excludeSemantics: true,
+        onTap: onTap,
+        child: child,
+      ),
+      trailing: onShowMoment == null
+          ? null
+          : Semantics(
+              identifier: 'ispect-step-show-moment',
+              child: IconButton(
+                style: IconButton.styleFrom(
+                  minimumSize: Size.square(context.ispectMinTargetSize),
+                  tapTargetSize: context.ispectTapTargetSize,
+                  visualDensity: VisualDensity.standard,
+                  foregroundColor: textColor,
+                ),
+                onPressed: onShowMoment,
+                tooltip: context.ispectL10n.replayShowMoment,
+                icon: Icon(
+                  isSelected
+                      ? Icons.play_circle_filled_rounded
+                      : Icons.play_circle_outline_rounded,
+                ),
+              ),
             ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: ISpectConstants.rowContentInset,
+          vertical: ISpectConstants.rowVerticalPadding,
+        ),
+        child: Row(
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: MediaQuery.textScalerOf(context).scale(20),
+              ),
+              child: Text(
+                '$number',
+                textAlign: TextAlign.end,
+                style: metaStyle,
+              ),
+            ),
+            const Gap(ISpectConstants.rowGap),
+            Icon(
+              icon,
+              size: ISpectConstants.rowIconSize,
+              color: step.isFailure ? errorColor : textColor,
+            ),
+            const Gap(ISpectConstants.rowGap),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    time,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: textColor.withValues(alpha: 0.6),
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                  const Gap(10),
-                  Icon(
-                    icon,
-                    size: 18,
-                    color: step.isFailure ? errorColor : textColor,
-                  ),
-                  const Gap(10),
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  if (repeats > 1)
+                    Row(
                       children: [
-                        Text(
-                          step.text,
-                          textDirection: TextDirection.ltr,
-                          style: TextStyle(fontSize: 13, color: textColor),
-                        ),
-                        if (failure != null)
-                          Text(
-                            failure,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: errorColor,
-                            ),
-                          ),
+                        Flexible(child: text),
+                        const Gap(ISpectConstants.standardGap),
+                        RepeatCountBadge(count: repeats),
                       ],
-                    ),
-                  ),
+                    )
+                  else
+                    text,
+                  if (stacksTrailing) trailingText,
                 ],
               ),
             ),
-          ),
+            if (!stacksTrailing) ...[
+              const Gap(ISpectConstants.rowGap),
+              trailingText,
+            ],
+          ],
         ),
-      ),
-    );
-    if (onShowMoment == null) return row;
-
-    return Material(
-      color: highlight,
-      child: Row(
-        children: [
-          Expanded(child: row),
-          Semantics(
-            identifier: 'ispect-step-show-moment',
-            child: IconButton(
-              style: IconButton.styleFrom(
-                minimumSize: const Size.square(kMinInteractiveDimension),
-                tapTargetSize: MaterialTapTargetSize.padded,
-                visualDensity: VisualDensity.standard,
-                foregroundColor: textColor,
-              ),
-              onPressed: onShowMoment,
-              tooltip: context.ispectL10n.replayShowMoment,
-              icon: Icon(
-                isSelected
-                    ? Icons.play_circle_filled_rounded
-                    : Icons.play_circle_outline_rounded,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:ispect/src/common/utils/squircle.dart';
+import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/features/json_viewer/extensions/color_extensions.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,7 +34,9 @@ class JsonCard extends StatelessWidget {
     required this.child,
     this.backgroundColor,
     this.padding = const EdgeInsets.symmetric(horizontal: 4),
-    this.borderRadius = const BorderRadius.all(Radius.circular(4)),
+    this.borderRadius = const BorderRadius.all(
+      Radius.circular(ISpectConstants.smallBorderRadius),
+    ),
     this.borderSide,
     super.key,
   });

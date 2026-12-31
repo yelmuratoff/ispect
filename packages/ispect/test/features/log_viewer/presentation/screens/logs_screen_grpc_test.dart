@@ -5,7 +5,7 @@ import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controlle
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_card.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
-import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/network_timeline_view.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/timeline_entry_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _sizes = [Size(360, 800), Size(1280, 900)];
@@ -105,7 +105,7 @@ void main() {
       await tester.tap(find.text(l10n.logsViewTimeline));
       await tester.pumpAndSettle();
 
-      expect(find.byType(NetworkTimelineRow), findsOneWidget);
+      expect(find.byType(TimelineEntryRow), findsOneWidget);
       expect(
         find.bySemanticsLabel(RegExp('gRPC.*echo.Echo/Say.*$_status')),
         findsOneWidget,

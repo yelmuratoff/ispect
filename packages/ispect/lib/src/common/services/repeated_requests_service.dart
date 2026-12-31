@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:ispect/src/common/services/network_timeline_service.dart';
 import 'package:ispect/src/common/services/network_transaction_service.dart';
+import 'package:ispect/src/common/services/screen_visits.dart';
 import 'package:ispectify/ispectify.dart';
 
 /// The same call made many times within a few seconds.
@@ -37,8 +38,6 @@ final class RepeatedRequestFinding {
 }
 
 typedef _Call = ({NetworkTransaction transaction, DateTime start});
-
-typedef _Screen = ({DateTime time, String? name});
 
 /// Finds the requests of the viewer's logs that are sent too often.
 class RepeatedRequestsService {
@@ -136,7 +135,7 @@ class RepeatedRequestsService {
       ));
     }
 
-    List<_Screen>? screens;
+    final screens = ScreenVisits.of(source);
     final found = <(DateTime, RepeatedRequestFinding)>[];
     for (final MapEntry(key: (method, host, path), value: calls)
         in endpoints.entries) {
@@ -156,7 +155,7 @@ class RepeatedRequestsService {
               host: host,
               path: path,
               operation: operation,
-              screen: _screenAt(screens ??= _screensOf(source), start),
+              screen: screens.at(start)?.name,
               span: burst.last.start.difference(start),
               requests: List.unmodifiable([
                 for (final call in burst) call.transaction,
@@ -207,18 +206,4 @@ class RepeatedRequestsService {
       path: NetworkPathPattern.normalize(rest.substring(pathStart)),
     );
   }
-
-  static List<_Screen> _screensOf(List<ISpectLogData> source) {
-    final screens = <_Screen>[];
-    for (final log in source) {
-      final entry = routeEntryOf(log);
-      if (entry == null) continue;
-      screens.add((time: log.time, name: entry.to));
-    }
-    mergeSort<_Screen>(screens, compare: (a, b) => a.time.compareTo(b.time));
-    return screens;
-  }
-
-  static String? _screenAt(List<_Screen> screens, DateTime time) =>
-      screens.lastWhereOrNull((screen) => !screen.time.isAfter(time))?.name;
 }

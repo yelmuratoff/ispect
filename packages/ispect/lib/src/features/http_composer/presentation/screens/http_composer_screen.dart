@@ -1,24 +1,35 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
+import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/utils/resource_limits.dart';
 import 'package:ispect/src/common/utils/screen_size.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/adaptive_sheet.dart';
+import 'package:ispect/src/common/widgets/bottom_sheet_header.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_alert_dialog.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
+import 'package:ispect/src/common/widgets/ispect_badge.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
+import 'package:ispect/src/common/widgets/ispect_empty_view.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_input.dart';
+import 'package:ispect/src/common/widgets/ispect_nav_row.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/common/widgets/resizable_split_view.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/http_composer/controllers/http_composer_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 const double _kTabletFormMaxWidth = 720;
 const int _kInlinePreviewMaxLines = 12;
+const EdgeInsets _kSectionPadding = EdgeInsets.only(bottom: 8);
 
 typedef _RowEdit = void Function(int index, {String? key, String? value});
 
@@ -164,9 +175,9 @@ class _ComposerBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (controller.senders.isEmpty) {
-      return _CenteredMessage(
+      return ISpectEmptyView(
         icon: Icons.cloud_off_rounded,
-        message: context.ispectL10n.composerNoClients,
+        title: context.ispectL10n.composerNoClients,
       );
     }
 
@@ -205,7 +216,7 @@ class _ComposerBody extends StatelessWidget {
   }
 }
 
-class _RequestPane extends StatelessWidget {
+class _RequestPane extends StatefulWidget {
   const _RequestPane({
     required this.controller,
     required this.urlController,
@@ -219,58 +230,102 @@ class _RequestPane extends StatelessWidget {
   final bool showInlineResult;
 
   @override
+  State<_RequestPane> createState() => _RequestPaneState();
+}
+
+class _RequestPaneState extends State<_RequestPane> {
+  final _responseKey = GlobalKey();
+  late bool _wasSending = widget.controller.isSending;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_followResponse);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_followResponse);
+    super.dispose();
+  }
+
+  void _followResponse() {
+    final isSending = widget.controller.isSending;
+    if (isSending == _wasSending) return;
+    _wasSending = isSending;
+    if (!widget.showInlineResult) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final response = _responseKey.currentContext;
+      if (response == null || !response.mounted) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          response,
+          duration: response.ispectMotion(ISpectMotion.scroll),
+          curve: ISpectMotion.standardCurve,
+        ),
+      );
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.ispectL10n;
-    final result = controller.result;
+    final controller = widget.controller;
+    final urlController = widget.urlController;
+    final bodyController = widget.bodyController;
+    final showsResponse =
+        widget.showInlineResult &&
+        (controller.isSending || controller.result != null);
     return Column(
       children: [
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (controller.hasWithheldValues) ...[
-                _WithheldNotice(controller: controller),
-                const Gap(16),
-              ],
-              _RequestHeaderCard(
-                controller: controller,
-                urlController: urlController,
-              ),
-              const Gap(16),
-              _KeyValueSection(
-                title: l10n.composerHeaders,
-                addLabel: l10n.composerAddHeader,
-                rows: controller.headers,
-                onAdd: controller.addHeader,
-                onRemove: controller.removeHeaderAt,
-                onEdit: controller.updateHeader,
-              ),
-              const Gap(12),
-              _KeyValueSection(
-                title: l10n.composerQueryParameters,
-                addLabel: l10n.composerAddParameter,
-                rows: controller.queryParams,
-                onAdd: controller.addQueryParam,
-                onRemove: controller.removeQueryParamAt,
-                onEdit: controller.updateQueryParam,
-              ),
-              const Gap(12),
-              _ComposerSection(
-                title: l10n.composerBody,
-                child: _BodyEditor(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (controller.hasWithheldValues) ...[
+                  _WithheldNotice(controller: controller),
+                  const Gap(16),
+                ],
+                _RequestHeaderCard(
                   controller: controller,
-                  bodyController: bodyController,
+                  urlController: urlController,
                 ),
-              ),
-              if (showInlineResult && result != null) ...[
-                const Gap(20),
-                _ResultView(
-                  result: result,
-                  jsonData: controller.resultJsonData,
-                  text: controller.resultText,
+                const Gap(16),
+                _KeyValueSection(
+                  title: l10n.composerHeaders,
+                  addLabel: l10n.composerAddHeader,
+                  rows: controller.headers,
+                  onAdd: controller.addHeader,
+                  onRemove: controller.removeHeaderAt,
+                  onEdit: controller.updateHeader,
                 ),
+                const Gap(12),
+                _KeyValueSection(
+                  title: l10n.composerQueryParameters,
+                  addLabel: l10n.composerAddParameter,
+                  rows: controller.queryParams,
+                  onAdd: controller.addQueryParam,
+                  onRemove: controller.removeQueryParamAt,
+                  onEdit: controller.updateQueryParam,
+                ),
+                const Gap(12),
+                _ComposerSection(
+                  title: l10n.composerBody,
+                  child: _BodyEditor(
+                    controller: controller,
+                    bodyController: bodyController,
+                  ),
+                ),
+                if (showsResponse)
+                  Padding(
+                    key: _responseKey,
+                    padding: const EdgeInsets.only(top: 20),
+                    child: _Response(controller: controller),
+                  ),
               ],
-            ],
+            ),
           ),
         ),
         _ComposerFooter(controller: controller),
@@ -286,21 +341,18 @@ class _ResponsePane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final result = controller.result;
-    if (result == null) {
-      return _CenteredMessage(
+    if (controller.result == null && !controller.isSending) {
+      return ISpectEmptyView(
         icon: Icons.inbox_rounded,
-        message: context.ispectL10n.composerResponsePlaceholder,
+        title: context.ispectL10n.composerResponsePlaceholder,
       );
     }
     return LayoutBuilder(
       builder: (context, constraints) => ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         children: [
-          _ResultView(
-            result: result,
-            jsonData: controller.resultJsonData,
-            text: controller.resultText,
+          _Response(
+            controller: controller,
             previewMaxLines: _previewLinesFor(constraints.maxHeight),
           ),
         ],
@@ -318,6 +370,40 @@ class _ResponsePane extends StatelessWidget {
   }
 }
 
+/// The progress of the request, then its response.
+class _Response extends StatelessWidget {
+  const _Response({
+    required this.controller,
+    this.previewMaxLines = _kInlinePreviewMaxLines,
+  });
+
+  final HttpComposerController controller;
+  final int previewMaxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.ispectL10n;
+    if (controller.result case final result? when !controller.isSending) {
+      return _ResultView(
+        result: result,
+        jsonData: controller.resultJsonData,
+        text: controller.resultText,
+        previewMaxLines: previewMaxLines,
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ISpectSectionLabel(
+          title: l10n.composerResponse,
+          padding: _kSectionPadding,
+        ),
+        LinearProgressIndicator(semanticsLabel: l10n.composerSending),
+      ],
+    );
+  }
+}
+
 class _ComposerFooter extends StatelessWidget {
   const _ComposerFooter({required this.controller});
 
@@ -331,7 +417,7 @@ class _ComposerFooter extends StatelessWidget {
     child: SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        padding: const EdgeInsets.all(12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -376,22 +462,20 @@ class _RequestHeaderCard extends StatelessWidget {
           controller: urlController,
           hintText: l10n.composerUrlHint,
           keyboardType: TextInputType.url,
+          minLines: 1,
+          maxLines: 4,
+          inputFormatters: [FilteringTextInputFormatter.singleLineFormatter],
           prefixIcon: Icon(
             Icons.link_rounded,
             size: 18,
-            color: context.appTheme.colorScheme.onSurface.withValues(
-              alpha: 0.4,
-            ),
+            color: context.ispectMutedColor,
           ),
           suffixIcon: controller.url.isEmpty
               ? null
               : IconButton(
                   icon: const Icon(Icons.close_rounded, size: 18),
-                  splashRadius: 18,
-                  visualDensity: VisualDensity.compact,
-                  color: context.appTheme.colorScheme.onSurface.withValues(
-                    alpha: 0.5,
-                  ),
+                  tooltip: l10n.composerClearUrl,
+                  color: context.ispectMutedColor,
                   onPressed: () {
                     urlController.clear();
                     controller.setUrl('');
@@ -556,7 +640,7 @@ class _SelectPill<T> extends StatelessWidget {
       style: TextStyle(
         color: labelColor,
         fontWeight: FontWeight.w700,
-        fontSize: 14,
+        fontSize: ISpectFontSize.value,
       ),
     );
 
@@ -593,11 +677,7 @@ class _SelectPill<T> extends StatelessWidget {
           mainAxisSize: isExpanded ? MainAxisSize.max : MainAxisSize.min,
           children: [
             if (leadingIcon != null) ...[
-              Icon(
-                leadingIcon,
-                size: 16,
-                color: onSurface.withValues(alpha: 0.6),
-              ),
+              Icon(leadingIcon, size: 16, color: context.ispectMutedColor),
               const Gap(8),
             ],
             if (isExpanded) Expanded(child: label) else label,
@@ -605,7 +685,7 @@ class _SelectPill<T> extends StatelessWidget {
             Icon(
               Icons.keyboard_arrow_down_rounded,
               size: 18,
-              color: onSurface.withValues(alpha: 0.5),
+              color: context.ispectMutedColor,
             ),
           ],
         ),
@@ -723,17 +803,12 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final badgeCount = count;
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8),
-      child: Row(
-        children: [
-          _SectionTitle(title),
-          if (badgeCount != null && badgeCount > 0) ...[
-            const Gap(8),
-            _CountBadge(count: badgeCount),
-          ],
-        ],
-      ),
+    return ISpectSectionLabel(
+      title: title,
+      padding: _kSectionPadding,
+      trailing: badgeCount != null && badgeCount > 0
+          ? ISpectBadge.neutral(label: '$badgeCount')
+          : null,
     );
   }
 }
@@ -755,40 +830,13 @@ class _SlimAddButton extends StatelessWidget {
         children: [
           Icon(Icons.add_rounded, size: 18, color: primary),
           const Gap(8),
-          Text(
-            label,
-            style: TextStyle(color: primary, fontWeight: FontWeight.w600),
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(color: primary, fontWeight: FontWeight.w600),
+            ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CountBadge extends StatelessWidget {
-  const _CountBadge({required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final onSurface = context.appTheme.colorScheme.onSurface;
-    return DecoratedBox(
-      decoration: ISpectSquircle.decoration(
-        color: onSurface.withValues(alpha: 0.06),
-        radius: ISpectConstants.standardBorderRadius,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-        child: Text(
-          '$count',
-          style: TextStyle(
-            color: onSurface.withValues(alpha: 0.55),
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
       ),
     );
   }
@@ -843,10 +891,11 @@ class _BodyKindSelector extends StatelessWidget {
     runSpacing: 8,
     children: [
       for (final kind in ComposerBodyKind.values)
-        _ChoicePill(
-          label: _bodyKindLabel(context.ispectL10n, kind),
+        ChoiceChip(
+          label: Text(_bodyKindLabel(context.ispectL10n, kind)),
           selected: kind == selected,
-          onTap: () => onSelected(kind),
+          materialTapTargetSize: context.ispectTapTargetSize,
+          onSelected: (_) => onSelected(kind),
         ),
     ],
   );
@@ -861,52 +910,6 @@ class _BodyKindSelector extends StatelessWidget {
     ComposerBodyKind.formUrlEncoded => l10n.composerBodyForm,
     ComposerBodyKind.multipart => l10n.composerBodyMultipart,
   };
-}
-
-class _ChoicePill extends StatelessWidget {
-  const _ChoicePill({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final primary = context.ispectPrimaryColor;
-    return ISpectBorderedSurface(
-      onTap: onTap,
-      backgroundColor: selected
-          ? primary.withValues(alpha: 0.14)
-          : Colors.transparent,
-      borderColor: selected ? primary.withValues(alpha: 0.45) : null,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (selected) ...[
-            Icon(Icons.check_rounded, size: 15, color: primary),
-            const Gap(4),
-          ],
-          Text(
-            label,
-            style: TextStyle(
-              color: selected
-                  ? primary
-                  : context.appTheme.colorScheme.onSurface.withValues(
-                      alpha: 0.8,
-                    ),
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _MultipartEditor extends StatelessWidget {
@@ -927,21 +930,16 @@ class _MultipartEditor extends StatelessWidget {
           onRemove: controller.removeMultipartFieldAt,
           onEdit: controller.updateMultipartField,
         ),
-        for (var i = 0; i < controller.multipartFiles.length; i++)
-          ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.attach_file_rounded),
-            title: Text(controller.multipartFiles[i].file.filename),
-            subtitle: Text(controller.multipartFiles[i].field),
-            trailing: IconButton(
-              icon: const Icon(Icons.close_rounded),
-              onPressed: () => controller.removeFileAt(i),
-            ),
+        for (final (index, file) in controller.multipartFiles.indexed)
+          _FileRow(
+            key: ObjectKey(file),
+            file: file,
+            onFieldChanged: (field) => controller.updateFileField(index, field),
+            onRemove: () => controller.removeFileAt(index),
           ),
         if (controller.canAttachFiles)
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
               icon: const Icon(Icons.add_rounded),
               label: Text(l10n.composerAttachFile),
@@ -951,6 +949,69 @@ class _MultipartEditor extends StatelessWidget {
       ],
     );
   }
+}
+
+class _FileRow extends StatelessWidget {
+  const _FileRow({
+    required this.file,
+    required this.onFieldChanged,
+    required this.onRemove,
+    super.key,
+  });
+
+  final ComposerFile file;
+  final ValueChanged<String> onFieldChanged;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Row(
+      children: [
+        Expanded(
+          child: TextFormField(
+            initialValue: file.field,
+            style: ISpectInputStyle.textStyle(context),
+            decoration: ispectInputDecoration(
+              context,
+              hintText: context.ispectL10n.composerKeyHint,
+            ),
+            onChanged: onFieldChanged,
+          ),
+        ),
+        const Gap(8),
+        Expanded(
+          child: Row(
+            children: [
+              const Icon(Icons.attach_file_rounded, size: 18),
+              const Gap(4),
+              Expanded(
+                child: Text(
+                  file.file.filename,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+        _RemoveButton(onPressed: onRemove),
+      ],
+    ),
+  );
+}
+
+class _RemoveButton extends StatelessWidget {
+  const _RemoveButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    icon: const Icon(Icons.close_rounded),
+    tooltip: context.ispectL10n.bugReportRemoveScreenshot,
+    onPressed: onPressed,
+  );
 }
 
 class _KeyValueEditor extends StatelessWidget {
@@ -1003,15 +1064,12 @@ class _KeyValueEditor extends StatelessWidget {
                     onChanged: (value) => onEdit(i, value: value),
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded),
-                  onPressed: () => onRemove(i),
-                ),
+                _RemoveButton(onPressed: () => onRemove(i)),
               ],
             ),
           ),
         Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             icon: const Icon(Icons.add_rounded),
             label: Text(addLabel),
@@ -1030,14 +1088,23 @@ class _SendButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FilledButton.icon(
-    onPressed: controller.isSending ? null : controller.send,
+    onPressed: controller.isSending
+        ? null
+        : () {
+            FocusManager.instance.primaryFocus?.unfocus();
+            unawaited(controller.send());
+          },
     icon: controller.isSending
         ? const SizedBox.square(
             dimension: 16,
             child: CircularProgressIndicator(strokeWidth: 2),
           )
         : const Icon(Icons.send_rounded),
-    label: Text(context.ispectL10n.composerSend),
+    label: Text(
+      controller.isSending
+          ? context.ispectL10n.composerSending
+          : context.ispectL10n.composerSend,
+    ),
     style: FilledButton.styleFrom(
       minimumSize: const Size(double.infinity, 50),
       shape: ISpectSquircle.border(),
@@ -1144,22 +1211,20 @@ class _ResultView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Row(
+        ISpectSectionLabel(
+          title: l10n.composerResponse,
+          padding: _kSectionPadding,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              _SectionTitle(l10n.composerResponse),
-              const Spacer(),
               _StatusChip(status: status),
-              if (result.durationMs != null) ...[
+              if (result.durationMs case final durationMs?) ...[
                 const Gap(8),
                 Text(
-                  '${result.durationMs} ms',
+                  l10n.durationLabel(Duration(milliseconds: durationMs)),
                   style: TextStyle(
-                    color: context.appTheme.colorScheme.onSurface.withValues(
-                      alpha: 0.5,
-                    ),
-                    fontSize: 12,
+                    color: context.ispectMutedColor,
+                    fontSize: ISpectFontSize.body,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -1215,16 +1280,17 @@ class _JsonResultCard extends StatelessWidget {
             children: [
               Icon(Icons.data_object_rounded, size: 16, color: primary),
               const Gap(6),
-              Text(
-                context.ispectL10n.composerViewJson,
-                style: TextStyle(
-                  color: primary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
+              Expanded(
+                child: Text(
+                  context.ispectL10n.composerViewJson,
+                  style: TextStyle(
+                    color: primary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: ISpectFontSize.title,
+                  ),
                 ),
               ),
-              const Spacer(),
-              Icon(Icons.chevron_right_rounded, size: 18, color: primary),
+              const ISpectChevron(),
             ],
           ),
         ],
@@ -1240,10 +1306,10 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isError = status == null;
-    final color = isError
-        ? context.appTheme.colorScheme.error
-        : JsonColors.statusColor(status);
+    final status = this.status;
+    final color = status == null
+        ? JsonColors.statusError
+        : JsonColors.statusCodeColors(status).$1;
     return DecoratedBox(
       decoration: ISpectSquircle.decoration(
         color: color.withValues(alpha: 0.12),
@@ -1252,54 +1318,15 @@ class _StatusChip extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         child: Text(
-          isError ? context.ispectL10n.error : '$status',
+          status == null ? context.ispectL10n.error : '$status',
           style: TextStyle(
-            color: color,
+            color: JsonColors.statusTextColorFor(
+              color,
+              Theme.of(context).brightness,
+            ),
             fontWeight: FontWeight.w700,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: (context.appTheme.textTheme.titleSmall ?? const TextStyle())
-        .copyWith(fontWeight: FontWeight.w600),
-  );
-}
-
-class _CenteredMessage extends StatelessWidget {
-  const _CenteredMessage({required this.icon, required this.message});
-
-  final IconData icon;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final muted = context.appTheme.colorScheme.onSurface.withValues(alpha: 0.5);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 40, color: muted),
-            const Gap(12),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: muted),
-            ),
-          ],
         ),
       ),
     );

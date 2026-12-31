@@ -1,6 +1,8 @@
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/common/widgets/ispect_toggle_chip.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/features/log_viewer/domain/models/log_description.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/settings/collapsible_settings_section.dart';
@@ -76,7 +78,7 @@ class LogTypeFilterSection extends StatelessWidget {
                   child: Text(
                     l10n.recordedLogTypesDesc,
                     style: context.appTheme.textTheme.bodySmall?.copyWith(
-                      color: context.appTheme.textColor.withValues(alpha: 0.55),
+                      color: context.ispectMutedColor,
                     ),
                   ),
                 ),
@@ -177,7 +179,7 @@ class _RecordedCount extends StatelessWidget {
       style: context.appTheme.textTheme.labelMedium?.copyWith(
         color: isFiltered
             ? context.ispectPrimaryColor
-            : context.appTheme.textColor.withValues(alpha: 0.45),
+            : context.ispectMutedColor,
         fontWeight: FontWeight.w600,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
@@ -201,9 +203,9 @@ class _SelectAllLink extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minHeight: kMinInteractiveDimension,
-          minWidth: kMinInteractiveDimension,
+        constraints: BoxConstraints(
+          minHeight: context.ispectMinTargetSize,
+          minWidth: context.ispectMinTargetSize,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -212,7 +214,7 @@ class _SelectAllLink extends StatelessWidget {
             child: Text(
               label,
               style: context.appTheme.textTheme.labelSmall?.copyWith(
-                color: context.appTheme.textColor.withValues(alpha: 0.55),
+                color: context.ispectMutedColor,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.4,
               ),
@@ -254,7 +256,7 @@ class _LogTypeGroup extends StatelessWidget {
               Text(
                 title,
                 style: context.appTheme.textTheme.labelMedium?.copyWith(
-                  color: context.appTheme.textColor.withValues(alpha: 0.6),
+                  color: context.ispectMutedColor,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -305,59 +307,12 @@ class _LogTypeChip extends StatelessWidget {
       context,
       key: logType.key,
     );
-    final effectiveColor = isEnabled
-        ? typeColor
-        : context.appTheme.textColor.withValues(alpha: 0.25);
-
-    Widget chip = Semantics(
-      toggled: isEnabled,
+    Widget chip = ISpectToggleChip(
+      icon: typeIcon,
+      color: typeColor ?? context.ispectMutedColor,
       label: logType.displayTitle,
+      isSelected: isEnabled,
       onTap: onToggled,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          excludeFromSemantics: true,
-          onTap: onToggled,
-          customBorder: ISpectSquircle.border(
-            radius: ISpectConstants.standardBorderRadius,
-          ),
-          child: AnimatedContainer(
-            duration: ISpectMotion.short,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: ISpectSquircle.decoration(
-              color: isEnabled
-                  ? effectiveColor?.withValues(alpha: 0.12)
-                  : context.appTheme.colorScheme.onSurface.withValues(
-                      alpha: 0.04,
-                    ),
-              radius: ISpectConstants.standardBorderRadius,
-              side: BorderSide(
-                color: isEnabled
-                    ? effectiveColor?.withValues(alpha: 0.3) ??
-                          Colors.transparent
-                    : context.appTheme.colorScheme.onSurface.withValues(
-                        alpha: 0.08,
-                      ),
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(typeIcon, size: 14, color: effectiveColor),
-                const SizedBox(width: 4),
-                Text(
-                  logType.displayTitle,
-                  style: TextStyle(
-                    color: effectiveColor,
-                    fontSize: 12,
-                    fontWeight: isEnabled ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
 
     if (description != null) {

@@ -4,6 +4,7 @@ import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_alert_dialog.dart';
 import 'package:ispect/src/common/widgets/ispect_input.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/settings/action_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,24 +31,26 @@ class LogSourceDialog extends StatelessWidget {
         subtitle: l10n.chooseHowToLoadYourFile,
         icon: Icons.file_open_outlined,
       ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ActionRow(
-            icon: Icons.upload_file_outlined,
-            title: l10n.loadFileContent,
-            description: l10n.selectTxtOrJsonFromDevice,
-            onTap: () => Navigator.of(context).pop(LogSourceChoice.external),
-          ),
-          const Gap(8),
-          ActionRow(
-            icon: Icons.content_paste_rounded,
-            title: l10n.pasteContent,
-            description: l10n.pasteTxtOrJsonHere,
-            onTap: () => Navigator.of(context).pop(LogSourceChoice.paste),
-          ),
-        ],
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ActionRow(
+              icon: Icons.upload_file_outlined,
+              title: l10n.loadFileContent,
+              description: l10n.selectTxtOrJsonFromDevice,
+              onTap: () => Navigator.of(context).pop(LogSourceChoice.external),
+            ),
+            const Gap(8),
+            ActionRow(
+              icon: Icons.content_paste_rounded,
+              title: l10n.pasteContent,
+              description: l10n.pasteTxtOrJsonHere,
+              onTap: () => Navigator.of(context).pop(LogSourceChoice.paste),
+            ),
+          ],
+        ),
       ),
       actions: [
         TextButton(
@@ -118,7 +121,10 @@ class _PasteContentDialogState extends State<PasteContentDialog> {
           hintText: l10n.pasteYourTxtOrJsonFileContentHere,
           errorText: _showEmptyError ? l10n.contentEmptyError : null,
           onChanged: _onChanged,
-          textStyle: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+          textStyle: const TextStyle(
+            fontFamily: 'monospace',
+            fontSize: ISpectFontSize.body,
+          ),
         ),
       ),
       actions: [

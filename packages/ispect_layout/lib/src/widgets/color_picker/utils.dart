@@ -82,17 +82,6 @@ String colorToDisplayHex(Color color) {
   return '#${colorToHexString(color, withAlpha: !isOpaque)}'.toUpperCase();
 }
 
-/// Picks a readable text colour (black or white) for content drawn on top of
-/// [background], using a simple luminance threshold.
-///
-/// For accessibility-grade contrast use [contrastRatio] / [wcagLevel].
-Color getTextColorOnBackground(Color background) {
-  final luminance = background.computeLuminance();
-
-  if (luminance > 0.5) return Colors.black;
-  return Colors.white;
-}
-
 /// WCAG 2.1 contrast ratio between [a] and [b]. Range: 1.0 – 21.0.
 ///
 /// AA requires ≥ 4.5:1 for normal text, ≥ 3.0:1 for large text;
@@ -112,4 +101,13 @@ String wcagLevel(double ratio) {
   if (ratio >= 4.5) return 'AA';
   if (ratio >= 3.0) return 'AA Large';
   return 'Fail';
+}
+
+/// Contrast of [text] on [background], as in `5.9:1 AA`.
+///
+/// The WCAG level is left out when the contrast reaches none.
+String describeContrast(Color background, Color text) {
+  final ratio = contrastRatio(background, text);
+  final value = '${ratio.toStringAsFixed(1)}:1';
+  return ratio < 3.0 ? value : '$value ${wcagLevel(ratio)}';
 }

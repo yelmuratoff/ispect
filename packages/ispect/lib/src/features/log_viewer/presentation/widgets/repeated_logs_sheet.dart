@@ -1,11 +1,14 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/error_summary_service.dart';
 import 'package:ispect/src/common/services/repeated_logs_service.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/adaptive_sheet.dart';
 import 'package:ispect/src/common/widgets/bottom_sheet_header.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
+import 'package:ispect/src/common/widgets/ispect_nav_row.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
+import 'package:ispect_list/ispect_list.dart';
 import 'package:ispectify/ispectify.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -50,7 +53,8 @@ Future<NetworkTransaction?> showRepeatedRequestsSheet(
       repeats.first.request,
       repeats.latest.request,
     ),
-    detailOf: (transaction) => transactionDurationText(transaction, null),
+    detailOf: (transaction) =>
+        transactionDurationText(context.ispectL10n, transaction, null),
   ),
 );
 
@@ -114,12 +118,12 @@ class _RepeatsSheet<T extends Object> extends StatelessWidget {
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: context.appTheme.textTheme.bodySmall?.copyWith(
-              color: context.appTheme.textColor.withValues(alpha: 0.7),
+              color: context.ispectMutedColor,
             ),
           ),
         ),
       Flexible(
-        child: ListView.builder(
+        child: SuperListView.builder(
           shrinkWrap: true,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           itemCount: entries.length,
@@ -165,15 +169,15 @@ class _RepeatTile extends StatelessWidget {
         semanticsIdentifier: 'ispect-repeat-$number',
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: kMinInteractiveDimension - 8,
+          constraints: BoxConstraints(
+            minHeight: context.ispectMinTargetSize - 8,
           ),
           child: Row(
             children: [
               Text(
                 '#$number',
                 style: context.appTheme.textTheme.bodySmall?.copyWith(
-                  color: textColor.withValues(alpha: 0.7),
+                  color: context.ispectMutedColor,
                   fontFeatures: figures,
                 ),
               ),
@@ -193,17 +197,13 @@ class _RepeatTile extends StatelessWidget {
                 Text(
                   detail,
                   style: context.appTheme.textTheme.bodySmall?.copyWith(
-                    color: textColor.withValues(alpha: 0.7),
+                    color: context.ispectMutedColor,
                     fontFeatures: figures,
                   ),
                 ),
                 const Gap(4),
               ],
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 16,
-                color: textColor.withValues(alpha: 0.3),
-              ),
+              const ISpectChevron(),
             ],
           ),
         ),

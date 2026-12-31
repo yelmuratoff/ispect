@@ -294,7 +294,7 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get retry => 'دیسا تاقی بکە';
 
   @override
-  String get reverseLogs => 'توماران بەروڤاژی بکە';
+  String get reverseLogs => 'یێن نوی ل دەستپێکێ';
 
   @override
   String get riverpodAddLogDesc => 'پێشکێشکارێ دانەیان هاتە دروستکرن';
@@ -1870,12 +1870,6 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String get requestFailed => 'سەرنەکەت';
 
   @override
-  String get timelineWebSocket => 'WebSocket';
-
-  @override
-  String get timelineDatabase => 'بنکەدراو';
-
-  @override
   String get timelineSuccess => 'سەرکەفتی';
 
   @override
@@ -1883,12 +1877,7 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'داخوازییێن HTTP ل ڤێرێ وەک شریت ل سەر تەوەرەکێ دەمی یێ هەڤپشک دیار دبن.';
-
-  @override
-  String timelineLaneEvents(String lane, int count) {
-    return '$lane، ڕویدان: $count';
-  }
+      'داخوازی، تۆمارێن بنکەدراوی، پەیامێن WebSocket و SSE و خەلەتیێن ئەپی ل ڤێرێ ل دویڤ ڕێزبەندیا دەمی دیار دبن.';
 
   @override
   String timelineRowSemantics(
@@ -1899,11 +1888,6 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
     String duration,
   ) {
     return '$method $path، $status، ل $offset دەستپێدکەت، ماوە $duration';
-  }
-
-  @override
-  String timelineIdleGaps(String gaps) {
-    return 'دەمێ بێکاریێ یێ کورتکری: $gaps';
   }
 
   @override
@@ -1934,6 +1918,17 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   @override
   String logsViewCurrent(String view) {
     return 'نیشاندان: $view';
+  }
+
+  @override
+  String stepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count پێنگاڤ',
+      one: '$count پێنگاڤ',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2398,4 +2393,207 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => 'تومارا سیستەمی نەهاتە خواندن';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '$count ملچ';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds چرکە';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count خولەک';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes خولەک و $seconds چرکە';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count کاتژمێر';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours کاتژمێر و $minutes خولەک';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شاشە',
+      one: '$count شاشە',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => 'شاشەیا بێ ناڤ';
+
+  @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': 'گرێدان',
+      'open': 'ڤەکریە',
+      'closing': 'دهێتە گرتن',
+      'closed': 'گرتیە',
+      'reconnecting': 'دووبارە گرێدان',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String timelineIdle(String duration) {
+    return 'ڕاوەستان $duration';
+  }
+
+  @override
+  String timelineDataAfter(String duration) {
+    return 'داتا د $duration دا';
+  }
+
+  @override
+  String get timelineSlowest => 'خاڤترین داخوازی';
+
+  @override
+  String timelineMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count پەیام',
+      one: '$count پەیام',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ڕوودان',
+      one: '$count ڕوودان',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get networkRuleRemoved => 'یاسا هاتە ژێبرن';
+
+  @override
+  String get networkRulesWereReset => 'یاسا هاتنە ڤەگەڕاندن';
+
+  @override
+  String get networkRulesEmptyHint =>
+      'یاسا دشێت بەرسڤا داخوازیێن گونجای بدەت، گیرۆ بکەت، شکەستنێ پێ بینیت یان ڕاوەستینیت.';
+
+  @override
+  String get networkRuleMatchGroup => 'کیژ داخوازی';
+
+  @override
+  String get networkRuleActionGroup => 'چ چێ دبیت';
+
+  @override
+  String get networkRuleMatchesAll =>
+      'بێ مەرج، یاسا بۆ هەمی داخوازیان کار دکەت.';
+
+  @override
+  String get navigationEmptyHint =>
+      'شاشەیەکا دی یا ئەپی ڤەکە، گوهۆڕین دێ ل ڤێرێ دیار بیت.';
+
+  @override
+  String get storageNoKeysHint =>
+      'بهایێن کو ئەپ د ڤێ کۆگەهێ دا پاشکەفت دکەت ل ڤێرێ دیار دبن.';
+
+  @override
+  String get composerSending => 'دهێتە فرێکرن…';
+
+  @override
+  String get composerClearUrl => 'URL پاقژ بکە';
+
+  @override
+  String get metadataApp => 'ئەپ';
+
+  @override
+  String get metadataEnvironment => 'ژینگەه';
+
+  @override
+  String get metadataDevice => 'ئامیر';
+
+  @override
+  String get metadataSystem => 'سیستەم';
+
+  @override
+  String get metadataLanguage => 'زمان';
+
+  @override
+  String get bugReportSetup => 'پێزانینێن پتر ل ڕاپۆرتان زێدە بکە';
+
+  @override
+  String get replayEnlarge => 'وێنەی مەزن بکە';
+
+  @override
+  String get inspectorSelectFirst =>
+      'بەری هەر تشتەکی ویجێتەکێ هەلبژێره، پاشی «بەراوردکرن» داگرە.';
+
+  @override
+  String get inspectorCopyRenderTree => 'دارا ڕێندەرێ کۆپی بکە';
+
+  @override
+  String get inspectorRenderTreeCopied => 'دارا ڕێندەرێ هاتە کۆپیکرن';
+
+  @override
+  String get inspectorRenderTreePartlyCopied =>
+      'بتنێ دەستپێکا دارا ڕێندەرێ هاتە کۆپیکرن';
+
+  @override
+  String get inspectorDetails => 'هویرکاری';
+
+  @override
+  String get inspectorZoomIn => 'مەزنکرن';
+
+  @override
+  String get inspectorZoomOut => 'بچووککرن';
+
+  @override
+  String get inspectorSelectColor => 'هەلبژارتن';
+
+  @override
+  String get inspectorChooseColorHint => 'ڕەنگەکێ ل سەر شاشەیێ هەلبژێره';
+
+  @override
+  String get inspectorThemeColor => 'ڕەنگێ ڕووکاری';
+
+  @override
+  String get inspectorWhiteText => 'نڤیسینا سپی';
+
+  @override
+  String get inspectorBlackText => 'نڤیسینا ڕەش';
+
+  @override
+  String get inspectorCopied => 'هاتە کۆپیکرن';
+
+  @override
+  String get performanceOverlay => 'چاڤدێریا کاراییێ';
+
+  @override
+  String get performanceOverlayPause => 'چاڤدێریا کاراییێ ڕاوەستینە';
+
+  @override
+  String get performanceOverlayResume => 'چاڤدێریا کاراییێ بەردەوام بکە';
+
+  @override
+  String get performanceOverlayReset => 'ئامارێن دانیشتنێ ژنوو ڕێک بخە';
+
+  @override
+  String get performanceOverlayPaused => 'ڕاوەستاندی';
 }

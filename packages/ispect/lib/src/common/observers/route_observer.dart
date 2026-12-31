@@ -315,6 +315,7 @@ class ISpectNavigatorObserver extends NavigatorObserver {
     final logger = _captureLogger;
     if (logger == null) return;
     if (!shouldLog(route)) return;
+    if (type == TransitionType.pop && !shouldLog(previousRoute)) return;
 
     final correlationId = _resolveCorrelationId(type, route, previousRoute);
 
@@ -430,6 +431,9 @@ class ISpectNavigatorObserver extends NavigatorObserver {
   /// example a profile opened from a bottom sheet) a page transition governed
   /// by [isLogPages], instead of being dropped as "modal" - while a dialog or
   /// sheet opened over a page stays governed by [isLogModals].
+  ///
+  /// A pop is logged only when the route that it closes passes the same check,
+  /// so closing a dialog leaves no entry while [isLogModals] is off.
   ///
   /// Internal ISpect inspector routes are excluded unless [isLogInternalRoutes].
   @visibleForTesting

@@ -1,409 +1,87 @@
 import 'package:flutter/services.dart';
 import 'package:ispect_layout/src/inspector_controller.dart';
-import 'package:ispect_layout/src/theme.dart';
 import 'package:ispect_layout/src/widgets/color_picker/utils.dart';
-import 'package:ispect_layout/src/widgets/multi_value_listenable.dart';
+import 'package:ispect_layout/src/widgets/components/property_widgets.dart';
+import 'package:ispect_layout/src/widgets/inspector_chrome.dart';
 import 'package:ispect_layout/src/widgets/squircle.dart';
+import 'package:ispect_layout/src/widgets/zoom/zoom_painter.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Floating Confirm / Cancel bar shown at the bottom of the screen while
-/// [InspectorMode.colorPicker] or [InspectorMode.zoom] is active.
+/// Floating bar at the bottom of the screen while [InspectorMode.colorPicker]
+/// or [InspectorMode.zoom] is active.
 ///
-/// Replaces the legacy "tap-to-commit" gesture: tapping anywhere on the
-/// surface only locks the sample, and the user explicitly resolves the mode
-/// through this bar. In zoom mode it also exposes −/+ controls so users on
-/// touch devices can change the loupe scale without a scroll wheel.
+/// Tapping the surface only locks the sample; the mode is resolved here. The
+/// −/+ controls change the loupe scale on devices without a scroll wheel.
 class InspectorActionsBar extends StatelessWidget {
-  const InspectorActionsBar({super.key, required this.controller});
-
-  final InspectorController controller;
-
-  static const _supportedModes = <InspectorMode>{
-    InspectorMode.colorPicker,
-    InspectorMode.zoom,
-  };
-
-  /// Width below which button labels collapse to icon-only and the zoom
-  /// stepper hides its numeric readout. Picked so the standard color picker
-  /// layout still fits on a typical phone in portrait without wrapping.
-  static const double _compactBreakpoint = 360.0;
-
-  @override
-  Widget build(BuildContext context) {
-    return MultiValueListenableBuilder(
-      valueListenables: [controller.modeNotifier, controller.themeNotifier],
-      builder: (context) {
-        final mode = controller.modeNotifier.value;
-        if (!_supportedModes.contains(mode)) return const SizedBox.shrink();
-
-        return Align(
-          alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: const EdgeInsets.only(
-              left: 16.0,
-              right: 16.0,
-              bottom: 16.0,
-            ),
-            child: SafeArea(
-              top: false,
-              minimum: const EdgeInsets.only(bottom: 8.0),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final isCompact = constraints.maxWidth < _compactBreakpoint;
-                  return _ActionsRow(
-                    mode: mode,
-                    controller: controller,
-                    isCompact: isCompact,
-                  );
-                },
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _ActionsRow extends StatelessWidget {
-  const _ActionsRow({
-    required this.mode,
+  const InspectorActionsBar({
+    super.key,
     required this.controller,
-    required this.isCompact,
+    this.footprintKey,
   });
 
-  final InspectorMode mode;
   final InspectorController controller;
-  final bool isCompact;
 
-  String get _confirmLabel {
-    switch (mode) {
-      case InspectorMode.colorPicker:
-        return 'Select';
-      case InspectorMode.zoom:
-        return 'Done';
-      case InspectorMode.inspector:
-      case InspectorMode.compareSelect:
-      case InspectorMode.none:
-        return 'Done';
-    }
-  }
+  final GlobalKey? footprintKey;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: controller.modeNotifier,
+    builder: (context, mode, _) => switch (mode) {
+      InspectorMode.colorPicker || InspectorMode.zoom => Align(
+        alignment: Alignment.bottomCenter,
+        child: Padding(
+          key: footprintKey,
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: SafeArea(
+            top: false,
+            minimum: const EdgeInsets.only(bottom: 8),
+            child: _BarSurface(controller: controller, mode: mode),
+          ),
+        ),
+      ),
+      InspectorMode.none ||
+      InspectorMode.inspector ||
+      InspectorMode.compareSelect => const SizedBox.shrink(),
+    },
+  );
+}
+
+class _BarSurface extends StatelessWidget {
+  const _BarSurface({required this.controller, required this.mode});
+
+  final InspectorController controller;
+  final InspectorMode mode;
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: Colors.transparent,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+      type: MaterialType.transparency,
+      child: DecoratedBox(
         decoration: InspectorSquircle.decoration(
-          color: controller.theme.chromeSurfaceColor.withValues(alpha: 0.92),
-          radius: 16,
+          color: scheme.surface,
+          radius: 20,
+          side: BorderSide(color: scheme.outlineVariant),
           shadows: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.25),
-              blurRadius: 16.0,
+              blurRadius: 16,
               offset: const Offset(0, 6),
             ),
           ],
         ),
-        child: Wrap(
-          spacing: 8.0,
-          runSpacing: 8.0,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          alignment: WrapAlignment.center,
-          children: [
-            _BarButton(
-              label: 'Cancel',
-              icon: Icons.close,
-              onPressed: controller.cancelCurrentMode,
-              isPrimary: false,
-              showLabel: !isCompact,
-              theme: controller.theme,
-            ),
-            if (mode == InspectorMode.zoom || mode == InspectorMode.colorPicker)
-              _ZoomStepperButtons(
-                controller: controller,
-                showValue: !isCompact,
-              ),
-            if (mode == InspectorMode.colorPicker)
-              _ColorPreviewChip(controller: controller, isCompact: isCompact),
-            _ConfirmButton(
-              label: _confirmLabel,
-              controller: controller,
-              mode: mode,
-              showLabel: !isCompact,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ConfirmButton extends StatelessWidget {
-  const _ConfirmButton({
-    required this.label,
-    required this.controller,
-    required this.mode,
-    required this.showLabel,
-  });
-
-  final String label;
-  final InspectorController controller;
-  final InspectorMode mode;
-  final bool showLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: controller.selectedColorStateNotifier,
-      builder: (context, _) {
-        final isEnabled =
-            mode != InspectorMode.colorPicker ||
-            controller.selectedColorStateNotifier.value != null;
-        return _BarButton(
-          label: label,
-          icon: Icons.check,
-          onPressed: isEnabled
-              ? () => controller.confirmCurrentSelection(context: context)
-              : null,
-          isPrimary: true,
-          showLabel: showLabel,
-          theme: controller.theme,
-        );
-      },
-    );
-  }
-}
-
-class _ZoomStepperButtons extends StatelessWidget {
-  const _ZoomStepperButtons({
-    required this.controller,
-    required this.showValue,
-  });
-
-  final InspectorController controller;
-  final bool showValue;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: controller.zoomScaleNotifier,
-      builder: (context, _) {
-        final scale = controller.zoomScaleNotifier.value;
-        final canZoomOut = scale > controller.minZoomScale;
-        final canZoomIn = scale < controller.maxZoomScale;
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _BarIconButton(
-              icon: Icons.remove,
-              onPressed: canZoomOut ? controller.zoomOut : null,
-              semanticLabel: 'Zoom out',
-            ),
-            if (showValue) ...[
-              const SizedBox(width: 6.0),
-              SizedBox(
-                width: 36.0,
-                child: Text(
-                  '${scale.toStringAsFixed(0)}×',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13.0,
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6.0),
-            ] else
-              const SizedBox(width: 4.0),
-            _BarIconButton(
-              icon: Icons.add,
-              onPressed: canZoomIn ? controller.zoomIn : null,
-              semanticLabel: 'Zoom in',
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _ColorPreviewChip extends StatelessWidget {
-  const _ColorPreviewChip({required this.controller, required this.isCompact});
-
-  final InspectorController controller;
-  final bool isCompact;
-
-  void _copyHex(BuildContext context, Color color) {
-    final hex = colorToDisplayHex(color);
-    Clipboard.setData(ClipboardData(text: hex));
-    HapticFeedback.lightImpact();
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    messenger?.clearSnackBars();
-    messenger?.showSnackBar(
-      SnackBar(
-        duration: const Duration(seconds: 2),
-        content: Text('Copied $hex'),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: controller.selectedColorStateNotifier,
-      builder: (context, _) {
-        final color = controller.selectedColorStateNotifier.value;
-        final hasColor = color != null;
-        final hex = hasColor ? colorToDisplayHex(color) : '-';
-
-        return Material(
-          color: controller.theme.chromeOnSurfaceColor.withValues(
-            alpha: hasColor ? 0.12 : 0.06,
-          ),
-          shape: InspectorSquircle.border(radius: 12),
-          child: InkWell(
-            onTap: hasColor ? () => _copyHex(context, color) : null,
-            customBorder: InspectorSquircle.border(radius: 12),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 10.0,
-                vertical: 8.0,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _Swatch(color: color),
-                  const SizedBox(width: 8.0),
-                  Flexible(
-                    child: Text(
-                      hex,
-                      maxLines: 1,
-                      overflow: TextOverflow.fade,
-                      softWrap: false,
-                      style: TextStyle(
-                        color: hasColor
-                            ? controller.theme.chromeOnAccentColor
-                            : controller.theme.chromeOnSurfaceColor,
-                        fontSize: 13.0,
-                        fontWeight: FontWeight.w600,
-                        fontFamilyFallback: const ['Menlo', 'Courier'],
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                        letterSpacing: 0.2,
-                      ),
-                    ),
-                  ),
-                  if (!isCompact) ...[
-                    const SizedBox(width: 6.0),
-                    Icon(
-                      Icons.content_copy,
-                      size: 14.0,
-                      color: hasColor
-                          ? controller.theme.chromeOnSurfaceColor
-                          : controller.theme.chromeOnSurfaceColor.withValues(
-                              alpha: 0.5,
-                            ),
-                      semanticLabel: 'Copy hex',
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _Swatch extends StatelessWidget {
-  const _Swatch({required this.color});
-
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 18.0,
-      height: 18.0,
-      decoration: BoxDecoration(
-        color: color ?? Colors.transparent,
-        borderRadius: BorderRadius.circular(5.0),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.5),
-          width: 1.0,
-        ),
-      ),
-      child: color == null
-          ? const Icon(Icons.colorize, size: 12.0, color: Colors.white60)
-          : null,
-    );
-  }
-}
-
-class _BarButton extends StatelessWidget {
-  const _BarButton({
-    required this.label,
-    required this.icon,
-    required this.onPressed,
-    required this.isPrimary,
-    required this.theme,
-    this.showLabel = true,
-  });
-
-  final String label;
-  final IconData icon;
-  final VoidCallback? onPressed;
-  final bool isPrimary;
-  final bool showLabel;
-  final InspectorTheme theme;
-
-  @override
-  Widget build(BuildContext context) {
-    final isEnabled = onPressed != null;
-    final accent = theme.chromeAccentColor;
-    final background = isPrimary
-        ? (isEnabled ? accent : accent.withValues(alpha: 0.4))
-        : theme.chromeOnSurfaceColor.withValues(alpha: 0.12);
-    final foreground = isPrimary
-        ? theme.chromeOnAccentColor
-        : (isEnabled ? theme.chromeOnAccentColor : theme.chromeOnSurfaceColor);
-
-    final padding = showLabel
-        ? const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0)
-        : const EdgeInsets.all(10.0);
-
-    return Material(
-      color: background,
-      shape: InspectorSquircle.border(radius: 12),
-      child: InkWell(
-        onTap: onPressed,
-        customBorder: InspectorSquircle.border(radius: 12),
         child: Padding(
-          padding: padding,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+          padding: const EdgeInsets.all(8),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.center,
             children: [
-              Icon(
-                icon,
-                size: 18.0,
-                color: foreground,
-                semanticLabel: showLabel ? null : label,
-              ),
-              if (showLabel) ...[
-                const SizedBox(width: 6.0),
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: foreground,
-                    fontSize: 14.0,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+              _ZoomStepper(controller: controller),
+              if (mode == InspectorMode.colorPicker)
+                _PickedColor(controller: controller, barContext: context),
+              _ModeButtons(controller: controller, mode: mode),
             ],
           ),
         ),
@@ -412,36 +90,169 @@ class _BarButton extends StatelessWidget {
   }
 }
 
-class _BarIconButton extends StatelessWidget {
-  const _BarIconButton({
-    required this.icon,
-    required this.onPressed,
-    required this.semanticLabel,
-  });
+class _ModeButtons extends StatelessWidget {
+  const _ModeButtons({required this.controller, required this.mode});
 
-  final IconData icon;
-  final VoidCallback? onPressed;
-  final String semanticLabel;
+  final InspectorController controller;
+  final InspectorMode mode;
 
   @override
   Widget build(BuildContext context) {
-    final isEnabled = onPressed != null;
-    return Material(
-      color: Colors.white.withValues(alpha: isEnabled ? 0.12 : 0.06),
-      shape: InspectorSquircle.border(radius: 12),
-      child: InkWell(
-        onTap: onPressed,
-        customBorder: InspectorSquircle.border(radius: 12),
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Icon(
-            icon,
-            size: 20.0,
-            color: isEnabled ? Colors.white : Colors.white38,
-            semanticLabel: semanticLabel,
+    final labels = InspectorChrome.labelsOf(context);
+    if (mode != InspectorMode.colorPicker) {
+      return InspectorControlId(
+        'done',
+        child: FilledButton(
+          onPressed: controller.cancelCurrentMode,
+          child: Text(labels.done),
+        ),
+      );
+    }
+    return OverflowBar(
+      spacing: 8,
+      overflowSpacing: 8,
+      overflowAlignment: OverflowBarAlignment.center,
+      children: [
+        InspectorControlId(
+          'cancel',
+          child: FilledButton.tonal(
+            onPressed: controller.cancelCurrentMode,
+            child: Text(labels.cancel),
           ),
         ),
+        ValueListenableBuilder(
+          valueListenable: controller.selectedColorStateNotifier,
+          builder: (context, color, _) => InspectorControlId(
+            'select',
+            child: FilledButton(
+              onPressed: color == null
+                  ? null
+                  : () => controller.confirmCurrentSelection(context: context),
+              child: Text(labels.selectColor),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ZoomStepper extends StatelessWidget {
+  const _ZoomStepper({required this.controller});
+
+  final InspectorController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = InspectorChrome.labelsOf(context);
+    return ValueListenableBuilder(
+      valueListenable: controller.zoomScaleNotifier,
+      builder: (context, scale, _) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          InspectorControlId(
+            'zoom-out',
+            child: IconButton.filledTonal(
+              onPressed: scale > controller.minZoomScale
+                  ? controller.zoomOut
+                  : null,
+              icon: Icon(Icons.remove, semanticLabel: labels.zoomOut),
+            ),
+          ),
+          Semantics(
+            container: true,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 40),
+              child: Text(
+                formatZoomScale(scale),
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.ltr,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ),
+          InspectorControlId(
+            'zoom-in',
+            child: IconButton.filledTonal(
+              onPressed: scale < controller.maxZoomScale
+                  ? controller.zoomIn
+                  : null,
+              icon: Icon(Icons.add, semanticLabel: labels.zoomIn),
+            ),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+class _PickedColor extends StatelessWidget {
+  const _PickedColor({required this.controller, required this.barContext});
+
+  final InspectorController controller;
+  final BuildContext barContext;
+
+  void _copy(BuildContext context, String hex) {
+    Clipboard.setData(ClipboardData(text: hex));
+    HapticFeedback.lightImpact();
+    final bar = barContext.findRenderObject()! as RenderBox;
+    showInspectorMessage(
+      context,
+      content: Text(
+        '${InspectorChrome.labelsOf(context).copied}: \u2066$hex\u2069',
+      ),
+      bottomClearance:
+          MediaQuery.sizeOf(context).height - bar.localToGlobal(Offset.zero).dy,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final labels = InspectorChrome.labelsOf(context);
+    return ValueListenableBuilder(
+      valueListenable: controller.selectedColorStateNotifier,
+      builder: (context, color, _) {
+        if (color == null) {
+          return Text(
+            labels.chooseColorHint,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          );
+        }
+        final hex = colorToDisplayHex(color);
+        return InspectorControlId(
+          'copy-color',
+          child: FilledButton.tonal(
+            onPressed: () => _copy(context, hex),
+            style: const ButtonStyle(
+              padding: WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                ColorDot(color),
+                Flexible(
+                  child: Text(
+                    hex,
+                    textDirection: TextDirection.ltr,
+                    style: const TextStyle(
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+                Icon(Icons.content_copy, size: 16, semanticLabel: labels.copy),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

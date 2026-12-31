@@ -12,10 +12,11 @@ class InspectorTheme {
     this.comparedColor = const Color(0xFFFF6D00),
     this.containerColor = const Color(0xFFFFB300),
     this.compareLineColor,
-    this.chromeAccentColor = const Color(0xFF3B82F6),
-    this.chromeSurfaceColor = const Color(0xFF1E1E1E),
-    this.chromeOnSurfaceColor = Colors.white70,
+    this.chromeAccentColor = const Color(0xFF2F6FE0),
+    this.chromeSurfaceColor = const Color(0xFF1B1B1F),
+    this.chromeOnSurfaceColor = const Color(0xFFF5F5F7),
     this.chromeOnAccentColor = Colors.white,
+    this.chromeOutlineColor = const Color(0xFF2A2A2E),
   });
 
   /// Outline/fill for the primary (tap-selected) target.
@@ -37,7 +38,7 @@ class InspectorTheme {
   /// Accent for active controls in the inspector chrome (panel, action bar).
   final Color chromeAccentColor;
 
-  /// Neutral surface for inactive controls in the inspector chrome.
+  /// Surface of the inspector chrome and its messages.
   final Color chromeSurfaceColor;
 
   /// Foreground on [chromeSurfaceColor].
@@ -45,6 +46,9 @@ class InspectorTheme {
 
   /// Foreground on [chromeAccentColor].
   final Color chromeOnAccentColor;
+
+  /// Outline and dividers of the inspector chrome.
+  final Color chromeOutlineColor;
 
   static const InspectorTheme defaults = InspectorTheme();
 
@@ -58,6 +62,7 @@ class InspectorTheme {
     Color? chromeSurfaceColor,
     Color? chromeOnSurfaceColor,
     Color? chromeOnAccentColor,
+    Color? chromeOutlineColor,
   }) => InspectorTheme(
     selectedColor: selectedColor ?? this.selectedColor,
     hoveredColor: hoveredColor ?? this.hoveredColor,
@@ -68,6 +73,7 @@ class InspectorTheme {
     chromeSurfaceColor: chromeSurfaceColor ?? this.chromeSurfaceColor,
     chromeOnSurfaceColor: chromeOnSurfaceColor ?? this.chromeOnSurfaceColor,
     chromeOnAccentColor: chromeOnAccentColor ?? this.chromeOnAccentColor,
+    chromeOutlineColor: chromeOutlineColor ?? this.chromeOutlineColor,
   );
 
   @override
@@ -82,7 +88,8 @@ class InspectorTheme {
           chromeAccentColor == other.chromeAccentColor &&
           chromeSurfaceColor == other.chromeSurfaceColor &&
           chromeOnSurfaceColor == other.chromeOnSurfaceColor &&
-          chromeOnAccentColor == other.chromeOnAccentColor;
+          chromeOnAccentColor == other.chromeOnAccentColor &&
+          chromeOutlineColor == other.chromeOutlineColor;
 
   @override
   int get hashCode => Object.hash(
@@ -95,5 +102,6 @@ class InspectorTheme {
     chromeSurfaceColor,
     chromeOnSurfaceColor,
     chromeOnAccentColor,
+    chromeOutlineColor,
   );
 }

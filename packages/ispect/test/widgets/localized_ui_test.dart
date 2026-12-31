@@ -88,7 +88,7 @@ void main() {
       await tester.pumpWidget(buildAppBar(total: 1, warnings: 2, errors: 1));
       await tester.pumpAndSettle();
 
-      expect(find.text('1 log · '), findsOneWidget);
+      expect(find.text('1 log'), findsOneWidget);
       expect(find.text('2 warnings'), findsOneWidget);
       expect(find.text('1 error'), findsOneWidget);
     });
@@ -99,7 +99,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('21 лог · '), findsOneWidget);
+      expect(find.text('21 лог'), findsOneWidget);
       expect(find.text('3 предупреждения'), findsOneWidget);
       expect(find.text('5 ошибок'), findsOneWidget);
     });
@@ -140,8 +140,8 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      expect(find.text('ЛОГИРОВАНИЕ'), findsOneWidget);
-      expect(find.text('КНОПКИ ПАНЕЛИ'), findsOneWidget);
+      expect(find.text('Логирование'), findsOneWidget);
+      expect(find.text('Кнопки панели'), findsOneWidget);
       expect(find.text('Записываемые типы логов'), findsOneWidget);
 
       await tester.tap(find.text('Дополнительно'));
@@ -248,7 +248,7 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      expect(find.text('ФИЛЬТРЫ'), findsOneWidget);
+      expect(find.text('Фильтры'), findsOneWidget);
       expect(find.text('Показать только этот тип'), findsOneWidget);
     });
   });
@@ -361,7 +361,7 @@ void main() {
     ) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
-        appShell(const DesktopStatusBadge(statusCode: 404), locale: _ru),
+        appShell(const StatusCodeBadge(statusCode: 404), locale: _ru),
       );
       await tester.pumpAndSettle();
 

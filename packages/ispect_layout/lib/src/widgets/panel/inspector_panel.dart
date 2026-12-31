@@ -1,4 +1,5 @@
 import 'package:ispect_layout/src/inspector_controller.dart';
+import 'package:ispect_layout/src/widgets/inspector_chrome.dart';
 import 'package:ispect_layout/src/widgets/multi_value_listenable.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -88,13 +89,18 @@ class _InspectorPanelState extends State<InspectorPanel> {
     // Inspector.build (e.g., via a custom panelBuilder that doesn't wrap
     // InspectorPanel in its own ValueListenableBuilder).
     return MultiValueListenableBuilder(
-      valueListenables: [controller.modeNotifier, controller.themeNotifier],
+      valueListenables: [
+        controller.modeNotifier,
+        controller.themeNotifier,
+        controller.labelsNotifier,
+      ],
       builder: _build,
     );
   }
 
   Widget _build(BuildContext context) {
     final mode = controller.modeNotifier.value;
+    final labels = controller.labels;
 
     final height =
         16.0 +
@@ -108,63 +114,81 @@ class _InspectorPanelState extends State<InspectorPanel> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          FloatingActionButton(
-            mini: true,
-            onPressed: _toggleVisibility,
-            backgroundColor: _visibilityButtonBackgroundColor,
-            foregroundColor: _visibilityButtonForegroundColor,
-            child: Icon(_visibilityButtonIcon),
+          InspectorControlId(
+            'toggle-panel',
+            child: FloatingActionButton(
+              mini: true,
+              onPressed: _toggleVisibility,
+              backgroundColor: _visibilityButtonBackgroundColor,
+              foregroundColor: _visibilityButtonForegroundColor,
+              child: Icon(
+                _visibilityButtonIcon,
+                semanticLabel: labels.togglePanel,
+              ),
+            ),
           ),
           if (_isVisible) ...[
             const SizedBox(height: 16.0),
             if (controller.isWidgetInspectorEnabled)
-              FloatingActionButton(
-                onPressed: () => controller.setMode(
-                  mode.isInspecting
-                      ? InspectorMode.none
-                      : InspectorMode.inspector,
+              InspectorControlId(
+                'inspect-widget',
+                child: FloatingActionButton(
+                  onPressed: () => controller.setMode(
+                    mode.isInspecting
+                        ? InspectorMode.none
+                        : InspectorMode.inspector,
+                  ),
+                  backgroundColor: mode.isInspecting
+                      ? _activeColor
+                      : _surfaceColor,
+                  foregroundColor: mode.isInspecting
+                      ? _onActiveColor
+                      : _onSurfaceColor,
+                  child: Icon(
+                    Icons.format_shapes,
+                    semanticLabel: labels.inspectWidget,
+                  ),
                 ),
-                backgroundColor: mode.isInspecting
-                    ? _activeColor
-                    : _surfaceColor,
-                foregroundColor: mode.isInspecting
-                    ? _onActiveColor
-                    : _onSurfaceColor,
-                child: const Icon(Icons.format_shapes),
               ),
             if (controller.isColorPickerEnabled) ...[
               const SizedBox(height: 8.0),
-              FloatingActionButton(
-                onPressed: () => controller.setMode(
-                  mode == InspectorMode.colorPicker
-                      ? InspectorMode.none
-                      : InspectorMode.colorPicker,
-                  context: context,
+              InspectorControlId(
+                'pick-color',
+                child: FloatingActionButton(
+                  onPressed: () => controller.setMode(
+                    mode == InspectorMode.colorPicker
+                        ? InspectorMode.none
+                        : InspectorMode.colorPicker,
+                    context: context,
+                  ),
+                  backgroundColor: mode == InspectorMode.colorPicker
+                      ? _activeColor
+                      : _surfaceColor,
+                  foregroundColor: mode == InspectorMode.colorPicker
+                      ? _onActiveColor
+                      : _onSurfaceColor,
+                  child: Icon(Icons.colorize, semanticLabel: labels.pickColor),
                 ),
-                backgroundColor: mode == InspectorMode.colorPicker
-                    ? _activeColor
-                    : _surfaceColor,
-                foregroundColor: mode == InspectorMode.colorPicker
-                    ? _onActiveColor
-                    : _onSurfaceColor,
-                child: const Icon(Icons.colorize),
               ),
             ],
             if (controller.isZoomEnabled) ...[
               const SizedBox(height: 8.0),
-              FloatingActionButton(
-                onPressed: () => controller.setMode(
-                  mode == InspectorMode.zoom
-                      ? InspectorMode.none
-                      : InspectorMode.zoom,
+              InspectorControlId(
+                'zoom',
+                child: FloatingActionButton(
+                  onPressed: () => controller.setMode(
+                    mode == InspectorMode.zoom
+                        ? InspectorMode.none
+                        : InspectorMode.zoom,
+                  ),
+                  backgroundColor: mode == InspectorMode.zoom
+                      ? _activeColor
+                      : _surfaceColor,
+                  foregroundColor: mode == InspectorMode.zoom
+                      ? _onActiveColor
+                      : _onSurfaceColor,
+                  child: Icon(Icons.zoom_in, semanticLabel: labels.zoom),
                 ),
-                backgroundColor: mode == InspectorMode.zoom
-                    ? _activeColor
-                    : _surfaceColor,
-                foregroundColor: mode == InspectorMode.zoom
-                    ? _onActiveColor
-                    : _onSurfaceColor,
-                child: const Icon(Icons.zoom_in),
               ),
             ],
           ] else

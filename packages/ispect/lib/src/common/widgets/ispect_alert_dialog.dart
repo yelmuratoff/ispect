@@ -30,6 +30,11 @@ class ISpectAlertDialog extends StatelessWidget {
   Widget build(BuildContext context) => AlertDialog(
     backgroundColor: context.ispectBackgroundColor,
     surfaceTintColor: Colors.transparent,
+    titleTextStyle: context.appTheme.textTheme.titleLarge?.copyWith(
+      color: context.appTheme.textColor,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.5,
+    ),
     title: title,
     content: content,
     actions: actions,

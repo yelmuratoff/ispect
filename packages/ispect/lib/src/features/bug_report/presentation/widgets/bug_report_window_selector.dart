@@ -1,4 +1,5 @@
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,7 +43,7 @@ class BugReportWindowSelector extends StatelessWidget {
                     ),
                   }),
                   selected: window == selected,
-                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  materialTapTargetSize: context.ispectTapTargetSize,
                   onSelected: onSelected == null
                       ? null
                       : (_) => onSelected(window),

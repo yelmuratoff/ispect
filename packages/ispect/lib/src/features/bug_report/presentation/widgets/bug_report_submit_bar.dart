@@ -1,4 +1,5 @@
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -57,7 +58,9 @@ class BugReportSubmitBar extends StatelessWidget {
             identifier: 'ispect-bug-report-send',
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(kMinInteractiveDimension),
+                minimumSize: Size.fromHeight(
+                  context.ispectMinButtonSize.height,
+                ),
               ),
               onPressed: isSending ? null : onSubmit,
               icon: Icon(

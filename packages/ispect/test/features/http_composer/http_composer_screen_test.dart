@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/widgets/resizable_split_view.dart';
@@ -23,6 +25,19 @@ class _FakeSender implements NetworkRequestSender {
     received = request;
     return result;
   }
+}
+
+final class _GatedSender implements NetworkRequestSender {
+  final gate = Completer<NetworkReplayResult>();
+
+  @override
+  String get id => 'gated';
+
+  @override
+  String get label => 'Gated';
+
+  @override
+  Future<NetworkReplayResult> send(NetworkReplayRequest request) => gate.future;
 }
 
 final class _BaseUrlSender
@@ -77,6 +92,31 @@ void main() {
       expect(sender.received, isNotNull);
       expect(sender.received!.uri.toString(), 'https://api.test/ping');
       expect(find.text('200'), findsOneWidget);
+    });
+
+    testWidgets('says that it sends and scrolls to the response', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(390, 500)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final sender = _GatedSender();
+      await tester.pumpWidget(appShell(HttpComposerScreen(senders: [sender])));
+      await tester.enterText(
+        find.byType(TextField).first,
+        'https://api.test/ping',
+      );
+
+      await tester.tap(find.byIcon(Icons.send_rounded));
+      await tester.pump();
+      expect(find.text('Sending…'), findsOneWidget);
+
+      sender.gate.complete(const NetworkReplayResult(statusCode: 204));
+      await tester.pumpAndSettle();
+
+      expect(find.text('204').hitTestable(), findsOneWidget);
+      expect(find.text('Sending…'), findsNothing);
     });
 
     testWidgets('the URL field follows the base URL of the chosen client', (

@@ -16,6 +16,7 @@ import 'package:ispect/src/features/bug_report/presentation/screens/bug_report_s
 import 'package:ispect/src/features/display/display_overrides_host.dart';
 import 'package:ispect/src/features/http_composer/presentation/screens/http_composer_screen.dart';
 import 'package:ispect/src/features/inspector/src/layout_aware_traversal_policy.dart';
+import 'package:ispect/src/features/inspector/src/themed_inspector.dart';
 import 'package:ispect/src/features/log_viewer/controllers/log_page_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/paused_request_screen.dart';
@@ -349,18 +350,15 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
         );
 
         // Add inspector from the inspector package.
-        currentChild = pkg_inspector.Inspector(
-          isPanelVisible: model.isISpectEnabled,
+        currentChild = ThemedInspector(
           isEnabled: model.isISpectEnabled,
           panelBuilder: _buildPanel,
-          child: currentChild,
-        );
-
-        // Add performance overlay to the widget tree.
-        currentChild = ISpectPerformanceOverlayBuilder(
-          isPerformanceTrackingEnabled: model.isPerformanceTrackingEnabled,
-          enableJankLogging: model.options.enableJankLogging,
-          severeJankFactor: model.options.severeJankFactor,
+          underlay: ISpectPerformanceOverlayBuilder(
+            isPerformanceTrackingEnabled: model.isPerformanceTrackingEnabled,
+            enableJankLogging: model.options.enableJankLogging,
+            severeJankFactor: model.options.severeJankFactor,
+            child: const SizedBox.expand(),
+          ),
           child: currentChild,
         );
 
@@ -566,15 +564,13 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     }
 
     return _panelShell(
-      _ownedColor(context, theme.divider, ISpectDefaultPalette.divider),
+      context.ispectOwnedColor(theme.divider, ISpectDefaultPalette.divider),
     ).copyWith(
-      surfaceColor: _ownedColor(
-        context,
+      surfaceColor: context.ispectOwnedColor(
         theme.background,
         ISpectDefaultPalette.background,
       ),
-      handleColor: _ownedColor(
-        context,
+      handleColor: context.ispectOwnedColor(
         theme.foreground,
         ISpectDefaultPalette.foreground,
       ),
@@ -588,11 +584,10 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
 
     final background = useHost
         ? theme.card?.resolve(context)
-        : _ownedColor(context, theme.card, ISpectDefaultPalette.card);
+        : context.ispectOwnedColor(theme.card, ISpectDefaultPalette.card);
     final foreground = useHost
         ? theme.foreground?.resolve(context)
-        : _ownedColor(
-            context,
+        : context.ispectOwnedColor(
             theme.foreground,
             ISpectDefaultPalette.foreground,
           );
@@ -649,14 +644,6 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
   static const _maxUnseenErrorLabel = 99;
 
   static const _collapsedPanelIcon = Icons.zoom_out_map_rounded;
-
-  Color _ownedColor(
-    BuildContext context,
-    ISpectDynamicColor? override,
-    ISpectDynamicColor fallback,
-  ) =>
-      override?.resolve(context) ??
-      fallback.pick(isDark: context.ispectIsDark)!;
 
   ShapeBorder _panelShape(Color? border, double radius) =>
       ISpectSquircle.border(

@@ -91,7 +91,7 @@
    "projectWasSelected": "Project was selected",
    "requestHeaders": "Request headers",
    "retry": "Retry",
-   "reverseLogs": "Reverse logs",
+   "reverseLogs": "Newest first",
    "riverpodAddLogDesc": "Data provider created",
    "riverpodDisposeLogDesc": "Data provider removed",
    "riverpodFailLogDesc": "Data provider encountered an error",
@@ -837,22 +837,9 @@
    "delayedByIspect": "Delayed by ISpect",
    "networkRuleAnyRequest": "Any request",
    "requestFailed": "Failed",
-   "timelineWebSocket": "WebSocket",
-   "timelineDatabase": "Database",
    "timelineSuccess": "Success",
    "timelineEmpty": "No requests to show",
-   "timelineEmptyHint": "HTTP requests appear here as bars on a shared time axis.",
-   "timelineLaneEvents": "{lane}, events: {count}",
-   "@timelineLaneEvents": {
-      "placeholders": {
-         "lane": {
-            "type": "String"
-         },
-         "count": {
-            "type": "int"
-         }
-      }
-   },
+   "timelineEmptyHint": "Requests, database entries, WebSocket and SSE messages and app errors appear here in time order.",
    "timelineRowSemantics": "{method} {path}, {status}, starts at {offset}, duration {duration}",
    "@timelineRowSemantics": {
       "placeholders": {
@@ -869,14 +856,6 @@
             "type": "String"
          },
          "duration": {
-            "type": "String"
-         }
-      }
-   },
-   "timelineIdleGaps": "Idle time collapsed: {gaps}",
-   "@timelineIdleGaps": {
-      "placeholders": {
-         "gaps": {
             "type": "String"
          }
       }
@@ -910,6 +889,14 @@
       "placeholders": {
          "view": {
             "type": "String"
+         }
+      }
+   },
+   "stepCount": "{count, plural, one{{count} step} other{{count} steps}}",
+   "@stepCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
          }
       }
    },
@@ -1185,5 +1172,144 @@
          }
       }
    },
-   "systemLogReadFailed": "The system log could not be read"
+   "systemLogReadFailed": "The system log could not be read",
+   "durationMilliseconds": "{count} ms",
+   "@durationMilliseconds": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "durationSeconds": "{seconds} s",
+   "@durationSeconds": {
+      "placeholders": {
+         "seconds": {
+            "type": "String"
+         }
+      }
+   },
+   "durationMinutes": "{count} min",
+   "@durationMinutes": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "durationMinutesSeconds": "{minutes} min {seconds} s",
+   "@durationMinutesSeconds": {
+      "placeholders": {
+         "minutes": {
+            "type": "int"
+         },
+         "seconds": {
+            "type": "int"
+         }
+      }
+   },
+   "durationHours": "{count} h",
+   "@durationHours": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "durationHoursMinutes": "{hours} h {minutes} min",
+   "@durationHoursMinutes": {
+      "placeholders": {
+         "hours": {
+            "type": "int"
+         },
+         "minutes": {
+            "type": "int"
+         }
+      }
+   },
+   "screenCount": "{count, plural, one{{count} screen} other{{count} screens}}",
+   "@screenCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "stepsUnnamedScreen": "Unnamed screen",
+   "timelineConnectionState": "{state, select, connecting{Connecting} open{Open} closing{Closing} closed{Closed} reconnecting{Reconnecting} other{{state}}}",
+   "@timelineConnectionState": {
+      "placeholders": {
+         "state": {
+            "type": "String"
+         }
+      }
+   },
+   "timelineIdle": "{duration} pause",
+   "@timelineIdle": {
+      "placeholders": {
+         "duration": {
+            "type": "String"
+         }
+      }
+   },
+   "timelineDataAfter": "data in {duration}",
+   "@timelineDataAfter": {
+      "placeholders": {
+         "duration": {
+            "type": "String"
+         }
+      }
+   },
+   "timelineSlowest": "slowest request",
+   "timelineMessageCount": "{count, plural, one{{count} message} other{{count} messages}}",
+   "@timelineMessageCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "timelineEventCount": "{count, plural, one{{count} event} other{{count} events}}",
+   "@timelineEventCount": {
+      "placeholders": {
+         "count": {
+            "type": "int"
+         }
+      }
+   },
+   "networkRuleRemoved": "Rule removed",
+   "networkRulesWereReset": "Rules reset",
+   "networkRulesEmptyHint": "A rule can answer, delay, fail or pause the requests it matches.",
+   "networkRuleMatchGroup": "Which requests",
+   "networkRuleActionGroup": "What happens",
+   "networkRuleMatchesAll": "With no conditions, the rule applies to every request.",
+   "navigationEmptyHint": "Open another screen of your app and the transition appears here.",
+   "storageNoKeysHint": "Values your app saves in this storage appear here.",
+   "composerSending": "Sending…",
+   "composerClearUrl": "Clear URL",
+   "metadataApp": "App",
+   "metadataEnvironment": "Environment",
+   "metadataDevice": "Device",
+   "metadataSystem": "System",
+   "metadataLanguage": "Language",
+   "bugReportSetup": "Add more details to reports",
+   "replayEnlarge": "Enlarge picture",
+   "inspectorSelectFirst": "Select a widget first, then press Compare.",
+   "inspectorCopyRenderTree": "Copy render tree",
+   "inspectorRenderTreeCopied": "Render tree copied",
+   "inspectorRenderTreePartlyCopied": "Only the start of the render tree was copied",
+   "inspectorDetails": "Details",
+   "inspectorZoomIn": "Zoom in",
+   "inspectorZoomOut": "Zoom out",
+   "inspectorSelectColor": "Select",
+   "inspectorChooseColorHint": "Choose a color on the screen",
+   "inspectorThemeColor": "Theme color",
+   "inspectorWhiteText": "White text",
+   "inspectorBlackText": "Black text",
+   "inspectorCopied": "Copied",
+   "performanceOverlay": "Performance overlay",
+   "performanceOverlayPause": "Pause performance overlay",
+   "performanceOverlayResume": "Resume performance overlay",
+   "performanceOverlayReset": "Reset session stats",
+   "performanceOverlayPaused": "Paused"
 }

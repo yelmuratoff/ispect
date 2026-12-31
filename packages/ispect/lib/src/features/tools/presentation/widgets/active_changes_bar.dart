@@ -2,12 +2,16 @@ import 'dart:async';
 
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
+import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/paused_request_screen.dart';
 import 'package:ispect/src/features/tools/controllers/app_tools.dart';
 import 'package:ispect/src/features/tools/presentation/screens/tools_screen.dart';
 import 'package:material_ui/material_ui.dart';
+
+const double _kSummaryFontSize = 12;
 
 /// Says what ISpect has changed in the app. Empty when nothing is changed.
 class ActiveChangesBar extends StatelessWidget {
@@ -43,11 +47,13 @@ class ActiveChangesBar extends StatelessWidget {
         context.appTheme.scaffoldBackgroundColor;
     final paused = tools.rules.pausedCount;
 
-    return Material(
+    final bar = Material(
       color: Color.alphaBlend(
         JsonColors.statusWarning.withValues(alpha: 0.16),
         background,
       ),
+      shape: opensTools ? null : ISpectSquircle.border(),
+      clipBehavior: opensTools ? Clip.none : Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -58,7 +64,7 @@ class ActiveChangesBar extends StatelessWidget {
               identifier: 'ispect-tools-paused',
               child: TextButton.icon(
                 style: TextButton.styleFrom(
-                  minimumSize: const Size.square(kMinInteractiveDimension),
+                  minimumSize: context.ispectMinButtonSize,
                   foregroundColor: context.appTheme.textColor,
                 ),
                 onPressed: () => Navigator.of(context).push(
@@ -74,6 +80,11 @@ class ActiveChangesBar extends StatelessWidget {
         ],
       ),
     );
+    if (opensTools) return bar;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+      child: bar,
+    );
   }
 
   Widget _summaryRow(BuildContext context, AppTools tools, String summary) {
@@ -85,66 +96,73 @@ class ActiveChangesBar extends StatelessWidget {
             ),
           )
         : null;
-    return Row(
-      children: [
-        Expanded(
-          child: Semantics(
-            identifier: 'ispect-tools-active-changes',
-            container: true,
-            liveRegion: true,
-            button: onTap != null,
-            label: summary,
-            onTap: onTap,
-            excludeSemantics: true,
-            child: InkWell(
-              onTap: onTap,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: kMinInteractiveDimension,
+    final label = Semantics(
+      identifier: 'ispect-tools-active-changes',
+      container: true,
+      liveRegion: true,
+      button: onTap != null,
+      label: summary,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: context.ispectMinTargetSize),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.tune_rounded,
+                  size: 18,
+                  color: context.appTheme.textColor,
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.tune_rounded,
-                        size: 18,
-                        color: context.appTheme.textColor,
-                      ),
-                      const Gap(8),
-                      Expanded(
-                        child: Text(
-                          summary,
-                          style: TextStyle(
-                            color: context.appTheme.textColor,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
+                const Gap(8),
+                Expanded(
+                  child: Text(
+                    summary,
+                    style: TextStyle(
+                      color: context.appTheme.textColor,
+                      fontSize: _kSummaryFontSize,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         ),
+      ),
+    );
+    final reset = Semantics(
+      identifier: 'ispect-tools-reset-all',
+      child: TextButton(
+        style: TextButton.styleFrom(
+          minimumSize: context.ispectMinButtonSize,
+          foregroundColor: context.appTheme.textColor,
+        ),
+        onPressed: () => _resetAll(context, tools),
+        child: Text(l10n.resetAll, textAlign: TextAlign.center),
+      ),
+    );
+    final hasLargeText =
+        MediaQuery.textScalerOf(context).scale(_kSummaryFontSize) >
+        _kSummaryFontSize * 1.5;
+    if (hasLargeText) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          label,
+          Align(alignment: AlignmentDirectional.centerEnd, child: reset),
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: label),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 160),
-          child: Semantics(
-            identifier: 'ispect-tools-reset-all',
-            child: TextButton(
-              style: TextButton.styleFrom(
-                minimumSize: const Size.square(kMinInteractiveDimension),
-                foregroundColor: context.appTheme.textColor,
-              ),
-              onPressed: () => _resetAll(context, tools),
-              child: Text(l10n.resetAll, textAlign: TextAlign.center),
-            ),
-          ),
+          child: reset,
         ),
         const Gap(4),
       ],

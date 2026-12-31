@@ -291,7 +291,7 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get retry => 'إعادة المحاولة';
 
   @override
-  String get reverseLogs => 'عكس السجلات';
+  String get reverseLogs => 'الأحدث أولاً';
 
   @override
   String get riverpodAddLogDesc => 'سجل إضافة المزود';
@@ -1875,12 +1875,6 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   String get requestFailed => 'فشل';
 
   @override
-  String get timelineWebSocket => 'WebSocket';
-
-  @override
-  String get timelineDatabase => 'قاعدة البيانات';
-
-  @override
   String get timelineSuccess => 'نجاح';
 
   @override
@@ -1888,12 +1882,7 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'تظهر طلبات HTTP هنا كأشرطة على محور زمني مشترك.';
-
-  @override
-  String timelineLaneEvents(String lane, int count) {
-    return '$lane، الأحداث: $count';
-  }
+      'تظهر هنا الطلبات وإدخالات قاعدة البيانات ورسائل WebSocket وSSE وأخطاء التطبيق بالترتيب الزمني.';
 
   @override
   String timelineRowSemantics(
@@ -1904,11 +1893,6 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
     String duration,
   ) {
     return '$method $path، $status، يبدأ عند $offset، المدة $duration';
-  }
-
-  @override
-  String timelineIdleGaps(String gaps) {
-    return 'أوقات الخمول المطوية: $gaps';
   }
 
   @override
@@ -1939,6 +1923,21 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
   @override
   String logsViewCurrent(String view) {
     return 'العرض: $view';
+  }
+
+  @override
+  String stepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خطوة',
+      many: '$count خطوة',
+      few: '$count خطوات',
+      two: 'خطوتان',
+      one: 'خطوة واحدة',
+      zero: '$count خطوة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2402,4 +2401,217 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => 'تعذّرت قراءة سجل النظام';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '$count م.ث';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds ث';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count د';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes د و$seconds ث';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count س';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours س و$minutes د';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شاشة',
+      many: '$count شاشة',
+      few: '$count شاشات',
+      two: 'شاشتان',
+      one: 'شاشة واحدة',
+      zero: '$count شاشة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => 'شاشة بلا اسم';
+
+  @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': 'جارٍ الاتصال',
+      'open': 'مفتوح',
+      'closing': 'جارٍ الإغلاق',
+      'closed': 'مغلق',
+      'reconnecting': 'جارٍ إعادة الاتصال',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String timelineIdle(String duration) {
+    return 'توقف $duration';
+  }
+
+  @override
+  String timelineDataAfter(String duration) {
+    return 'البيانات خلال $duration';
+  }
+
+  @override
+  String get timelineSlowest => 'أبطأ طلب';
+
+  @override
+  String timelineMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رسالة',
+      many: '$count رسالة',
+      few: '$count رسائل',
+      two: 'رسالتان',
+      one: 'رسالة واحدة',
+      zero: '$count رسالة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حدث',
+      many: '$count حدثًا',
+      few: '$count أحداث',
+      two: 'حدثان',
+      one: 'حدث واحد',
+      zero: '$count حدث',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get networkRuleRemoved => 'تمت إزالة القاعدة';
+
+  @override
+  String get networkRulesWereReset => 'تمت إعادة ضبط القواعد';
+
+  @override
+  String get networkRulesEmptyHint =>
+      'يمكن للقاعدة أن ترد على الطلبات المطابقة أو تؤخرها أو تجعلها تفشل أو توقفها مؤقتًا.';
+
+  @override
+  String get networkRuleMatchGroup => 'أي الطلبات';
+
+  @override
+  String get networkRuleActionGroup => 'ما الذي يحدث';
+
+  @override
+  String get networkRuleMatchesAll =>
+      'من دون شروط، تنطبق القاعدة على كل الطلبات.';
+
+  @override
+  String get navigationEmptyHint =>
+      'افتح شاشة أخرى في التطبيق وسيظهر الانتقال هنا.';
+
+  @override
+  String get storageNoKeysHint =>
+      'تظهر هنا القيم التي يحفظها التطبيق في هذا التخزين.';
+
+  @override
+  String get composerSending => 'جارٍ الإرسال…';
+
+  @override
+  String get composerClearUrl => 'مسح عنوان URL';
+
+  @override
+  String get metadataApp => 'التطبيق';
+
+  @override
+  String get metadataEnvironment => 'البيئة';
+
+  @override
+  String get metadataDevice => 'الجهاز';
+
+  @override
+  String get metadataSystem => 'النظام';
+
+  @override
+  String get metadataLanguage => 'اللغة';
+
+  @override
+  String get bugReportSetup => 'إضافة مزيد من التفاصيل إلى التقارير';
+
+  @override
+  String get replayEnlarge => 'تكبير الصورة';
+
+  @override
+  String get inspectorSelectFirst => 'اختر عنصرًا أولاً، ثم اضغط على «مقارنة».';
+
+  @override
+  String get inspectorCopyRenderTree => 'نسخ شجرة العرض';
+
+  @override
+  String get inspectorRenderTreeCopied => 'تم نسخ شجرة العرض';
+
+  @override
+  String get inspectorRenderTreePartlyCopied => 'تم نسخ بداية شجرة العرض فقط';
+
+  @override
+  String get inspectorDetails => 'التفاصيل';
+
+  @override
+  String get inspectorZoomIn => 'تكبير';
+
+  @override
+  String get inspectorZoomOut => 'تصغير';
+
+  @override
+  String get inspectorSelectColor => 'اختيار';
+
+  @override
+  String get inspectorChooseColorHint => 'اختر لونًا من الشاشة';
+
+  @override
+  String get inspectorThemeColor => 'لون السمة';
+
+  @override
+  String get inspectorWhiteText => 'نص أبيض';
+
+  @override
+  String get inspectorBlackText => 'نص أسود';
+
+  @override
+  String get inspectorCopied => 'تم النسخ';
+
+  @override
+  String get performanceOverlay => 'مراقب الأداء';
+
+  @override
+  String get performanceOverlayPause => 'إيقاف مراقب الأداء مؤقتًا';
+
+  @override
+  String get performanceOverlayResume => 'استئناف مراقب الأداء';
+
+  @override
+  String get performanceOverlayReset => 'إعادة ضبط إحصاءات الجلسة';
+
+  @override
+  String get performanceOverlayPaused => 'متوقف مؤقتًا';
 }

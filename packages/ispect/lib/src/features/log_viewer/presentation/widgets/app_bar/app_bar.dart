@@ -10,6 +10,8 @@ import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
+import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/filter_button.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/filter_sheet.dart';
@@ -55,7 +57,7 @@ class ISpectAppBar extends StatefulWidget {
   final Color? backgroundColor;
 
   /// Number of logs that pass the active log type filters; the search query
-  /// does not narrow it.
+  /// does not narrow it. Null hides the count.
   final int? totalCount;
 
   /// Number of logs counted in [totalCount] that the severity bar marks as
@@ -161,17 +163,15 @@ class _ISpectAppBarState extends State<ISpectAppBar> {
               tooltip: context.ispectL10n.moreOptions,
               onPressed: widget.onMoreTap,
             ),
-          const Gap(6),
+          Gap(horizontalPadding - _toolbarButtonOutset(context)),
         ],
-        title: ISpectAppBarTitle(
-          child: _AppBarTitle(
-            title: widget.title,
-            totalCount: widget.totalCount,
-            errorCount: widget.errorCount,
-            warningCount: widget.warningCount,
-            selectedSeverity: widget.controller.severityFilter,
-            onSeverityPressed: widget.controller.toggleSeverityFilter,
-          ),
+        title: _AppBarTitle(
+          title: widget.title,
+          totalCount: widget.totalCount,
+          errorCount: widget.errorCount,
+          warningCount: widget.warningCount,
+          selectedSeverity: widget.controller.severityFilter,
+          onSeverityPressed: widget.controller.toggleSeverityFilter,
         ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(ISpectAppBar._searchRowHeight),
@@ -248,6 +248,14 @@ class _ISpectAppBarState extends State<ISpectAppBar> {
   }
 }
 
+/// How far the touch area of a toolbar button reaches past its square.
+double _toolbarButtonOutset(BuildContext context) =>
+    switch (context.ispectTapTargetSize) {
+      MaterialTapTargetSize.padded =>
+        (kMinInteractiveDimension - context.ispectSquareControlSize) / 2,
+      MaterialTapTargetSize.shrinkWrap => 0,
+    };
+
 class _ViewModeButton extends StatelessWidget {
   const _ViewModeButton({required this.controller});
 
@@ -271,9 +279,10 @@ class _ViewModeButton extends StatelessWidget {
     return Semantics(
       identifier: 'ispect-logs-view-menu',
       child: PopupMenuButton<LogsViewMode>(
-        icon: Icon(_icon(current), size: context.ispectAppBarIconSize),
+        style: ispectToolbarButtonStyle(context),
+        icon: Icon(_icon(current)),
         tooltip: l10n.logsViewCurrent(name(current)),
-        initialValue: current,
+        position: PopupMenuPosition.under,
         onSelected: controller.setViewMode,
         itemBuilder: (context) => [
           for (final mode in LogsViewMode.values)
@@ -283,11 +292,10 @@ class _ViewModeButton extends StatelessWidget {
                 identifier: 'ispect-logs-view-${mode.name}',
                 selected: mode == current,
                 child: Row(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(_icon(mode), size: 20),
                     const Gap(12),
-                    Flexible(child: Text(name(mode))),
+                    Expanded(child: Text(name(mode))),
                     const Gap(12),
                     Visibility.maintain(
                       visible: mode == current,
@@ -333,16 +341,19 @@ class _AppBarTitle extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (hasCounter) const Gap(4),
           Flexible(
-            child: Text(
-              title ?? '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.5,
-                height: 1.1,
+            child: ISpectAppBarTitle(
+              child: Text(
+                title ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: ISpectFontSize.screen,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0,
+                  height: 1.1,
+                ),
               ),
             ),
           ),
@@ -377,9 +388,12 @@ class _AppBarCounter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final neutral = context.appTheme.textColor.withValues(alpha: 0.55);
+    final neutral = context.appTheme.colorScheme.onSurfaceVariant;
     final errorColor = context.appTheme.colorScheme.error;
-    const warningColor = Color(0xFFFFA000);
+    final warningColor = JsonColors.statusTextColorFor(
+      JsonColors.statusWarning,
+      Theme.of(context).brightness,
+    );
 
     final l10n = context.ispectL10n;
 
@@ -393,6 +407,7 @@ class _AppBarCounter extends StatelessWidget {
           identifier: 'ispect-logs-warning-filter',
           label: l10n.warningCount(warningValue),
           color: warningColor,
+          isLeading: totalValue == 0,
           isSelected: selectedSeverity == LogSeverity.warning,
           onPressed: () => onSeverityPressed(LogSeverity.warning),
         ),
@@ -401,51 +416,31 @@ class _AppBarCounter extends StatelessWidget {
           identifier: 'ispect-logs-error-filter',
           label: l10n.errorCount(errorValue),
           color: errorColor,
+          isLeading: totalValue == 0 && warningValue == 0,
           isSelected: selectedSeverity == LogSeverity.error,
           onPressed: () => onSeverityPressed(LogSeverity.error),
         ),
     ];
-    const separator = ' · ';
 
     return DefaultTextStyle.merge(
       style: TextStyle(
-        fontSize: 11,
+        fontSize: ISpectFontSize.meta,
         fontWeight: FontWeight.w500,
         color: neutral,
         height: 1.2,
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) => Row(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (totalValue > 0)
-              Flexible(
-                child: Text(
-                  severityButtons.isEmpty
-                      ? l10n.logCount(totalValue)
-                      : '${l10n.logCount(totalValue)}$separator',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            if (severityButtons.isNotEmpty)
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: constraints.maxWidth),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final (index, button)
-                          in severityButtons.indexed) ...[
-                        if (index > 0) const Text(separator),
-                        button,
-                      ],
-                    ],
-                  ),
-                ),
-              ),
+            if (totalValue > 0) Text(l10n.logCount(totalValue)),
+            for (final (index, button) in severityButtons.indexed) ...[
+              if (index == 0 && totalValue > 0) const Gap(4),
+              if (index > 0 || totalValue > 0) const Text('·'),
+              button,
+            ],
           ],
         ),
       ),
@@ -459,6 +454,7 @@ class _SeverityCountButton extends StatelessWidget {
     required this.label,
     required this.color,
     required this.isSelected,
+    required this.isLeading,
     required this.onPressed,
   });
 
@@ -466,15 +462,14 @@ class _SeverityCountButton extends StatelessWidget {
   final String label;
   final Color color;
   final bool isSelected;
+
+  /// Whether the text lines up with the title above it.
+  final bool isLeading;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final hitPadding = context.screenSizeWhen(
-      phone: () => 8.0,
-      tablet: () => 8.0,
-      desktop: () => 4.0,
-    );
+    final hitPadding = context.isIspectCompact ? 4.0 : 8.0;
 
     return Semantics(
       identifier: identifier,
@@ -491,7 +486,7 @@ class _SeverityCountButton extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: hitPadding),
           child: AnimatedContainer(
-            duration: ISpectMotion.short,
+            duration: context.ispectMotion(ISpectMotion.short),
             curve: ISpectMotion.standardCurve,
             decoration: ISpectSquircle.decoration(
               color: isSelected
@@ -504,7 +499,12 @@ class _SeverityCountButton extends StatelessWidget {
                     : Colors.transparent,
               ),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+            padding: EdgeInsetsDirectional.fromSTEB(
+              isLeading && !isSelected ? 0 : 4,
+              1,
+              4,
+              1,
+            ),
             child: Text(
               label,
               maxLines: 1,

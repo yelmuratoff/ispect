@@ -1,17 +1,20 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/json_input_preflight.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
+import 'package:ispect/src/common/widgets/ispect_empty_view.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
+import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
+import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/session_report_view.dart';
 import 'package:ispect/src/features/bug_report/services/session_file_loader.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/session_logs_screen.dart';
 import 'package:ispect/src/features/replay/replay_player.dart';
 import 'package:material_ui/material_ui.dart';
-
-const double _kContentMaxWidth = 720;
 
 /// Opens a session file: its bug report first when it has one, otherwise its
 /// logs. Place it below an [ISpectScopeController] and a `MaterialApp` that
@@ -102,15 +105,26 @@ class _ISpectSessionScreenState extends State<ISpectSessionScreen> {
     return ISpectThemeScope(child: Builder(builder: _buildContent));
   }
 
+  Widget _buildMessage({
+    required IconData icon,
+    required String title,
+    bool isError = false,
+  }) => Center(
+    child: SingleChildScrollView(
+      child: ISpectEmptyView(icon: icon, title: title, isError: isError),
+    ),
+  );
+
   Widget _buildContent(BuildContext context) {
     final l10n = context.ispectL10n;
     if (_error case final error?) {
       return _buildScaffold(
         context,
         title: l10n.sessionFile,
-        body: _SessionMessage(
+        body: _buildMessage(
           icon: Icons.error_outline_rounded,
-          text: error is JsonInputLimitException
+          isError: true,
+          title: error is JsonInputLimitException
               ? l10n.contentExceedsSafeLimitsError
               : l10n.sessionInvalid,
         ),
@@ -141,7 +155,7 @@ class _ISpectSessionScreenState extends State<ISpectSessionScreen> {
         context,
         title: l10n.sessionReport,
         maxWidth: report.frames.isEmpty
-            ? _kContentMaxWidth
+            ? ISpectConstants.pageMaxWidth
             : replayContentMaxWidth,
         body: SessionReportView(
           file: file,
@@ -158,8 +172,8 @@ class _ISpectSessionScreenState extends State<ISpectSessionScreen> {
                   identifier: 'ispect-session-open-logs',
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(
-                        kMinInteractiveDimension,
+                      minimumSize: Size.fromHeight(
+                        context.ispectMinButtonSize.height,
                       ),
                     ),
                     onPressed: _openLogs,
@@ -180,9 +194,9 @@ class _ISpectSessionScreenState extends State<ISpectSessionScreen> {
             if (note != null)
               Padding(padding: const EdgeInsets.all(12), child: note),
             Expanded(
-              child: _SessionMessage(
+              child: _buildMessage(
                 icon: Icons.inbox_outlined,
-                text: l10n.sessionEmpty,
+                title: l10n.sessionEmpty,
               ),
             ),
           ],
@@ -223,7 +237,7 @@ class _ISpectSessionScreenState extends State<ISpectSessionScreen> {
     required String title,
     required Widget body,
     Widget? bottom,
-    double maxWidth = _kContentMaxWidth,
+    double maxWidth = ISpectConstants.pageMaxWidth,
   }) => Scaffold(
     backgroundColor: context.ispectThemeBackground,
     appBar: ISpectFlatAppBar(
@@ -233,49 +247,17 @@ class _ISpectSessionScreenState extends State<ISpectSessionScreen> {
           : null,
     ),
     body: SafeArea(
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: Column(
-            children: [
-              Expanded(child: body),
-              ?bottom,
-            ],
-          ),
+      child: ISpectPageWidth(
+        maxWidth: maxWidth,
+        child: Column(
+          children: [
+            Expanded(child: body),
+            ?bottom,
+          ],
         ),
       ),
     ),
   );
-}
-
-class _SessionMessage extends StatelessWidget {
-  const _SessionMessage({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = context.appTheme.textColor;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 40, color: color),
-            const Gap(12),
-            Text(
-              text,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: color),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _SessionNote extends StatelessWidget {
@@ -297,7 +279,7 @@ class _SessionNote extends StatelessWidget {
           Expanded(
             child: Text(
               lines.join('\n'),
-              style: TextStyle(fontSize: 12, color: color),
+              style: TextStyle(fontSize: ISpectFontSize.body, color: color),
             ),
           ),
         ],

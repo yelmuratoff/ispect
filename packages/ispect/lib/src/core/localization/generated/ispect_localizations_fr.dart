@@ -302,7 +302,7 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
   String get retry => 'Réessayer';
 
   @override
-  String get reverseLogs => 'Inverser les journaux';
+  String get reverseLogs => 'Plus récents d’abord';
 
   @override
   String get riverpodAddLogDesc => 'Journal d\'ajout de fournisseur';
@@ -1912,12 +1912,6 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
   String get requestFailed => 'Échec';
 
   @override
-  String get timelineWebSocket => 'WebSocket';
-
-  @override
-  String get timelineDatabase => 'Base de données';
-
-  @override
   String get timelineSuccess => 'Réussite';
 
   @override
@@ -1925,12 +1919,7 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'Les requêtes HTTP apparaissent ici sous forme de barres sur un axe de temps commun.';
-
-  @override
-  String timelineLaneEvents(String lane, int count) {
-    return '$lane, événements : $count';
-  }
+      'Les requêtes, les entrées de la base de données, les messages WebSocket et SSE et les erreurs de l’app apparaissent ici par ordre chronologique.';
 
   @override
   String timelineRowSemantics(
@@ -1941,11 +1930,6 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
     String duration,
   ) {
     return '$method $path, $status, débute à $offset, durée $duration';
-  }
-
-  @override
-  String timelineIdleGaps(String gaps) {
-    return 'Temps d\'inactivité réduit : $gaps';
   }
 
   @override
@@ -1976,6 +1960,17 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
   @override
   String logsViewCurrent(String view) {
     return 'Vue : $view';
+  }
+
+  @override
+  String stepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count étapes',
+      one: '$count étape',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2449,4 +2444,209 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => 'Journal système illisible';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '$count ms';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes min $seconds s';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count h';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count écrans',
+      one: '$count écran',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => 'Écran sans nom';
+
+  @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': 'Connexion',
+      'open': 'Ouverte',
+      'closing': 'Fermeture',
+      'closed': 'Fermée',
+      'reconnecting': 'Reconnexion',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String timelineIdle(String duration) {
+    return 'Pause de $duration';
+  }
+
+  @override
+  String timelineDataAfter(String duration) {
+    return 'données en $duration';
+  }
+
+  @override
+  String get timelineSlowest => 'requête la plus lente';
+
+  @override
+  String timelineMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages',
+      one: '$count message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count événements',
+      one: '$count événement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get networkRuleRemoved => 'Règle supprimée';
+
+  @override
+  String get networkRulesWereReset => 'Règles réinitialisées';
+
+  @override
+  String get networkRulesEmptyHint =>
+      'Une règle peut répondre aux requêtes correspondantes, les retarder, les faire échouer ou les mettre en pause.';
+
+  @override
+  String get networkRuleMatchGroup => 'Quelles requêtes';
+
+  @override
+  String get networkRuleActionGroup => 'Ce qui se passe';
+
+  @override
+  String get networkRuleMatchesAll =>
+      'Sans condition, la règle s’applique à toutes les requêtes.';
+
+  @override
+  String get navigationEmptyHint =>
+      'Ouvrez un autre écran de l’app et la transition apparaîtra ici.';
+
+  @override
+  String get storageNoKeysHint =>
+      'Les valeurs que l’app enregistre dans ce stockage apparaissent ici.';
+
+  @override
+  String get composerSending => 'Envoi…';
+
+  @override
+  String get composerClearUrl => 'Effacer l’URL';
+
+  @override
+  String get metadataApp => 'Application';
+
+  @override
+  String get metadataEnvironment => 'Environnement';
+
+  @override
+  String get metadataDevice => 'Appareil';
+
+  @override
+  String get metadataSystem => 'Système';
+
+  @override
+  String get metadataLanguage => 'Langue';
+
+  @override
+  String get bugReportSetup => 'Ajouter des informations aux rapports';
+
+  @override
+  String get replayEnlarge => 'Agrandir l’image';
+
+  @override
+  String get inspectorSelectFirst =>
+      'Sélectionnez d’abord un widget, puis appuyez sur Comparer.';
+
+  @override
+  String get inspectorCopyRenderTree => 'Copier l’arbre de rendu';
+
+  @override
+  String get inspectorRenderTreeCopied => 'Arbre de rendu copié';
+
+  @override
+  String get inspectorRenderTreePartlyCopied =>
+      'Seul le début de l’arbre de rendu a été copié';
+
+  @override
+  String get inspectorDetails => 'Détails';
+
+  @override
+  String get inspectorZoomIn => 'Zoom avant';
+
+  @override
+  String get inspectorZoomOut => 'Zoom arrière';
+
+  @override
+  String get inspectorSelectColor => 'Choisir';
+
+  @override
+  String get inspectorChooseColorHint => 'Choisissez une couleur à l’écran';
+
+  @override
+  String get inspectorThemeColor => 'Couleur du thème';
+
+  @override
+  String get inspectorWhiteText => 'Texte blanc';
+
+  @override
+  String get inspectorBlackText => 'Texte noir';
+
+  @override
+  String get inspectorCopied => 'Copié';
+
+  @override
+  String get performanceOverlay => 'Moniteur de performances';
+
+  @override
+  String get performanceOverlayPause => 'Suspendre le moniteur de performances';
+
+  @override
+  String get performanceOverlayResume =>
+      'Reprendre le moniteur de performances';
+
+  @override
+  String get performanceOverlayReset =>
+      'Réinitialiser les statistiques de la session';
+
+  @override
+  String get performanceOverlayPaused => 'En pause';
 }

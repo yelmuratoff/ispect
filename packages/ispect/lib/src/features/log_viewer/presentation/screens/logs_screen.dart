@@ -17,6 +17,7 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/logs_viewer_
 import 'package:ispect/src/features/log_viewer/presentation/widgets/onboarding_dialog.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/settings/settings_bottom_sheet.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/share_all_logs_sheet.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/share_steps_sheet.dart';
 import 'package:ispect/src/features/log_viewer/services/file_processing_service.dart';
 import 'package:ispect/src/features/tools/presentation/screens/tools_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -143,6 +144,13 @@ class _LogsScreenState extends State<LogsScreen> {
       shareTooltip: _canShare(context)
           ? context.ispectL10n.shareLogsFile
           : context.ispectL10n.exportLogs,
+      onShareStepsTap: (steps) => ISpectShareStepsBottomSheet(
+        steps: steps,
+        onShare: widget.options.onShare,
+      ).show(context),
+      shareStepsTooltip: _canShare(context)
+          ? context.ispectL10n.share
+          : context.ispectL10n.export,
       onMoreTap: () => _openLogsSettings(context),
     );
 
@@ -288,7 +296,10 @@ class _LogsScreenState extends State<LogsScreen> {
   ISpectActionItem _buildTipsAction(BuildContext context) => ISpectActionItem(
     title: context.ispectL10n.tips,
     icon: Icons.tips_and_updates_outlined,
-    onTap: (_) => ISpectOnboardingDialog.show(context),
+    onTap: (_) => ISpectOnboardingDialog.show(
+      context,
+      hasNavigationFlow: widget.options.observer is ISpectNavigatorObserver,
+    ),
   );
 
   Future<void> _handleImportLogsTap(BuildContext context) async {

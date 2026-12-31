@@ -674,7 +674,7 @@ abstract class ISpectGeneratedLocalization {
   /// No description provided for @reverseLogs.
   ///
   /// In en, this message translates to:
-  /// **'Reverse logs'**
+  /// **'Newest first'**
   String get reverseLogs;
 
   /// No description provided for @riverpodAddLogDesc.
@@ -3401,18 +3401,6 @@ abstract class ISpectGeneratedLocalization {
   /// **'Failed'**
   String get requestFailed;
 
-  /// No description provided for @timelineWebSocket.
-  ///
-  /// In en, this message translates to:
-  /// **'WebSocket'**
-  String get timelineWebSocket;
-
-  /// No description provided for @timelineDatabase.
-  ///
-  /// In en, this message translates to:
-  /// **'Database'**
-  String get timelineDatabase;
-
   /// No description provided for @timelineSuccess.
   ///
   /// In en, this message translates to:
@@ -3428,14 +3416,8 @@ abstract class ISpectGeneratedLocalization {
   /// No description provided for @timelineEmptyHint.
   ///
   /// In en, this message translates to:
-  /// **'HTTP requests appear here as bars on a shared time axis.'**
+  /// **'Requests, database entries, WebSocket and SSE messages and app errors appear here in time order.'**
   String get timelineEmptyHint;
-
-  /// No description provided for @timelineLaneEvents.
-  ///
-  /// In en, this message translates to:
-  /// **'{lane}, events: {count}'**
-  String timelineLaneEvents(String lane, int count);
 
   /// No description provided for @timelineRowSemantics.
   ///
@@ -3448,12 +3430,6 @@ abstract class ISpectGeneratedLocalization {
     String offset,
     String duration,
   );
-
-  /// No description provided for @timelineIdleGaps.
-  ///
-  /// In en, this message translates to:
-  /// **'Idle time collapsed: {gaps}'**
-  String timelineIdleGaps(String gaps);
 
   /// No description provided for @frequentCalls.
   ///
@@ -3502,6 +3478,12 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'View: {view}'**
   String logsViewCurrent(String view);
+
+  /// No description provided for @stepCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} step} other{{count} steps}}'**
+  String stepCount(int count);
 
   /// No description provided for @stepsCopyMarkdown.
   ///
@@ -4318,6 +4300,300 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'The system log could not be read'**
   String get systemLogReadFailed;
+
+  /// No description provided for @durationMilliseconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ms'**
+  String durationMilliseconds(int count);
+
+  /// No description provided for @durationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String durationSeconds(String seconds);
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String durationMinutes(int count);
+
+  /// No description provided for @durationMinutesSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min {seconds} s'**
+  String durationMinutesSeconds(int minutes, int seconds);
+
+  /// No description provided for @durationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String durationHours(int count);
+
+  /// No description provided for @durationHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String durationHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @screenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} screen} other{{count} screens}}'**
+  String screenCount(int count);
+
+  /// No description provided for @stepsUnnamedScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed screen'**
+  String get stepsUnnamedScreen;
+
+  /// No description provided for @timelineConnectionState.
+  ///
+  /// In en, this message translates to:
+  /// **'{state, select, connecting{Connecting} open{Open} closing{Closing} closed{Closed} reconnecting{Reconnecting} other{{state}}}'**
+  String timelineConnectionState(String state);
+
+  /// No description provided for @timelineIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} pause'**
+  String timelineIdle(String duration);
+
+  /// No description provided for @timelineDataAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'data in {duration}'**
+  String timelineDataAfter(String duration);
+
+  /// No description provided for @timelineSlowest.
+  ///
+  /// In en, this message translates to:
+  /// **'slowest request'**
+  String get timelineSlowest;
+
+  /// No description provided for @timelineMessageCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} message} other{{count} messages}}'**
+  String timelineMessageCount(int count);
+
+  /// No description provided for @timelineEventCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} event} other{{count} events}}'**
+  String timelineEventCount(int count);
+
+  /// No description provided for @networkRuleRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule removed'**
+  String get networkRuleRemoved;
+
+  /// No description provided for @networkRulesWereReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules reset'**
+  String get networkRulesWereReset;
+
+  /// No description provided for @networkRulesEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A rule can answer, delay, fail or pause the requests it matches.'**
+  String get networkRulesEmptyHint;
+
+  /// No description provided for @networkRuleMatchGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Which requests'**
+  String get networkRuleMatchGroup;
+
+  /// No description provided for @networkRuleActionGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens'**
+  String get networkRuleActionGroup;
+
+  /// No description provided for @networkRuleMatchesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'With no conditions, the rule applies to every request.'**
+  String get networkRuleMatchesAll;
+
+  /// No description provided for @navigationEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open another screen of your app and the transition appears here.'**
+  String get navigationEmptyHint;
+
+  /// No description provided for @storageNoKeysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Values your app saves in this storage appear here.'**
+  String get storageNoKeysHint;
+
+  /// No description provided for @composerSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get composerSending;
+
+  /// No description provided for @composerClearUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear URL'**
+  String get composerClearUrl;
+
+  /// No description provided for @metadataApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get metadataApp;
+
+  /// No description provided for @metadataEnvironment.
+  ///
+  /// In en, this message translates to:
+  /// **'Environment'**
+  String get metadataEnvironment;
+
+  /// No description provided for @metadataDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get metadataDevice;
+
+  /// No description provided for @metadataSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get metadataSystem;
+
+  /// No description provided for @metadataLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get metadataLanguage;
+
+  /// No description provided for @bugReportSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more details to reports'**
+  String get bugReportSetup;
+
+  /// No description provided for @replayEnlarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Enlarge picture'**
+  String get replayEnlarge;
+
+  /// No description provided for @inspectorSelectFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a widget first, then press Compare.'**
+  String get inspectorSelectFirst;
+
+  /// No description provided for @inspectorCopyRenderTree.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy render tree'**
+  String get inspectorCopyRenderTree;
+
+  /// No description provided for @inspectorRenderTreeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Render tree copied'**
+  String get inspectorRenderTreeCopied;
+
+  /// No description provided for @inspectorRenderTreePartlyCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the start of the render tree was copied'**
+  String get inspectorRenderTreePartlyCopied;
+
+  /// No description provided for @inspectorDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get inspectorDetails;
+
+  /// No description provided for @inspectorZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get inspectorZoomIn;
+
+  /// No description provided for @inspectorZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get inspectorZoomOut;
+
+  /// No description provided for @inspectorSelectColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get inspectorSelectColor;
+
+  /// No description provided for @inspectorChooseColorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a color on the screen'**
+  String get inspectorChooseColorHint;
+
+  /// No description provided for @inspectorThemeColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme color'**
+  String get inspectorThemeColor;
+
+  /// No description provided for @inspectorWhiteText.
+  ///
+  /// In en, this message translates to:
+  /// **'White text'**
+  String get inspectorWhiteText;
+
+  /// No description provided for @inspectorBlackText.
+  ///
+  /// In en, this message translates to:
+  /// **'Black text'**
+  String get inspectorBlackText;
+
+  /// No description provided for @inspectorCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get inspectorCopied;
+
+  /// No description provided for @performanceOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance overlay'**
+  String get performanceOverlay;
+
+  /// No description provided for @performanceOverlayPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause performance overlay'**
+  String get performanceOverlayPause;
+
+  /// No description provided for @performanceOverlayResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume performance overlay'**
+  String get performanceOverlayResume;
+
+  /// No description provided for @performanceOverlayReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset session stats'**
+  String get performanceOverlayReset;
+
+  /// No description provided for @performanceOverlayPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get performanceOverlayPaused;
 }
 
 class _ISpectGeneratedLocalizationDelegate

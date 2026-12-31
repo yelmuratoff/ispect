@@ -294,7 +294,7 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   String get retry => 'Retry';
 
   @override
-  String get reverseLogs => 'Reverse logs';
+  String get reverseLogs => 'Newest first';
 
   @override
   String get riverpodAddLogDesc => 'Data provider created';
@@ -1870,12 +1870,6 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   String get requestFailed => 'Failed';
 
   @override
-  String get timelineWebSocket => 'WebSocket';
-
-  @override
-  String get timelineDatabase => 'Database';
-
-  @override
   String get timelineSuccess => 'Success';
 
   @override
@@ -1883,12 +1877,7 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
 
   @override
   String get timelineEmptyHint =>
-      'HTTP requests appear here as bars on a shared time axis.';
-
-  @override
-  String timelineLaneEvents(String lane, int count) {
-    return '$lane, events: $count';
-  }
+      'Requests, database entries, WebSocket and SSE messages and app errors appear here in time order.';
 
   @override
   String timelineRowSemantics(
@@ -1899,11 +1888,6 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
     String duration,
   ) {
     return '$method $path, $status, starts at $offset, duration $duration';
-  }
-
-  @override
-  String timelineIdleGaps(String gaps) {
-    return 'Idle time collapsed: $gaps';
   }
 
   @override
@@ -1934,6 +1918,17 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   @override
   String logsViewCurrent(String view) {
     return 'View: $view';
+  }
+
+  @override
+  String stepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count steps',
+      one: '$count step',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2398,4 +2393,207 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
 
   @override
   String get systemLogReadFailed => 'The system log could not be read';
+
+  @override
+  String durationMilliseconds(int count) {
+    return '$count ms';
+  }
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes min $seconds s';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count h';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String screenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count screens',
+      one: '$count screen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsUnnamedScreen => 'Unnamed screen';
+
+  @override
+  String timelineConnectionState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'connecting': 'Connecting',
+      'open': 'Open',
+      'closing': 'Closing',
+      'closed': 'Closed',
+      'reconnecting': 'Reconnecting',
+      'other': '$state',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String timelineIdle(String duration) {
+    return '$duration pause';
+  }
+
+  @override
+  String timelineDataAfter(String duration) {
+    return 'data in $duration';
+  }
+
+  @override
+  String get timelineSlowest => 'slowest request';
+
+  @override
+  String timelineMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages',
+      one: '$count message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events',
+      one: '$count event',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get networkRuleRemoved => 'Rule removed';
+
+  @override
+  String get networkRulesWereReset => 'Rules reset';
+
+  @override
+  String get networkRulesEmptyHint =>
+      'A rule can answer, delay, fail or pause the requests it matches.';
+
+  @override
+  String get networkRuleMatchGroup => 'Which requests';
+
+  @override
+  String get networkRuleActionGroup => 'What happens';
+
+  @override
+  String get networkRuleMatchesAll =>
+      'With no conditions, the rule applies to every request.';
+
+  @override
+  String get navigationEmptyHint =>
+      'Open another screen of your app and the transition appears here.';
+
+  @override
+  String get storageNoKeysHint =>
+      'Values your app saves in this storage appear here.';
+
+  @override
+  String get composerSending => 'Sending…';
+
+  @override
+  String get composerClearUrl => 'Clear URL';
+
+  @override
+  String get metadataApp => 'App';
+
+  @override
+  String get metadataEnvironment => 'Environment';
+
+  @override
+  String get metadataDevice => 'Device';
+
+  @override
+  String get metadataSystem => 'System';
+
+  @override
+  String get metadataLanguage => 'Language';
+
+  @override
+  String get bugReportSetup => 'Add more details to reports';
+
+  @override
+  String get replayEnlarge => 'Enlarge picture';
+
+  @override
+  String get inspectorSelectFirst =>
+      'Select a widget first, then press Compare.';
+
+  @override
+  String get inspectorCopyRenderTree => 'Copy render tree';
+
+  @override
+  String get inspectorRenderTreeCopied => 'Render tree copied';
+
+  @override
+  String get inspectorRenderTreePartlyCopied =>
+      'Only the start of the render tree was copied';
+
+  @override
+  String get inspectorDetails => 'Details';
+
+  @override
+  String get inspectorZoomIn => 'Zoom in';
+
+  @override
+  String get inspectorZoomOut => 'Zoom out';
+
+  @override
+  String get inspectorSelectColor => 'Select';
+
+  @override
+  String get inspectorChooseColorHint => 'Choose a color on the screen';
+
+  @override
+  String get inspectorThemeColor => 'Theme color';
+
+  @override
+  String get inspectorWhiteText => 'White text';
+
+  @override
+  String get inspectorBlackText => 'Black text';
+
+  @override
+  String get inspectorCopied => 'Copied';
+
+  @override
+  String get performanceOverlay => 'Performance overlay';
+
+  @override
+  String get performanceOverlayPause => 'Pause performance overlay';
+
+  @override
+  String get performanceOverlayResume => 'Resume performance overlay';
+
+  @override
+  String get performanceOverlayReset => 'Reset session stats';
+
+  @override
+  String get performanceOverlayPaused => 'Paused';
 }

@@ -97,7 +97,7 @@ class PolicyProfileTile<T> extends StatelessWidget {
                 Text(
                   description,
                   style: context.appTheme.textTheme.bodySmall?.copyWith(
-                    color: textColor.withValues(alpha: 0.55),
+                    color: context.ispectMutedColor,
                   ),
                 ),
               ],
@@ -190,7 +190,7 @@ class _PolicyProfileOptionTile<T> extends StatelessWidget {
             selected
                 ? Icons.radio_button_checked_rounded
                 : Icons.radio_button_unchecked_rounded,
-            color: selected ? primaryColor : textColor.withValues(alpha: 0.45),
+            color: selected ? primaryColor : context.ispectMutedColor,
             size: 18,
           ),
           const Gap(10),
@@ -208,7 +208,7 @@ class _PolicyProfileOptionTile<T> extends StatelessWidget {
                 Text(
                   option.description,
                   style: context.appTheme.textTheme.bodySmall?.copyWith(
-                    color: textColor.withValues(alpha: 0.55),
+                    color: context.ispectMutedColor,
                   ),
                 ),
               ],

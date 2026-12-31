@@ -1,10 +1,13 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/widgets/bottom_sheet_header.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/features/bug_report/presentation/report_metadata_lines.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/report_image_view.dart';
 import 'package:ispect/src/features/bug_report/services/session_file_loader.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:ispect/src/features/replay/replay_player.dart';
+import 'package:ispect_list/ispect_list.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The report of a session: its texts, its context and its steps.
@@ -66,12 +69,11 @@ class SessionReportView extends StatelessWidget {
             textDirection: TextDirection.ltr,
             style: style,
           ),
-          for (final MapEntry(:key, :value) in file.hostMetadata)
-            Text(
-              '$key: $value',
-              textDirection: TextDirection.ltr,
-              style: style,
-            ),
+          for (final line in reportMetadataLines(
+            Map.fromEntries(file.hostMetadata),
+            l10n,
+          ))
+            Text(line, style: style),
           const Gap(16),
           if (report.activeChanges.isNotEmpty) ...[
             _Heading(l10n.bugReportChanges),
@@ -96,11 +98,15 @@ class SessionReportView extends StatelessWidget {
     return CustomScrollView(
       slivers: [
         texts,
-        SliverList.builder(
+        SuperSliverList.builder(
           itemCount: report.steps.length,
           itemBuilder: (context, index) {
             final step = report.steps[index];
-            return StepTile(step: step, onTap: _openStep(step));
+            return StepTile(
+              number: index + 1,
+              step: step,
+              onTap: _openStep(step),
+            );
           },
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 12)),
@@ -120,17 +126,8 @@ class _Heading extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => ISpectSectionLabel(
+    title: text,
     padding: const EdgeInsets.only(bottom: 4),
-    child: Semantics(
-      header: true,
-      child: Text(
-        text,
-        style: TextStyle(
-          fontWeight: FontWeight.w700,
-          color: context.appTheme.textColor,
-        ),
-      ),
-    ),
   );
 }

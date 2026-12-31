@@ -46,9 +46,9 @@ class CollapsedBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final badges = [
       if (repeatCount case final count?) RepeatCountBadge(count: count),
-      if (statusCode case final code?) _StatusCodeBadge(statusCode: code),
+      if (statusCode case final code?) StatusCodeBadge(statusCode: code),
       if (grpcStatus case final status?)
-        StatusBadge(text: status, color: color),
+        ISpectBadge(label: status, color: color),
       if (slowDurationMs case final duration?) SlowBadge(durationMs: duration),
     ];
     final stackBadges =
@@ -76,7 +76,7 @@ class CollapsedBody extends StatelessWidget {
                     style: TextStyle(
                       color: color,
                       fontWeight: FontWeight.w700,
-                      fontSize: 13,
+                      fontSize: ISpectFontSize.title,
                       height: 1.1,
                       letterSpacing: -0.1,
                     ),
@@ -86,8 +86,8 @@ class CollapsedBody extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: context.appTheme.textColor.withValues(alpha: 0.7),
-                      fontSize: 10.5,
+                      color: context.ispectMutedColor,
+                      fontSize: ISpectFontSize.meta,
                       fontWeight: FontWeight.w500,
                       height: 1.1,
                       fontFeatures: const [FontFeature.tabularFigures()],
@@ -104,10 +104,8 @@ class CollapsedBody extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: context.appTheme.textColor.withValues(
-                          alpha: 0.7,
-                        ),
-                        fontSize: 10.5,
+                        color: context.ispectMutedColor,
+                        fontSize: ISpectFontSize.meta,
                         fontWeight: FontWeight.w500,
                         height: 1.1,
                         letterSpacing: 0.1,
@@ -131,34 +129,22 @@ class CollapsedBody extends StatelessWidget {
         ),
         if (!stackBadges)
           for (final badge in badges) ...[const Gap(4), badge],
+        if (!stackBadges && badges.isNotEmpty) const Gap(4),
         if (onToggleExpanded != null)
-          Semantics(
-            expanded: expanded,
-            child: SquareIconButton(
-              icon: expanded
-                  ? Icons.keyboard_arrow_up_rounded
-                  : Icons.keyboard_arrow_down_rounded,
-              color: context.ispectActionColor,
-              tooltip: expanded
-                  ? context.ispectL10n.collapseLogs
-                  : context.ispectL10n.expandLogs,
-              chipPadding: SquareIconButton.leadPadding,
-              onPressed: onToggleExpanded,
-            ),
-          )
+          ExpandLogButton(isExpanded: expanded, onPressed: onToggleExpanded)
         else
           SquareIconButton(
             icon: Icons.open_in_full_rounded,
             color: context.ispectActionColor,
             tooltip: context.ispectL10n.open,
-            chipPadding: SquareIconButton.leadPadding,
+            chipPlacement: ChipPlacement.lead,
             onPressed: onExpandTap,
           ),
         SquareIconButton(
           icon: Icons.more_vert_rounded,
           color: context.ispectActionColor,
           tooltip: context.ispectL10n.actions,
-          chipPadding: SquareIconButton.trailPadding,
+          chipPlacement: ChipPlacement.trail,
           onPressed: onMenuTap,
         ),
       ],
@@ -194,8 +180,8 @@ class _CollapsedMessage extends StatelessWidget {
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          color: context.appTheme.textColor.withValues(alpha: 0.7),
-          fontSize: 11,
+          color: context.ispectMutedColor,
+          fontSize: ISpectFontSize.meta,
           height: 1.25,
           fontWeight: FontWeight.w400,
         ),
@@ -204,6 +190,35 @@ class _CollapsedMessage extends StatelessWidget {
   }
 }
 
+/// Unfolds and folds the details of a card.
+class ExpandLogButton extends StatelessWidget {
+  const ExpandLogButton({
+    required this.isExpanded,
+    required this.onPressed,
+    super.key,
+  });
+
+  final bool isExpanded;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => SquareIconButton.expand(
+    isExpanded: isExpanded,
+    color: context.ispectActionColor,
+    tooltip: isExpanded
+        ? context.ispectL10n.collapseLogs
+        : context.ispectL10n.expandLogs,
+    chipPlacement: ChipPlacement.lead,
+    onPressed: onPressed,
+  );
+}
+
+/// Where the chip of a [SquareIconButton] sits inside its tap target.
+///
+/// [lead] and [trail] let two targets tile at the end of a row while their
+/// chips keep a tight gap and a narrow end margin.
+enum ChipPlacement { center, lead, trail }
+
 class SquareIconButton extends StatelessWidget {
   const SquareIconButton({
     required this.icon,
@@ -211,47 +226,53 @@ class SquareIconButton extends StatelessWidget {
     required this.onPressed,
     this.tooltip,
     this.dense = false,
-    this.chipPadding,
+    this.chipPlacement = ChipPlacement.center,
     super.key,
-  });
+  }) : isExpanded = null;
 
-  final IconData icon;
+  /// A button whose arrow turns over when the content it unfolds shows.
+  const SquareIconButton.expand({
+    required bool this.isExpanded,
+    required this.color,
+    required this.onPressed,
+    this.tooltip,
+    this.dense = false,
+    this.chipPlacement = ChipPlacement.center,
+    super.key,
+  }) : icon = null;
+
+  final IconData? icon;
   final Color color;
   final VoidCallback? onPressed;
   final String? tooltip;
+  final bool? isExpanded;
 
   /// When `true`, hugs the icon width while keeping a full-height tap target,
   /// so action-row controls sit tight instead of spreading across fixed squares.
   final bool dense;
 
-  /// Where the chip sits inside its full-size tap target; centered when null.
-  ///
-  /// [leadPadding] and [trailPadding] let two targets tile at the end of a
-  /// row while their chips keep a tight gap and a narrow end margin.
-  final EdgeInsetsDirectional? chipPadding;
-
-  static const double _targetSlack =
-      kMinInteractiveDimension - ISpectConstants.actionControlHeight;
-
-  static const EdgeInsetsDirectional leadPadding = EdgeInsetsDirectional.only(
-    start: _targetSlack,
-  );
-
-  static const EdgeInsetsDirectional trailPadding = EdgeInsetsDirectional.only(
-    start: _targetSlack - ISpectConstants.standardGap,
-    end: ISpectConstants.standardGap,
-  );
+  final ChipPlacement chipPlacement;
 
   @override
   Widget build(BuildContext context) {
-    const feedbackInset =
-        (kMinInteractiveDimension - ISpectConstants.actionControlHeight) / 2;
-    final horizontal =
-        (chipPadding ??
-                const EdgeInsetsDirectional.symmetric(
-                  horizontal: feedbackInset,
-                ))
-            .resolve(Directionality.of(context));
+    final target = context.ispectMinTargetSize;
+    final slack = target - ISpectConstants.actionControlHeight;
+    final feedbackInset = slack / 2;
+    final trail = math.min(slack, ISpectConstants.standardGap);
+    final gap = math.max<double>(
+      0,
+      ISpectConstants.standardGap - (slack - trail),
+    );
+    final end = switch (chipPlacement) {
+      ChipPlacement.center => feedbackInset,
+      ChipPlacement.lead => math.min(slack, gap),
+      ChipPlacement.trail => trail,
+    };
+    final horizontal = EdgeInsetsDirectional.only(
+      start: slack - end,
+      end: end,
+    ).resolve(Directionality.of(context));
+    final iconColor = color.withValues(alpha: 0.75);
     final chip = SizedBox.square(
       dimension: ISpectConstants.actionControlHeight,
       child: Ink(
@@ -260,13 +281,25 @@ class SquareIconButton extends StatelessWidget {
           radius: ISpectConstants.mediumBorderRadius,
         ),
         child: Center(
-          child: Icon(icon, size: 16, color: color.withValues(alpha: 0.75)),
+          child: switch (isExpanded) {
+            final isExpanded? => ISpectExpandIcon(
+              isExpanded: isExpanded,
+              size: ISpectConstants.iconButtonIconSize,
+              color: iconColor,
+            ),
+            null => Icon(
+              icon,
+              size: ISpectConstants.iconButtonIconSize,
+              color: iconColor,
+            ),
+          },
         ),
       ),
     );
 
     Widget button = Semantics(
       button: true,
+      expanded: isExpanded,
       label: tooltip ?? '',
       onTap: onPressed,
       child: Material(
@@ -276,7 +309,7 @@ class SquareIconButton extends StatelessWidget {
           customBorder: ISpectSquircle.insetBorder(
             radius: ISpectConstants.mediumBorderRadius,
             insets: dense
-                ? const EdgeInsets.symmetric(vertical: feedbackInset)
+                ? EdgeInsets.symmetric(vertical: feedbackInset)
                 : horizontal.copyWith(
                     top: feedbackInset,
                     bottom: feedbackInset,
@@ -285,14 +318,12 @@ class SquareIconButton extends StatelessWidget {
           onTap: onPressed,
           child: dense
               ? ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: kMinInteractiveDimension,
-                  ),
+                  constraints: BoxConstraints(minHeight: target),
                   child: Center(widthFactor: 1, child: chip),
                 )
               : SizedBox(
-                  width: kMinInteractiveDimension,
-                  height: kMinInteractiveDimension,
+                  width: target,
+                  height: target,
                   child: Padding(
                     padding: horizontal.copyWith(
                       top: feedbackInset,
@@ -338,41 +369,4 @@ class DecoratedLeadingIcon extends StatelessWidget {
       child: Icon(icon, color: color, size: 14),
     ),
   );
-}
-
-class _StatusCodeBadge extends StatelessWidget {
-  const _StatusCodeBadge({required this.statusCode});
-
-  final int statusCode;
-
-  @override
-  Widget build(BuildContext context) {
-    final (color, _) = JsonColors.statusCodeColors(statusCode);
-    return Semantics(
-      container: true,
-      label: context.ispectL10n.httpStatus(statusCode),
-      excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: ISpectSquircle.decoration(
-          color: color.withValues(alpha: 0.12),
-          radius: ISpectConstants.mediumBorderRadius,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-          child: Text(
-            '$statusCode',
-            style: TextStyle(
-              color: JsonColors.statusTextColorFor(
-                color,
-                context.appTheme.brightness,
-              ),
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

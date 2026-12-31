@@ -1,4 +1,5 @@
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Theme used to display the `JsonExplorer`.
@@ -104,36 +105,39 @@ class JsonExplorerTheme {
   /// Default theme used if no theme is set.
   static const defaultTheme = JsonExplorerTheme._(
     rootKeyTextStyle: TextStyle(
-      fontSize: 14,
+      fontSize: ISpectFontSize.value,
       color: Colors.black,
       fontWeight: FontWeight.bold,
     ),
     propertyKeyTextStyle: TextStyle(
-      fontSize: 14,
+      fontSize: ISpectFontSize.value,
       color: Colors.black54,
       fontWeight: FontWeight.bold,
     ),
-    valueTextStyle: TextStyle(fontSize: 14, color: Colors.redAccent),
+    valueTextStyle: TextStyle(
+      fontSize: ISpectFontSize.value,
+      color: Colors.redAccent,
+    ),
     keySearchHighlightTextStyle: TextStyle(
-      fontSize: 14,
+      fontSize: ISpectFontSize.value,
       color: Colors.black,
       fontWeight: FontWeight.bold,
       backgroundColor: Colors.amberAccent,
     ),
     valueSearchHighlightTextStyle: TextStyle(
-      fontSize: 14,
+      fontSize: ISpectFontSize.value,
       color: Colors.redAccent,
       fontWeight: FontWeight.bold,
       backgroundColor: Colors.amberAccent,
     ),
     focusedKeySearchNodeHighlightTextStyle: TextStyle(
-      fontSize: 14,
+      fontSize: ISpectFontSize.value,
       color: Colors.black,
       fontWeight: FontWeight.bold,
       backgroundColor: Colors.lightGreen,
     ),
     focusedValueSearchHighlightTextStyle: TextStyle(
-      fontSize: 14,
+      fontSize: ISpectFontSize.value,
       color: Colors.redAccent,
       fontWeight: FontWeight.bold,
       backgroundColor: Colors.lightGreen,

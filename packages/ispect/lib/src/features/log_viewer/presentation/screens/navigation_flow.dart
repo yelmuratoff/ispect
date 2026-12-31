@@ -1,12 +1,15 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/observers/transition.dart';
-import 'package:ispect/src/common/utils/screen_size.dart';
+import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
+import 'package:ispect/src/common/widgets/ispect_empty_view.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
+import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/navigation_flow/actions_sheet.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/navigation_flow/navigation_transition_card.dart';
+import 'package:ispect_list/ispect_list.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ISpectNavigationFlowScreen extends StatefulWidget {
@@ -55,7 +58,6 @@ class _ISpectNavigationFlowScreenState
     appBar: ISpectFlatAppBar(
       title: ISpectAppBarTitle(child: Text(context.ispectL10n.navigationFlow)),
       leading: const ISpectAppBarBackButton(),
-      actionsPadding: const EdgeInsets.only(right: 12),
       actions: [
         ISpectAppBarIconButton(
           icon: Icons.more_horiz_rounded,
@@ -71,105 +73,25 @@ class _ISpectNavigationFlowScreenState
       ],
     ),
     body: _items.isEmpty
-        ? Center(
-            child: Text(
-              context.ispectL10n.noNavigationTransitions,
-              style: context.appTheme.textTheme.bodyLarge?.copyWith(
-                color: context.appTheme.colorScheme.onSurface.withValues(
-                  alpha: 0.5,
-                ),
+        ? ISpectEmptyView(
+            icon: Icons.route_rounded,
+            title: context.ispectL10n.noNavigationTransitions,
+            hint: context.ispectL10n.navigationEmptyHint,
+          )
+        : ISpectPageWidth(
+            child: SuperListView.separated(
+              padding: const EdgeInsets.all(12),
+              itemCount: _items.length,
+              separatorBuilder: (_, _) => const Gap(8),
+              itemBuilder: (context, index) => NavigationTransitionCard(
+                transition: _items[index],
+                index: index,
+                totalItems: _items.length,
+                log: widget.log,
+                selectedTransitionId: widget.log?.traceCorrelationId,
+                items: _items,
               ),
             ),
-          )
-        : context.screenSizeWhen<Widget>(
-            phone: () => _NavigationFlowList(
-              items: _items,
-              selectedTransitionId: widget.log?.traceCorrelationId,
-              log: widget.log,
-            ),
-            tablet: () => _NavigationFlowGrid(
-              items: _items,
-              maxItemWidth: 200,
-              aspectRatio: 1.5,
-              selectedTransitionId: widget.log?.traceCorrelationId,
-              log: widget.log,
-            ),
-            desktop: () => _NavigationFlowGrid(
-              items: _items,
-              maxItemWidth: 220,
-              aspectRatio: 1.8,
-              selectedTransitionId: widget.log?.traceCorrelationId,
-              log: widget.log,
-            ),
           ),
-  );
-}
-
-class _NavigationFlowList extends StatelessWidget {
-  const _NavigationFlowList({
-    required this.items,
-    this.selectedTransitionId,
-    this.log,
-  });
-
-  final List<RouteTransition> items;
-  final String? selectedTransitionId;
-  final ISpectLogData? log;
-
-  @override
-  Widget build(BuildContext context) => ListView.builder(
-    padding: const EdgeInsets.all(12),
-    itemCount: items.length,
-    itemBuilder: (context, index) => ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 120),
-      child: NavigationTransitionCard(
-        transition: items[index],
-        index: index,
-        totalItems: items.length,
-        log: log,
-        selectedTransitionId: selectedTransitionId,
-        items: items,
-      ),
-    ),
-  );
-}
-
-class _NavigationFlowGrid extends StatelessWidget {
-  const _NavigationFlowGrid({
-    required this.items,
-    required this.maxItemWidth,
-    required this.aspectRatio,
-    this.selectedTransitionId,
-    this.log,
-  });
-
-  final List<RouteTransition> items;
-  final double maxItemWidth;
-  final double aspectRatio;
-  final String? selectedTransitionId;
-  final ISpectLogData? log;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => GridView.builder(
-      padding: const EdgeInsets.all(12),
-      itemCount: items.length,
-      // ignore: deprecated_member_use
-      cacheExtent: 400,
-      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: maxItemWidth,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: aspectRatio,
-      ),
-      itemBuilder: (context, index) => NavigationTransitionCard(
-        transition: items[index],
-        index: index,
-        totalItems: items.length,
-        log: log,
-        selectedTransitionId: selectedTransitionId,
-        items: items,
-      ),
-    ),
   );
 }

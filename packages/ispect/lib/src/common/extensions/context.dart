@@ -1,5 +1,7 @@
+import 'package:flutter/semantics.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/utils/adjust_color.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// List of extensions for `BuildContext`
@@ -63,6 +65,12 @@ extension ISpectColorExtension on ThemeData {
 /// inputs. Prefer these over re-declaring the same resolve/fallback chain in
 /// every widget.
 extension ISpectColorTokens on BuildContext {
+  /// [override] when the host set it, else ISpect's own [fallback].
+  Color ispectOwnedColor(
+    ISpectDynamicColor? override,
+    ISpectDynamicColor fallback,
+  ) => override?.resolve(this) ?? fallback.pick(isDark: ispectIsDark)!;
+
   /// Primary accent (highlights, focus, icon tint).
   Color get ispectPrimaryColor =>
       ispectTheme.primary?.resolve(this) ?? appTheme.colorScheme.primary;
@@ -95,6 +103,9 @@ extension ISpectColorTokens on BuildContext {
   /// Neutral tint for secondary row actions such as expand and menu buttons.
   Color get ispectActionColor => appTheme.colorScheme.onSurface;
 
+  /// Text and icons that say less than the main text of their row.
+  Color get ispectMutedColor => appTheme.textColor.withValues(alpha: 0.7);
+
   /// Subtle 1px border tint shared by tiles, inputs, and chips.
   Color get ispectSubtleBorderColor =>
       appTheme.colorScheme.onSurface.withValues(alpha: 0.08);
@@ -105,14 +116,55 @@ extension ISpectColorTokens on BuildContext {
       appTheme.colorScheme.onSurface.withValues(alpha: 0.06);
 }
 
-/// Shared motion tokens. Keep card expands, sheet reveals, and filter chips
-/// using the same duration/curve so the UI feels coherent.
+/// The text styles that the rows of every ISpect list share.
+extension ISpectTextStyles on BuildContext {
+  /// What a row is about.
+  TextStyle get ispectRowTitleStyle =>
+      TextStyle(fontSize: ISpectFontSize.title, color: appTheme.textColor);
+
+  /// The title of a group of rows.
+  TextStyle get ispectGroupTitleStyle =>
+      ispectRowTitleStyle.copyWith(fontWeight: FontWeight.w700);
+
+  /// Times, counts and other small facts, with digits of equal width.
+  TextStyle get ispectMetaStyle => TextStyle(
+    fontSize: ISpectFontSize.meta,
+    color: ispectMutedColor,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+}
+
+/// The durations and the curve that every ISpect surface moves with.
 abstract final class ISpectMotion {
-  /// Standard duration for expand/collapse and reveal animations.
+  /// Feedback on a control, and one view that takes the place of another.
+  static const Duration quick = Duration(milliseconds: 150);
+
+  /// Content that opens, folds or changes its look.
   static const Duration short = Duration(milliseconds: 200);
 
-  /// Default easing curve used with [short].
+  /// A list that scrolls to a row or an edge.
+  static const Duration scroll = Duration(milliseconds: 250);
+
   static const Curve standardCurve = Curves.easeOutCubic;
+
+  /// Whether the device asks for less motion.
+  static bool get isReducedByPlatform =>
+      SemanticsBinding.instance.disableAnimations ||
+      WidgetsBinding
+          .instance
+          .platformDispatcher
+          .accessibilityFeatures
+          .reduceMotion;
+}
+
+extension ISpectMotionExtension on BuildContext {
+  /// Whether movement should give way to an immediate change.
+  bool get ispectReducesMotion =>
+      MediaQuery.disableAnimationsOf(this) || ISpectMotion.isReducedByPlatform;
+
+  /// [duration], or zero when the user asked for less motion.
+  Duration ispectMotion(Duration duration) =>
+      ispectReducesMotion ? Duration.zero : duration;
 }
 
 extension OptionsExtension on ISpectOptions {

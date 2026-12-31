@@ -1,0 +1,82 @@
+import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_expander.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_setup_line.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/steps_view.dart';
+import 'package:material_ui/material_ui.dart';
+
+const bugReportMetadataSetupLine =
+    "ISpectOptions(metadataProvider: () => const ISpectMetadata(appName: 'My App'))";
+
+const bugReportShareSetupLine =
+    'ISpectOptions(onShare: (request) async { /* send request.filePaths */ })';
+
+/// The code that adds what the report lacks, folded until it is asked for.
+class BugReportSetup extends StatelessWidget {
+  const BugReportSetup({
+    required this.needsMetadata,
+    required this.needsTaps,
+    required this.needsShare,
+    required this.isExpanded,
+    required this.onToggle,
+    super.key,
+  });
+
+  final bool needsMetadata;
+  final bool needsTaps;
+  final bool needsShare;
+  final bool isExpanded;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!needsMetadata && !needsTaps && !needsShare) {
+      return const SizedBox.shrink();
+    }
+    final l10n = context.ispectL10n;
+    final style = TextStyle(color: context.appTheme.textColor);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BugReportExpander(
+          identifier: 'ispect-bug-report-setup',
+          label: l10n.bugReportSetup,
+          isExpanded: isExpanded,
+          onPressed: onToggle,
+        ),
+        if (isExpanded) ...[
+          if (needsMetadata) ...[
+            const Gap(8),
+            Text(l10n.bugReportNoMetadata, style: style),
+            const Gap(4),
+            const BugReportSetupLine(
+              line: bugReportMetadataSetupLine,
+              identifier: 'ispect-bug-report-metadata-setup-copy',
+            ),
+          ],
+          if (needsTaps) ...[
+            const Gap(12),
+            Text(
+              '${l10n.stepsTapsOff}. ${l10n.stepsTapsOffHint}',
+              style: style,
+            ),
+            const Gap(4),
+            const BugReportSetupLine(
+              line: stepsSetupLine,
+              identifier: 'ispect-steps-setup-copy',
+            ),
+          ],
+          if (needsShare) ...[
+            const Gap(12),
+            Text(l10n.bugReportShareSetup, style: style),
+            const Gap(4),
+            const BugReportSetupLine(
+              line: bugReportShareSetupLine,
+              identifier: 'ispect-bug-report-share-setup-copy',
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+}

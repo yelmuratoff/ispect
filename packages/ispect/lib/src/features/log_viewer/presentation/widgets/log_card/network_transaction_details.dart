@@ -3,6 +3,7 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_payload_preview.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -153,7 +154,7 @@ class _DetailSection extends StatelessWidget {
                   label,
                   style: TextStyle(
                     color: color,
-                    fontSize: 11,
+                    fontSize: ISpectFontSize.meta,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -165,10 +166,8 @@ class _DetailSection extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: context.appTheme.textColor.withValues(
-                          alpha: 0.65,
-                        ),
-                        fontSize: 11,
+                        color: context.ispectMutedColor,
+                        fontSize: ISpectFontSize.meta,
                         fontWeight: FontWeight.w500,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
@@ -184,8 +183,8 @@ class _DetailSection extends StatelessWidget {
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: context.appTheme.textColor.withValues(alpha: 0.75),
-                  fontSize: 11,
+                  color: context.ispectMutedColor,
+                  fontSize: ISpectFontSize.meta,
                 ),
               ),
             ],
