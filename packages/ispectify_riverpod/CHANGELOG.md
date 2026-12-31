@@ -50,7 +50,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 
 ### Log Viewer
 
-- **Timeline:** Lists requests, GraphQL operations, database entries, WebSocket and SSE messages and app errors under the screen that was open, newest first, with a bar for each duration. A screen folds to one row that keeps its error count. It says how soon the first data came, marks the slowest request and lists calls that repeat too often.
+- **Timeline:** Lists requests, GraphQL operations, database entries, WebSocket and SSE messages and app errors under the screen that was open, newest first, with a bar for each duration. Equal database entries and errors in a row share one line with a count. A screen folds to one row that keeps its error count. It says how soon the first data came, marks the slowest request and lists calls that repeat too often.
 - **Errors:** Arrows go to the next or previous error, and an error summary lists unique errors with their counts. Tap the warning or error count to show only those logs. The panel counts errors that are not seen yet.
 - **HTTP composer:** New requests start from the client's base URL, and `QUERY` and custom methods are available. The response scrolls into view when it arrives.
 - **Hosting it yourself:** `ISpectLogsScreen` is the log viewer as a public widget.

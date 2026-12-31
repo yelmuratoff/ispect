@@ -3,8 +3,10 @@ import 'package:ispect/src/common/services/network_timeline_service.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/common/widgets/ispect_badge.dart';
+import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
 import 'package:ispect/src/core/localization/generated/ispect_localizations.dart';
-import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
+import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_badges.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
@@ -13,16 +15,29 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/tim
 import 'package:ispect/src/features/log_viewer/presentation/widgets/viewer_row.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _startPadding = 16.0;
-const _barColumnShare = 0.45;
-const _columnSpace = 12.0;
-const _nestedIndent = 12.0;
+/// The sizes of a timeline row, before the text scale for the columns that
+/// hold text.
+abstract final class _Metrics {
+  static const typeColumn = 58.0;
+  static const durationColumn = 48.0;
+  static const statusMaxWidth = 110.0;
+  static const nestedIndent = 12.0;
+
+  static const barColumnShare = 0.4;
+  static const barColumnMinWindow = 600.0;
+  static const columnBarHeight = 8.0;
+  static const inlineBarHeight = 6.0;
+}
 
 /// The width of the column of bars, or null when a window [width] wide is too
 /// narrow for it and the bars go below the text.
 double? _barColumnOf(BuildContext context, double width) =>
-    width >= MediaQuery.textScalerOf(context).scale(10) * 60
-    ? (width - _startPadding - timelineEndPadding) * _barColumnShare
+    width >=
+        MediaQuery.textScalerOf(context).scale(10) /
+            10 *
+            _Metrics.barColumnMinWindow
+    ? (width - ISpectConstants.rowHorizontalPadding - timelineEndPadding) *
+          _Metrics.barColumnShare
     : null;
 
 /// One entry of the timeline, or several in a row, with its bar beside or
@@ -88,12 +103,12 @@ final class _EntryLook {
     required this.label,
     required this.barColor,
     this.status,
-    this.outcomeColor,
     this.isFailure = false,
     this.isPhrase = false,
     this.duration,
     this.isSlowest = false,
     this.isPending = false,
+    this.repeats,
     this.ruleAction,
   });
 
@@ -103,7 +118,6 @@ final class _EntryLook {
     NetworkTimeline timeline,
   ) {
     final l10n = context.ispectL10n;
-    final brightness = context.appTheme.brightness;
     final offset = l10n.durationLabel(
       entry.start.difference(timeline.origin ?? entry.start),
     );
@@ -111,84 +125,27 @@ final class _EntryLook {
       final duration? => l10n.durationLabel(duration),
       null => null,
     };
-    final errorText = JsonColors.statusTextColorFor(
-      JsonColors.statusError,
-      brightness,
-    );
-    (String, Color) markOf(TimelineSource source) => switch (source) {
-      TimelineSource.database => (
-        'DB',
-        JsonColors.databaseColorFor(brightness),
+    return switch (entry) {
+      final TimelineRequest request => _EntryLook._ofRequest(
+        context,
+        request,
+        timeline,
+        offset: offset,
+        duration: duration,
       ),
-      TimelineSource.webSocket => (
-        'WS',
-        JsonColors.webSocketColorFor(brightness),
+      final TimelineEvent event => _EntryLook._ofEvent(
+        context,
+        event,
+        offset: offset,
+        duration: duration,
       ),
-      TimelineSource.sse => ('SSE', JsonColors.sseColorFor(brightness)),
-      TimelineSource.graphql => ('GQL', JsonColors.graphqlColorFor(brightness)),
-      TimelineSource.appError => ('ERR', errorText),
+      final TimelineRun run => _EntryLook._ofRun(
+        context,
+        run,
+        offset: offset,
+        duration: duration,
+      ),
     };
-    switch (entry) {
-      case final TimelineRequest request:
-        return _EntryLook._ofRequest(
-          context,
-          request,
-          timeline,
-          offset: offset,
-          duration: duration,
-        );
-      case TimelineEvent(:final source, :final connection, :final isError):
-        final (type, color) = markOf(source);
-        final text = connection == null
-            ? entry.text
-            : [
-                l10n.timelineConnectionState(connection.state),
-                if (connection.address.isNotEmpty) connection.address,
-              ].join(' · ');
-        final isAppError = source == TimelineSource.appError;
-        return _EntryLook(
-          type: type,
-          typeColor: isError ? errorText : color,
-          text: text,
-          status: isError && !isAppError ? l10n.error : null,
-          outcomeColor: isError ? errorText : null,
-          isFailure: isError,
-          isPhrase: connection != null,
-          duration: duration,
-          barColor: isError ? JsonColors.statusError : color,
-          label: [
-            if (!isAppError) type,
-            if (isError) l10n.error,
-            text,
-            offset,
-            ?duration,
-          ].join(', '),
-        );
-      case TimelineRun(:final logs, :final source, errorText: final text?):
-        final repeats = '×${logs.length}';
-        return _EntryLook(
-          type: markOf(source).$1,
-          typeColor: errorText,
-          text: text,
-          status: repeats,
-          outcomeColor: errorText,
-          isFailure: true,
-          barColor: JsonColors.statusError,
-          label: [l10n.error, text, repeats, offset].join(', '),
-        );
-      case TimelineRun(:final logs, :final source):
-        final (type, color) = markOf(source);
-        final text = l10n.timelineMessageCount(logs.length);
-        return _EntryLook(
-          type: type,
-          typeColor: color,
-          text: text,
-          isPhrase: true,
-          duration: duration,
-          barColor: color.withValues(alpha: 0.45),
-          label: [type, text, offset, ?duration].join(', '),
-        );
-    }
   }
 
   factory _EntryLook._ofRequest(
@@ -199,15 +156,15 @@ final class _EntryLook {
     required String? duration,
   }) {
     final l10n = context.ispectL10n;
-    final theme = context.appTheme;
+    final transaction = request.transaction;
+    final color = transactionColor(transaction);
     final reported = request.statusCode?.toString() ?? request.grpcStatus;
+    final isFailure = request.status == TimelineStatus.error;
     final status = switch (request.status) {
       TimelineStatus.pending => l10n.pending,
       TimelineStatus.error => reported ?? l10n.error,
-      TimelineStatus.success => reported ?? l10n.timelineSuccess,
+      TimelineStatus.success => reported,
     };
-    final isFailure = request.status == TimelineStatus.error;
-    final isPending = request.status == TimelineStatus.pending;
     final isSlowest = identical(request, timeline.slowest);
     final action = request.networkRuleAction;
     final shownPath = timeline.sharedPath.isEmpty
@@ -216,36 +173,98 @@ final class _EntryLook {
     final operation = request.operationName;
     return _EntryLook(
       type: request.method,
-      typeColor:
-          JsonColors.methodColorFor(request.method, theme.brightness) ??
-          theme.textColor,
+      typeColor: transactionMethodColor(
+        transaction,
+        context.appTheme.brightness,
+      ),
       text: [shownPath, ?operation].join(' · '),
-      status: status,
-      outcomeColor: isFailure || isPending
-          ? JsonColors.statusTextColorFor(
-              isFailure ? JsonColors.statusError : JsonColors.statusWarning,
-              theme.brightness,
-            )
-          : null,
+      status: status == null ? null : (text: status, color: color),
       isFailure: isFailure,
       duration: duration,
       isSlowest: isSlowest,
-      isPending: isPending,
+      isPending: request.status == TimelineStatus.pending,
       ruleAction: action,
-      barColor: isSlowest && !isFailure
-          ? JsonColors.statusWarning
-          : transactionColor(request.transaction),
+      barColor: isSlowest && !isFailure ? JsonColors.statusWarning : color,
       label: [
         l10n.timelineRowSemantics(
           request.method,
           request.path,
-          status,
+          status ?? l10n.timelineSuccess,
           offset,
           duration ?? l10n.pending,
         ),
         ?operation,
         if (isSlowest) l10n.timelineSlowest,
         if (action != null) _ruleLabelOf(l10n, action),
+      ].join(', '),
+    );
+  }
+
+  factory _EntryLook._ofEvent(
+    BuildContext context,
+    TimelineEvent event, {
+    required String offset,
+    required String? duration,
+  }) {
+    final l10n = context.ispectL10n;
+    final (type, color) = _markOf(event.source, context.appTheme.brightness);
+    final isError = event.isError;
+    final isAppError = event.source == TimelineSource.appError;
+    final connection = event.connection;
+    final text = connection == null
+        ? event.text
+        : [
+            l10n.timelineConnectionState(connection.state),
+            if (connection.address.isNotEmpty) connection.address,
+          ].join(' · ');
+    return _EntryLook(
+      type: type,
+      typeColor: color,
+      text: text,
+      status: isError && !isAppError
+          ? (text: l10n.error, color: JsonColors.statusError)
+          : null,
+      isFailure: isError,
+      isPhrase: connection != null,
+      duration: duration,
+      barColor: isError ? JsonColors.statusError : color,
+      label: [
+        if (!isAppError) type,
+        if (isError) l10n.error,
+        text,
+        offset,
+        ?duration,
+      ].join(', '),
+    );
+  }
+
+  factory _EntryLook._ofRun(
+    BuildContext context,
+    TimelineRun run, {
+    required String offset,
+    required String? duration,
+  }) {
+    final l10n = context.ispectL10n;
+    final (type, color) = _markOf(run.source, context.appTheme.brightness);
+    final count = run.logs.length;
+    final repeated = run.repeatedText;
+    final text = repeated ?? l10n.timelineMessageCount(count);
+    final shownDuration = repeated == null ? duration : null;
+    return _EntryLook(
+      type: type,
+      typeColor: color,
+      text: text,
+      isFailure: run.isError,
+      isPhrase: repeated == null,
+      repeats: repeated == null ? null : count,
+      duration: shownDuration,
+      barColor: color,
+      label: [
+        if (run.isError) l10n.error else type,
+        text,
+        if (repeated != null) '×$count',
+        offset,
+        ?shownDuration,
       ].join(', '),
     );
   }
@@ -257,10 +276,7 @@ final class _EntryLook {
   /// What a screen reader says for the row.
   final String label;
   final Color barColor;
-  final String? status;
-
-  /// The color of a failed or pending status.
-  final Color? outcomeColor;
+  final ({String text, Color color})? status;
   final bool isFailure;
 
   /// Whether [text] is in the language of the interface.
@@ -268,7 +284,24 @@ final class _EntryLook {
   final String? duration;
   final bool isSlowest;
   final bool isPending;
+
+  /// How many equal entries the row stands for.
+  final int? repeats;
   final String? ruleAction;
+
+  static (String, Color) _markOf(
+    TimelineSource source,
+    Brightness brightness,
+  ) => switch (source) {
+    TimelineSource.database => ('DB', JsonColors.databaseColorFor(brightness)),
+    TimelineSource.webSocket => (
+      'WS',
+      JsonColors.webSocketColorFor(brightness),
+    ),
+    TimelineSource.sse => ('SSE', JsonColors.sseColorFor(brightness)),
+    TimelineSource.graphql => ('GQL', JsonColors.graphqlColorFor(brightness)),
+    TimelineSource.appError => ('ERR', JsonColors.statusError),
+  };
 
   static String _ruleLabelOf(ISpectGeneratedLocalization l10n, String action) =>
       switch (action) {
@@ -292,85 +325,99 @@ class _RowContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final barColumn = this.barColumn;
-    final isTable = barColumn != null;
-    final type = SizedBox(
-      width: MediaQuery.textScalerOf(context).scale(48),
-      child: _Cell(look.type, color: look.typeColor, weight: FontWeight.w700),
-    );
-    final bar = _Bar(bar: entry.bar, look: look, height: isTable ? 10 : 5);
-    final indent = switch (entry) {
-      TimelineEvent(isNested: true) => _nestedIndent,
-      _ => 0.0,
-    };
-    final minHeight = BoxConstraints(minHeight: context.ispectMinTargetSize);
-
-    if (isTable) {
-      return ConstrainedBox(
-        constraints: minHeight,
-        child: Stack(
-          alignment: AlignmentDirectional.centerStart,
-          children: [
-            PositionedDirectional(
-              top: 0,
-              bottom: 0,
-              end: timelineEndPadding,
-              width: barColumn,
-              child: bar,
-            ),
-            Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                _startPadding + indent,
-                4,
-                timelineEndPadding + barColumn + _columnSpace,
-                4,
-              ),
-              child: Row(
-                children: [
-                  type,
-                  const Gap(4),
-                  Expanded(
-                    child: _EntryText(entry: entry, look: look, isTable: true),
-                  ),
-                ],
-              ),
-            ),
-          ],
+    final typeColumn = MediaQuery.textScalerOf(
+      context,
+    ).scale(_Metrics.typeColumn);
+    final start =
+        ISpectConstants.rowHorizontalPadding +
+        switch (entry) {
+          TimelineEvent(isNested: true) => _Metrics.nestedIndent,
+          _ => 0.0,
+        };
+    final line = Row(
+      children: [
+        SizedBox(
+          width: typeColumn,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ISpectBadge(label: look.type, color: look.typeColor),
+          ),
         ),
-      );
-    }
+        const Gap(ISpectConstants.rowGap),
+        Expanded(
+          child: _EntryText(
+            entry: entry,
+            look: look,
+            isTable: barColumn != null,
+          ),
+        ),
+      ],
+    );
+    final bar = switch (entry.bar) {
+      final bar? => _Bar(
+        bar: bar,
+        look: look,
+        height: barColumn == null
+            ? _Metrics.inlineBarHeight
+            : _Metrics.columnBarHeight,
+      ),
+      null => null,
+    };
 
     return ConstrainedBox(
-      constraints: minHeight,
-      child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          _startPadding + indent,
-          6,
-          timelineEndPadding,
-          6,
-        ),
-        child: Row(
-          crossAxisAlignment: entry.bar == null
-              ? CrossAxisAlignment.center
-              : CrossAxisAlignment.start,
-          children: [
-            Padding(padding: const EdgeInsets.only(top: 1), child: type),
-            const Gap(4),
-            Expanded(
+      constraints: BoxConstraints(minHeight: context.ispectMinTargetSize),
+      child: barColumn == null
+          ? Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                start,
+                ISpectConstants.rowVerticalPadding,
+                timelineEndPadding,
+                ISpectConstants.rowVerticalPadding,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _EntryText(entry: entry, look: look, isTable: false),
-                  if (entry.bar != null) ...[
-                    const Gap(4),
-                    SizedBox(height: 8, child: bar),
-                  ],
+                  line,
+                  if (bar != null)
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: typeColumn + ISpectConstants.rowGap,
+                        top: ISpectConstants.rowVerticalPadding,
+                      ),
+                      child: SizedBox(
+                        height: _Metrics.inlineBarHeight,
+                        width: double.infinity,
+                        child: bar,
+                      ),
+                    ),
                 ],
               ),
+            )
+          : Stack(
+              alignment: AlignmentDirectional.centerStart,
+              children: [
+                if (bar != null)
+                  PositionedDirectional(
+                    top: 0,
+                    bottom: 0,
+                    end: timelineEndPadding,
+                    width: barColumn,
+                    child: bar,
+                  ),
+                Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    start,
+                    ISpectConstants.rowVerticalPadding,
+                    timelineEndPadding +
+                        barColumn +
+                        ISpectConstants.rowHorizontalPadding,
+                    ISpectConstants.rowVerticalPadding,
+                  ),
+                  child: line,
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -390,10 +437,10 @@ class _EntryText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final entry = this.entry;
-    final textColor = context.appTheme.textColor;
-    final muted = context.ispectMutedColor;
     final textScaler = MediaQuery.textScalerOf(context);
-    final stacksTimes = stacksRowFacts(context) && !isTable;
+    final stacksFacts = stacksRowFacts(context) && !isTable;
+    final titleStyle = context.ispectRowTitleStyle;
+    final metaStyle = context.ispectMetaStyle;
     final text = Text(
       look.text,
       maxLines: 2,
@@ -403,26 +450,41 @@ class _EntryText extends StatelessWidget {
           !look.isPhrase && Directionality.of(context) == TextDirection.rtl
           ? TextAlign.right
           : null,
-      style: TextStyle(
-        fontSize: ISpectFontSize.title,
-        color: look.isFailure ? look.outcomeColor : textColor,
-      ),
+      style: look.isFailure
+          ? titleStyle.copyWith(
+              color: JsonColors.statusTextColorFor(
+                JsonColors.statusError,
+                context.appTheme.brightness,
+              ),
+            )
+          : titleStyle,
     );
-    final times = [
-      if (look.status case final status?)
-        _Cell(
-          status,
-          maxWidth: textScaler.scale(110),
-          color: look.outcomeColor ?? muted,
-          weight: look.outcomeColor == null ? null : FontWeight.w600,
+    final facts = [
+      if (look.status case (:final text, :final color))
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: textScaler.scale(_Metrics.statusMaxWidth),
+          ),
+          child: ISpectBadge(label: text, color: color),
         ),
       if (look.duration case final duration?)
-        _Cell(
-          duration,
-          minWidth: isTable ? textScaler.scale(48) : 0,
-          color: look.isSlowest ? textColor : muted,
-          weight: look.isSlowest ? FontWeight.w700 : null,
-          align: TextAlign.end,
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: stacksFacts
+                ? 0
+                : textScaler.scale(_Metrics.durationColumn),
+          ),
+          child: Text(
+            duration,
+            maxLines: 1,
+            textAlign: TextAlign.end,
+            style: look.isSlowest
+                ? metaStyle.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: titleStyle.color,
+                  )
+                : metaStyle,
+          ),
         ),
     ];
 
@@ -437,26 +499,37 @@ class _EntryText extends StatelessWidget {
                   ? Row(
                       children: [
                         Flexible(child: text),
-                        const Gap(2),
+                        if (look.repeats case final count?) ...[
+                          const Gap(ISpectConstants.standardGap),
+                          RepeatCountBadge(count: count),
+                        ],
                         Icon(
                           entry.isExpanded
                               ? Icons.expand_less_rounded
                               : Icons.expand_more_rounded,
-                          size: 16,
-                          color: muted,
+                          size: ISpectConstants.rowIconSize,
+                          color: metaStyle.color,
                         ),
                       ],
                     )
                   : text,
             ),
-            if (!stacksTimes)
-              for (final time in times) ...[const Gap(8), time],
+            if (!stacksFacts)
+              for (final fact in facts) ...[
+                const Gap(ISpectConstants.standardGap),
+                fact,
+              ],
           ],
         ),
-        if (stacksTimes && times.isNotEmpty) Wrap(spacing: 8, children: times),
+        if (stacksFacts && facts.isNotEmpty)
+          Wrap(
+            spacing: ISpectConstants.standardGap,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: facts,
+          ),
         if (look.ruleAction case final action?)
           Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(top: ISpectConstants.standardGap),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: NetworkRuleBadge(action: action),
@@ -470,59 +543,19 @@ class _EntryText extends StatelessWidget {
 class _Bar extends StatelessWidget {
   const _Bar({required this.bar, required this.look, required this.height});
 
-  final TimelineBar? bar;
+  final TimelineBar bar;
   final _EntryLook look;
   final double height;
 
   @override
-  Widget build(BuildContext context) {
-    final bar = this.bar;
-    return bar == null
-        ? const SizedBox.shrink()
-        : CustomPaint(
-            painter: TimelineBarPainter(
-              bar: bar,
-              color: look.barColor,
-              breakColor: context.appTheme.textColor,
-              barHeight: height,
-              isPending: look.isPending,
-              textDirection: Directionality.of(context),
-            ),
-          );
-  }
-}
-
-class _Cell extends StatelessWidget {
-  const _Cell(
-    this.text, {
-    required this.color,
-    this.minWidth = 0,
-    this.maxWidth = double.infinity,
-    this.weight,
-    this.align,
-  });
-
-  final String text;
-  final Color color;
-  final double minWidth;
-  final double maxWidth;
-  final FontWeight? weight;
-  final TextAlign? align;
-
-  @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(minWidth: minWidth, maxWidth: maxWidth),
-    child: Text(
-      text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textAlign: align,
-      style: TextStyle(
-        fontSize: ISpectFontSize.meta,
-        fontWeight: weight,
-        color: color,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
+  Widget build(BuildContext context) => CustomPaint(
+    painter: TimelineBarPainter(
+      bar: bar,
+      color: look.barColor,
+      trackColor: context.ispectSubtleBorderColor,
+      barHeight: height,
+      isPending: look.isPending,
+      textDirection: Directionality.of(context),
     ),
   );
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/services/network_timeline_service.dart';
+import 'package:ispect/src/common/widgets/ispect_badge.dart';
 import 'package:ispect/src/core/localization/generated/ispect_localizations_en.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
@@ -240,10 +241,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(rows, findsNothing);
-    expect(find.text('$events · $errors'), findsOneWidget);
+    expect(find.text('12:00:00 · $events · $errors'), findsOneWidget);
     expect(
       tester.getSemantics(
-        find.bySemanticsLabel('/home, 0 s, $events, $errors'),
+        find.bySemanticsLabel('/home, 12:00:00, $events, $errors'),
       ),
       isSemantics(
         isButton: true,
@@ -258,7 +259,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(rows, findsNWidgets(2));
-    expect(find.text('$events · $errors'), findsNothing);
+    expect(find.text('12:00:00 · $events · $errors'), findsNothing);
     semantics.dispose();
   });
 
@@ -288,14 +289,17 @@ void main() {
   ) async {
     logRoute('/home');
     logCall('users', startMs: 200);
-    logRoute('/cart', ms: 500);
-    logFrame(ms: 600);
+    logRoute('/cart', ms: 3500);
+    logFrame(ms: 3600);
     await pumpScreen(tester);
     await showTimeline(tester);
 
     expect(find.byType(TimelineGroupHeader), findsNWidgets(2));
-    expect(find.text(l10n.timelineDataAfter('300 ms')), findsOneWidget);
-    expect(find.text('0.5 s'), findsOneWidget);
+    expect(
+      find.text('12:00:00 · ${l10n.timelineDataAfter('300 ms')}'),
+      findsOneWidget,
+    );
+    expect(find.text('12:00:03'), findsOneWidget);
 
     await tester.tap(find.byTooltip(l10n.inspectorDetails).first);
     await tester.pumpAndSettle();
@@ -597,7 +601,7 @@ void main() {
     final details = find.textContaining(l10n.frequentCallsCount(5, '2 s'));
     expect(rows, findsNWidgets(6));
 
-    await tester.tap(find.textContaining('GET /users/{id}'));
+    await tester.tap(find.textContaining('/users/{id}'));
     await tester.pumpAndSettle();
 
     expect(rows, findsNWidgets(5));
@@ -619,18 +623,16 @@ void main() {
     await pumpScreen(tester, size: _desktop);
     await showTimeline(tester);
     final title = find.text('${l10n.frequentCalls} · 4');
-    expect(find.textContaining('GET /a'), findsNothing);
+    final badges = find.descendant(
+      of: find.byType(RepeatedRequestsSection),
+      matching: find.byType(ISpectBadge),
+    );
+    expect(badges, findsNothing);
 
     await tester.tap(title);
     await tester.pumpAndSettle();
 
-    expect(
-      find.descendant(
-        of: find.byType(RepeatedRequestsSection),
-        matching: find.byIcon(Icons.repeat_rounded),
-      ),
-      findsNWidgets(4),
-    );
+    expect(badges, findsNWidgets(4));
   });
 
   testWidgets('without requests the view says what would appear', (

@@ -146,8 +146,8 @@ List<String> _outline(NetworkTimeline timeline) => [
   for (final row in timeline.rows)
     switch (row) {
       TimelineScreen(:final visit) => visit.name ?? 'unnamed',
-      TimelineBurst(:final offset, :final eventCount) =>
-        'burst ${offset.inMilliseconds} x$eventCount',
+      TimelineBurst(:final start, :final eventCount) =>
+        'burst ${start.difference(timeline.origin!).inMilliseconds} x$eventCount',
       TimelinePause(:final length) => 'pause ${length.inMilliseconds}',
       TimelineRequest(:final transaction) => transaction.requestId,
       TimelineEvent(:final source, :final isNested) =>
@@ -177,7 +177,7 @@ void main() {
       [for (final screen in screens) screen.visit.isReturn],
       [false, false, true],
     );
-    expect(screens.last.offset, const Duration(seconds: 2));
+    expect(screens.last.start, _at(2000));
   });
 
   test('a pause on the same screen does not repeat the screen', () {
@@ -455,7 +455,7 @@ void main() {
       final timeline = collapse([
         ..._call('a', 0, 100),
         ..._call('b', 5000, 100),
-      ], (group) => group.offset == Duration.zero);
+      ], (group) => group.start == _at(0));
 
       expect(_outline(timeline), [
         'burst 0 x1',
@@ -792,6 +792,48 @@ void main() {
     });
   });
 
+  group('equal database entries', () {
+    ISpectLogData query(String text, int ms, {bool isError = false}) =>
+        ISpectLogData(
+          text,
+          id: 'query-$ms',
+          time: _at(ms),
+          key: isError ? ISpectLogType.dbError.key : ISpectLogType.dbQuery.key,
+          logLevel: isError ? LogLevel.error : LogLevel.debug,
+          additionalData: {
+            TraceKeys.category: TraceCategoryIds.db,
+            TraceKeys.operation: text,
+          },
+        );
+
+    test('share a row until something else happens', () {
+      final timeline = _build([
+        for (var ms = 0; ms < 40; ms += 10) query('watch-users', ms),
+        query('watch-orders', 40),
+        query('watch-users', 50),
+      ]);
+
+      expect(_outline(timeline), [
+        'burst 0 x6',
+        'database x4',
+        'database',
+        'database',
+      ]);
+      final run = timeline.rows.whereType<TimelineRun>().single;
+      expect(run.repeatedText, contains('watch-users'));
+      expect((run.isError, run.errorCount), (false, 0));
+    });
+
+    test('keep their rows when they failed', () {
+      final timeline = _build([
+        query('watch-users', 0, isError: true),
+        query('watch-users', 10, isError: true),
+      ]);
+
+      expect(timeline.rows.whereType<TimelineRun>(), isEmpty);
+    });
+  });
+
   group('app errors', () {
     test('stand between the entries, other logs do not', () {
       final timeline = _build([
@@ -821,9 +863,28 @@ void main() {
         'appError',
       ]);
       expect(
-        timeline.rows.whereType<TimelineRun>().single.errorText,
+        timeline.rows.whereType<TimelineRun>().single.repeatedText,
         'Overflow',
       );
+    });
+
+    test('that a trace caught say what went wrong', () async {
+      final logger = ISpectLogger(
+        options: ISpectLoggerOptions(useConsoleLogs: false),
+      );
+      await expectLater(
+        logger.authTrace<void>(
+          source: 'auth',
+          operation: 'sign-in',
+          run: () async => throw Exception('auth/network-request-failed'),
+        ),
+        throwsException,
+      );
+
+      final event = _build(
+        logger.history,
+      ).rows.whereType<TimelineEvent>().single;
+      expect(event.text, 'Exception: auth/network-request-failed');
     });
 
     test('say the type and the first line of the message', () {

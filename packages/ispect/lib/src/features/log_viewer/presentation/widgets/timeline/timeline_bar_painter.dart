@@ -4,7 +4,7 @@ import 'package:ispect/src/common/services/network_timeline_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Smallest width of a bar.
-const timelineMinBarWidth = 3.0;
+const timelineMinBarWidth = 6.0;
 
 /// Left edge and width of [bar] on a track [trackWidth] wide.
 ({double left, double width}) timelineBarBounds(
@@ -21,13 +21,14 @@ const timelineMinBarWidth = 3.0;
   );
 }
 
-/// Draws one bar: solid, dashed while the end is not known, with a break mark
-/// when cut.
+/// Draws one bar on a thin line that stands for the whole scale.
+///
+/// A bar whose end is not known or not shown fades out.
 class TimelineBarPainter extends CustomPainter {
   const TimelineBarPainter({
     required this.bar,
     required this.color,
-    required this.breakColor,
+    required this.trackColor,
     required this.barHeight,
     required this.textDirection,
     this.isPending = false,
@@ -35,14 +36,13 @@ class TimelineBarPainter extends CustomPainter {
 
   final TimelineBar bar;
   final Color color;
-  final Color breakColor;
+  final Color trackColor;
   final double barHeight;
   final TextDirection textDirection;
   final bool isPending;
 
-  static const _radius = Radius.circular(3);
-  static const _dash = 4.0;
-  static const _space = 3.0;
+  static const _trackHeight = 1.0;
+  static const _fadedOpacity = 0.15;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -51,6 +51,15 @@ class TimelineBarPainter extends CustomPainter {
         ..translate(size.width, 0)
         ..scale(-1, 1);
     }
+    canvas.drawRect(
+      Rect.fromLTWH(
+        0,
+        (size.height - _trackHeight) / 2,
+        size.width,
+        _trackHeight,
+      ),
+      Paint()..color = trackColor,
+    );
     final bounds = timelineBarBounds(bar, size.width);
     final rect = Rect.fromLTWH(
       bounds.left,
@@ -59,41 +68,27 @@ class TimelineBarPainter extends CustomPainter {
       barHeight,
     );
     final fill = Paint()..color = color;
-    if (isPending) {
-      for (var x = rect.left; x < rect.right; x += _dash + _space) {
-        canvas.drawRect(
-          Rect.fromLTRB(
-            x,
-            rect.top,
-            math.min(x + _dash, rect.right),
-            rect.bottom,
-          ),
-          fill,
-        );
-      }
-    } else {
-      canvas.drawRRect(RRect.fromRectAndRadius(rect, _radius), fill);
+    if (isPending || bar.isCut) {
+      fill.shader = LinearGradient(
+        colors: [
+          color,
+          color,
+          color.withValues(alpha: color.a * _fadedOpacity),
+        ],
+        stops: const [0, 0.4, 1],
+      ).createShader(rect);
     }
-    if (bar.isCut) {
-      final stroke = Paint()
-        ..color = breakColor
-        ..strokeWidth = 2;
-      for (final offset in const [8.0, 4.0]) {
-        final x = math.max(rect.left, rect.right - offset);
-        canvas.drawLine(
-          Offset(x - 2, rect.bottom + 2),
-          Offset(x + 2, rect.top - 2),
-          stroke,
-        );
-      }
-    }
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(barHeight / 2)),
+      fill,
+    );
   }
 
   @override
   bool shouldRepaint(TimelineBarPainter oldDelegate) =>
       bar != oldDelegate.bar ||
       color != oldDelegate.color ||
-      breakColor != oldDelegate.breakColor ||
+      trackColor != oldDelegate.trackColor ||
       barHeight != oldDelegate.barHeight ||
       textDirection != oldDelegate.textDirection ||
       isPending != oldDelegate.isPending;

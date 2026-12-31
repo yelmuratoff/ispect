@@ -94,14 +94,14 @@ sealed class TimelineGroup extends TimelineRow {
   const TimelineGroup({
     required super.key,
     required super.logIds,
-    required this.offset,
+    required this.start,
     required this.eventCount,
     required this.hidden,
     required this.isCollapsed,
   });
 
-  /// The time from the start of the timeline to the start of the group.
-  final Duration offset;
+  /// When the screen opened or the first entry began.
+  final DateTime start;
 
   /// How many entries the group holds, shown or not.
   final int eventCount;
@@ -119,7 +119,7 @@ final class TimelineScreen extends TimelineGroup {
   TimelineScreen._({
     required super.key,
     required this.visit,
-    required super.offset,
+    required super.start,
     required this.dataAfter,
     required super.eventCount,
     required super.hidden,
@@ -141,7 +141,7 @@ final class TimelineScreen extends TimelineGroup {
 final class TimelineBurst extends TimelineGroup {
   TimelineBurst._({
     required super.key,
-    required super.offset,
+    required super.start,
     required super.eventCount,
     required this.duration,
     required super.hidden,
@@ -352,12 +352,12 @@ final class TimelineEvent extends TimelineEntry {
   }
 }
 
-/// Messages of one kind, or equal errors, with nothing between them.
+/// Messages of one kind, or equal entries, with nothing between them.
 final class TimelineRun extends TimelineEntry {
   TimelineRun._({
     required this.logs,
     required this.source,
-    required this.errorText,
+    required this.repeatedText,
     required this.isExpanded,
     required super.start,
     required super.duration,
@@ -370,14 +370,16 @@ final class TimelineRun extends TimelineEntry {
   final List<ISpectLogData> logs;
   final TimelineSource source;
 
-  /// What every error says, or null when the entries are messages.
-  final String? errorText;
+  /// What every entry says, or null when the entries are messages.
+  final String? repeatedText;
 
   /// Whether the entries follow as rows of their own.
   final bool isExpanded;
 
   @override
-  int get errorCount => errorText == null || isExpanded ? 0 : logs.length;
+  int get errorCount => isError && !isExpanded ? logs.length : 0;
+
+  bool get isError => source == TimelineSource.appError;
 
   static String _keyOf(List<ISpectLogData> logs) => 'run-${logs.first.id}';
 }
@@ -454,7 +456,6 @@ class NetworkTimelineService {
     }
     final origin = sections.first.opened?.start ?? sections.first.start;
     final layout = _RowLayout(
-      origin: origin,
       scale: _scaleOf(sections),
       expandedRuns: expanded,
       collapsedGroups: collapsed,
@@ -532,19 +533,22 @@ class NetworkTimelineService {
   ) {
     final captured = captureISpectLogWithoutPayload(log);
     final traced = maskedDiagnosticField(log, TraceKeys.error);
-    final failure =
-        captured.exceptionText ??
-        captured.errorText ??
-        (traced is String ? traced : null);
-    if (failure == null) return summary;
-    final redacted = redactor == null
-        ? failure
-        : redactor.redactForExport(failure);
-    if (redacted is! String) return summary;
-    final line = redacted.trim().split(_lineBreaks).first.trim();
-    return line.startsWith(summary)
-        ? String.fromCharCodes(line.runes.take(_maxErrorLength))
-        : summary;
+    for (final failure in [
+      captured.exceptionText,
+      captured.errorText,
+      traced,
+    ]) {
+      if (failure is! String) continue;
+      final redacted = redactor == null
+          ? failure
+          : redactor.redactForExport(failure);
+      if (redacted is! String) continue;
+      final line = redacted.trim().split(_lineBreaks).first.trim();
+      if (line.length > summary.length && line.startsWith(summary)) {
+        return String.fromCharCodes(line.runes.take(_maxErrorLength));
+      }
+    }
+    return summary;
   }
 
   static TimelineSource? _sourceOf(ISpectLogData log) {
@@ -750,14 +754,12 @@ class NetworkTimelineService {
 /// Turns sections into rows in the order that the reader asked for.
 final class _RowLayout {
   _RowLayout({
-    required this.origin,
     required this.scale,
     required this.expandedRuns,
     required this.collapsedGroups,
     required this.isNewestFirst,
   });
 
-  final DateTime origin;
   final int scale;
   final Set<String> expandedRuns;
   final Set<String> collapsedGroups;
@@ -800,7 +802,7 @@ final class _RowLayout {
     final header = TimelineScreen._(
       key: key,
       visit: visit,
-      offset: visit.start.difference(origin),
+      start: visit.start,
       dataAfter: NetworkTimelineService._dataAfter(visit, group.first.drafts),
       eventCount: group.map((section) => section.eventCount).sum,
       hidden: isCollapsed ? group.expand(_entriesOfSection).toList() : const [],
@@ -835,7 +837,7 @@ final class _RowLayout {
     return [
       TimelineBurst._(
         key: key,
-        offset: section.start.difference(origin),
+        start: section.start,
         eventCount: section.eventCount,
         duration: section.end.difference(section.start),
         hidden: isCollapsed ? entries : const [],
@@ -889,7 +891,7 @@ final class _RowLayout {
           TimelineRun._(
             logs: List.unmodifiable(logs),
             source: source,
-            errorText: errorText,
+            repeatedText: draft.repeatedText,
             isExpanded: isExpanded,
             start: draft.start,
             duration: draft.end.difference(draft.start),
@@ -1068,6 +1070,16 @@ final class _EventDraft extends _Draft {
   final String? errorText;
   final Duration? duration;
 
+  /// What the entry says when an equal one right after it may share its row.
+  late final String? repeatedText = switch (source) {
+    TimelineSource.appError => errorText,
+    TimelineSource.database
+        when duration == null &&
+            classifySeverity(logs.first) != LogSeverity.error =>
+      TimelineEvent._textOf(logs.first),
+    _ => null,
+  };
+
   late final bool _isMessage =
       switch (source) {
         TimelineSource.webSocket => logs.first.key != ISpectLogType.wsState.key,
@@ -1091,10 +1103,10 @@ final class _EventDraft extends _Draft {
   /// Whether [next] belongs to the same [TimelineRun].
   bool continuesWith(_EventDraft next) {
     if (source != next.source || !identical(visit, next.visit)) return false;
-    if (source != TimelineSource.appError) {
-      return _isMessage && next._isMessage;
-    }
-    return errorText == next.errorText &&
+    if (_isMessage || next._isMessage) return _isMessage && next._isMessage;
+    final text = repeatedText;
+    return text != null &&
+        text == next.repeatedText &&
         next.start.difference(end) <= NetworkTimelineService.idleThreshold;
   }
 

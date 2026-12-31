@@ -4,7 +4,7 @@ import 'package:ispect/src/common/services/network_timeline_service.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
-import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
+import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/viewer_row.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,17 +41,18 @@ class TimelineGroupHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.ispectL10n;
     final group = this.group;
-    final offset = l10n.durationLabel(group.offset, inSeconds: true);
+    final time = formatClockTime(group.start);
     final events = l10n.timelineEventCount(group.eventCount);
     final errorCount = group.hiddenErrorCount;
     final errors = errorCount == 0 ? null : l10n.errorCount(errorCount);
     final content = switch (group) {
       TimelineScreen(:final visit, :final dataAfter) => _GroupTitle(
         icon: visit.isReturn ? Icons.arrow_back_rounded : Icons.route_rounded,
+        iconColor: context.ispectPrimaryColor,
         title: visit.name ?? l10n.stepsUnnamedScreen,
         titleDirection: visit.name == null ? null : TextDirection.ltr,
-        meta: offset,
         details: [
+          time,
           if (group.isCollapsed)
             events
           else if (dataAfter != null)
@@ -61,7 +62,9 @@ class TimelineGroupHeader extends StatelessWidget {
         isCollapsed: group.isCollapsed,
       ),
       TimelineBurst(:final duration) => _GroupTitle(
-        title: offset,
+        icon: Icons.schedule_rounded,
+        iconColor: context.ispectMutedColor,
+        title: time,
         details: [
           events,
           if (duration > Duration.zero) l10n.durationLabel(duration),
@@ -72,14 +75,16 @@ class TimelineGroupHeader extends StatelessWidget {
     };
 
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.only(top: ISpectConstants.rowVerticalPadding),
       child: Material(
         color: rowHighlight(
           context,
           isSelected: isSelected,
           isMatch: isMatch,
           isFocusedMatch: isFocusedMatch,
-          base: context.ispectCardColor,
+          base: group is TimelineScreen
+              ? context.ispectCardColor
+              : Colors.transparent,
         ),
         child: Row(
           children: [
@@ -102,10 +107,12 @@ class TimelineGroupHeader extends StatelessWidget {
                     ),
                     child: Padding(
                       padding: EdgeInsetsDirectional.fromSTEB(
-                        16,
-                        6,
-                        group is TimelineScreen ? 4 : timelineEndPadding,
-                        6,
+                        ISpectConstants.rowHorizontalPadding,
+                        ISpectConstants.rowVerticalPadding,
+                        group is TimelineScreen
+                            ? ISpectConstants.standardGap
+                            : timelineEndPadding,
+                        ISpectConstants.rowVerticalPadding,
                       ),
                       child: content,
                     ),
@@ -125,7 +132,10 @@ class TimelineGroupHeader extends StatelessWidget {
                     minimumSize: context.ispectMinButtonSize,
                     padding: EdgeInsets.zero,
                   ),
-                  icon: const Icon(Icons.info_outline_rounded, size: 18),
+                  icon: const Icon(
+                    Icons.info_outline_rounded,
+                    size: ISpectConstants.rowIconSize,
+                  ),
                 ),
               ),
           ],
@@ -141,44 +151,38 @@ class _GroupTitle extends StatelessWidget {
     required this.details,
     required this.errors,
     required this.isCollapsed,
+    required this.icon,
+    required this.iconColor,
     this.titleDirection,
-    this.meta,
-    this.icon,
   });
 
   final String title;
   final TextDirection? titleDirection;
-  final String? meta;
   final List<String> details;
   final String? errors;
-  final IconData? icon;
+  final IconData icon;
+  final Color iconColor;
   final bool isCollapsed;
 
-  String get label => [title, ?meta, ...details, ?errors].join(', ');
+  String get label => [title, ...details, ?errors].join(', ');
 
   @override
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     final metaStyle = context.ispectMetaStyle;
-    final stacksTimes = stacksRowFacts(context);
-    final meta = this.meta;
     final titleText = Text(
       title,
       textDirection: titleDirection,
-      style: TextStyle(
-        fontSize: ISpectFontSize.title,
-        fontWeight: FontWeight.w700,
-        color: theme.textColor,
-      ),
+      style: context.ispectGroupTitleStyle,
     );
     final chevron = Icon(
       isCollapsed ? Icons.expand_more_rounded : Icons.expand_less_rounded,
-      size: 18,
+      size: ISpectConstants.rowIconSize,
       color: metaStyle.color,
     );
     final trailing = Text.rich(
       TextSpan(
-        text: [if (stacksTimes) ?meta, ...details].join(' · '),
+        text: details.join(' · '),
         children: [
           if (errors case final errors?) ...[
             const TextSpan(text: ' · '),
@@ -199,24 +203,18 @@ class _GroupTitle extends StatelessWidget {
     );
     return Row(
       children: [
-        if (icon case final icon?) ...[
-          Icon(icon, size: 18, color: context.ispectPrimaryColor),
-          const Gap(10),
-        ],
+        Icon(icon, size: ISpectConstants.rowIconSize, color: iconColor),
+        const Gap(ISpectConstants.rowGap),
         Expanded(
           child: Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 10,
+            spacing: ISpectConstants.rowGap,
             children: [
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Flexible(child: titleText),
-                  if (meta != null && !stacksTimes) ...[
-                    const Gap(8),
-                    Text(meta, style: metaStyle),
-                  ],
                   const Gap(2),
                   chevron,
                 ],
