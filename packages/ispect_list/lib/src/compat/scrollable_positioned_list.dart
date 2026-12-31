@@ -156,8 +156,9 @@ class ScrollablePositionedList extends StatefulWidget {
   /// Builds the item at `0 <= index < itemCount`.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// מאתר את האינדקס החדש של פריט לפי מפתחו ושומר את מצבו בסידור מחדש.
-  /// גם ברשימה מופרדת מחזירים אינדקס פריט, ללא המפרידים שביניהם.
+  /// Finds the new index of an item by its key, so that its state survives
+  /// reordering. In a separated list this is the item index too, without
+  /// counting separators.
   final ChildIndexGetter? findChildIndexCallback;
 
   /// Builds the separator after the item at `0 <= index < itemCount - 1`.
@@ -195,8 +196,9 @@ class ScrollablePositionedList extends StatefulWidget {
   /// Pixels added to [initialAlignment].
   final double initialOffset;
 
-  /// מיישר אזור בתוך הפריט לפני הציור הראשון, לפי חוזה [ItemScrollController.jumpTo].
-  /// שחזור מ־PageStorage מקבל קדימות על פני היעד ההתחלתי הזה.
+  /// Aligns an area inside the item before the first paint, like
+  /// [ItemScrollController.jumpTo]. A position restored from PageStorage takes
+  /// precedence over this initial target.
   final TargetRectResolver? initialTargetRectResolver;
 
   /// See [ScrollView.scrollDirection].
@@ -242,18 +244,20 @@ class ScrollablePositionedList extends StatefulWidget {
   /// Pass one to drive a [Scrollbar] or to listen to scroll metrics.
   final ScrollController? scrollController;
 
-  /// בקר ליבת הרשימה; בקרה על מחזור חייו נשארת בידי מי שסיפק אותו.
-  /// בלעדיו הרשימה יוצרת בקר פנימי ומשחררת אותו בפירוקה.
+  /// Controller of the underlying list. Whoever provides it disposes it.
+  /// Without one the list creates its own and disposes it when unmounted.
   final ListController? listController;
 
   /// Estimates item extents before they are laid out. Good estimates make the
   /// scrollbar steadier; jumps are exact either way.
-  /// החלפת ה-callback אינה מרעננת הערכות: לשינוי הנתונים עדכנו [estimationKey].
+  /// A new callback doesn't refresh estimates. Change [estimationKey] when the
+  /// data behind them changes.
   final ItemExtentEstimator? estimateExtent;
 
-  /// שינוי המפתח מחליף בהערכה חדשה את מידות כל הפריטים, גם את אלה שנמדדו,
-  /// והפריטים הפרוסים נמדדים מחדש. רוחב חדש (כש-[crossAxisLayoutKey] משתנה או חסר)
-  /// ורענון מפורש של [ListController] עושים זאת גם בלעדיו.
+  /// A new key replaces the extents of all items with new estimates, measured
+  /// ones included, and laid out items are measured again. A new width (when
+  /// [crossAxisLayoutKey] changes or is missing) and an explicit refresh through
+  /// [ListController] do the same without it.
   final Object? estimationKey;
 
   /// Maps the item width (after [padding]) to a value that changes whenever
@@ -304,8 +308,8 @@ class ItemScrollController {
   /// list.
   ListController? get listController => _client?._listController;
 
-  /// מחזיר אינדקס פריט לפי היסט הפיקסלים של הרשימה, או null מחוץ לתוכן.
-  /// היסט שבתוך מפריד ממופה לפריט שלפניו.
+  /// Item index at a scroll offset of the list, or null outside its content.
+  /// An offset inside a separator maps to the item before it.
   int? indexForScrollOffset(double pixels) {
     final client = _client;
     if (client == null || !client._listController.isAttached) return null;
@@ -313,8 +317,8 @@ class ItemScrollController {
     return index == null ? null : client._itemIndex(index);
   }
 
-  /// מעדכן הערכות לפי אינדקסי פריטים ומשלים לאחר הפריסה שמיישמת את האצווה.
-  /// ברשימה מופרדת גובהי המפרידים נשארים ללא שינוי.
+  /// Updates estimates by item index and completes after the layout that
+  /// applies them. Separator extents in a separated list stay the same.
   Future<void> updateEstimatedExtents(Map<int, double> extents) {
     assert(isAttached, "ItemScrollController is not attached.");
     final client = _client!;
@@ -324,8 +328,8 @@ class ItemScrollController {
     });
   }
 
-  /// הפריט הראשון שנראה והמרחק מקצהו לתחילת התצוגה.
-  /// [restoreAnchor] משחזר אותו, כולל ריפוד שנראה לפני הפריט הראשון.
+  /// The first visible item and how far its edge is from the viewport's start.
+  /// [restoreAnchor] restores it, including padding seen before the first item.
   ListAnchor? get anchor => _client?._anchor;
 
   /// Places the leading edge of the item at [index] at [alignment] of the
@@ -336,9 +340,10 @@ class ItemScrollController {
   /// center, 1 the trailing edge. Values outside 0..1 are allowed. The
   /// resulting position is clamped to the scroll range, so the last items
   /// cannot be moved to the top of the viewport.
-  /// [targetRectResolver] מיישר אזור בתוך הפריט; האינדקס שהוא מקבל הוא
-  /// אינדקס פריט גם ברשימה מופרדת. עצם אספקתו מבטלת הוספת ריפוד לפריט 0,
-  /// גם כשהוא מחזיר null, כך ש-[offset] נשאר היסט מדויק מהתצוגה.
+  /// [targetRectResolver] aligns an area inside the item. It receives an item
+  /// index in a separated list too. Passing one stops the padding from being
+  /// added for item 0, even when it returns null, so [offset] stays the exact
+  /// distance from the viewport.
   void jumpTo({
     required int index,
     double alignment = 0,
@@ -356,7 +361,8 @@ class ItemScrollController {
     );
   }
 
-  /// כמו [jumpTo], ומשלים אחרי הפריסה שמיישמת את הקפיצה או ביטולה.
+  /// Like [jumpTo], and completes after the layout that applies the jump, or
+  /// when it is canceled.
   Future<void> jumpToAsync({
     required int index,
     double alignment = 0,
@@ -372,12 +378,14 @@ class ItemScrollController {
     );
   }
 
-  /// משחזר עוגן בלי להוסיף את הריפוד של [jumpTo] לפריט הראשון.
+  /// Restores an anchor without adding the padding that [jumpTo] adds for the
+  /// first item.
   void restoreAnchor(ListAnchor anchor) {
     unawaited(restoreAnchorAsync(anchor));
   }
 
-  /// כמו [restoreAnchor], ומשלים אחרי הפריסה שמיישמת את השחזור או ביטולו.
+  /// Like [restoreAnchor], and completes after the layout that applies it, or
+  /// when it is canceled.
   Future<void> restoreAnchorAsync(ListAnchor anchor) {
     assert(isAttached, "ItemScrollController is not attached.");
     return _client!._jumpTo(
