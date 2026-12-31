@@ -50,13 +50,13 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 
 ### Log Viewer
 
-- **Timeline:** Lists requests, GraphQL operations, database entries, WebSocket and SSE messages and app errors in time order under the screen that was open, with a bar for each duration. It says how soon the first data came, marks the slowest request and lists calls that repeat too often.
+- **Timeline:** Lists requests, GraphQL operations, database entries, WebSocket and SSE messages and app errors under the screen that was open, newest first, with a bar for each duration. A screen folds to one row that keeps its error count. It says how soon the first data came, marks the slowest request and lists calls that repeat too often.
 - **Errors:** Arrows go to the next or previous error, and an error summary lists unique errors with their counts. Tap the warning or error count to show only those logs. The panel counts errors that are not seen yet.
 - **HTTP composer:** New requests start from the client's base URL, and `QUERY` and custom methods are available. The response scrolls into view when it arrives.
 - **Hosting it yourself:** `ISpectLogsScreen` is the log viewer as a public widget.
 - **Screen readers:** Settings, filter chips, menus and floating buttons are announced once with their state, and touch targets are larger.
 - **Contrast and large text:** Hints, counters, empty states and log type colors are readable in both themes, and labels wrap at large text sizes instead of being cut.
-- **Long histories:** The app stays responsive while the log viewer exports or imports them, on web too. Opening a stored day no longer freezes the screen, and long lists scroll and jump without building every row.
+- **Long histories:** The app stays responsive while the log viewer exports or imports them, on web too. Opening a stored day no longer freezes the screen and takes less time, and long lists scroll and jump without building every row.
 
 ### Capture
 
