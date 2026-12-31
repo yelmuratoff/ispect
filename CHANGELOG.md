@@ -79,6 +79,8 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **Performance overlay:** Turning it on or off no longer recreates the ISpect panel or reports a null check error on the web.
 - **Performance overlay taps:** The overlay no longer blocks taps on the app under it, except around its pause button.
 - **Performance overlay on touch screens:** The pause button has a 48 px touch target, and the text is larger and readable in both themes.
+- **Performance overlay with large text:** The text follows the system text size up to 200%, and the charts stack when they no longer fit side by side.
+- **Performance overlay and the layout inspector:** The overlay stays under the inspector's details panel instead of covering its buttons. `Inspector` has a new `underlay` parameter for such widgets.
 - **Layout inspector with large text:** The color picker controls wrap instead of overflowing, and a widget name takes up to two lines.
 - **Layout inspector with a screen reader:** Path chips are announced as buttons with their selected state, and each property is read together with its name.
 - **Layout inspector in right-to-left apps:** Sizes, constraints and color codes keep their left-to-right order.
