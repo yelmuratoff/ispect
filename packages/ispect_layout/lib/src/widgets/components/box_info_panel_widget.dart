@@ -450,20 +450,29 @@ class _PanelTitleBar extends StatelessWidget {
           ),
         ),
         if (onCompare != null)
-          IconButton(
-            isSelected: isCompareActive,
-            style: isCompareActive
-                ? IconButton.styleFrom(
-                    backgroundColor: theme.colorScheme.primaryContainer,
-                    foregroundColor: theme.colorScheme.onPrimaryContainer,
-                  )
-                : null,
-            onPressed: onCompare,
-            icon: Icon(Icons.compare, semanticLabel: labels.compare),
+          InspectorControlId(
+            'compare',
+            child: IconButton(
+              isSelected: isCompareActive,
+              style: isCompareActive
+                  ? IconButton.styleFrom(
+                      backgroundColor: theme.colorScheme.primaryContainer,
+                      foregroundColor: theme.colorScheme.onPrimaryContainer,
+                    )
+                  : null,
+              onPressed: onCompare,
+              icon: Icon(Icons.compare, semanticLabel: labels.compare),
+            ),
           ),
-        IconButton(
-          onPressed: () => _copyRenderTreeToClipboard(context, target),
-          icon: Icon(Icons.copy_rounded, semanticLabel: labels.copyRenderTree),
+        InspectorControlId(
+          'copy-render-tree',
+          child: IconButton(
+            onPressed: () => _copyRenderTreeToClipboard(context, target),
+            icon: Icon(
+              Icons.copy_rounded,
+              semanticLabel: labels.copyRenderTree,
+            ),
+          ),
         ),
       ],
     );
@@ -804,14 +813,11 @@ class _HitTestBreadcrumbState extends State<_HitTestBreadcrumb> {
       );
     }
 
-    return Padding(
-      padding: const EdgeInsets.only(top: 6.0),
-      child: SingleChildScrollView(
-        controller: _scrollController,
-        scrollDirection: Axis.horizontal,
-        physics: const ClampingScrollPhysics(),
-        child: Row(mainAxisSize: MainAxisSize.min, children: children),
-      ),
+    return SingleChildScrollView(
+      controller: _scrollController,
+      scrollDirection: Axis.horizontal,
+      physics: const ClampingScrollPhysics(),
+      child: Row(mainAxisSize: MainAxisSize.min, children: children),
     );
   }
 }
@@ -837,19 +843,33 @@ class _BreadcrumbChip extends StatelessWidget {
     final foreground = isSelected
         ? theme.colorScheme.onPrimaryContainer
         : theme.colorScheme.onSurfaceVariant;
+    final target = InspectorChrome.minTapTargetOf(context);
     return Material(
-      color: background,
-      shape: InspectorSquircle.border(radius: 8),
+      type: MaterialType.transparency,
       child: InkWell(
         customBorder: InspectorSquircle.border(radius: 8),
         onTap: isSelected ? null : onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
-          child: Text(
-            _shortTypeName(box),
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: foreground,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minWidth: target, minHeight: target),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Ink(
+              decoration: InspectorSquircle.decoration(
+                color: background,
+                radius: 8,
+              ),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10.0,
+                vertical: 8.0,
+              ),
+              child: Text(
+                _shortTypeName(box),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: foreground,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
             ),
           ),
         ),

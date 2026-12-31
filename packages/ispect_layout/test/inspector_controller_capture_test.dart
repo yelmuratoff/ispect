@@ -54,6 +54,30 @@ void main() {
       expect(controller.selectedColorOffsetNotifier.value, isNotNull);
     });
 
+    testWidgets('keeps the loupe above the controls with large text', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(320, 640)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final controller = await _pumpInspector(tester);
+      await _hoverAndRest(tester, const Offset(10, 560));
+      controller.setMode(InspectorMode.colorPicker);
+      await _awaitCapture(tester);
+
+      final controls = tester.getRect(
+        find.bySemanticsIdentifier('ispect-inspector-zoom-out'),
+      );
+      final loupe = find.byType(ZoomableColorPickerOverlay);
+      final label = find.descendant(of: loupe, matching: find.text('#F44336'));
+      for (final part in [loupe, label]) {
+        expect(tester.getRect(part).bottom, lessThanOrEqualTo(controls.top));
+      }
+    });
+
     testWidgets('zoom samples a stationary pointer once the capture lands', (
       tester,
     ) async {

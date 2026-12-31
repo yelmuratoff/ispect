@@ -13,9 +13,15 @@ import 'package:material_ui/material_ui.dart';
 /// Tapping the surface only locks the sample; the mode is resolved here. The
 /// −/+ controls change the loupe scale on devices without a scroll wheel.
 class InspectorActionsBar extends StatelessWidget {
-  const InspectorActionsBar({super.key, required this.controller});
+  const InspectorActionsBar({
+    super.key,
+    required this.controller,
+    this.footprintKey,
+  });
 
   final InspectorController controller;
+
+  final GlobalKey? footprintKey;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
@@ -24,6 +30,7 @@ class InspectorActionsBar extends StatelessWidget {
       InspectorMode.colorPicker || InspectorMode.zoom => Align(
         alignment: Alignment.bottomCenter,
         child: Padding(
+          key: footprintKey,
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: SafeArea(
             top: false,
@@ -93,9 +100,12 @@ class _ModeButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     final labels = InspectorChrome.labelsOf(context);
     if (mode != InspectorMode.colorPicker) {
-      return FilledButton(
-        onPressed: controller.cancelCurrentMode,
-        child: Text(labels.done),
+      return InspectorControlId(
+        'done',
+        child: FilledButton(
+          onPressed: controller.cancelCurrentMode,
+          child: Text(labels.done),
+        ),
       );
     }
     return OverflowBar(
@@ -103,17 +113,23 @@ class _ModeButtons extends StatelessWidget {
       overflowSpacing: 8,
       overflowAlignment: OverflowBarAlignment.center,
       children: [
-        FilledButton.tonal(
-          onPressed: controller.cancelCurrentMode,
-          child: Text(labels.cancel),
+        InspectorControlId(
+          'cancel',
+          child: FilledButton.tonal(
+            onPressed: controller.cancelCurrentMode,
+            child: Text(labels.cancel),
+          ),
         ),
         ValueListenableBuilder(
           valueListenable: controller.selectedColorStateNotifier,
-          builder: (context, color, _) => FilledButton(
-            onPressed: color == null
-                ? null
-                : () => controller.confirmCurrentSelection(context: context),
-            child: Text(labels.selectColor),
+          builder: (context, color, _) => InspectorControlId(
+            'select',
+            child: FilledButton(
+              onPressed: color == null
+                  ? null
+                  : () => controller.confirmCurrentSelection(context: context),
+              child: Text(labels.selectColor),
+            ),
           ),
         ),
       ],
@@ -134,11 +150,14 @@ class _ZoomStepper extends StatelessWidget {
       builder: (context, scale, _) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton.filledTonal(
-            onPressed: scale > controller.minZoomScale
-                ? controller.zoomOut
-                : null,
-            icon: Icon(Icons.remove, semanticLabel: labels.zoomOut),
+          InspectorControlId(
+            'zoom-out',
+            child: IconButton.filledTonal(
+              onPressed: scale > controller.minZoomScale
+                  ? controller.zoomOut
+                  : null,
+              icon: Icon(Icons.remove, semanticLabel: labels.zoomOut),
+            ),
           ),
           ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 40),
@@ -150,11 +169,14 @@ class _ZoomStepper extends StatelessWidget {
               ),
             ),
           ),
-          IconButton.filledTonal(
-            onPressed: scale < controller.maxZoomScale
-                ? controller.zoomIn
-                : null,
-            icon: Icon(Icons.add, semanticLabel: labels.zoomIn),
+          InspectorControlId(
+            'zoom-in',
+            child: IconButton.filledTonal(
+              onPressed: scale < controller.maxZoomScale
+                  ? controller.zoomIn
+                  : null,
+              icon: Icon(Icons.add, semanticLabel: labels.zoomIn),
+            ),
           ),
         ],
       ),
@@ -192,28 +214,31 @@ class _PickedColor extends StatelessWidget {
           );
         }
         final hex = colorToDisplayHex(color);
-        return FilledButton.tonal(
-          onPressed: () => _copy(context, hex),
-          style: const ButtonStyle(
-            padding: WidgetStatePropertyAll(
-              EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        return InspectorControlId(
+          'copy-color',
+          child: FilledButton.tonal(
+            onPressed: () => _copy(context, hex),
+            style: const ButtonStyle(
+              padding: WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              ),
             ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 8,
-            children: [
-              ColorDot(color),
-              Flexible(
-                child: Text(
-                  hex,
-                  style: const TextStyle(
-                    fontFeatures: [FontFeature.tabularFigures()],
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                ColorDot(color),
+                Flexible(
+                  child: Text(
+                    hex,
+                    style: const TextStyle(
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
-              ),
-              Icon(Icons.content_copy, size: 16, semanticLabel: labels.copy),
-            ],
+                Icon(Icons.content_copy, size: 16, semanticLabel: labels.copy),
+              ],
+            ),
           ),
         );
       },

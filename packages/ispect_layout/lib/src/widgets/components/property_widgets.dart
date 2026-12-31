@@ -11,11 +11,9 @@ import 'package:material_ui/material_ui.dart';
 /// Declarative spec for a single info chip; rendered by [PropSection].
 typedef PropSpec = ({IconData icon, String subtitle, Widget child});
 
-/// Style of a property value.
 TextStyle? propValueStyle(ThemeData theme) => theme.textTheme.bodySmall
     ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
-/// Style of the muted name next to a property value.
 TextStyle? propLabelStyle(ThemeData theme) => propValueStyle(
   theme,
 )?.copyWith(fontSize: 11.0, color: theme.colorScheme.onSurfaceVariant);
@@ -80,7 +78,9 @@ class ColorHexChip extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: copy,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 24),
+            constraints: BoxConstraints(
+              minHeight: InspectorChrome.minTapTargetOf(context),
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: 6.0,

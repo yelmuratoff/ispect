@@ -17,12 +17,14 @@ Widget _app({
   InspectorTheme? theme,
   ColorScheme hostScheme = const ColorScheme.light(),
   double textScale = 1,
+  bool accessibleNavigation = false,
 }) => MaterialApp(
   theme: ThemeData(colorScheme: hostScheme),
   builder: (context, child) => MediaQuery(
-    data: MediaQuery.of(
-      context,
-    ).copyWith(textScaler: TextScaler.linear(textScale)),
+    data: MediaQuery.of(context).copyWith(
+      textScaler: TextScaler.linear(textScale),
+      accessibleNavigation: accessibleNavigation,
+    ),
     child: Inspector(labels: labels, theme: theme, child: child!),
   ),
   home: const Scaffold(body: SizedBox.expand()),
@@ -93,7 +95,7 @@ void main() {
       ),
     );
     await _pick(tester, brand);
-    await tester.tap(find.text('Выбрать'));
+    await tester.tap(find.bySemanticsIdentifier('ispect-inspector-select'));
     await tester.pump();
 
     expect(find.textContaining('Цвет темы: primary'), findsOneWidget);
@@ -118,9 +120,49 @@ void main() {
     expect(tester.takeException(), isNull);
 
     const screen = Rect.fromLTWH(0, 0, 320, 640);
-    for (final text in ['Отмена', 'Выбрать']) {
-      final rect = tester.getRect(find.text(text));
-      expect(screen.expandToInclude(rect), screen, reason: text);
+    for (final id in ['cancel', 'select']) {
+      final rect = tester.getRect(
+        find.bySemanticsIdentifier('ispect-inspector-$id'),
+      );
+      expect(screen.expandToInclude(rect), screen, reason: id);
     }
+  });
+
+  testWidgets('closes the picked color message on its own', (tester) async {
+    await tester.pumpWidget(_app());
+    await _pick(tester, const Color(0xFF123456));
+    await tester.tap(find.bySemanticsIdentifier('ispect-inspector-select'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('keeps the picked color message for a screen reader', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(accessibleNavigation: true));
+    await _pick(tester, const Color(0xFF123456));
+    await tester.tap(find.bySemanticsIdentifier('ispect-inspector-select'));
+    await tester.pumpAndSettle();
+
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
+
+  testWidgets('closes the magnifier with Done', (tester) async {
+    await tester.pumpWidget(_app());
+    final controller = _controller(tester)..setMode(InspectorMode.zoom);
+    await tester.pump();
+
+    await tester.tap(find.bySemanticsIdentifier('ispect-inspector-done'));
+    await tester.pump();
+
+    expect(controller.modeNotifier.value, InspectorMode.none);
   });
 }

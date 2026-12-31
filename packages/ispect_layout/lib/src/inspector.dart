@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -103,6 +104,8 @@ class InspectorState extends State<Inspector> {
     if (!_isEnabled) return;
     setState(() => _isPanelVisible = !_isPanelVisible);
   }
+
+  final _actionsBarKey = GlobalKey();
 
   late InspectorController _controller;
   InspectorController get controller => _controller;
@@ -270,10 +273,16 @@ class InspectorState extends State<Inspector> {
             controller: _controller,
             child: Stack(
               children: [
-                _ColorPickerLayer(controller: _controller),
+                _ColorPickerLayer(
+                  controller: _controller,
+                  actionsBarKey: _actionsBarKey,
+                ),
                 _InspectLayer(controller: _controller),
                 _ZoomLayer(controller: _controller),
-                InspectorActionsBar(controller: _controller),
+                InspectorActionsBar(
+                  controller: _controller,
+                  footprintKey: _actionsBarKey,
+                ),
               ],
             ),
           ),
@@ -444,9 +453,13 @@ double _zoomSizeProgress(double zoomScale) =>
     ((zoomScale - 2.0) / 10.0).clamp(0.0, 1.0);
 
 class _ColorPickerLayer extends StatelessWidget {
-  const _ColorPickerLayer({required this.controller});
+  const _ColorPickerLayer({
+    required this.controller,
+    required this.actionsBarKey,
+  });
 
   final InspectorController controller;
+  final GlobalKey actionsBarKey;
 
   // Picker disc canvas size - image-only area; the visible disc is +40 px
   // wider on each axis because the rings are painted outside the canvas.
@@ -465,10 +478,6 @@ class _ColorPickerLayer extends StatelessWidget {
       ZoomableColorPickerStyle.defaults.hudAxialGap;
   static final double _hudLateralGap =
       ZoomableColorPickerStyle.defaults.hudLateralGap;
-
-  // Vertical space at the bottom of the screen reserved for the floating
-  // action bar (button + paddings); HUD-below should not overlap it.
-  static const double _hudBottomReserved = 136;
 
   @override
   Widget build(BuildContext context) {
@@ -506,9 +515,13 @@ class _ColorPickerLayer extends StatelessWidget {
         }
 
         final pickerLeft = offset.dx.clamp(0.0, screenSize.width - overlaySize);
+        final actionsBarHeight = _actionsBarHeight;
         final pickerTop = (offset.dy - overlaySize - _overlayOffsetY).clamp(
           0.0,
-          screenSize.height - overlaySize,
+          math.max<double>(
+            0.0,
+            screenSize.height - actionsBarHeight - overlaySize,
+          ),
         );
 
         // Pick the side of the disc where the HUD chip fully fits in
@@ -520,8 +533,7 @@ class _ColorPickerLayer extends StatelessWidget {
           pickerTop: pickerTop,
           overlaySize: overlaySize,
           screenSize: screenSize,
-          bottomReserved:
-              MediaQuery.paddingOf(context).bottom + _hudBottomReserved,
+          bottomReserved: actionsBarHeight,
         );
 
         return Positioned(
@@ -542,6 +554,12 @@ class _ColorPickerLayer extends StatelessWidget {
       },
     );
   }
+
+  double get _actionsBarHeight =>
+      switch (actionsBarKey.currentContext?.findRenderObject()) {
+        final RenderBox bar when bar.hasSize => bar.size.height,
+        _ => 0,
+      };
 
   /// Picks the first placement (in priority order) where the HUD chip's full
   /// bounding box is on-screen. Falls back to [HudPlacement.above] if no

@@ -45,6 +45,24 @@ void main() {
       expect(copied, ['#AABBCC']);
     });
 
+    for (final (platform, height) in [
+      (TargetPlatform.android, 48.0),
+      (TargetPlatform.macOS, 32.0),
+    ]) {
+      testWidgets('is $height high on ${platform.name}', (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(platform: platform),
+            home: const Scaffold(
+              body: Center(child: ColorHexChip(Color(0xFFAABBCC))),
+            ),
+          ),
+        );
+
+        expect(tester.getSize(find.byType(ColorHexChip)).height, height);
+      });
+    }
+
     testWidgets('copies without a ScaffoldMessenger in the tree', (
       tester,
     ) async {

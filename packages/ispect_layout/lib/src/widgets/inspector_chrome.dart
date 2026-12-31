@@ -19,6 +19,16 @@ class InspectorChrome extends StatelessWidget {
 
   static const double controlHeight = 40;
 
+  static double minTapTargetOf(BuildContext context) =>
+      switch (Theme.of(context).platform) {
+        TargetPlatform.android ||
+        TargetPlatform.iOS ||
+        TargetPlatform.fuchsia => 48,
+        TargetPlatform.macOS ||
+        TargetPlatform.windows ||
+        TargetPlatform.linux => 32,
+      };
+
   static InspectorLabels labelsOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_LabelsScope>()?.labels ??
       InspectorLabels.defaults;
@@ -86,6 +96,18 @@ class InspectorChrome extends StatelessWidget {
   );
 }
 
+class InspectorControlId extends StatelessWidget {
+  const InspectorControlId(this.id, {super.key, required this.child});
+
+  final String id;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(identifier: 'ispect-inspector-$id', child: child),
+  );
+}
+
 class _LabelsScope extends InheritedWidget {
   const _LabelsScope({required this.labels, required super.child});
 
@@ -98,7 +120,8 @@ class _LabelsScope extends InheritedWidget {
 /// Shows [content] as a short message in the inspector's own colors.
 ///
 /// Does nothing when the app has no [ScaffoldMessenger]. Colors come from
-/// [chrome], or from the theme around [context] when it is null.
+/// [chrome], or from the theme around [context] when it is null. A message
+/// with an [action] stays open while a screen reader is on.
 void showInspectorMessage(
   BuildContext context, {
   required Widget content,
@@ -123,6 +146,7 @@ void showInspectorMessage(
           side: BorderSide(color: scheme.outlineVariant),
         ),
         duration: duration,
+        persist: action != null && MediaQuery.accessibleNavigationOf(context),
         content: Theme(
           data: theme,
           child: DefaultTextStyle.merge(

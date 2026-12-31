@@ -82,7 +82,6 @@ extension InspectorControllerModes on InspectorController {
     setMode(InspectorMode.none);
   }
 
-  /// The app's own scheme, read above the inspector's chrome.
   ColorScheme? get _hostColorScheme {
     final hostContext = stackKey.currentContext;
     if (!isColorSchemeHintEnabled || hostContext == null) return null;
