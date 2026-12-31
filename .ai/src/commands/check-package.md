@@ -8,7 +8,7 @@ Package: `$ARGUMENTS`
 Determine whether `$ARGUMENTS` is a pure Dart package or Flutter package:
 
 - Pure Dart: `ispectify`, `ispectify_db`, `ispectify_dio`, `ispectify_http`, `ispectify_io`, `ispectify_ws`, `ispectify_bloc`, `ispectify_riverpod`, `ispectify_grpc`
-- Flutter: `ispect`, `ispect_layout`, `ispect_native`
+- Flutter: `ispect`, `ispect_layout`, `ispect_list`, `ispect_native`
 
 Run the matching commands:
 
@@ -21,7 +21,7 @@ Run the matching commands:
   - `cd packages/$ARGUMENTS && flutter analyze --fatal-infos`
   - `cd packages/$ARGUMENTS && flutter test --dart-define=ISPECT_ENABLED=true --coverage`
 
-Also run `test/production_safety_test.dart` without the define:
+Also run `test/production_safety_test.dart` without the define (`ispect_list` has none):
 
 - Pure Dart: `cd packages/$ARGUMENTS && dart test --run-skipped test/production_safety_test.dart`
 - Flutter: `cd packages/$ARGUMENTS && flutter test --run-skipped test/production_safety_test.dart`

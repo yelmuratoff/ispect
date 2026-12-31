@@ -24,6 +24,10 @@ flags:
     paths:
       - packages/ispect_layout/lib/
     carryforward: true
+  ispect_list:
+    paths:
+      - packages/ispect_list/lib/
+    carryforward: true
   ispect_native:
     paths:
       - packages/ispect_native/lib/

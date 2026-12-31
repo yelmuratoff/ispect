@@ -48,7 +48,7 @@ dart run tool/bin/ispect_tool.dart deps
 | Signal                                          | Required | Notes                                                                     |
 | ----------------------------------------------- | -------- | ------------------------------------------------------------------------- |
 | Dart package analyze and tests                  | Yes      | Covers `ispectify` and `ispectify_db`.                                    |
-| Flutter package analyze and tests, pinned SDK   | Yes      | Compatibility baseline. Covers `ispect`, `ispect_layout`, `ispect_native`, and the other `ispectify_*` packages. |
+| Flutter package analyze and tests, pinned SDK   | Yes      | Compatibility baseline. Covers `ispect`, `ispect_layout`, `ispect_list`, `ispect_native`, and the other `ispectify_*` packages. |
 | Integration adapters analyze and tests          | Yes      | Covers the unpublished `integrations_example` project.                    |
 | Flutter package analyze and tests, latest stable | Advisory | Tracks future breakage without blocking unrelated work.                   |
 | README generation check                         | Yes      | Catches drift in generated READMEs.                                       |

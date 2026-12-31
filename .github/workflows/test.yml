@@ -128,6 +128,7 @@ jobs:
         package:
           - ispect
           - ispect_layout
+          - ispect_list
           - ispect_native
           - ispectify_dio
           - ispectify_grpc

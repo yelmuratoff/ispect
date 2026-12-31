@@ -1,0 +1,40 @@
+name: ispect_list
+description: Flutter list and sliver for long lists with variable item heights. Jump to any index, keep the scroll position while content changes, and stick to the end.
+version: 8.0.0
+homepage: https://github.com/yelmuratoff/ispect
+repository: https://github.com/yelmuratoff/ispect
+issue_tracker: https://github.com/yelmuratoff/ispect/issues
+
+topics:
+  - list
+  - scrolling
+  - sliver
+  - widget
+  - ispect
+
+platforms:
+  android:
+  ios:
+  web:
+  macos:
+  windows:
+  linux:
+
+environment:
+  sdk: ">=3.10.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  collection: ^1.19.1
+  logging: ^1.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ">=5.0.0 <7.0.0"
+  material_ui: ^1.11.0
+  sliver_tools: ^0.2.12
+  test_api: ">=0.7.0 <0.8.0"
+  vm_service: ^15.2.0

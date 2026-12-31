@@ -7,6 +7,7 @@ const List<String> releaseFixturePackages = [
   'ispect',
   'ispect_devtools',
   'ispect_layout',
+  'ispect_list',
   'ispect_native',
   'ispectify',
   'ispectify_bloc',

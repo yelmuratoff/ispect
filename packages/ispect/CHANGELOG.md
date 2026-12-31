@@ -27,6 +27,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **`ispectify_io`:** Records `dart:io` `HttpClient` traffic, including libraries that take no interceptor. Install it with `ISpectHttpOverrides.install`. Not available on web.
 - **`ispectify_grpc`:** Logs unary and streaming gRPC calls with their method, metadata, messages, status and duration. Not tested on web.
 - **`ispect_native`:** Says why the last launch ended (ANR, crash, native crash, watchdog or a kill by the system), and brings requests of OkHttp and `URLSession` clients and native logs into the log viewer. Its iOS native code stays in builds without `ISPECT_ENABLED`, where it captures nothing. The README lists the limits of each platform.
+- **`ispect_list`:** `ListView` and `SliverList` replacements for long lists with different item heights. They jump to any index without building the items in between, keep the position when content changes, and can stick to the end. `package:ispect_list/positioned_list.dart` replaces `scrollable_positioned_list`. Works without `ISPECT_ENABLED`. `ispect` uses it for logs and JSON instead of `super_sliver_list`.
 - **`ispect_devtools`:** A dev dependency that shows the running app's logs in a Flutter DevTools tab.
 - **Integrations to copy:** [`integrations_example`](https://github.com/yelmuratoff/ispect/tree/main/integrations_example) holds adapters for GoRouter, AutoRoute, Sentry, Crashlytics, Supabase, MQTT, Firebase Auth, push notifications and background tasks. Their tests use no live service.
 

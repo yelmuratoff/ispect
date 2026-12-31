@@ -35,6 +35,8 @@ dependency_overrides:
     path: ../ispectify
   ispect_layout:
     path: ../ispect_layout
+  ispect_list:
+    path: ../ispect_list
 
 dependencies:
   flutter:
@@ -54,8 +56,8 @@ dependencies:
 
   # UI
   ispect_layout: ^8.0.0
+  ispect_list: ^8.0.0
   draggable_panel: ^5.0.0
-  super_sliver_list: ^0.4.1
   material_ui: ^1.11.0
   cupertino_ui: ^1.1.6
 

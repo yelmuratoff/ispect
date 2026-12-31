@@ -1,0 +1,4 @@
+tags:
+  perf:
+    timeout: 10x
+    skip: "Benchmarks take minutes. Run them with --run-skipped --tags perf."
