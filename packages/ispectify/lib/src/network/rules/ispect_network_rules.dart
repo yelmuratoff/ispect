@@ -116,15 +116,19 @@ final class ISpectNetworkRules {
 
   /// Adds [rule] or replaces the one with the same id.
   ///
-  /// New presets go first, other new rules last.
-  void put(NetworkRule rule) {
+  /// A new rule goes to [index], or as close to it as the list allows. Without
+  /// [index], new presets go first and other new rules last.
+  void put(NetworkRule rule, {int? index}) {
     if (!kISpectEnabled) return;
-    final index = _indexOf(rule.id);
-    if (index < 0) {
-      _rules.insert(_insertionIndex(rule.id), rule);
+    final current = _indexOf(rule.id);
+    if (current < 0) {
+      _rules.insert(
+        index?.clamp(0, _rules.length) ?? _insertionIndex(rule.id),
+        rule,
+      );
     } else {
-      if (_rules[index] != rule) _calls.remove(rule.id);
-      _rules[index] = rule;
+      if (_rules[current] != rule) _calls.remove(rule.id);
+      _rules[current] = rule;
     }
     if (!rule.enabled) _release(rule.id);
     _pins.update(rule.id);
