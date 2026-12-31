@@ -329,6 +329,157 @@ void main() {
     ));
   });
 
+  group('newest first', () {
+    NetworkTimeline build(
+      List<ISpectLogData> logs, {
+      Set<String> expanded = const {},
+    }) => NetworkTimelineService().build(
+      logs,
+      source: logs,
+      expanded: expanded,
+      isNewestFirst: true,
+    );
+
+    test('the newest screen and its newest entry lead, headers stay above', () {
+      final timeline = build([
+        _route('Push | / (Page) → /home (Page)', 0),
+        ..._call('a', 10, 100),
+        ..._call('b', 200, 100),
+        _route('Push | /home (Page) → /cart (Page)', 4000),
+        ..._call('c', 7000, 100),
+        ..._call('d', 12000, 100),
+      ]);
+
+      expect(_outline(timeline), [
+        '/cart',
+        'd',
+        'pause 4900',
+        'c',
+        'pause 3000',
+        'pause 3700',
+        '/home',
+        'b',
+        'a',
+      ]);
+      expect(
+        [for (final r in timeline.requests) r.transaction.requestId],
+        ['a', 'b', 'c', 'd'],
+      );
+    });
+
+    test('older entries of a screen do not end up under a newer header', () {
+      final logs = [
+        _route('Push | / (Page) → /home (Page)', 0),
+        for (var i = 0; i < 9; i++) ..._call('$i', i * 1500, 1000),
+      ];
+
+      expect(_outline(_build(logs)), [
+        '/home',
+        for (var i = 0; i < 7; i++) '$i',
+        'burst 10500 x2',
+        '7',
+        '8',
+      ]);
+      expect(_outline(build(logs)), [
+        '/home',
+        'burst 10500 x2',
+        '8',
+        '7',
+        'burst 0 x7',
+        for (var i = 6; i >= 0; i--) '$i',
+      ]);
+    });
+
+    test('groups without a screen and opened messages are reversed too', () {
+      final logs = [..._call('a', 0, 100), _frame(5000), _frame(5100)];
+      final run = build(logs).rows.whereType<TimelineRun>().single;
+      final timeline = build(logs, expanded: {run.key});
+
+      expect(_outline(timeline), [
+        'burst 5000 x2',
+        'webSocket x2',
+        '- webSocket',
+        '- webSocket',
+        'pause 4900',
+        'burst 0 x1',
+        'a',
+      ]);
+      expect(
+        [
+          for (final row in timeline.rows.whereType<TimelineEvent>())
+            row.start.difference(_t0).inMilliseconds,
+        ],
+        [5100, 5000],
+      );
+    });
+  });
+
+  group('a collapsed group', () {
+    NetworkTimeline collapse(
+      List<ISpectLogData> logs,
+      bool Function(TimelineGroup group) test,
+    ) => NetworkTimelineService().build(
+      logs,
+      source: logs,
+      collapsed: {
+        for (final group in _build(logs).rows.whereType<TimelineGroup>())
+          if (test(group)) group.key,
+      },
+    );
+
+    test('hides everything on its screen and says what it hides', () {
+      final logs = [
+        _route('Push | / (Page) → /home (Page)', 0),
+        ..._call('a', 10, 100),
+        _error('Overflow', 200),
+        _error('Overflow', 210),
+        ..._call('b', 9000, 100),
+        _route('Push | /home (Page) → /cart (Page)', 9500),
+        ..._call('c', 9600, 100),
+      ];
+      final timeline = collapse(
+        logs,
+        (group) => group is TimelineScreen && group.visit.name == '/home',
+      );
+
+      expect(_outline(timeline), ['/home', '/cart', 'c']);
+      final home = timeline.rows.first as TimelineScreen;
+      expect((home.eventCount, home.hiddenErrorCount), (4, 2));
+      for (final log in logs.take(7)) {
+        expect(timeline.rowOf(log.id), 0, reason: log.id);
+      }
+      expect(timeline.requests, hasLength(3));
+    });
+
+    test('without a screen hides only its own entries', () {
+      final timeline = collapse([
+        ..._call('a', 0, 100),
+        ..._call('b', 5000, 100),
+      ], (group) => group.offset == Duration.zero);
+
+      expect(_outline(timeline), [
+        'burst 0 x1',
+        'pause 4900',
+        'burst 5000 x1',
+        'b',
+      ]);
+      expect(timeline.rowOf('req-a'), 0);
+    });
+
+    test('stays collapsed while entries are added', () {
+      final logs = [..._call('a', 0, 100)];
+      final key = _build(logs).rows.whereType<TimelineBurst>().single.key;
+      logs.addAll(_call('b', 200, 100));
+
+      expect(
+        _outline(
+          NetworkTimelineService().build(logs, source: logs, collapsed: {key}),
+        ),
+        ['burst 0 x2'],
+      );
+    });
+  });
+
   test('webSocket xin a row share a row until it is expanded', () {
     final logs = [
       _frame(0),
@@ -540,6 +691,10 @@ void main() {
 
     expect(service.build(logs, source: logs), same(first));
     expect(service.build([...logs], source: logs), isNot(same(first)));
+    expect(
+      service.build(logs, source: logs, isNewestFirst: true),
+      isNot(same(first)),
+    );
   });
 
   group('server-sent events', () {

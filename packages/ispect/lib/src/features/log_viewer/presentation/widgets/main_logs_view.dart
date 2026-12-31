@@ -79,6 +79,7 @@ class _MainLogsViewState extends State<MainLogsView> {
   RepeatedRequestFinding? _narrowedTo;
   List<ISpectLogData>? _searchMatches;
   Set<String> _expandedRuns = const {};
+  Set<String> _collapsedGroups = const {};
   final _stepsService = SessionStepsService();
   final _stepsListController = ListController();
   SessionStepList? _steps;
@@ -156,6 +157,8 @@ class _MainLogsViewState extends State<MainLogsView> {
             : _repeatedRequestsService.logsOf(narrowedTo, state.filtered),
         source: widget.logsData,
         expanded: _expandedRuns,
+        collapsed: _collapsedGroups,
+        isNewestFirst: widget.logsViewController.isLogOrderReversed,
         generation: generation,
       );
     }
@@ -278,11 +281,19 @@ class _MainLogsViewState extends State<MainLogsView> {
     });
   }
 
+  static Set<String> _toggled(Set<String> keys, String key) =>
+      keys.contains(key) ? keys.difference({key}) : {...keys, key};
+
   void _toggleTimelineRun(String key) {
     setState(() {
-      _expandedRuns = _expandedRuns.contains(key)
-          ? _expandedRuns.difference({key})
-          : {..._expandedRuns, key};
+      _expandedRuns = _toggled(_expandedRuns, key);
+      _refreshState();
+    });
+  }
+
+  void _toggleTimelineGroup(String key) {
+    setState(() {
+      _collapsedGroups = _toggled(_collapsedGroups, key);
       _refreshState();
     });
   }
@@ -542,6 +553,7 @@ class _MainLogsViewState extends State<MainLogsView> {
         ),
         onOpenLog: (log) => _openLog(log, isDesktop: isDesktop),
         onToggleRun: _toggleTimelineRun,
+        onToggleGroup: _toggleTimelineGroup,
       ),
     ];
   }

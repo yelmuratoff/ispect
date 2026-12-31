@@ -8,7 +8,7 @@ import 'package:ispect/src/common/utils/severity_bar.dart';
 import 'package:ispectify/ispectify.dart';
 
 /// Requests, database entries, stream messages and app errors in time order,
-/// under the screens that were open.
+/// or newest first, under the screens that were open.
 final class NetworkTimeline {
   NetworkTimeline._({
     required this.rows,
@@ -89,35 +89,65 @@ sealed class TimelineRow {
   final List<String> logIds;
 }
 
-/// The screen that was open during the rows below it.
-final class TimelineScreen extends TimelineRow {
-  TimelineScreen._({
-    required this.visit,
+/// A row that heads the rows below it and can hide them.
+sealed class TimelineGroup extends TimelineRow {
+  const TimelineGroup({
+    required super.key,
+    required super.logIds,
     required this.offset,
+    required this.eventCount,
+    required this.hidden,
+    required this.isCollapsed,
+  });
+
+  /// The time from the start of the timeline to the start of the group.
+  final Duration offset;
+
+  /// How many entries the group holds, shown or not.
+  final int eventCount;
+
+  /// The entries that the group stands for while it is collapsed.
+  final List<TimelineEntry> hidden;
+  final bool isCollapsed;
+
+  /// How many of the [hidden] entries failed.
+  int get hiddenErrorCount => hidden.map((entry) => entry.errorCount).sum;
+}
+
+/// The screen that was open during the rows below it.
+final class TimelineScreen extends TimelineGroup {
+  TimelineScreen._({
+    required super.key,
+    required this.visit,
+    required super.offset,
     required this.dataAfter,
-  }) : super(key: 'screen-${visit.log.id}', logIds: [visit.log.id]);
+    required super.eventCount,
+    required super.hidden,
+    required super.isCollapsed,
+  }) : super(
+         logIds: [visit.log.id, for (final entry in hidden) ...entry.logIds],
+       );
 
   final ScreenVisit visit;
-
-  /// The time from the start of the timeline to the opening of the screen.
-  final Duration offset;
 
   /// The time from the opening of the screen until its first requests and
   /// queries ended, or null when they did not all end or began too late.
   final Duration? dataAfter;
+
+  static String _keyOf(ScreenVisit visit) => 'screen-${visit.log.id}';
 }
 
 /// The start of entries that no new screen explains.
-final class TimelineBurst extends TimelineRow {
-  const TimelineBurst._({
+final class TimelineBurst extends TimelineGroup {
+  TimelineBurst._({
     required super.key,
-    required this.offset,
-    required this.eventCount,
+    required super.offset,
+    required super.eventCount,
     required this.duration,
-  }) : super(logIds: const []);
+    required super.hidden,
+    required super.isCollapsed,
+  }) : super(logIds: [for (final entry in hidden) ...entry.logIds]);
 
-  final Duration offset;
-  final int eventCount;
   final Duration duration;
 }
 
@@ -150,6 +180,9 @@ sealed class TimelineEntry extends TimelineRow {
   /// The place of the bar, or null when the entry took no time or is outside
   /// the scale.
   final TimelineBar? bar;
+
+  /// How many failures the row stands for.
+  int get errorCount;
 }
 
 /// How a request on the timeline ended.
@@ -204,6 +237,9 @@ final class TimelineRequest extends TimelineEntry {
         _ => null,
       };
 
+  @override
+  int get errorCount => status == TimelineStatus.error ? 1 : 0;
+
   static final _origin = RegExp(r'^[a-zA-Z][a-zA-Z0-9+.\-]*://[^/]*');
 
   static String? _operationNameOf(NetworkTransaction transaction) =>
@@ -245,6 +281,9 @@ final class TimelineEvent extends TimelineEntry {
   final bool isNested;
 
   late final bool isError = classifySeverity(log) == LogSeverity.error;
+
+  @override
+  int get errorCount => isError ? 1 : 0;
 
   /// The state that a WebSocket connection went into and its address, or null
   /// for any other entry.
@@ -337,6 +376,9 @@ final class TimelineRun extends TimelineEntry {
   /// Whether the entries follow as rows of their own.
   final bool isExpanded;
 
+  @override
+  int get errorCount => errorText == null || isExpanded ? 0 : logs.length;
+
   static String _keyOf(List<ISpectLogData> logs) => 'run-${logs.first.id}';
 }
 
@@ -353,6 +395,8 @@ class NetworkTimelineService {
   List<ISpectLogData>? _cachedLogs;
   List<ISpectLogData>? _cachedSource;
   Set<String>? _cachedExpanded;
+  Set<String>? _cachedCollapsed;
+  bool? _cachedNewestFirst;
   int _generation = -1;
 
   /// Puts the requests, messages, queries and errors of [filtered] in time
@@ -360,11 +404,16 @@ class NetworkTimelineService {
   ///
   /// Requests are assembled from [source], which also gives the screens and
   /// the newest entry that a pending request runs to. The entries of a
-  /// [TimelineRun] whose key is in [expanded] get rows of their own.
+  /// [TimelineRun] whose key is in [expanded] get rows of their own, and a
+  /// [TimelineGroup] whose key is in [collapsed] hides its rows.
+  ///
+  /// With [isNewestFirst] the newest group and its newest entry come first.
   NetworkTimeline build(
     List<ISpectLogData> filtered, {
     required List<ISpectLogData> source,
     Set<String> expanded = const {},
+    Set<String> collapsed = const {},
+    bool isNewestFirst = false,
     int generation = 0,
   }) {
     final cached = _cached;
@@ -372,64 +421,52 @@ class NetworkTimelineService {
         _generation == generation &&
         identical(filtered, _cachedLogs) &&
         identical(source, _cachedSource) &&
-        identical(expanded, _cachedExpanded)) {
+        identical(expanded, _cachedExpanded) &&
+        identical(collapsed, _cachedCollapsed) &&
+        isNewestFirst == _cachedNewestFirst) {
       return cached;
     }
     _cachedLogs = filtered;
     _cachedSource = source;
     _cachedExpanded = expanded;
+    _cachedCollapsed = collapsed;
+    _cachedNewestFirst = isNewestFirst;
     _generation = generation;
-    return _cached = _build(filtered, source, expanded);
+    return _cached = _build(
+      filtered,
+      source,
+      expanded: expanded,
+      collapsed: collapsed,
+      isNewestFirst: isNewestFirst,
+    );
   }
 
   static NetworkTimeline _build(
     List<ISpectLogData> filtered,
-    List<ISpectLogData> source,
-    Set<String> expanded,
-  ) {
+    List<ISpectLogData> source, {
+    required Set<String> expanded,
+    required Set<String> collapsed,
+    required bool isNewestFirst,
+  }) {
     final sections = _sectionsOf(_draftsOf(filtered, source));
     if (sections.isEmpty) {
       return NetworkTimeline._(rows: const [], requests: const []);
     }
     final origin = sections.first.opened?.start ?? sections.first.start;
-    final scale = _scaleOf(sections);
-    final rows = <TimelineRow>[];
-    final requests = <TimelineRequest>[];
-
-    for (final section in sections) {
-      final key = section.drafts.first.logs.first.id;
-      if (section.pauseBefore case final length?) {
-        rows.add(TimelinePause._(key: 'pause-$key', length: length));
-      }
-      if (section.opened case final visit?) {
-        rows.add(
-          TimelineScreen._(
-            visit: visit,
-            offset: visit.start.difference(origin),
-            dataAfter: _dataAfter(visit, section.drafts),
-          ),
-        );
-      } else if (section.hasBurst) {
-        rows.add(
-          TimelineBurst._(
-            key: 'burst-$key',
-            offset: section.start.difference(origin),
-            eventCount: section.drafts.map((draft) => draft.eventCount).sum,
-            duration: section.end.difference(section.start),
-          ),
-        );
-      }
-      if (section.pauseAfterOpening case final length?) {
-        rows.add(TimelinePause._(key: 'wait-$key', length: length));
-      }
-      for (final draft in section.drafts) {
-        final entries = _entriesOf(draft, section.start, scale, expanded);
-        rows.addAll(entries);
-        requests.addAll(entries.whereType<TimelineRequest>());
-      }
-    }
+    final layout = _RowLayout(
+      origin: origin,
+      scale: _scaleOf(sections),
+      expandedRuns: expanded,
+      collapsedGroups: collapsed,
+      isNewestFirst: isNewestFirst,
+    );
+    final requests = [
+      for (final section in sections)
+        for (final draft in section.drafts)
+          ...layout.entriesOf(section, draft).whereType<TimelineRequest>(),
+    ];
     return NetworkTimeline._(
-      rows: List.unmodifiable(rows),
+      rows: List.unmodifiable(layout.rowsOf(sections)),
       requests: List.unmodifiable(requests),
       origin: origin,
       slowest: _slowestOf(requests),
@@ -665,70 +702,6 @@ class NetworkTimelineService {
     return (from: from, to: math.min(to, 1), isCut: isLong || to > 1);
   }
 
-  static List<TimelineEntry> _entriesOf(
-    _Draft draft,
-    DateTime sectionStart,
-    int scale,
-    Set<String> expanded,
-  ) {
-    final bar = draft.hasBar
-        ? _barOf(
-            draft.start,
-            draft.end,
-            sectionStart: sectionStart,
-            scale: scale,
-          )
-        : null;
-    switch (draft) {
-      case _RequestDraft(:final transaction):
-        return [
-          TimelineRequest._(
-            transaction: transaction,
-            start: draft.start,
-            duration: draft.duration,
-            bar: bar,
-            operationLog: draft.operationLog,
-          ),
-        ];
-      case _EventDraft(:final logs, :final source, :final errorText):
-        if (logs.length == 1) {
-          return [
-            TimelineEvent._(
-              log: logs.single,
-              source: source,
-              text: errorText,
-              start: draft.start,
-              duration: draft.duration,
-              bar: bar,
-            ),
-          ];
-        }
-        final isExpanded = expanded.contains(TimelineRun._keyOf(logs));
-        return [
-          TimelineRun._(
-            logs: List.unmodifiable(logs),
-            source: source,
-            errorText: errorText,
-            isExpanded: isExpanded,
-            start: draft.start,
-            duration: draft.end.difference(draft.start),
-            bar: bar,
-          ),
-          if (isExpanded)
-            for (final log in logs)
-              TimelineEvent._(
-                log: log,
-                source: source,
-                text: errorText,
-                start: log.time,
-                duration: null,
-                bar: null,
-                isNested: true,
-              ),
-        ];
-    }
-  }
-
   static Duration? _dataAfter(ScreenVisit visit, List<_Draft> drafts) {
     if (drafts.first.start.difference(visit.start) > idleThreshold) return null;
     DateTime? last;
@@ -774,6 +747,170 @@ class NetworkTimelineService {
   }
 }
 
+/// Turns sections into rows in the order that the reader asked for.
+final class _RowLayout {
+  _RowLayout({
+    required this.origin,
+    required this.scale,
+    required this.expandedRuns,
+    required this.collapsedGroups,
+    required this.isNewestFirst,
+  });
+
+  final DateTime origin;
+  final int scale;
+  final Set<String> expandedRuns;
+  final Set<String> collapsedGroups;
+  final bool isNewestFirst;
+
+  final _entries = <_Draft, List<TimelineEntry>>{};
+
+  Iterable<T> _ordered<T>(List<T> items) =>
+      isNewestFirst ? items.reversed : items;
+
+  /// [rows] with [pause], which came before all of them.
+  List<TimelineRow> _withPause(TimelinePause? pause, List<TimelineRow> rows) =>
+      pause == null
+      ? rows
+      : isNewestFirst
+      ? [...rows, pause]
+      : [pause, ...rows];
+
+  List<TimelineRow> rowsOf(List<_Section> sections) {
+    final groups = <List<_Section>>[];
+    for (final section in sections) {
+      if (groups.isEmpty || section.startsGroup) {
+        groups.add([section]);
+      } else {
+        groups.last.add(section);
+      }
+    }
+    return [
+      for (final group in _ordered(groups))
+        ..._withPause(group.first.pause, _rowsOfGroup(group)),
+    ];
+  }
+
+  List<TimelineRow> _rowsOfGroup(List<_Section> group) {
+    final visit = group.first.opened;
+    if (visit == null) return _rowsOfSection(group.single, hasHeader: true);
+
+    final key = TimelineScreen._keyOf(visit);
+    final isCollapsed = collapsedGroups.contains(key);
+    final header = TimelineScreen._(
+      key: key,
+      visit: visit,
+      offset: visit.start.difference(origin),
+      dataAfter: NetworkTimelineService._dataAfter(visit, group.first.drafts),
+      eventCount: group.map((section) => section.eventCount).sum,
+      hidden: isCollapsed ? group.expand(_entriesOfSection).toList() : const [],
+      isCollapsed: isCollapsed,
+    );
+    if (isCollapsed) return [header];
+    return [
+      header,
+      for (final (index, section) in _ordered(group.indexed.toList()))
+        ..._withPause(
+          index == 0 ? section.pauseBelowScreen : section.pause,
+          _rowsOfSection(
+            section,
+            hasHeader:
+                section.hasBurst ||
+                isNewestFirst &&
+                    index + 1 < group.length &&
+                    group[index + 1].hasBurst,
+          ),
+        ),
+    ];
+  }
+
+  List<TimelineRow> _rowsOfSection(
+    _Section section, {
+    required bool hasHeader,
+  }) {
+    final entries = _entriesOfSection(section).toList();
+    if (!hasHeader) return entries;
+    final key = 'burst-${section.key}';
+    final isCollapsed = collapsedGroups.contains(key);
+    return [
+      TimelineBurst._(
+        key: key,
+        offset: section.start.difference(origin),
+        eventCount: section.eventCount,
+        duration: section.end.difference(section.start),
+        hidden: isCollapsed ? entries : const [],
+        isCollapsed: isCollapsed,
+      ),
+      if (!isCollapsed) ...entries,
+    ];
+  }
+
+  Iterable<TimelineEntry> _entriesOfSection(_Section section) =>
+      _ordered(section.drafts).expand((draft) => entriesOf(section, draft));
+
+  List<TimelineEntry> entriesOf(_Section section, _Draft draft) =>
+      _entries[draft] ??= _buildEntries(section, draft);
+
+  List<TimelineEntry> _buildEntries(_Section section, _Draft draft) {
+    final bar = draft.hasBar
+        ? NetworkTimelineService._barOf(
+            draft.start,
+            draft.end,
+            sectionStart: section.start,
+            scale: scale,
+          )
+        : null;
+    switch (draft) {
+      case _RequestDraft(:final transaction):
+        return [
+          TimelineRequest._(
+            transaction: transaction,
+            start: draft.start,
+            duration: draft.duration,
+            bar: bar,
+            operationLog: draft.operationLog,
+          ),
+        ];
+      case _EventDraft(:final logs, :final source, :final errorText):
+        if (logs.length == 1) {
+          return [
+            TimelineEvent._(
+              log: logs.single,
+              source: source,
+              text: errorText,
+              start: draft.start,
+              duration: draft.duration,
+              bar: bar,
+            ),
+          ];
+        }
+        final isExpanded = expandedRuns.contains(TimelineRun._keyOf(logs));
+        return [
+          TimelineRun._(
+            logs: List.unmodifiable(logs),
+            source: source,
+            errorText: errorText,
+            isExpanded: isExpanded,
+            start: draft.start,
+            duration: draft.end.difference(draft.start),
+            bar: bar,
+          ),
+          if (isExpanded)
+            for (final log in _ordered(logs))
+              TimelineEvent._(
+                log: log,
+                source: source,
+                text: errorText,
+                start: log.time,
+                duration: null,
+                bar: null,
+                isNested: true,
+              ),
+        ];
+    }
+  }
+}
+
 /// The entries that share the start of the scale.
 final class _Section {
   _Section(
@@ -789,6 +926,24 @@ final class _Section {
   final Duration? pauseAfterOpening;
   final bool hasBurst;
   final List<_Draft> drafts;
+
+  late final String key = drafts.first.logs.first.id;
+
+  /// The pause before the section, or before the screen that opened with it.
+  late final TimelinePause? pause = switch (pauseBefore) {
+    final length? => TimelinePause._(key: 'pause-$key', length: length),
+    null => null,
+  };
+
+  /// The pause between the opening of the screen and the first entry.
+  late final TimelinePause? pauseBelowScreen = switch (pauseAfterOpening) {
+    final length? => TimelinePause._(key: 'wait-$key', length: length),
+    null => null,
+  };
+
+  bool get startsGroup => opened != null || drafts.first.visit == null;
+
+  int get eventCount => drafts.map((draft) => draft.eventCount).sum;
 
   DateTime get start => drafts.first.start;
 

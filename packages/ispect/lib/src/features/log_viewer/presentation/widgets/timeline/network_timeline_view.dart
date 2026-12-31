@@ -18,6 +18,7 @@ class NetworkTimelineList extends StatelessWidget {
     required this.onOpenRequest,
     required this.onOpenLog,
     required this.onToggleRun,
+    required this.onToggleGroup,
     super.key,
   });
 
@@ -30,8 +31,17 @@ class NetworkTimelineList extends StatelessWidget {
   /// Shows or hides the entries of the [TimelineRun] with the given key.
   final ValueChanged<String> onToggleRun;
 
-  SearchMatchState _matchStateOf(TimelineEntry entry) {
-    final states = switch (entry) {
+  /// Shows or hides the rows of the [TimelineGroup] with the given key.
+  final ValueChanged<String> onToggleGroup;
+
+  SearchMatchState _matchStateOf(TimelineRow row) {
+    final states = switch (row) {
+      TimelineScreen(:final visit, :final hidden) => {
+        viewController.matchStateForRow(visit.log),
+        ...hidden.map(_matchStateOf),
+      },
+      TimelineBurst(:final hidden) => hidden.map(_matchStateOf).toSet(),
+      TimelinePause() => const <SearchMatchState>{},
       TimelineRequest(:final transaction, :final operationLog) => {
         viewController.matchStateForRow(transaction),
         if (operationLog != null) viewController.matchStateForRow(operationLog),
@@ -69,17 +79,16 @@ class NetworkTimelineList extends StatelessWidget {
               gap: length,
               label: l10n.timelineIdle(l10n.durationLabel(length)),
             );
-          case TimelineBurst():
-            return TimelineBurstHeader(key: key, burst: row);
-          case TimelineScreen(:final visit):
-            final match = viewController.matchStateForRow(visit.log);
-            return TimelineScreenHeader(
+          case final TimelineGroup group:
+            final match = _matchStateOf(group);
+            return TimelineGroupHeader(
               key: key,
-              screen: row,
+              group: group,
               isSelected: isSelected,
               isMatch: match == SearchMatchState.match,
               isFocusedMatch: match == SearchMatchState.focused,
-              onTap: () => onOpenLog(visit.log),
+              onToggle: () => onToggleGroup(group.key),
+              onOpenLog: onOpenLog,
             );
           case final TimelineEntry entry:
             final match = _matchStateOf(entry);

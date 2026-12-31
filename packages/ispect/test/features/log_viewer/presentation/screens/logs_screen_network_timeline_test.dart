@@ -186,19 +186,19 @@ void main() {
     ];
     expect(controller.searchMatchCount, 2);
     expect(rows(), [
-      ('/orders', false, false),
-      ('/users', false, true),
       ('/users', true, false),
+      ('/users', false, true),
+      ('/orders', false, false),
     ]);
 
     await tester.tap(find.byTooltip(l10n.nextMatch));
     await tester.pumpAndSettle();
 
-    expect(controller.focusedMatchPosition, 2);
+    expect(controller.focusedMatchPosition, 1);
     expect(rows(), [
-      ('/orders', false, false),
-      ('/users', true, false),
       ('/users', false, true),
+      ('/users', true, false),
+      ('/orders', false, false),
     ]);
 
     await showList(tester);
@@ -206,6 +206,81 @@ void main() {
     expect(controller.searchController.text, 'users');
     expect(controller.filter.searchQuery, 'users');
     expect(controller.searchMatchCount, 1);
+  });
+
+  testWidgets('the timeline follows the log order', (tester) async {
+    logCall('first', startMs: 0);
+    logCall('second', startMs: 200);
+    await pumpScreen(tester);
+    await showTimeline(tester);
+    double topOf(String path) => tester.getTopLeft(find.text(path)).dy;
+    expect(topOf('/second'), lessThan(topOf('/first')));
+
+    controller.toggleLogOrder();
+    await tester.pumpAndSettle();
+
+    expect(topOf('/first'), lessThan(topOf('/second')));
+  });
+
+  testWidgets('a group folds and unfolds on tap and says what it hides', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    logRoute('/home');
+    logCall('users', startMs: 200);
+    logCall('orders', startMs: 300, status: 500);
+    await pumpScreen(tester);
+    await showTimeline(tester);
+    final rows = find.byType(TimelineEntryRow);
+    final events = l10n.timelineEventCount(2);
+    final errors = l10n.errorCount(1);
+    expect(rows, findsNWidgets(2));
+
+    await tester.tap(find.text('/home'));
+    await tester.pumpAndSettle();
+
+    expect(rows, findsNothing);
+    expect(find.text('$events · $errors'), findsOneWidget);
+    expect(
+      tester.getSemantics(
+        find.bySemanticsLabel('/home, 0 s, $events, $errors'),
+      ),
+      isSemantics(
+        isButton: true,
+        isHeader: true,
+        hasExpandedState: true,
+        isExpanded: false,
+        hasTapAction: true,
+      ),
+    );
+
+    await tester.tap(find.text('/home'));
+    await tester.pumpAndSettle();
+
+    expect(rows, findsNWidgets(2));
+    expect(find.text('$events · $errors'), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('a folded group shows that it holds a match', (tester) async {
+    logRoute('/home');
+    logCall('users', startMs: 200);
+    await pumpScreen(tester, size: _desktop);
+    await showTimeline(tester);
+    await tester.tap(find.text('/home'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(SearchBar), 'users');
+    await tester.pump(const Duration(milliseconds: 301));
+    await tester.pump(const Duration(milliseconds: 301));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<TimelineGroupHeader>(find.byType(TimelineGroupHeader))
+          .isFocusedMatch,
+      isTrue,
+    );
   });
 
   testWidgets('a screen heads its entries and opens its route log', (
@@ -218,11 +293,11 @@ void main() {
     await pumpScreen(tester);
     await showTimeline(tester);
 
-    expect(find.byType(TimelineScreenHeader), findsNWidgets(2));
+    expect(find.byType(TimelineGroupHeader), findsNWidgets(2));
     expect(find.text(l10n.timelineDataAfter('300 ms')), findsOneWidget);
     expect(find.text('0.5 s'), findsOneWidget);
 
-    await tester.tap(find.text('/cart'));
+    await tester.tap(find.byTooltip(l10n.inspectorDetails).first);
     await tester.pumpAndSettle();
 
     expect(
@@ -239,7 +314,7 @@ void main() {
     await pumpScreen(tester);
     await showTimeline(tester);
 
-    expect(find.byType(TimelineScreenHeader), findsNothing);
+    expect(find.byTooltip(l10n.inspectorDetails), findsNothing);
     expect(find.text('${l10n.timelineEventCount(2)} · 300 ms'), findsOneWidget);
   });
 
@@ -378,7 +453,7 @@ void main() {
 
     expect(
       find.descendant(
-        of: find.byType(TimelineEntryRow).last,
+        of: find.byType(TimelineEntryRow).first,
         matching: find.text('500'),
       ),
       findsOneWidget,
@@ -441,7 +516,7 @@ void main() {
     await pumpScreen(tester);
     await showTimeline(tester);
 
-    final row = find.byType(TimelineEntryRow).first;
+    final row = find.byType(TimelineEntryRow).last;
     expect(find.text('Connecting · echo.example.com'), findsOneWidget);
     expect(barOf(row), findsNothing);
     expect(tester.getSize(row).height, kMinInteractiveDimension);
