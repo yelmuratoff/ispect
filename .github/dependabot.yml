@@ -21,6 +21,11 @@ updates:
       interval: "weekly"
 
   - package-ecosystem: "pub"
+    directory: "/packages/ispect_list"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "pub"
     directory: "/packages/ispectify"
     schedule:
       interval: "weekly"

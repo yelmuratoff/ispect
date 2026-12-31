@@ -96,6 +96,7 @@ flutter build apk
 | BLoC and Cubit events | [`ispectify_bloc`](https://pub.dev/packages/ispectify_bloc) |
 | Riverpod providers | [`ispectify_riverpod`](https://pub.dev/packages/ispectify_riverpod) |
 | Layout inspector only | [`ispect_layout`](https://pub.dev/packages/ispect_layout) |
+| Long lists with a jump to any index | [`ispect_list`](https://pub.dev/packages/ispect_list) |
 | The log viewer as a Flutter DevTools tab | [`ispect_devtools`](https://pub.dev/packages/ispect_devtools) |
 
 Each adapter depends on `ispectify`; add `ispect` only when the Flutter UI is

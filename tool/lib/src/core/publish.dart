@@ -54,6 +54,7 @@ const List<String> publishOrder = [
   'ispectify_riverpod',
   'ispectify_db',
   'ispect_layout',
+  'ispect_list',
   'ispect_native',
   'ispect',
   'ispect_devtools',
