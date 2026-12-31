@@ -243,6 +243,7 @@ class _ScreenshotEditorScreenState extends State<ScreenshotEditorScreen> {
   }) => Semantics(
     identifier: identifier,
     child: ChoiceChip(
+      showCheckmark: false,
       label: Text(label),
       materialTapTargetSize: context.ispectTapTargetSize,
       selected: _controller.tool == tool,

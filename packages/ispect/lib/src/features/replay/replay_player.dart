@@ -11,6 +11,7 @@ import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/report_image_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:ispect/src/features/replay/replay_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -157,7 +158,39 @@ class _ReplayPlayerState extends State<ReplayPlayer> {
     ),
   );
 
-  Widget _buildPicture(BuildContext context) {
+  Future<void> _enlarge(BuildContext context) async {
+    final frame = widget.controller.frame;
+    if (frame == null) return;
+    widget.controller.pause();
+    final provider = MemoryImage(frame.image.png);
+    await openReportImage(
+      context,
+      provider: provider,
+      title: context.ispectL10n.replayTitle,
+    );
+    unawaited(provider.evict());
+  }
+
+  Widget _buildPicture(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(child: _buildFrame(context)),
+      if (_image != null)
+        PositionedDirectional(
+          top: 8,
+          end: 8,
+          child: Semantics(
+            identifier: 'ispect-replay-enlarge',
+            child: IconButton.filledTonal(
+              icon: const Icon(Icons.zoom_out_map_rounded),
+              tooltip: context.ispectL10n.replayEnlarge,
+              onPressed: () => unawaited(_enlarge(context)),
+            ),
+          ),
+        ),
+    ],
+  );
+
+  Widget _buildFrame(BuildContext context) {
     final l10n = context.ispectL10n;
     final scheme = context.appTheme.colorScheme;
     final hasFocus = _focus.hasPrimaryFocus;

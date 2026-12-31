@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/common/widgets/ispect_input.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A multiline field whose label stays visible and wraps.
@@ -52,12 +53,10 @@ class BugReportField extends StatelessWidget {
             maxLines: 5,
             textCapitalization: TextCapitalization.sentences,
             inputFormatters: [LengthLimitingTextInputFormatter(_maxLength)],
-            decoration: InputDecoration(
-              border: const OutlineInputBorder(),
+            decoration: ispectInputDecoration(
+              context,
               helperText: helperText,
-              helperMaxLines: 3,
               errorText: errorText,
-              errorMaxLines: 3,
             ),
           ),
         ],

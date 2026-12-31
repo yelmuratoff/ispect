@@ -3,31 +3,25 @@ import 'dart:async';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
+import 'package:ispect/src/common/widgets/bottom_sheet_header.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
-import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_setup_line.dart';
+import 'package:ispect/src/features/bug_report/presentation/report_metadata_lines.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_expander.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
-import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/steps_view.dart';
 import 'package:ispect/src/features/replay/replay_player.dart';
 import 'package:material_ui/material_ui.dart';
-
-const bugReportMetadataSetupLine =
-    "ISpectOptions(metadataProvider: () => const ISpectMetadata(appName: 'My App'))";
 
 /// The "What is included" part of the form, as a sliver.
 class BugReportPreview extends StatelessWidget {
   const BugReportPreview({
     required this.controller,
-    required this.recordsTaps,
-    required this.recordsScreen,
     required this.isStepsExpanded,
     required this.onToggleSteps,
     super.key,
   });
 
   final BugReportController controller;
-  final bool recordsTaps;
-  final bool recordsScreen;
   final bool isStepsExpanded;
   final VoidCallback onToggleSteps;
 
@@ -43,14 +37,10 @@ class BugReportPreview extends StatelessWidget {
       slivers: [
         SliverList.list(
           children: [
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.bugReportIncluded,
-                style: TextStyle(fontWeight: FontWeight.w700, color: color),
-              ),
+            ISpectSectionLabel(
+              title: l10n.bugReportIncluded,
+              padding: const EdgeInsets.only(bottom: 8),
             ),
-            const Gap(8),
             if (contents.logs.isEmpty) ...[
               Text(l10n.bugReportNoEntries, style: style),
               if (longer != null)
@@ -74,8 +64,8 @@ class BugReportPreview extends StatelessWidget {
               Text(l10n.bugReportRequestCount(contents.requests), style: style),
               Text(l10n.errorCount(contents.errors), style: style),
             ],
-            if (recordsScreen) _replay(context),
-            if (recordsScreen && controller.replayFrames.isNotEmpty)
+            if (controller.replayFrames.isNotEmpty) ...[
+              _replay(context),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Semantics(
@@ -91,50 +81,30 @@ class BugReportPreview extends StatelessWidget {
                   ),
                 ),
               ),
+            ],
             const Gap(8),
-            ..._metadata(context),
-            const Gap(8),
+            if (_metadata(context) case final lines when lines.isNotEmpty) ...[
+              ...lines,
+              const Gap(8),
+            ],
             Text(l10n.bugReportMasked, style: style),
             const Gap(4),
             Text(l10n.bugReportTextAsWritten, style: style),
             const Gap(8),
-            if (!recordsTaps) ...[
-              Text(l10n.stepsTapsOff, style: style),
-              Text(l10n.stepsTapsOffHint, style: style),
-              const Gap(4),
-              const StepsSetupLine(),
-              const Gap(8),
-            ],
             if (controller.activeChanges.isNotEmpty) ...[
-              Semantics(
-                header: true,
-                child: Text(
-                  l10n.bugReportChanges,
-                  style: TextStyle(fontWeight: FontWeight.w700, color: color),
-                ),
+              ISpectSectionLabel(
+                title: l10n.bugReportChanges,
+                padding: const EdgeInsets.only(top: 8, bottom: 4),
               ),
-              const Gap(4),
               for (final change in controller.activeChanges)
                 Text(change, textDirection: TextDirection.ltr, style: style),
               const Gap(8),
             ],
-            Semantics(
+            BugReportExpander(
               identifier: 'ispect-bug-report-steps',
-              expanded: isStepsExpanded,
-              child: TextButton.icon(
-                style: TextButton.styleFrom(
-                  minimumSize: context.ispectMinButtonSize,
-                  alignment: AlignmentDirectional.centerStart,
-                  foregroundColor: color,
-                ),
-                onPressed: contents.steps.isEmpty ? null : onToggleSteps,
-                icon: Icon(
-                  isStepsExpanded
-                      ? Icons.expand_less_rounded
-                      : Icons.expand_more_rounded,
-                ),
-                label: Text(l10n.bugReportStepCount(contents.steps.length)),
-              ),
+              label: l10n.bugReportStepCount(contents.steps.length),
+              isExpanded: isStepsExpanded,
+              onPressed: contents.steps.isEmpty ? null : onToggleSteps,
             ),
           ],
         ),
@@ -185,8 +155,8 @@ class BugReportPreview extends StatelessWidget {
             ),
             style: TextStyle(color: context.appTheme.textColor),
           ),
-          value: controller.includesReplay && count > 0,
-          onChanged: controller.isSending || count == 0
+          value: controller.includesReplay,
+          onChanged: controller.isSending
               ? null
               : (value) => controller.includesReplay = value,
         ),
@@ -204,17 +174,10 @@ class BugReportPreview extends StatelessWidget {
       BugReportMetadataState.failed => [
         Text(l10n.bugReportMetadataFailed, style: style),
       ],
-      BugReportMetadataState.notConfigured => [
-        Text(l10n.bugReportNoMetadata, style: style),
-        const Gap(4),
-        const BugReportSetupLine(
-          line: bugReportMetadataSetupLine,
-          identifier: 'ispect-bug-report-metadata-setup-copy',
-        ),
-      ],
+      BugReportMetadataState.notConfigured => const [],
       BugReportMetadataState.ready => [
-        for (final MapEntry(:key, :value) in controller.metadataFields.entries)
-          Text('$key: $value', textDirection: TextDirection.ltr, style: style),
+        for (final line in reportMetadataLines(controller.metadataFields, l10n))
+          Text(line, style: style),
       ],
     };
   }

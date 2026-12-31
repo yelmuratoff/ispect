@@ -153,6 +153,8 @@ void main() {
   }
 
   Future<void> closeForm(WidgetTester tester) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
   }

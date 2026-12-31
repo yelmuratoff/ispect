@@ -128,7 +128,7 @@ void main() {
           find.text(l10n.bugReportExpected),
           find.text(_expected),
           find.text(l10n.sessionContext),
-          find.text('device: Pixel 9'),
+          find.text('Device: Pixel 9'),
           find.text(l10n.bugReportStepCount(2)),
           find.byType(StepTile).first,
         ].map((finder) => top(tester, finder)).toList();

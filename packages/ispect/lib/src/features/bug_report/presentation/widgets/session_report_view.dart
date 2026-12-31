@@ -1,6 +1,8 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/widgets/bottom_sheet_header.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/features/bug_report/presentation/report_metadata_lines.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/report_image_view.dart';
 import 'package:ispect/src/features/bug_report/services/session_file_loader.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
@@ -66,12 +68,11 @@ class SessionReportView extends StatelessWidget {
             textDirection: TextDirection.ltr,
             style: style,
           ),
-          for (final MapEntry(:key, :value) in file.hostMetadata)
-            Text(
-              '$key: $value',
-              textDirection: TextDirection.ltr,
-              style: style,
-            ),
+          for (final line in reportMetadataLines(
+            Map.fromEntries(file.hostMetadata),
+            l10n,
+          ))
+            Text(line, style: style),
           const Gap(16),
           if (report.activeChanges.isNotEmpty) ...[
             _Heading(l10n.bugReportChanges),
@@ -124,17 +125,8 @@ class _Heading extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => ISpectSectionLabel(
+    title: text,
     padding: const EdgeInsets.only(bottom: 4),
-    child: Semantics(
-      header: true,
-      child: Text(
-        text,
-        style: TextStyle(
-          fontWeight: FontWeight.w700,
-          color: context.appTheme.textColor,
-        ),
-      ),
-    ),
   );
 }
