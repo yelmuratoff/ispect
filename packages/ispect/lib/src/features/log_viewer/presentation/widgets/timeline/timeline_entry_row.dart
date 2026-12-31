@@ -4,6 +4,7 @@ import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_badge.dart';
+import 'package:ispect/src/common/widgets/ispect_expand_icon.dart';
 import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
 import 'package:ispect/src/core/localization/generated/ispect_localizations.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
@@ -72,20 +73,21 @@ class TimelineEntryRow extends StatelessWidget {
       label: look.label,
       excludeSemantics: true,
       onTap: onTap,
-      child: Material(
+      child: ViewerRowSurface(
+        onTap: onTap,
         color: rowHighlight(
           context,
           isSelected: isSelected,
           isMatch: isMatch,
           isFocusedMatch: isFocusedMatch,
         ),
-        child: InkWell(
-          onTap: onTap,
-          child: LayoutBuilder(
-            builder: (context, constraints) => _RowContent(
-              entry: entry,
-              look: look,
-              barColumn: _barColumnOf(context, constraints.maxWidth),
+        child: LayoutBuilder(
+          builder: (context, constraints) => _RowContent(
+            entry: entry,
+            look: look,
+            barColumn: _barColumnOf(
+              context,
+              constraints.maxWidth + 2 * ISpectConstants.rowSurfaceInset,
             ),
           ),
         ),
@@ -329,7 +331,7 @@ class _RowContent extends StatelessWidget {
       context,
     ).scale(_Metrics.typeColumn);
     final start =
-        ISpectConstants.rowHorizontalPadding +
+        ISpectConstants.rowContentInset +
         switch (entry) {
           TimelineEvent(isNested: true) => _Metrics.nestedIndent,
           _ => 0.0,
@@ -371,7 +373,7 @@ class _RowContent extends StatelessWidget {
               padding: EdgeInsetsDirectional.fromSTEB(
                 start,
                 ISpectConstants.rowVerticalPadding,
-                timelineEndPadding,
+                timelineContentEnd,
                 ISpectConstants.rowVerticalPadding,
               ),
               child: Column(
@@ -401,7 +403,7 @@ class _RowContent extends StatelessWidget {
                   PositionedDirectional(
                     top: 0,
                     bottom: 0,
-                    end: timelineEndPadding,
+                    end: timelineContentEnd,
                     width: barColumn,
                     child: bar,
                   ),
@@ -409,7 +411,7 @@ class _RowContent extends StatelessWidget {
                   padding: EdgeInsetsDirectional.fromSTEB(
                     start,
                     ISpectConstants.rowVerticalPadding,
-                    timelineEndPadding +
+                    timelineContentEnd +
                         barColumn +
                         ISpectConstants.rowHorizontalPadding,
                     ISpectConstants.rowVerticalPadding,
@@ -503,11 +505,8 @@ class _EntryText extends StatelessWidget {
                           const Gap(ISpectConstants.standardGap),
                           RepeatCountBadge(count: count),
                         ],
-                        Icon(
-                          entry.isExpanded
-                              ? Icons.expand_less_rounded
-                              : Icons.expand_more_rounded,
-                          size: ISpectConstants.rowIconSize,
+                        ISpectExpandIcon(
+                          isExpanded: entry.isExpanded,
                           color: metaStyle.color,
                         ),
                       ],

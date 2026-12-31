@@ -1,6 +1,5 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/session_steps_service.dart';
-import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
@@ -52,7 +51,8 @@ class StepsScreenHeader extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.only(top: ISpectConstants.rowVerticalPadding),
-        child: Material(
+        child: ViewerRowSurface(
+          onTap: onTap,
           color: rowHighlight(
             context,
             isSelected: isSelected,
@@ -60,61 +60,53 @@ class StepsScreenHeader extends StatelessWidget {
             isFocusedMatch: isFocusedMatch,
             base: context.ispectCardColor,
           ),
-          child: InkWell(
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: context.ispectMinTargetSize,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: ISpectConstants.rowHorizontalPadding,
-                  vertical: ISpectConstants.rowVerticalPadding,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: ISpectConstants.rowContentInset,
+              vertical: ISpectConstants.rowVerticalPadding,
+            ),
+            child: Row(
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: MediaQuery.textScalerOf(context).scale(20),
+                  ),
+                  child: Text(
+                    number == null ? '' : '$number',
+                    textAlign: TextAlign.end,
+                    style: metaStyle,
+                  ),
                 ),
-                child: Row(
-                  children: [
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minWidth: MediaQuery.textScalerOf(context).scale(20),
+                const Gap(ISpectConstants.rowGap),
+                Icon(
+                  screen.isReturn
+                      ? Icons.arrow_back_rounded
+                      : Icons.route_rounded,
+                  size: ISpectConstants.rowIconSize,
+                  color: context.ispectPrimaryColor,
+                ),
+                const Gap(ISpectConstants.rowGap),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        textDirection: screen.name == null
+                            ? null
+                            : TextDirection.ltr,
+                        style: context.ispectGroupTitleStyle,
                       ),
-                      child: Text(
-                        number == null ? '' : '$number',
-                        textAlign: TextAlign.end,
-                        style: metaStyle,
-                      ),
-                    ),
-                    const Gap(ISpectConstants.rowGap),
-                    Icon(
-                      screen.isReturn
-                          ? Icons.arrow_back_rounded
-                          : Icons.route_rounded,
-                      size: ISpectConstants.rowIconSize,
-                      color: context.ispectPrimaryColor,
-                    ),
-                    const Gap(ISpectConstants.rowGap),
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            name,
-                            textDirection: screen.name == null
-                                ? null
-                                : TextDirection.ltr,
-                            style: context.ispectGroupTitleStyle,
-                          ),
-                          if (stacksTime) Text(time, style: metaStyle),
-                        ],
-                      ),
-                    ),
-                    if (!stacksTime) ...[
-                      const Gap(ISpectConstants.rowGap),
-                      Text(time, style: metaStyle),
+                      if (stacksTime) Text(time, style: metaStyle),
                     ],
-                  ],
+                  ),
                 ),
-              ),
+                if (!stacksTime) ...[
+                  const Gap(ISpectConstants.rowGap),
+                  Text(time, style: metaStyle),
+                ],
+              ],
             ),
           ),
         ),

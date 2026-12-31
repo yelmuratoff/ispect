@@ -76,106 +76,94 @@ class StepTile extends StatelessWidget {
       isFocusedMatch: isFocusedMatch,
     );
 
-    final row = Semantics(
-      identifier: 'ispect-step',
-      container: true,
-      button: onTap != null,
-      selected: isSelected,
-      label: [
-        '$number',
-        time,
-        step.text,
-        if (repeats > 1) '×$repeats',
-        ?failure,
-      ].join(', '),
-      excludeSemantics: true,
+    return ViewerRowSurface(
       onTap: onTap,
-      child: Material(
-        color: onShowMoment == null ? highlight : Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: context.ispectMinTargetSize),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: ISpectConstants.rowHorizontalPadding,
-                vertical: ISpectConstants.rowVerticalPadding,
+      color: highlight,
+      semantics: (child) => Semantics(
+        identifier: 'ispect-step',
+        container: true,
+        button: onTap != null,
+        selected: isSelected,
+        label: [
+          '$number',
+          time,
+          step.text,
+          if (repeats > 1) '×$repeats',
+          ?failure,
+        ].join(', '),
+        excludeSemantics: true,
+        onTap: onTap,
+        child: child,
+      ),
+      trailing: onShowMoment == null
+          ? null
+          : Semantics(
+              identifier: 'ispect-step-show-moment',
+              child: IconButton(
+                style: IconButton.styleFrom(
+                  minimumSize: Size.square(context.ispectMinTargetSize),
+                  tapTargetSize: context.ispectTapTargetSize,
+                  visualDensity: VisualDensity.standard,
+                  foregroundColor: textColor,
+                ),
+                onPressed: onShowMoment,
+                tooltip: context.ispectL10n.replayShowMoment,
+                icon: Icon(
+                  isSelected
+                      ? Icons.play_circle_filled_rounded
+                      : Icons.play_circle_outline_rounded,
+                ),
               ),
-              child: Row(
+            ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: ISpectConstants.rowContentInset,
+          vertical: ISpectConstants.rowVerticalPadding,
+        ),
+        child: Row(
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: MediaQuery.textScalerOf(context).scale(20),
+              ),
+              child: Text(
+                '$number',
+                textAlign: TextAlign.end,
+                style: metaStyle,
+              ),
+            ),
+            const Gap(ISpectConstants.rowGap),
+            Icon(
+              icon,
+              size: ISpectConstants.rowIconSize,
+              color: step.isFailure ? errorColor : textColor,
+            ),
+            const Gap(ISpectConstants.rowGap),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minWidth: MediaQuery.textScalerOf(context).scale(20),
-                    ),
-                    child: Text(
-                      '$number',
-                      textAlign: TextAlign.end,
-                      style: metaStyle,
-                    ),
-                  ),
-                  const Gap(ISpectConstants.rowGap),
-                  Icon(
-                    icon,
-                    size: ISpectConstants.rowIconSize,
-                    color: step.isFailure ? errorColor : textColor,
-                  ),
-                  const Gap(ISpectConstants.rowGap),
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  if (repeats > 1)
+                    Row(
                       children: [
-                        if (repeats > 1)
-                          Row(
-                            children: [
-                              Flexible(child: text),
-                              const Gap(ISpectConstants.standardGap),
-                              RepeatCountBadge(count: repeats),
-                            ],
-                          )
-                        else
-                          text,
-                        if (stacksTrailing) trailingText,
+                        Flexible(child: text),
+                        const Gap(ISpectConstants.standardGap),
+                        RepeatCountBadge(count: repeats),
                       ],
-                    ),
-                  ),
-                  if (!stacksTrailing) ...[
-                    const Gap(ISpectConstants.rowGap),
-                    trailingText,
-                  ],
+                    )
+                  else
+                    text,
+                  if (stacksTrailing) trailingText,
                 ],
               ),
             ),
-          ),
+            if (!stacksTrailing) ...[
+              const Gap(ISpectConstants.rowGap),
+              trailingText,
+            ],
+          ],
         ),
-      ),
-    );
-    if (onShowMoment == null) return row;
-
-    return Material(
-      color: highlight,
-      child: Row(
-        children: [
-          Expanded(child: row),
-          Semantics(
-            identifier: 'ispect-step-show-moment',
-            child: IconButton(
-              style: IconButton.styleFrom(
-                minimumSize: Size.square(context.ispectMinTargetSize),
-                tapTargetSize: context.ispectTapTargetSize,
-                visualDensity: VisualDensity.standard,
-                foregroundColor: textColor,
-              ),
-              onPressed: onShowMoment,
-              tooltip: context.ispectL10n.replayShowMoment,
-              icon: Icon(
-                isSelected
-                    ? Icons.play_circle_filled_rounded
-                    : Icons.play_circle_outline_rounded,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

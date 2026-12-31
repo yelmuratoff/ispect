@@ -2,11 +2,13 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/repeated_requests_service.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/duration_label.dart';
-import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_badge.dart';
+import 'package:ispect/src/common/widgets/ispect_expand_icon.dart';
+import 'package:ispect/src/common/widgets/ispect_reveal.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/json_color.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/viewer_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _visibleLimit = 3;
@@ -41,7 +43,6 @@ class _RepeatedRequestsSectionState extends State<RepeatedRequestsSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.ispectL10n;
-    final textColor = context.appTheme.textColor;
     final findings = widget.findings;
     final selected = widget.selected;
     final isCollapsible = findings.length > _visibleLimit;
@@ -52,7 +53,6 @@ class _RepeatedRequestsSectionState extends State<RepeatedRequestsSection> {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: ISpectConstants.rowHorizontalPadding,
         vertical: ISpectConstants.rowVerticalPadding,
       ),
       child: Column(
@@ -67,6 +67,9 @@ class _RepeatedRequestsSectionState extends State<RepeatedRequestsSection> {
                 onPressed: widget.onShowAll,
                 style: TextButton.styleFrom(
                   minimumSize: context.ispectMinButtonSize,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: ISpectConstants.rowHorizontalPadding,
+                  ),
                 ),
                 icon: const Icon(
                   Icons.arrow_back_rounded,
@@ -81,20 +84,18 @@ class _RepeatedRequestsSectionState extends State<RepeatedRequestsSection> {
                 container: true,
                 button: true,
                 expanded: _isExpanded,
-                child: InkWell(
+                child: ViewerRowSurface(
                   onTap: _toggle,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: context.ispectMinTargetSize,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: ISpectConstants.rowContentInset,
                     ),
                     child: Row(
                       children: [
                         Expanded(child: title),
-                        Icon(
-                          _isExpanded
-                              ? Icons.expand_less_rounded
-                              : Icons.expand_more_rounded,
-                          color: textColor,
+                        ISpectExpandIcon(
+                          isExpanded: _isExpanded,
+                          color: context.ispectMutedColor,
                         ),
                       ],
                     ),
@@ -102,13 +103,24 @@ class _RepeatedRequestsSectionState extends State<RepeatedRequestsSection> {
                 ),
               )
             else
-              Semantics(header: true, child: title),
-            if (!isCollapsible || _isExpanded)
-              for (final finding in findings)
-                _FindingTile(
-                  finding: finding,
-                  onTap: () => widget.onSelect(finding),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: ISpectConstants.rowHorizontalPadding,
                 ),
+                child: Semantics(header: true, child: title),
+              ),
+            ISpectReveal(
+              isExpanded: !isCollapsible || _isExpanded,
+              builder: (context) => Column(
+                children: [
+                  for (final finding in findings)
+                    _FindingTile(
+                      finding: finding,
+                      onTap: () => widget.onSelect(finding),
+                    ),
+                ],
+              ),
+            ),
           ],
         ],
       ),
@@ -141,56 +153,42 @@ class _FindingTile extends StatelessWidget {
         label: [finding.method, title, ...details].join(', '),
         excludeSemantics: true,
         onTap: onTap,
-        child: Material(
+        child: ViewerRowSurface(
+          onTap: onTap,
           color: context.ispectCardColor,
-          shape: ISpectSquircle.border(
-            radius: ISpectConstants.standardBorderRadius,
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: context.ispectMinTargetSize,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: ISpectConstants.rowGap,
-                  vertical: ISpectConstants.rowVerticalPadding,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: ISpectConstants.rowContentInset,
+              vertical: ISpectConstants.rowVerticalPadding,
+            ),
+            child: Row(
+              children: [
+                ISpectBadge(
+                  label: finding.method,
+                  color:
+                      JsonColors.methodColorFor(
+                        finding.method,
+                        context.appTheme.brightness,
+                      ) ??
+                      context.ispectMutedColor,
                 ),
-                child: Row(
-                  children: [
-                    ISpectBadge(
-                      label: finding.method,
-                      color:
-                          JsonColors.methodColorFor(
-                            finding.method,
-                            context.appTheme.brightness,
-                          ) ??
-                          context.ispectMutedColor,
-                    ),
-                    const Gap(ISpectConstants.rowGap),
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.ispectRowTitleStyle,
-                          ),
-                          Text(
-                            details.join(' · '),
-                            style: context.ispectMetaStyle,
-                          ),
-                        ],
+                const Gap(ISpectConstants.rowGap),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.ispectRowTitleStyle,
                       ),
-                    ),
-                  ],
+                      Text(details.join(' · '), style: context.ispectMetaStyle),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ),

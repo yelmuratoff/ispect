@@ -1,4 +1,7 @@
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
+import 'package:ispect/src/common/utils/squircle.dart';
+import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// [time] as hours, minutes and seconds.
@@ -34,4 +37,66 @@ Color rowHighlight(
           context.appTheme.colorScheme.primary.withValues(alpha: alpha),
           base,
         );
+}
+
+/// The rounded surface of a row, with feedback on hover, focus and press.
+class ViewerRowSurface extends StatelessWidget {
+  const ViewerRowSurface({
+    required this.child,
+    this.onTap,
+    this.color = Colors.transparent,
+    this.semantics,
+    this.trailing,
+    super.key,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final Color color;
+
+  /// Wraps the tap area, without [trailing], in what a screen reader says.
+  final Widget Function(Widget child)? semantics;
+
+  /// A control on the surface that a tap on the row does not reach.
+  final Widget? trailing;
+
+  static final _shape = ISpectSquircle.border(
+    radius: ISpectConstants.largeBorderRadius,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final trailing = this.trailing;
+    final tapArea = InkWell(
+      onTap: onTap,
+      customBorder: _shape,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: context.ispectMinTargetSize),
+        child: child,
+      ),
+    );
+    final row = semantics?.call(tapArea) ?? tapArea;
+    final surface = Material(
+      type: MaterialType.transparency,
+      child: trailing == null
+          ? row
+          : Row(
+              children: [
+                Expanded(child: row),
+                trailing,
+              ],
+            ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ISpectConstants.rowSurfaceInset,
+      ),
+      child: color.a == 0
+          ? surface
+          : DecoratedBox(
+              decoration: ShapeDecoration(color: color, shape: _shape),
+              child: surface,
+            ),
+    );
+  }
 }

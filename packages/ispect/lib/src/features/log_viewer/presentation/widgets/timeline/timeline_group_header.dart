@@ -4,6 +4,7 @@ import 'package:ispect/src/common/services/network_timeline_service.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/common/widgets/ispect_expand_icon.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/viewer_row.dart';
@@ -11,6 +12,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// The space after a row, which the parked ISpect panel covers in part.
 const timelineEndPadding = 32.0;
+
+/// The part of [timelineEndPadding] that is inside the surface of a row.
+const timelineContentEnd = timelineEndPadding - ISpectConstants.rowSurfaceInset;
 
 /// Heads the rows of a [TimelineGroup] and folds them on tap.
 ///
@@ -76,7 +80,8 @@ class TimelineGroupHeader extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(top: ISpectConstants.rowVerticalPadding),
-      child: Material(
+      child: ViewerRowSurface(
+        onTap: onToggle,
         color: rowHighlight(
           context,
           isSelected: isSelected,
@@ -86,44 +91,22 @@ class TimelineGroupHeader extends StatelessWidget {
               ? context.ispectCardColor
               : Colors.transparent,
         ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                identifier: 'ispect-timeline-group',
-                container: true,
-                header: true,
-                button: true,
-                selected: isSelected,
-                expanded: !group.isCollapsed,
-                label: content.label,
-                excludeSemantics: true,
-                onTap: onToggle,
-                child: InkWell(
-                  onTap: onToggle,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: context.ispectMinTargetSize,
-                    ),
-                    child: Padding(
-                      padding: EdgeInsetsDirectional.fromSTEB(
-                        ISpectConstants.rowHorizontalPadding,
-                        ISpectConstants.rowVerticalPadding,
-                        group is TimelineScreen
-                            ? ISpectConstants.standardGap
-                            : timelineEndPadding,
-                        ISpectConstants.rowVerticalPadding,
-                      ),
-                      child: content,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            if (group is TimelineScreen)
-              Padding(
+        semantics: (child) => Semantics(
+          identifier: 'ispect-timeline-group',
+          container: true,
+          header: true,
+          button: true,
+          selected: isSelected,
+          expanded: !group.isCollapsed,
+          label: content.label,
+          excludeSemantics: true,
+          onTap: onToggle,
+          child: child,
+        ),
+        trailing: group is TimelineScreen
+            ? Padding(
                 padding: const EdgeInsetsDirectional.only(
-                  end: timelineEndPadding,
+                  end: timelineContentEnd,
                 ),
                 child: IconButton(
                   onPressed: () => onOpenLog(group.visit.log),
@@ -137,8 +120,18 @@ class TimelineGroupHeader extends StatelessWidget {
                     size: ISpectConstants.rowIconSize,
                   ),
                 ),
-              ),
-          ],
+              )
+            : null,
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            ISpectConstants.rowContentInset,
+            ISpectConstants.rowVerticalPadding,
+            group is TimelineScreen
+                ? ISpectConstants.standardGap
+                : timelineContentEnd,
+            ISpectConstants.rowVerticalPadding,
+          ),
+          child: content,
         ),
       ),
     );
@@ -175,9 +168,8 @@ class _GroupTitle extends StatelessWidget {
       textDirection: titleDirection,
       style: context.ispectGroupTitleStyle,
     );
-    final chevron = Icon(
-      isCollapsed ? Icons.expand_more_rounded : Icons.expand_less_rounded,
-      size: ISpectConstants.rowIconSize,
+    final chevron = ISpectExpandIcon(
+      isExpanded: !isCollapsed,
       color: metaStyle.color,
     );
     final trailing = Text.rich(
