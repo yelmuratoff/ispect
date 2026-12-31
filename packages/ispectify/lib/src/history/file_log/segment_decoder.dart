@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:isolate';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:ispectify/ispectify.dart';
@@ -22,8 +24,8 @@ typedef DecodedFile = ({
 /// that was active when the decoder was created.
 ///
 /// Files of at least the background processing threshold are decoded in another
-/// isolate. When the redaction service cannot be sent there, the calling
-/// isolate decodes them in short slices.
+/// isolate, and a large segment in several at once. When the redaction service
+/// cannot be sent there, the calling isolate decodes them in short slices.
 final class SegmentDecoder {
   SegmentDecoder({
     required FileLogCodec codec,
@@ -43,6 +45,8 @@ final class SegmentDecoder {
         _redactionEnabled = ISpectRedaction.enabled,
         _redactionService = ISpectRedaction.service;
 
+  static final int _maxParts = (Platform.numberOfProcessors - 2).clamp(1, 6);
+
   final FileLogCodec _codec;
   final DiagnosticResourceLimits _resourceLimits;
   final int _backgroundThresholdBytes;
@@ -56,6 +60,59 @@ final class SegmentDecoder {
   final RedactionService _redactionService;
 
   Future<DecodedFile> decodeSegment(
+    Uint8List bytes, {
+    required String path,
+    required int maxRecords,
+  }) async {
+    final parts = _partsOf(bytes);
+    final decodedParts = await Future.wait([
+      for (final part in parts)
+        _decodePart(part, path: path, maxRecords: maxRecords),
+    ]);
+    if (decodedParts.length == 1) return decodedParts.single;
+
+    final logs = <DecodedLog>[];
+    final errors = <FileLogHistoryException>[];
+    var inspectedRecords = 0;
+    var hasReachedRecordLimit = false;
+    for (final (index, decodedPart) in decodedParts.indexed) {
+      final remaining = maxRecords - inspectedRecords;
+      final decoded = decodedPart.inspectedRecords > remaining
+          ? await _decodePart(parts[index], path: path, maxRecords: remaining)
+          : decodedPart;
+      logs.addAll(decoded.logs);
+      errors.addAll(decoded.errors);
+      inspectedRecords += decoded.inspectedRecords;
+      hasReachedRecordLimit = decoded.hasReachedRecordLimit;
+      if (hasReachedRecordLimit) break;
+    }
+    return (
+      logs: logs,
+      errors: errors,
+      inspectedRecords: inspectedRecords,
+      hasReachedRecordLimit: hasReachedRecordLimit,
+    );
+  }
+
+  /// Splits [bytes] between records, newest part first.
+  List<Uint8List> _partsOf(Uint8List bytes) {
+    final count = math.min(
+      _maxParts,
+      bytes.length ~/ (_backgroundThresholdBytes * 2),
+    );
+    if (count < 2) return [bytes];
+    final parts = <Uint8List>[];
+    var end = bytes.length;
+    for (var index = count - 1; index > 0; index--) {
+      final start = bytes.lastIndexOf(0x0A, bytes.length * index ~/ count) + 1;
+      if (start == 0 || start >= end) continue;
+      parts.add(bytes.sublist(start, end));
+      end = start;
+    }
+    return parts..add(bytes.sublist(0, end));
+  }
+
+  Future<DecodedFile> _decodePart(
     Uint8List bytes, {
     required String path,
     required int maxRecords,

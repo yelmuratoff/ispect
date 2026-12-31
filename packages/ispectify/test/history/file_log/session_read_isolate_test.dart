@@ -21,6 +21,10 @@ final class _MarkingStrategy implements RedactionStrategy {
       keyName == 'marked' ? onRedact() : null;
 }
 
+int _marksInIsolate = 0;
+
+String _nextMark() => '${_marksInIsolate++}';
+
 String _isolateName() => Isolate.current.debugName ?? '';
 
 void main() {
@@ -28,18 +32,26 @@ void main() {
   final day = DateTime(2026, 7, 10, 9);
   late Directory root;
 
-  RollingFileLogHistory open() => RollingFileLogHistory.testing(
-        ISpectLoggerOptions(useConsoleLogs: false, maxHistoryItems: 5000),
+  RollingFileLogHistory open({int maxImportEntries = 100000}) =>
+      RollingFileLogHistory.testing(
+        ISpectLoggerOptions(
+          useConsoleLogs: false,
+          maxHistoryItems: 5000,
+          resourceLimits: DiagnosticResourceLimits(
+            maxImportEntries: maxImportEntries,
+          ),
+        ),
         directoryProvider: () async => root.path,
         options: const FileLogHistoryOptions(enableAutoSave: false),
       );
 
-  Future<void> store(int count) async {
+  Future<void> store(int count, {String? message}) async {
     final writer = open();
     for (var index = 0; index < count; index++) {
       writer.add(
         ISpectLogData(
-          'x' * 300,
+          message ?? 'x' * 300,
+          id: 'log-$index',
           time: day.add(Duration(milliseconds: index)),
           additionalData: const {'marked': 'as stored'},
         ),
@@ -71,6 +83,41 @@ void main() {
 
     expect(marks, hasLength(recordCount));
     expect(marks.toSet(), {'ISpect session read'});
+  });
+
+  group('a day that is decoded in parts', () {
+    setUp(() => store(recordCount, message: 'The cart opened. ' * 60));
+
+    test('keeps every record in order', () async {
+      final logs = await open().getLogsByDate(day);
+
+      expect(
+        [for (final log in logs) log.id],
+        [for (var index = 0; index < recordCount; index++) 'log-$index'],
+      );
+    });
+
+    test('keeps the newest records when there are too many', () async {
+      const kept = recordCount - 100;
+
+      final logs = await open(maxImportEntries: kept).getLogsByDate(day);
+
+      expect(
+        [for (final log in logs) log.id],
+        [for (var index = 100; index < recordCount; index++) 'log-$index'],
+      );
+    });
+
+    test(
+      'uses several isolates',
+      () async {
+        final marks = await readMarks(_nextMark);
+
+        expect(marks, hasLength(recordCount));
+        expect(marks.where((mark) => mark == '0').length, greaterThan(1));
+      },
+      skip: Platform.numberOfProcessors < 4 ? 'needs 4 processors' : false,
+    );
   });
 
   test('a small day is decoded in the calling isolate', () async {
