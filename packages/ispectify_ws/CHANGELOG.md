@@ -56,7 +56,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **Hosting it yourself:** `ISpectLogsScreen` is the log viewer as a public widget.
 - **Screen readers:** Settings, filter chips, menus and floating buttons are announced once with their state, and touch targets are larger.
 - **Contrast and large text:** Hints, counters, empty states and log type colors are readable in both themes, and labels wrap at large text sizes instead of being cut.
-- **Long histories:** The app stays responsive while the log viewer exports or imports them, on web too.
+- **Long histories:** The app stays responsive while the log viewer exports or imports them, on web too. Opening a stored day no longer freezes the screen, and long lists scroll and jump without building every row.
 
 ### Capture
 
