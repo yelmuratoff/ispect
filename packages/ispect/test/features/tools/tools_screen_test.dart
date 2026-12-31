@@ -83,6 +83,61 @@ void main() {
     expect(actions.map((action) => action.label), isNot(contains(l10n.tools)));
   });
 
+  group('network rules undo', () {
+    const failure = NetworkFailAction(NetworkFailureKind.timeout);
+    NetworkRule rule(String id) => NetworkRule(
+      id: id,
+      name: 'Rule $id',
+      match: const NetworkRuleMatch(),
+      action: failure,
+    );
+
+    Future<ISpectNetworkRules> pumpRules(WidgetTester tester) async {
+      useSize(tester, const Size(500, 1200));
+      final rules = ISpectNetworkRules();
+      await rules.restorePinned(_Storage());
+      for (final id in ['a', 'b', 'c']) {
+        rules.put(rule(id));
+      }
+      await rules.setPinned('b', pinned: true);
+      await tester.pumpWidget(app(NetworkRulesScreen(rules: rules)));
+      await tester.pumpAndSettle();
+      return rules;
+    }
+
+    Future<void> undo(WidgetTester tester) async {
+      await tester.tap(find.text(l10n.screenshotEditorUndo));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('puts a removed rule back in its place', (tester) async {
+      final rules = await pumpRules(tester);
+
+      await tester.tap(find.byTooltip(l10n.networkRuleRemove).at(1));
+      await tester.pumpAndSettle();
+      expect(rules.rules.map((rule) => rule.id), ['a', 'c']);
+
+      await undo(tester);
+
+      expect(rules.rules.map((rule) => rule.id), ['a', 'b', 'c']);
+      expect(rules.isPinned('b'), isTrue);
+    });
+
+    testWidgets('puts every rule back after a reset', (tester) async {
+      final rules = await pumpRules(tester);
+
+      await tester.tap(find.byTooltip(l10n.resetAll));
+      await tester.pumpAndSettle();
+      expect(rules.rules, isEmpty);
+
+      await undo(tester);
+
+      expect(rules.rules.map((rule) => rule.id), ['a', 'b', 'c']);
+      expect(rules.isPinned('b'), isTrue);
+      expect(rules.isPinned('a'), isFalse);
+    });
+  });
+
   testWidgets('opens Tools from the log viewer menu without a client', (
     tester,
   ) async {

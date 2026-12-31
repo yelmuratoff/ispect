@@ -27,6 +27,7 @@ class NetworkRuleSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ISpectBorderedSurface(
+    backgroundColor: context.ispectCardColor,
     padding: EdgeInsets.zero,
     child: Material(
       type: MaterialType.transparency,

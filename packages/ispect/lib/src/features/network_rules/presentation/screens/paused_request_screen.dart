@@ -3,13 +3,15 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
+import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
+import 'package:ispect/src/common/widgets/ispect_empty_view.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_input.dart';
+import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
+import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/network_rules/controllers/paused_request_controller.dart';
 import 'package:material_ui/material_ui.dart';
-
-const double _kContentMaxWidth = 720;
 
 /// Decides what happens to one paused request. Closing it without a decision
 /// lets the request continue unchanged.
@@ -81,22 +83,13 @@ class _PausedRequestScreenState extends State<PausedRequestScreen> {
         leading: const ISpectAppBarBackButton(),
       ),
       body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _kContentMaxWidth),
-            child: _controller.isWaiting
-                ? _buildForm(context)
-                : Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        l10n.pausedRequestReleased,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-          ),
+        child: ISpectPageWidth(
+          child: _controller.isWaiting
+              ? _buildForm(context)
+              : ISpectEmptyView(
+                  icon: Icons.play_circle_outline_rounded,
+                  title: l10n.pausedRequestReleased,
+                ),
         ),
       ),
     );
@@ -113,15 +106,35 @@ class _PausedRequestScreenState extends State<PausedRequestScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(l10n.pausedRequestTimeLeft(_controller.secondsLeft)),
-                const Gap(4),
+                ISpectBorderedSurface(
+                  backgroundColor: JsonColors.statusWarning.withValues(
+                    alpha: 0.12,
+                  ),
+                  borderColor: JsonColors.statusWarning.withValues(alpha: 0.4),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.timer_outlined, size: 20),
+                      const Gap(10),
+                      Expanded(
+                        child: Text(
+                          l10n.pausedRequestTimeLeft(_controller.secondsLeft),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Gap(12),
                 Text(l10n.pausedRequestLiveValues),
                 const Gap(12),
                 _choices(
                   values: PausedRequestChoice.values,
                   selected: choice,
                   label: (value) => switch (value) {
-                    PausedRequestChoice.send => l10n.pausedRequestContinue,
+                    PausedRequestChoice.send => l10n.composerSend,
                     PausedRequestChoice.respond => l10n.networkRuleRespond,
                     PausedRequestChoice.fail => l10n.networkRuleFail,
                   },
@@ -169,11 +182,7 @@ class _PausedRequestScreenState extends State<PausedRequestScreen> {
               minimumSize: Size.fromHeight(context.ispectMinButtonSize.height),
             ),
             onPressed: _submit,
-            child: Text(switch (choice) {
-              PausedRequestChoice.send => l10n.pausedRequestContinue,
-              PausedRequestChoice.respond => l10n.networkRuleRespond,
-              PausedRequestChoice.fail => l10n.networkRuleFail,
-            }),
+            child: Text(l10n.pausedRequestContinue),
           ),
         ),
       ],

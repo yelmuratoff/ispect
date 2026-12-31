@@ -4,17 +4,17 @@ import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/adaptive_sheet.dart';
+import 'package:ispect/src/common/widgets/bottom_sheet_header.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_alert_dialog.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_input.dart';
+import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/network_rules/controllers/network_rule_editor_controller.dart';
 import 'package:material_ui/material_ui.dart';
-
-const double _kContentMaxWidth = 720;
 
 /// Adds or edits one network rule.
 class NetworkRuleEditorScreen extends StatefulWidget {
@@ -154,116 +154,123 @@ class _NetworkRuleEditorScreenState extends State<NetworkRuleEditorScreen> {
         ),
       ),
       body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _kContentMaxWidth),
-            child: Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _field(NetworkRuleField.name, l10n.networkRuleName),
-                        _field(
-                          NetworkRuleField.method,
-                          l10n.method,
-                          hint: l10n.networkRuleAnyHint,
+        child: ISpectPageWidth(
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _field(NetworkRuleField.name, l10n.networkRuleName),
+                      ISpectSectionLabel(
+                        title: l10n.networkRuleMatchGroup,
+                        padding: const EdgeInsets.only(top: 8, bottom: 8),
+                      ),
+                      if (_controller.matchesEveryRequest)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Text(l10n.networkRuleMatchesAll),
                         ),
-                        _field(
-                          NetworkRuleField.host,
-                          l10n.networkRuleHost,
-                          hint: l10n.networkRuleAnyHint,
+                      _field(
+                        NetworkRuleField.method,
+                        l10n.method,
+                        hint: l10n.networkRuleAnyHint,
+                      ),
+                      _field(
+                        NetworkRuleField.host,
+                        l10n.networkRuleHost,
+                        hint: l10n.networkRuleAnyHint,
+                      ),
+                      _field(
+                        NetworkRuleField.path,
+                        l10n.path,
+                        hint: l10n.networkRuleAnyHint,
+                      ),
+                      _field(
+                        NetworkRuleField.operation,
+                        l10n.networkRuleOperation,
+                        hint: l10n.networkRuleAnyHint,
+                      ),
+                      _field(
+                        NetworkRuleField.callLimit,
+                        l10n.networkRuleCallLimit,
+                        keyboardType: TextInputType.number,
+                      ),
+                      ISpectSectionLabel(
+                        title: l10n.networkRuleActionGroup,
+                        padding: const EdgeInsets.only(top: 8, bottom: 8),
+                      ),
+                      _choices(
+                        values: NetworkRuleActionKind.values,
+                        selected: kind,
+                        label: (value) => switch (value) {
+                          NetworkRuleActionKind.respond =>
+                            l10n.networkRuleRespond,
+                          NetworkRuleActionKind.delay => l10n.networkRuleDelay,
+                          NetworkRuleActionKind.fail => l10n.networkRuleFail,
+                          NetworkRuleActionKind.pause => l10n.networkRulePause,
+                        },
+                        onSelected: _controller.setKind,
+                      ),
+                      if (kind == NetworkRuleActionKind.fail)
+                        _choices(
+                          values: NetworkFailureKind.values,
+                          selected: _controller.failure,
+                          label: (value) => switch (value) {
+                            NetworkFailureKind.noConnection =>
+                              l10n.networkRuleNoConnectionSummary,
+                            NetworkFailureKind.timeout =>
+                              l10n.networkRuleTimeoutSummary,
+                          },
+                          onSelected: _controller.setFailure,
                         ),
+                      if (kind == NetworkRuleActionKind.respond)
                         _field(
-                          NetworkRuleField.path,
-                          l10n.path,
-                          hint: l10n.networkRuleAnyHint,
-                        ),
-                        _field(
-                          NetworkRuleField.operation,
-                          l10n.networkRuleOperation,
-                          hint: l10n.networkRuleAnyHint,
-                        ),
-                        _field(
-                          NetworkRuleField.callLimit,
-                          l10n.networkRuleCallLimit,
+                          NetworkRuleField.status,
+                          l10n.networkRuleStatus,
                           keyboardType: TextInputType.number,
                         ),
-                        _choices(
-                          values: NetworkRuleActionKind.values,
-                          selected: kind,
-                          label: (value) => switch (value) {
-                            NetworkRuleActionKind.respond =>
-                              l10n.networkRuleRespond,
-                            NetworkRuleActionKind.delay =>
-                              l10n.networkRuleDelay,
-                            NetworkRuleActionKind.fail => l10n.networkRuleFail,
-                            NetworkRuleActionKind.pause =>
-                              l10n.networkRulePause,
-                          },
-                          onSelected: _controller.setKind,
+                      if (kind == NetworkRuleActionKind.respond ||
+                          kind == NetworkRuleActionKind.delay)
+                        _field(
+                          NetworkRuleField.delay,
+                          l10n.networkRuleDelayMs,
+                          keyboardType: TextInputType.number,
                         ),
-                        if (kind == NetworkRuleActionKind.fail)
-                          _choices(
-                            values: NetworkFailureKind.values,
-                            selected: _controller.failure,
-                            label: (value) => switch (value) {
-                              NetworkFailureKind.noConnection =>
-                                l10n.networkRuleNoConnectionSummary,
-                              NetworkFailureKind.timeout =>
-                                l10n.networkRuleTimeoutSummary,
-                            },
-                            onSelected: _controller.setFailure,
-                          ),
-                        if (kind == NetworkRuleActionKind.respond)
-                          _field(
-                            NetworkRuleField.status,
-                            l10n.networkRuleStatus,
-                            keyboardType: TextInputType.number,
-                          ),
-                        if (kind == NetworkRuleActionKind.respond ||
-                            kind == NetworkRuleActionKind.delay)
-                          _field(
-                            NetworkRuleField.delay,
-                            l10n.networkRuleDelayMs,
-                            keyboardType: TextInputType.number,
-                          ),
-                        if (kind == NetworkRuleActionKind.respond) ...[
-                          _field(
-                            NetworkRuleField.headers,
-                            l10n.composerHeaders,
-                            hint: l10n.networkRuleHeadersHint,
-                            minLines: 2,
-                          ),
-                          if (_controller.maskedPaths.isNotEmpty)
-                            _buildMaskedValues(context),
-                          _field(
-                            NetworkRuleField.body,
-                            l10n.composerBody,
-                            minLines: 6,
-                          ),
-                        ],
+                      if (kind == NetworkRuleActionKind.respond) ...[
+                        _field(
+                          NetworkRuleField.headers,
+                          l10n.composerHeaders,
+                          hint: l10n.networkRuleHeadersHint,
+                          minLines: 2,
+                        ),
+                        if (_controller.maskedPaths.isNotEmpty)
+                          _buildMaskedValues(context),
+                        _field(
+                          NetworkRuleField.body,
+                          l10n.composerBody,
+                          minLines: 6,
+                        ),
                       ],
-                    ),
+                    ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      minimumSize: Size.fromHeight(
-                        context.ispectMinButtonSize.height,
-                      ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: Size.fromHeight(
+                      context.ispectMinButtonSize.height,
                     ),
-                    onPressed: _save,
-                    child: Text(l10n.networkRuleSave),
                   ),
+                  onPressed: _save,
+                  child: Text(l10n.networkRuleSave),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

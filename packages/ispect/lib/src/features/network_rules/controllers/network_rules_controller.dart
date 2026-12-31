@@ -112,6 +112,31 @@ final class NetworkRulesController extends ChangeNotifier
 
   void remove(String id) => ruleSet.remove(id);
 
+  /// Remembers the rules and their pins and returns a function that puts back
+  /// the ones removed since. It works after this controller is disposed and
+  /// completes with false when a pin could not be saved.
+  Future<bool> Function() undoPoint() {
+    final before = [
+      for (final (index, rule) in rules.indexed)
+        (index: index, rule: rule, isPinned: isPinned(rule.id)),
+    ];
+    return () async {
+      final present = {for (final rule in ruleSet.rules) rule.id};
+      final missing = [
+        for (final entry in before)
+          if (!present.contains(entry.rule.id)) entry,
+      ];
+      for (final entry in missing) {
+        ruleSet.put(entry.rule, index: entry.index);
+      }
+      final pinned = await Future.wait([
+        for (final entry in missing)
+          if (entry.isPinned) ruleSet.setPinned(entry.rule.id, pinned: true),
+      ]);
+      return !pinned.contains(false);
+    };
+  }
+
   void reset() => ruleSet.reset();
 
   NetworkRule? _ruleOf(String id) {

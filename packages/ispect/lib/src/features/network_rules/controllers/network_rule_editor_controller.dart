@@ -87,6 +87,14 @@ final class NetworkRuleEditorController extends ChangeNotifier {
   NetworkRuleError? errorOf(NetworkRuleField field) =>
       errors.where((error) => error.field == field).firstOrNull;
 
+  /// Whether no condition narrows the rule down.
+  bool get matchesEveryRequest => const [
+    NetworkRuleField.method,
+    NetworkRuleField.host,
+    NetworkRuleField.path,
+    NetworkRuleField.operation,
+  ].every((field) => _optional(field) == null);
+
   bool get isDirty =>
       _kind != _initialKind ||
       _failure != _initialFailure ||
