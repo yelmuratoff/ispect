@@ -3,6 +3,8 @@ import 'dart:ui' show VertexMode, Vertices;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/scheduler.dart';
+import 'package:ispect/src/core/localization/generated/ispect_localizations.dart';
+import 'package:ispect/src/core/localization/generated/ispect_localizations_en.dart';
 import 'package:ispect/src/features/performance/src/memory_stats.dart'
     as memory;
 import 'package:ispect/src/features/performance/src/overlay_config.dart';
@@ -16,10 +18,12 @@ import 'package:material_ui/material_ui.dart';
 const double _kFallbackRefreshRate = 60;
 
 const double _kBarGap = 1;
-const double _kHeaderHeight = 16;
-const double _kPauseButtonSize = 18;
-const double _kStatsFontSize = 10;
-const double _kHeaderFontSize = 9;
+const double _kHeaderHeight = 20;
+const double _kPauseTapSize = 48;
+const double _kPauseIconSize = 16;
+const double _kPauseReservedWidth = 24;
+const double _kStatsFontSize = 11;
+const double _kHeaderFontSize = 11;
 const double _kStatsLineHeight = 1.15;
 const double _kCapMarkerHeight = 4;
 const double _kColumnDividerWidth = 1;
@@ -33,8 +37,6 @@ const EdgeInsets _kCompactPadding = EdgeInsets.symmetric(
   horizontal: 6,
   vertical: 4,
 );
-
-const String _kOverlaySemanticsLabel = 'Performance overlay';
 
 const double _kFpsHealthyRatio = 0.95;
 const double _kFpsWarningRatio = 0.80;
@@ -611,39 +613,51 @@ class _OverlayBodyState extends State<_OverlayBody> {
   }
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    explicitChildNodes: true,
-    label: _kOverlaySemanticsLabel,
-    child: Stack(
-      children: [
-        Positioned.fill(
-          child: IgnorePointer(
-            child: RepaintBoundary(
-              child: CustomPaint(
-                painter: _ChartPainter(
-                  snapshot: _snapshot,
-                  config: _config,
-                  paused: widget.paused,
+  Widget build(BuildContext context) {
+    final l10n =
+        Localizations.of<ISpectGeneratedLocalization>(
+          context,
+          ISpectGeneratedLocalization,
+        ) ??
+        ISpectGeneratedLocalizationEn();
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: l10n.performanceOverlay,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _ChartPainter(
+                    snapshot: _snapshot,
+                    config: _config,
+                    pausedLabel: widget.paused
+                        ? l10n.performanceOverlayPaused
+                        : null,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        if (_config.allowFreeze)
-          Positioned(
-            top: 1,
-            right: 1,
-            child: _FreezeButton(
-              paused: widget.paused,
-              onTap: widget.onTogglePause,
-              onLongPress: _resetSessionStats,
-              color: _config.textColor,
+          if (_config.allowFreeze)
+            Positioned(
+              top: 0,
+              right: 0,
+              child: _FreezeButton(
+                l10n: l10n,
+                paused: widget.paused,
+                rowHeight: _config.compact ? _kCompactHeight : _kHeaderHeight,
+                onTap: widget.onTogglePause,
+                onLongPress: _resetSessionStats,
+                color: _config.textColor,
+              ),
             ),
-          ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 /// One painter for the whole overlay so per-frame updates repaint a single
@@ -654,7 +668,7 @@ class _ChartPainter extends CustomPainter {
   _ChartPainter({
     required this.snapshot,
     required this.config,
-    required this.paused,
+    required this.pausedLabel,
   }) : _underBuffer = Float32List(config.sampleSize * 12),
        _overBuffer = Float32List(config.sampleSize * 12),
        _capBuffer = Float32List(config.sampleSize * 6),
@@ -662,7 +676,11 @@ class _ChartPainter extends CustomPainter {
 
   final ValueListenable<_OverlaySnapshot> snapshot;
   final PerformanceOverlayConfig config;
-  final bool paused;
+
+  /// Appended to the readings while the overlay is paused, null otherwise.
+  final String? pausedLabel;
+
+  double get _pauseInset => config.allowFreeze ? _kPauseReservedWidth : 0;
 
   // Paints are mutated in place each frame; the loop never allocates one.
   final Paint _bgPaint = Paint();
@@ -883,13 +901,12 @@ class _ChartPainter extends CustomPainter {
             style: _overTargetStyle,
           ),
         if (config.showAllTimeStats) ..._allTimeStatsSpans(s),
-        if (paused) TextSpan(text: '  · PAUSED', style: _headerPausedStyle),
+        if (pausedLabel case final label?)
+          TextSpan(text: ' · $label', style: _headerPausedStyle),
       ],
     );
-    final maxWidth = (rect.width - _kHeaderPadding.horizontal).clamp(
-      0.0,
-      double.infinity,
-    );
+    final maxWidth = (rect.width - _kHeaderPadding.horizontal - _pauseInset)
+        .clamp(0.0, double.infinity);
     _headerPainter.layout(maxWidth: maxWidth);
     final y = rect.top + (rect.height - _headerPainter.height) / 2;
     final origin = Offset(rect.left + _kHeaderPadding.left, y);
@@ -976,13 +993,12 @@ class _ChartPainter extends CustomPainter {
             style: _memoryHealthStyle(s.rssBytes, s.baselineRssBytes),
           ),
         if (config.showAllTimeStats) ..._allTimeStatsSpans(s),
-        if (paused) TextSpan(text: '  · PAUSED', style: _compactPausedStyle),
+        if (pausedLabel case final label?)
+          TextSpan(text: ' · $label', style: _compactPausedStyle),
       ],
     );
-    final maxWidth = (size.width - _kCompactPadding.horizontal).clamp(
-      0.0,
-      double.infinity,
-    );
+    final maxWidth = (size.width - _kCompactPadding.horizontal - _pauseInset)
+        .clamp(0.0, double.infinity);
     _compactPainter.layout(maxWidth: maxWidth);
     final origin = Offset(_kCompactPadding.left, _kCompactPadding.top);
     _paintTextBackplate(canvas, _compactPainter, origin);
@@ -1199,20 +1215,28 @@ class _ChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ChartPainter old) =>
-      old.snapshot != snapshot || old.config != config || old.paused != paused;
+      old.snapshot != snapshot ||
+      old.config != config ||
+      old.pausedLabel != pausedLabel;
 }
 
 /// Sits outside the overlay's `IgnorePointer` so taps land here while the
 /// rest of the chart stays transparent to gestures.
 class _FreezeButton extends StatelessWidget {
   const _FreezeButton({
+    required this.l10n,
     required this.paused,
+    required this.rowHeight,
     required this.onTap,
     required this.onLongPress,
     required this.color,
   });
 
+  final ISpectGeneratedLocalization l10n;
   final bool paused;
+
+  /// Height of the text row the icon lines up with.
+  final double rowHeight;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
   final Color color;
@@ -1221,22 +1245,27 @@ class _FreezeButton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     container: true,
     button: true,
-    label: paused ? 'Resume performance overlay' : 'Pause performance overlay',
-    onLongPressHint: 'Reset session stats',
-    child: SizedBox(
-      width: _kPauseButtonSize,
-      height: _kPauseButtonSize,
+    label: paused
+        ? l10n.performanceOverlayResume
+        : l10n.performanceOverlayPause,
+    onLongPressHint: l10n.performanceOverlayReset,
+    child: SizedBox.square(
+      dimension: _kPauseTapSize,
       child: Material(
         type: MaterialType.transparency,
-        child: InkResponse(
+        child: InkWell(
           onTap: onTap,
           onLongPress: onLongPress,
-          radius: _kPauseButtonSize,
-          child: Center(
-            child: Icon(
-              paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-              size: 14,
-              color: color,
+          child: Align(
+            alignment: Alignment.topRight,
+            child: SizedBox(
+              width: _kPauseReservedWidth,
+              height: rowHeight,
+              child: Icon(
+                paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                size: _kPauseIconSize,
+                color: color,
+              ),
             ),
           ),
         ),

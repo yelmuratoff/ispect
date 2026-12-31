@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ispect/ispect.dart' show ISpectLocalization;
 import 'package:ispect/src/features/performance/src/overlay.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -111,6 +112,41 @@ void main() {
       expect(
         find.bySemanticsLabel('Resume performance overlay'),
         findsOneWidget,
+      );
+    });
+
+    testWidgets('pauses from a full-size touch target', (tester) async {
+      await tester.pumpWidget(
+        wrap(
+          const ISpectPerformanceOverlay(child: Text(childText, key: childKey)),
+        ),
+      );
+
+      final overlay = tester.getRect(find.bySemanticsLabel(overlayLabel));
+      await tester.tapAt(overlay.topRight + const Offset(-44, 44));
+      await tester.pump();
+
+      expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
+    });
+
+    testWidgets('announces itself in the language of the app', (tester) async {
+      await tester.pumpWidget(
+        Localizations(
+          locale: const Locale('ru'),
+          delegates: ISpectLocalization.localizationDelegates,
+          child: wrap(
+            const ISpectPerformanceOverlay(
+              child: Text(childText, key: childKey),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.bySemanticsLabel('Монитор производительности'), findsOne);
+      expect(
+        find.bySemanticsLabel('Приостановить монитор производительности'),
+        findsOne,
       );
     });
 

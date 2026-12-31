@@ -1,5 +1,6 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/core/res/ispect_default_palette.dart';
+import 'package:ispect/src/core/res/ispect_theme.dart';
 import 'package:ispect/src/features/performance/performance.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +15,19 @@ class ISpectPerformanceOverlayBuilder extends StatelessWidget {
     this.enableJankLogging = false,
     this.severeJankFactor = 2.0,
   });
+
+  static const _uiColor = ISpectDynamicColor(
+    dark: Color(0xFF2DD4BF),
+    light: Color(0xFF0F766E),
+  );
+  static const _rasterColor = ISpectDynamicColor(
+    dark: Color(0xFF60A5FA),
+    light: Color(0xFF1D4ED8),
+  );
+  static const _totalColor = ISpectDynamicColor(
+    dark: Color(0xFFC084FC),
+    light: Color(0xFF7E22CE),
+  );
 
   final Widget child;
   final bool isPerformanceTrackingEnabled;
@@ -43,6 +57,9 @@ class ISpectPerformanceOverlayBuilder extends StatelessWidget {
       alignment: Alignment.topCenter,
       backgroundColor: background,
       textColor: textColor,
+      uiColor: _uiColor.pick(isDark: dark)!,
+      rasterColor: _rasterColor.pick(isDark: dark)!,
+      totalColor: _totalColor.pick(isDark: dark)!,
       overTargetColor: overTarget,
       enableJankLogging: enableJankLogging,
       severeJankFactor: severeJankFactor,
