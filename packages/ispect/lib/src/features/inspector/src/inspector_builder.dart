@@ -353,14 +353,12 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
         currentChild = ThemedInspector(
           isEnabled: model.isISpectEnabled,
           panelBuilder: _buildPanel,
-          child: currentChild,
-        );
-
-        // Add performance overlay to the widget tree.
-        currentChild = ISpectPerformanceOverlayBuilder(
-          isPerformanceTrackingEnabled: model.isPerformanceTrackingEnabled,
-          enableJankLogging: model.options.enableJankLogging,
-          severeJankFactor: model.options.severeJankFactor,
+          underlay: ISpectPerformanceOverlayBuilder(
+            isPerformanceTrackingEnabled: model.isPerformanceTrackingEnabled,
+            enableJankLogging: model.options.enableJankLogging,
+            severeJankFactor: model.options.severeJankFactor,
+            child: const SizedBox.expand(),
+          ),
           child: currentChild,
         );
 

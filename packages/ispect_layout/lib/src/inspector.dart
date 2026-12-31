@@ -49,6 +49,7 @@ class Inspector extends StatefulWidget {
     this.theme,
     this.labels,
     this.panelBuilder,
+    this.underlay,
   }) : assert(decimalPlaces >= 0, 'decimalPlaces must be >= 0'),
        assert(
          maxRenderTreeClipboardCharacters > 0 &&
@@ -88,6 +89,12 @@ class Inspector extends StatefulWidget {
   )?
   panelBuilder;
 
+  /// A widget painted above [child] and below the inspector's own controls.
+  ///
+  /// It fills the inspector's area, stays out of color picker and magnifier
+  /// captures, and is shown while the inspector is disabled too.
+  final Widget? underlay;
+
   @override
   InspectorState createState() => InspectorState();
 }
@@ -97,6 +104,7 @@ class InspectorState extends State<Inspector> {
   Size? _lastObservedSize;
   InspectorMode? _heldShortcutMode;
   final GlobalKey _childKey = GlobalKey();
+  final GlobalKey _underlayKey = GlobalKey();
 
   bool get isPanelVisible => _isPanelVisible;
 
@@ -215,8 +223,19 @@ class InspectorState extends State<Inspector> {
     if (!kISpectLayoutEnabled) return widget.child;
 
     final child = KeyedSubtree(key: _childKey, child: widget.child);
+    final underlay = switch (widget.underlay) {
+      final underlay? => Positioned.fill(
+        child: KeyedSubtree(key: _underlayKey, child: underlay),
+      ),
+      null => null,
+    };
     if (!_isEnabled) {
-      return child;
+      if (underlay == null) return child;
+      return Stack(
+        alignment: Alignment.topLeft,
+        fit: StackFit.passthrough,
+        children: [child, underlay],
+      );
     }
 
     final content = Stack(
@@ -268,6 +287,7 @@ class InspectorState extends State<Inspector> {
             },
           ),
         ),
+        ?underlay,
         Positioned.fill(
           child: InspectorChrome(
             controller: _controller,

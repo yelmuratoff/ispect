@@ -11,6 +11,7 @@ class ThemedInspector extends StatelessWidget {
     required this.panelBuilder,
     required this.child,
     super.key,
+    this.underlay,
   });
 
   final bool isEnabled;
@@ -21,6 +22,7 @@ class ThemedInspector extends StatelessWidget {
   )
   panelBuilder;
   final Widget child;
+  final Widget? underlay;
 
   @override
   Widget build(BuildContext context) => Inspector(
@@ -29,6 +31,7 @@ class ThemedInspector extends StatelessWidget {
     theme: isEnabled ? _theme(context) : null,
     labels: isEnabled ? _labels(context) : null,
     panelBuilder: panelBuilder,
+    underlay: underlay,
     child: child,
   );
 
