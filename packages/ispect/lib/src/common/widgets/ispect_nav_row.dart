@@ -67,6 +67,6 @@ class ISpectChevron extends StatelessWidget {
   Widget build(BuildContext context) => Icon(
     Icons.chevron_right_rounded,
     size: 20,
-    color: context.appTheme.textColor.withValues(alpha: 0.7),
+    color: context.ispectMutedColor,
   );
 }

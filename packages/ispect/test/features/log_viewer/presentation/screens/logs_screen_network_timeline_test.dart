@@ -502,12 +502,12 @@ void main() {
   ) async {
     logger.logData(
       ISpectLogData(
-        '→ state:connecting wss://echo.example.com',
+        '→ state:connecting wss://a.io',
         time: t0,
         key: ISpectLogType.wsState.key,
         additionalData: const <String, dynamic>{
           TraceKeys.category: TraceCategoryIds.ws,
-          TraceKeys.target: 'wss://echo.example.com',
+          TraceKeys.target: 'wss://a.io',
           TraceKeys.meta: <String, dynamic>{'state': 'connecting'},
         },
       ),
@@ -517,7 +517,7 @@ void main() {
     await showTimeline(tester);
 
     final row = find.byType(TimelineEntryRow).last;
-    expect(find.text('Connecting · echo.example.com'), findsOneWidget);
+    expect(find.text('Connecting · a.io'), findsOneWidget);
     expect(barOf(row), findsNothing);
     expect(tester.getSize(row).height, kMinInteractiveDimension);
   });

@@ -3,6 +3,7 @@ import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/log_viewer/domain/models/log_description.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/settings/collapsible_settings_section.dart';
 import 'package:ispectify/ispectify.dart';
@@ -77,7 +78,7 @@ class LogTypeFilterSection extends StatelessWidget {
                   child: Text(
                     l10n.recordedLogTypesDesc,
                     style: context.appTheme.textTheme.bodySmall?.copyWith(
-                      color: context.appTheme.textColor.withValues(alpha: 0.7),
+                      color: context.ispectMutedColor,
                     ),
                   ),
                 ),
@@ -178,7 +179,7 @@ class _RecordedCount extends StatelessWidget {
       style: context.appTheme.textTheme.labelMedium?.copyWith(
         color: isFiltered
             ? context.ispectPrimaryColor
-            : context.appTheme.textColor.withValues(alpha: 0.7),
+            : context.ispectMutedColor,
         fontWeight: FontWeight.w600,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
@@ -213,7 +214,7 @@ class _SelectAllLink extends StatelessWidget {
             child: Text(
               label,
               style: context.appTheme.textTheme.labelSmall?.copyWith(
-                color: context.appTheme.textColor.withValues(alpha: 0.7),
+                color: context.ispectMutedColor,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.4,
               ),
@@ -255,7 +256,7 @@ class _LogTypeGroup extends StatelessWidget {
               Text(
                 title,
                 style: context.appTheme.textTheme.labelMedium?.copyWith(
-                  color: context.appTheme.textColor.withValues(alpha: 0.7),
+                  color: context.ispectMutedColor,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -350,7 +351,7 @@ class _LogTypeChip extends StatelessWidget {
                   logType.displayTitle,
                   style: TextStyle(
                     color: effectiveColor,
-                    fontSize: 12,
+                    fontSize: ISpectFontSize.body,
                     fontWeight: isEnabled ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),

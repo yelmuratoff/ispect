@@ -4,6 +4,7 @@ import 'package:ispect/src/common/utils/screen_size.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/ispect_input.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Styled search field shared across log list and JSON viewer screens.
@@ -50,7 +51,7 @@ class ISpectSearchField extends StatelessWidget {
       leading: Icon(
         Icons.search_rounded,
         size: 18,
-        color: onSurface.withValues(alpha: 0.7),
+        color: context.ispectMutedColor,
       ),
       trailing: trailing,
       hintText: hintText ?? context.ispectL10n.search,
@@ -67,17 +68,14 @@ class ISpectSearchClearButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) {
-    final onSurface = context.appTheme.colorScheme.onSurface;
-    return IconButton(
-      iconSize: 16,
-      constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-      padding: EdgeInsets.zero,
-      onPressed: onPressed,
-      tooltip: context.ispectL10n.clearSearch,
-      icon: Icon(Icons.close_rounded, color: onSurface.withValues(alpha: 0.7)),
-    );
-  }
+  Widget build(BuildContext context) => IconButton(
+    iconSize: 16,
+    constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+    padding: EdgeInsets.zero,
+    onPressed: onPressed,
+    tooltip: context.ispectL10n.clearSearch,
+    icon: Icon(Icons.close_rounded, color: context.ispectMutedColor),
+  );
 }
 
 class ISpectSearchBar extends StatelessWidget {
@@ -167,7 +165,7 @@ class _SearchMatchNavigation extends StatelessWidget {
         Text(
           hasMatches ? '$focusedPosition/$totalMatches' : '0/0',
           style: TextStyle(
-            fontSize: 12,
+            fontSize: ISpectFontSize.body,
             fontWeight: FontWeight.w600,
             color: hasMatches ? primaryColor : mutedColor,
             fontFeatures: const [FontFeature.tabularFigures()],
@@ -234,7 +232,7 @@ class _SearchShortcutBadge extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: ISpectFontSize.meta,
               fontWeight: FontWeight.w500,
               color: onSurface.withValues(alpha: 0.35),
               fontFamily: 'monospace',

@@ -4,12 +4,13 @@ import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/localization/generated/ispect_localizations.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_badges.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
-import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/timeline_bar_painter.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/timeline_group_header.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/viewer_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _startPadding = 16.0;
@@ -57,7 +58,7 @@ class TimelineEntryRow extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
-        color: stepHighlight(
+        color: rowHighlight(
           context,
           isSelected: isSelected,
           isMatch: isMatch,
@@ -390,9 +391,9 @@ class _EntryText extends StatelessWidget {
   Widget build(BuildContext context) {
     final entry = this.entry;
     final textColor = context.appTheme.textColor;
-    final muted = textColor.withValues(alpha: 0.7);
+    final muted = context.ispectMutedColor;
     final textScaler = MediaQuery.textScalerOf(context);
-    final stacksTimes = StepTile.stacksTimes(context) && !isTable;
+    final stacksTimes = stacksRowFacts(context) && !isTable;
     final text = Text(
       look.text,
       maxLines: 2,
@@ -403,7 +404,7 @@ class _EntryText extends StatelessWidget {
           ? TextAlign.right
           : null,
       style: TextStyle(
-        fontSize: 12.5,
+        fontSize: ISpectFontSize.title,
         color: look.isFailure ? look.outcomeColor : textColor,
       ),
     );
@@ -517,7 +518,7 @@ class _Cell extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       textAlign: align,
       style: TextStyle(
-        fontSize: 11,
+        fontSize: ISpectFontSize.meta,
         fontWeight: weight,
         color: color,
         fontFeatures: const [FontFeature.tabularFigures()],

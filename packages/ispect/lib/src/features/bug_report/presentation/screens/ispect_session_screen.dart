@@ -9,6 +9,7 @@ import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/session_report_view.dart';
 import 'package:ispect/src/features/bug_report/services/session_file_loader.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/session_logs_screen.dart';
@@ -278,7 +279,7 @@ class _SessionNote extends StatelessWidget {
           Expanded(
             child: Text(
               lines.join('\n'),
-              style: TextStyle(fontSize: 12, color: color),
+              style: TextStyle(fontSize: ISpectFontSize.body, color: color),
             ),
           ),
         ],

@@ -129,7 +129,7 @@ class _LaunchTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     final subtle = theme.textTheme.bodySmall?.copyWith(
-      color: theme.textColor.withValues(alpha: 0.7),
+      color: context.ispectMutedColor,
     );
     final errorColor = theme.colorScheme.error;
     final counts = Wrap(

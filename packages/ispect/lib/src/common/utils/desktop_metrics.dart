@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 abstract final class ISpectDesktopMetrics {
   static const double inputMinHeight = 30;
   static const double squareControlSize = 30;
-  static const double toolbarHeight = 44;
+  static const double toolbarHeight = 48;
   static const double titleScale = 0.85;
   static const double iconSize = 18;
   static const double minTargetSize = 32;

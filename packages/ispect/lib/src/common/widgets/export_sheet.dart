@@ -153,7 +153,7 @@ class _FormatChips extends StatelessWidget {
           Text(
             formatHint,
             style: context.appTheme.textTheme.bodySmall?.copyWith(
-              color: context.appTheme.textColor.withValues(alpha: 0.7),
+              color: context.ispectMutedColor,
             ),
           ),
         ],

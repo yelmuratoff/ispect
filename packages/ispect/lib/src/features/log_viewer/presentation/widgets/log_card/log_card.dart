@@ -5,14 +5,16 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/common/utils/decoration_utils.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
+import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/utils/severity_bar.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/common/widgets/ispect_badge.dart';
 import 'package:ispect/src/common/widgets/ispect_search_highlight_surface.dart';
 import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
 import 'package:ispect/src/common/widgets/slow_badge.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
-import 'package:ispect/src/core/res/json_color.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/navigation_flow.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/log_context_menu.dart';
@@ -271,7 +273,7 @@ String? _buildSubtitle(
   }
 
   final ms = data.traceDurationMs;
-  if (ms != null) parts.add(_formatTraceDuration(ms));
+  if (ms != null) parts.add(l10n.durationLabel(Duration(milliseconds: ms)));
 
   if (captured.exception != null) {
     parts.add(l10n.exception);
@@ -289,11 +291,6 @@ String? _buildSubtitle(
   }
 
   return parts.join(' · ');
-}
-
-String _formatTraceDuration(int ms) {
-  if (ms < 1000) return '${ms}ms';
-  return '${(ms / 1000).toStringAsFixed(1)}s';
 }
 
 /// Trims a ULID down to a copy-friendly visual stub. The full id stays in
@@ -380,7 +377,7 @@ class _LazyExpandedBody extends StatelessWidget {
             type: data.typeText,
             errorMessage: data.httpLogText,
             isHTTP: data.isHttpLog,
-            textStyle: TextStyle(color: color, fontSize: 12),
+            textStyle: TextStyle(color: color, fontSize: ISpectFontSize.body),
           ),
           if (payload?.hasPreview ?? false) ...[
             const Gap(8),
@@ -413,7 +410,7 @@ class _LazyStackTraceBody extends StatelessWidget {
           padding: const EdgeInsets.all(6),
           child: SelectableText(
             stackTrace,
-            style: TextStyle(color: color, fontSize: 12),
+            style: TextStyle(color: color, fontSize: ISpectFontSize.body),
           ),
         ),
       ),

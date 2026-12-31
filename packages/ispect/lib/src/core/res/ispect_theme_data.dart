@@ -1,5 +1,6 @@
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/core/res/ispect_default_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -154,7 +155,7 @@ ThemeData buildISpectThemeData({required bool dark}) {
         radius: ISpectConstants.standardBorderRadius,
         side: BorderSide(color: divider),
       ),
-      textStyle: TextStyle(color: foreground, fontSize: 12),
+      textStyle: TextStyle(color: foreground, fontSize: ISpectFontSize.body),
     ),
   );
 }

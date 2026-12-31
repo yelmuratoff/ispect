@@ -77,7 +77,7 @@ class NavigationTransitionCard extends StatelessWidget {
           Text(
             _timestampFormat.format(transition.timestamp),
             style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              color: context.ispectMutedColor,
             ),
           ),
         ],

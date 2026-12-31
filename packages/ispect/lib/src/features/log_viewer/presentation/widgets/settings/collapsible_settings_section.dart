@@ -3,6 +3,7 @@ import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CollapsibleSettingsSection extends StatefulWidget {
@@ -32,7 +33,7 @@ class _CollapsibleSettingsSectionState
 
   @override
   Widget build(BuildContext context) {
-    final mutedColor = context.appTheme.textColor.withValues(alpha: 0.7);
+    final mutedColor = context.ispectMutedColor;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -65,7 +66,7 @@ class _CollapsibleSettingsSectionState
                         style: context.appTheme.textTheme.labelMedium?.copyWith(
                           color: context.appTheme.textColor,
                           fontWeight: FontWeight.w600,
-                          fontSize: 13,
+                          fontSize: ISpectFontSize.title,
                         ),
                       ),
                     ),

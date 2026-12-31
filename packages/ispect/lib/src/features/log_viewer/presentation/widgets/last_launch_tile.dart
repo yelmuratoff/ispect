@@ -24,7 +24,7 @@ class LastLaunchTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     final subtle = theme.textTheme.bodySmall?.copyWith(
-      color: theme.textColor.withValues(alpha: 0.7),
+      color: context.ispectMutedColor,
     );
     return ISpectNavRow(
       identifier: 'ispect-launch-last',

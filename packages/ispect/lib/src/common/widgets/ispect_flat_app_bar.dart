@@ -2,6 +2,7 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/ispect_input.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// [AppBar] preset shared by ISpect screens that sit on top of the
@@ -59,9 +60,9 @@ class ISpectFlatAppBar extends StatelessWidget implements PreferredSizeWidget {
       leadingWidth: leading == null ? null : leadingWidth,
       titleTextStyle: context.appTheme.textTheme.titleLarge?.copyWith(
         color: context.appTheme.textColor,
-        fontSize: 18,
-        fontWeight: FontWeight.w900,
-        letterSpacing: 0.5,
+        fontSize: ISpectFontSize.screen,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0,
       ),
       title: title,
       actions: actions,

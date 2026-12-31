@@ -13,6 +13,7 @@ import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_input.dart';
 import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/network_rules/controllers/network_rule_editor_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -292,7 +293,10 @@ class _NetworkRuleEditorScreenState extends State<NetworkRuleEditorScreen> {
               SelectableText(
                 _controller.maskedPaths.join('\n'),
                 maxLines: 6,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: ISpectFontSize.body,
+                ),
               ),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,

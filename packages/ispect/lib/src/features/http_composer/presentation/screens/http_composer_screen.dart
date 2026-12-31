@@ -13,6 +13,7 @@ import 'package:ispect/src/common/widgets/bottom_sheet_header.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_alert_dialog.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
+import 'package:ispect/src/common/widgets/ispect_badge.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/common/widgets/ispect_empty_view.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
@@ -21,6 +22,7 @@ import 'package:ispect/src/common/widgets/ispect_nav_row.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/common/widgets/resizable_split_view.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/http_composer/controllers/http_composer_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -468,18 +470,14 @@ class _RequestHeaderCard extends StatelessWidget {
           prefixIcon: Icon(
             Icons.link_rounded,
             size: 18,
-            color: context.appTheme.colorScheme.onSurface.withValues(
-              alpha: 0.7,
-            ),
+            color: context.ispectMutedColor,
           ),
           suffixIcon: controller.url.isEmpty
               ? null
               : IconButton(
                   icon: const Icon(Icons.close_rounded, size: 18),
                   tooltip: l10n.composerClearUrl,
-                  color: context.appTheme.colorScheme.onSurface.withValues(
-                    alpha: 0.7,
-                  ),
+                  color: context.ispectMutedColor,
                   onPressed: () {
                     urlController.clear();
                     controller.setUrl('');
@@ -644,7 +642,7 @@ class _SelectPill<T> extends StatelessWidget {
       style: TextStyle(
         color: labelColor,
         fontWeight: FontWeight.w700,
-        fontSize: 14,
+        fontSize: ISpectFontSize.value,
       ),
     );
 
@@ -681,11 +679,7 @@ class _SelectPill<T> extends StatelessWidget {
           mainAxisSize: isExpanded ? MainAxisSize.max : MainAxisSize.min,
           children: [
             if (leadingIcon != null) ...[
-              Icon(
-                leadingIcon,
-                size: 16,
-                color: onSurface.withValues(alpha: 0.7),
-              ),
+              Icon(leadingIcon, size: 16, color: context.ispectMutedColor),
               const Gap(8),
             ],
             if (isExpanded) Expanded(child: label) else label,
@@ -693,7 +687,7 @@ class _SelectPill<T> extends StatelessWidget {
             Icon(
               Icons.keyboard_arrow_down_rounded,
               size: 18,
-              color: onSurface.withValues(alpha: 0.7),
+              color: context.ispectMutedColor,
             ),
           ],
         ),
@@ -815,7 +809,7 @@ class _SectionHeader extends StatelessWidget {
       title: title,
       padding: _kSectionPadding,
       trailing: badgeCount != null && badgeCount > 0
-          ? _CountBadge(count: badgeCount)
+          ? ISpectBadge.neutral(label: '$badgeCount')
           : null,
     );
   }
@@ -845,35 +839,6 @@ class _SlimAddButton extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CountBadge extends StatelessWidget {
-  const _CountBadge({required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final onSurface = context.appTheme.colorScheme.onSurface;
-    return DecoratedBox(
-      decoration: ISpectSquircle.decoration(
-        color: onSurface.withValues(alpha: 0.06),
-        radius: ISpectConstants.standardBorderRadius,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-        child: Text(
-          '$count',
-          style: TextStyle(
-            color: onSurface.withValues(alpha: 0.7),
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
       ),
     );
   }
@@ -1260,10 +1225,8 @@ class _ResultView extends StatelessWidget {
                 Text(
                   l10n.durationLabel(Duration(milliseconds: durationMs)),
                   style: TextStyle(
-                    color: context.appTheme.colorScheme.onSurface.withValues(
-                      alpha: 0.7,
-                    ),
-                    fontSize: 12,
+                    color: context.ispectMutedColor,
+                    fontSize: ISpectFontSize.body,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -1325,7 +1288,7 @@ class _JsonResultCard extends StatelessWidget {
                   style: TextStyle(
                     color: primary,
                     fontWeight: FontWeight.w600,
-                    fontSize: 13,
+                    fontSize: ISpectFontSize.title,
                   ),
                 ),
               ),

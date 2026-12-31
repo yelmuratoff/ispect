@@ -1,6 +1,7 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/copy_clipboard.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A line of setup code with a button that copies it.
@@ -26,7 +27,7 @@ class BugReportSetupLine extends StatelessWidget {
               textDirection: TextDirection.ltr,
               style: TextStyle(
                 fontFamily: 'monospace',
-                fontSize: 12,
+                fontSize: ISpectFontSize.body,
                 color: context.appTheme.textColor,
               ),
             ),

@@ -1,5 +1,6 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/column_widths.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,12 +27,11 @@ class DesktopLogTableHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final onSurface = context.appTheme.colorScheme.onSurface;
     final borderColor = context.ispectSubtleBorderColor;
-    final labelColor = onSurface.withValues(alpha: 0.7);
+    final labelColor = context.ispectMutedColor;
     final l10n = context.ispectL10n;
     const labelStyle = TextStyle(
-      fontSize: 11,
+      fontSize: ISpectFontSize.meta,
       fontWeight: FontWeight.w600,
       letterSpacing: 0.5,
     );
@@ -126,9 +126,7 @@ class _SortableColumnHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = context.appTheme.colorScheme.onSurface.withValues(
-      alpha: 0.7,
-    );
+    final activeColor = context.ispectMutedColor;
 
     final l10n = context.ispectL10n;
     final sortLabel = !isActive

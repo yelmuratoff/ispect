@@ -1,5 +1,6 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ISpectFilterButton extends StatelessWidget {
@@ -102,7 +103,7 @@ class _FilterCountBadge extends StatelessWidget {
         textAlign: TextAlign.center,
         style: TextStyle(
           color: onColor,
-          fontSize: 9,
+          fontSize: ISpectFontSize.counter,
           fontWeight: FontWeight.w700,
           height: 1.1,
         ),

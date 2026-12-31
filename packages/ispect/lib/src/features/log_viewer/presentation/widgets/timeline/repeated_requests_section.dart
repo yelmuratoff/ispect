@@ -5,6 +5,7 @@ import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _visibleLimit = 3;
@@ -47,7 +48,7 @@ class _RepeatedRequestsSectionState extends State<RepeatedRequestsSection> {
       '${l10n.frequentCalls} · ${findings.length}',
       style: TextStyle(
         color: textColor,
-        fontSize: 12,
+        fontSize: ISpectFontSize.body,
         fontWeight: FontWeight.w700,
       ),
     );
@@ -174,15 +175,15 @@ class _FindingTile extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: textColor,
-                              fontSize: 12,
+                              fontSize: ISpectFontSize.body,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           Text(
                             details.join(' · '),
                             style: TextStyle(
-                              color: textColor.withValues(alpha: 0.7),
-                              fontSize: 11,
+                              color: context.ispectMutedColor,
+                              fontSize: ISpectFontSize.meta,
                             ),
                           ),
                         ],

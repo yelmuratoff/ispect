@@ -201,7 +201,7 @@ void main() {
   for (final variant in [
     (width: 1200.0, textScale: 1.0),
     (width: 1200.0, textScale: 2.0),
-    (width: 600.0, textScale: 1.0),
+    (width: 620.0, textScale: 1.0),
   ]) {
     testWidgets(
       'desktop hover keeps row height at ${variant.width}px and ${variant.textScale}x text',

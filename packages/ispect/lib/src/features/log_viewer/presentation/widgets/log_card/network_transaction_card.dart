@@ -3,8 +3,10 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/common/utils/screen_size.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/common/widgets/ispect_badge.dart';
 import 'package:ispect/src/common/widgets/ispect_search_highlight_surface.dart';
 import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/log_card.dart';
@@ -311,15 +313,13 @@ class _MobileHeader extends StatelessWidget {
     final badges = <Widget>[
       if (repeats case final repeats?) RepeatCountBadge(count: repeats.count),
       if (transactionStatusText(tx) case final status?)
-        StatusBadge(text: status, color: color),
-      if (transactionDurationText(tx, repeats) case final duration?)
-        StatusBadge(
-          text: duration,
-          color: context.appTheme.textColor.withValues(alpha: 0.7),
-        ),
+        ISpectBadge(label: status, color: color),
+      if (transactionDurationText(context.ispectL10n, tx, repeats)
+          case final duration?)
+        ISpectBadge.neutral(label: duration),
       if (tx.isPending)
-        StatusBadge(
-          text: ISpectLocalization.of(context).pending,
+        ISpectBadge(
+          label: ISpectLocalization.of(context).pending,
           color: JsonColors.statusWarning,
         ),
     ];
@@ -334,7 +334,13 @@ class _MobileHeader extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    MethodBadge(method: tx.method ?? 'HTTP', color: color),
+                    ISpectBadge(
+                      label: tx.method ?? 'HTTP',
+                      color: transactionMethodColor(
+                        tx,
+                        context.appTheme.brightness,
+                      ),
+                    ),
                     const Gap(6),
                     Expanded(
                       child: Text(
@@ -342,11 +348,9 @@ class _MobileHeader extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: context.appTheme.textColor.withValues(
-                            alpha: 0.7,
-                          ),
+                          color: context.ispectMutedColor,
                           fontWeight: FontWeight.w500,
-                          fontSize: 12,
+                          fontSize: ISpectFontSize.body,
                         ),
                       ),
                     ),
@@ -360,8 +364,8 @@ class _MobileHeader extends StatelessWidget {
                   ),
                   maxLines: 1,
                   style: TextStyle(
-                    color: context.appTheme.textColor.withValues(alpha: 0.7),
-                    fontSize: 10,
+                    color: context.ispectMutedColor,
+                    fontSize: ISpectFontSize.meta,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -379,6 +383,7 @@ class _MobileHeader extends StatelessWidget {
         ),
         if (!stackMetadata)
           for (final badge in badges) ...[const Gap(4), badge],
+        if (!stackMetadata && badges.isNotEmpty) const Gap(4),
         Semantics(
           expanded: expanded,
           child: SquareIconButton(

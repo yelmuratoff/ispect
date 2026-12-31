@@ -1,40 +1,12 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
-import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/json_color.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/viewer_row.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// [time] as hours, minutes and seconds.
-String formatStepTime(DateTime time) => [
-  time.hour,
-  time.minute,
-  time.second,
-].map((part) => part.toString().padLeft(2, '0')).join(':');
-
-/// The tint of a selected or found row over [base].
-Color stepHighlight(
-  BuildContext context, {
-  required bool isSelected,
-  required bool isMatch,
-  required bool isFocusedMatch,
-  Color base = Colors.transparent,
-}) {
-  final alpha = isFocusedMatch
-      ? 0.2
-      : isSelected
-      ? 0.12
-      : isMatch
-      ? 0.07
-      : 0.0;
-  return alpha == 0
-      ? base
-      : Color.alphaBlend(
-          context.appTheme.colorScheme.primary.withValues(alpha: alpha),
-          base,
-        );
-}
 
 /// One [SessionStep] as a row.
 class StepTile extends StatelessWidget {
@@ -50,17 +22,6 @@ class StepTile extends StatelessWidget {
     this.repeats = 1,
     super.key,
   });
-
-  /// Whether times go below the text because the text is large.
-  static bool stacksTimes(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(10) > 13;
-
-  /// The style of numbers and times.
-  static TextStyle metaStyleOf(BuildContext context) => TextStyle(
-    fontSize: 11,
-    color: context.appTheme.colorScheme.onSurfaceVariant,
-    fontFeatures: const [FontFeature.tabularFigures()],
-  );
 
   final int number;
   final SessionStep step;
@@ -82,8 +43,11 @@ class StepTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     final textColor = theme.textColor;
-    final errorColor = theme.colorScheme.error;
-    final time = formatStepTime(step.time);
+    final errorColor = JsonColors.statusTextColorFor(
+      JsonColors.statusError,
+      theme.brightness,
+    );
+    final time = formatClockTime(step.time);
     final failure = step.isFailure ? context.ispectL10n.requestFailed : null;
     final icon = step.isFailure
         ? Icons.error_outline_rounded
@@ -95,19 +59,17 @@ class StepTile extends StatelessWidget {
             SessionStepKind.error => Icons.bug_report_rounded,
             SessionStepKind.change => Icons.tune_rounded,
           };
-    final metaStyle = metaStyleOf(context);
-    final stacksTrailing = stacksTimes(context);
+    final metaStyle = context.ispectMetaStyle;
+    final stacksTrailing = stacksRowFacts(context);
     final trailingText = Text(trailing ?? time, style: metaStyle);
     final text = Text(
       step.text,
       textDirection: TextDirection.ltr,
-      style: TextStyle(
-        fontSize: 13,
-        fontWeight: step.isFailure ? FontWeight.w600 : null,
+      style: context.ispectRowTitleStyle.copyWith(
         color: step.isFailure ? errorColor : textColor,
       ),
     );
-    final highlight = stepHighlight(
+    final highlight = rowHighlight(
       context,
       isSelected: isSelected,
       isMatch: isMatch,
@@ -135,7 +97,10 @@ class StepTile extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: context.ispectMinTargetSize),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(
+                horizontal: ISpectConstants.rowHorizontalPadding,
+                vertical: ISpectConstants.rowVerticalPadding,
+              ),
               child: Row(
                 children: [
                   ConstrainedBox(
@@ -148,13 +113,13 @@ class StepTile extends StatelessWidget {
                       style: metaStyle,
                     ),
                   ),
-                  const Gap(10),
+                  const Gap(ISpectConstants.rowGap),
                   Icon(
                     icon,
-                    size: 18,
+                    size: ISpectConstants.rowIconSize,
                     color: step.isFailure ? errorColor : textColor,
                   ),
-                  const Gap(10),
+                  const Gap(ISpectConstants.rowGap),
                   Expanded(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -164,8 +129,8 @@ class StepTile extends StatelessWidget {
                           Row(
                             children: [
                               Flexible(child: text),
-                              const Gap(6),
-                              _RepeatCount(repeats),
+                              const Gap(ISpectConstants.standardGap),
+                              RepeatCountBadge(count: repeats),
                             ],
                           )
                         else
@@ -174,7 +139,10 @@ class StepTile extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (!stacksTrailing) ...[const Gap(10), trailingText],
+                  if (!stacksTrailing) ...[
+                    const Gap(ISpectConstants.rowGap),
+                    trailingText,
+                  ],
                 ],
               ),
             ),
@@ -211,22 +179,4 @@ class StepTile extends StatelessWidget {
       ),
     );
   }
-}
-
-class _RepeatCount extends StatelessWidget {
-  const _RepeatCount(this.count);
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: ISpectSquircle.decoration(
-      color: context.ispectCardColor,
-      radius: ISpectConstants.smallBorderRadius,
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-      child: Text('×$count', style: StepTile.metaStyleOf(context)),
-    ),
-  );
 }

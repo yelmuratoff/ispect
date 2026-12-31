@@ -1,6 +1,7 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispectify/ispectify.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,8 +32,8 @@ class RepeatsFooter extends StatelessWidget {
           '${first.timeWithin(first, latest)} – '
           '${latest.timeWithin(first, latest)}',
           style: TextStyle(
-            color: context.appTheme.textColor.withValues(alpha: 0.7),
-            fontSize: 11,
+            color: context.ispectMutedColor,
+            fontSize: ISpectFontSize.meta,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),

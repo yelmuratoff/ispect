@@ -3,7 +3,8 @@ import 'package:ispect/src/common/services/session_steps_service.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
-import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
+import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/viewer_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The screen that the steps below it happened on.
@@ -26,16 +27,15 @@ class StepsScreenHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.ispectL10n;
-    final theme = context.appTheme;
-    final metaStyle = StepTile.metaStyleOf(context);
+    final metaStyle = context.ispectMetaStyle;
     final number = screen.number;
     final name = screen.name ?? l10n.stepsUnnamedScreen;
     final time = [
-      formatStepTime(screen.start),
+      formatClockTime(screen.start),
       if (screen.duration > Duration.zero)
         l10n.durationLabel(screen.duration, inSeconds: true),
     ].join(' · ');
-    final stacksTime = StepTile.stacksTimes(context);
+    final stacksTime = stacksRowFacts(context);
 
     return Semantics(
       identifier: 'ispect-steps-screen',
@@ -51,9 +51,9 @@ class StepsScreenHeader extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.only(top: 6),
+        padding: const EdgeInsets.only(top: ISpectConstants.rowVerticalPadding),
         child: Material(
-          color: stepHighlight(
+          color: rowHighlight(
             context,
             isSelected: isSelected,
             isMatch: isMatch,
@@ -68,8 +68,8 @@ class StepsScreenHeader extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 6,
+                  horizontal: ISpectConstants.rowHorizontalPadding,
+                  vertical: ISpectConstants.rowVerticalPadding,
                 ),
                 child: Row(
                   children: [
@@ -83,15 +83,15 @@ class StepsScreenHeader extends StatelessWidget {
                         style: metaStyle,
                       ),
                     ),
-                    const Gap(10),
+                    const Gap(ISpectConstants.rowGap),
                     Icon(
                       screen.isReturn
                           ? Icons.arrow_back_rounded
                           : Icons.route_rounded,
-                      size: 18,
+                      size: ISpectConstants.rowIconSize,
                       color: context.ispectPrimaryColor,
                     ),
-                    const Gap(10),
+                    const Gap(ISpectConstants.rowGap),
                     Expanded(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -102,18 +102,14 @@ class StepsScreenHeader extends StatelessWidget {
                             textDirection: screen.name == null
                                 ? null
                                 : TextDirection.ltr,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: theme.textColor,
-                            ),
+                            style: context.ispectGroupTitleStyle,
                           ),
                           if (stacksTime) Text(time, style: metaStyle),
                         ],
                       ),
                     ),
                     if (!stacksTime) ...[
-                      const Gap(10),
+                      const Gap(ISpectConstants.rowGap),
                       Text(time, style: metaStyle),
                     ],
                   ],

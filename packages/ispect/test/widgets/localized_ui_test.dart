@@ -361,7 +361,7 @@ void main() {
     ) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
-        appShell(const DesktopStatusBadge(statusCode: 404), locale: _ru),
+        appShell(const StatusCodeBadge(statusCode: 404), locale: _ru),
       );
       await tester.pumpAndSettle();
 

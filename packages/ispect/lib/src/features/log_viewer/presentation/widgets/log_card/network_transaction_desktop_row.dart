@@ -2,8 +2,11 @@ import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/repeated_logs_service.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/common/widgets/ispect_badge.dart';
 import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
+import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/column_widths.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_badges.dart';
@@ -161,7 +164,10 @@ class _NetworkTransactionDesktopRowState
                         final room =
                             width / textScale -
                             (repeats != null ? kRepeatControlsWidth : 0) -
-                            (tx.grpcStatus != null ? kGrpcStatusWidth : 0);
+                            (tx.grpcStatus != null ? kGrpcStatusWidth : 0) -
+                            (tx.networkRule != null
+                                ? kNetworkRuleIconWidth
+                                : 0);
                         final canShowHoverActions =
                             room >= kTransactionActionsMinWidth;
                         final isCompact = room < kDesktopLogCompactBreakpoint;
@@ -186,22 +192,24 @@ class _NetworkTransactionDesktopRowState
                                 color: color,
                               ),
                               const Gap(8),
-                              SizedBox(
-                                width: scaled.typeWidth,
-                                child: Text(
-                                  tx.isGrpc
-                                      ? 'grpc-transaction'
-                                      : 'http-transaction',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: color,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 12,
+                              if (room >= kTransactionTypeMinWidth) ...[
+                                SizedBox(
+                                  width: scaled.typeWidth,
+                                  child: Text(
+                                    tx.isGrpc
+                                        ? 'grpc-transaction'
+                                        : 'http-transaction',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: color,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: ISpectFontSize.body,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const Gap(8),
+                                const Gap(8),
+                              ],
                               if (!isCompact) ...[
                                 SizedBox(
                                   width: scaled.timeWidth,
@@ -214,17 +222,20 @@ class _NetworkTransactionDesktopRowState
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      color: onSurface.withValues(alpha: 0.7),
-                                      fontSize: 11,
+                                      color: context.ispectMutedColor,
+                                      fontSize: ISpectFontSize.meta,
                                       fontFamily: 'monospace',
                                     ),
                                   ),
                                 ),
                                 const Gap(12),
                               ],
-                              MethodBadge(
-                                method: tx.method ?? 'HTTP',
-                                color: color,
+                              ISpectBadge(
+                                label: tx.method ?? 'HTTP',
+                                color: transactionMethodColor(
+                                  tx,
+                                  context.appTheme.brightness,
+                                ),
                               ),
                               const Gap(6),
                               Expanded(
@@ -244,10 +255,8 @@ class _NetworkTransactionDesktopRowState
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        color: onSurface.withValues(
-                                          alpha: 0.75,
-                                        ),
-                                        fontSize: 12,
+                                        color: context.ispectMutedColor,
+                                        fontSize: ISpectFontSize.body,
                                       ),
                                     ),
                                   ),
@@ -259,17 +268,22 @@ class _NetworkTransactionDesktopRowState
                               ],
                               if (tx.statusCode case final code?) ...[
                                 const Gap(8),
-                                DesktopStatusBadge(statusCode: code),
+                                StatusCodeBadge(statusCode: code),
                               ],
-                              if (transactionDurationText(tx, repeats)
+                              if (transactionDurationText(
+                                    context.ispectL10n,
+                                    tx,
+                                    repeats,
+                                  )
                                   case final duration?) ...[
                                 const Gap(8),
-                                DurationBadge(text: duration),
+                                ISpectBadge.neutral(label: duration),
                               ],
                               if (tx.isPending) ...[
                                 const Gap(8),
-                                PendingBadge(
+                                ISpectBadge(
                                   label: ISpectLocalization.of(context).pending,
+                                  color: JsonColors.statusWarning,
                                 ),
                               ],
                               if ((_isHovered || widget.isSelected) &&

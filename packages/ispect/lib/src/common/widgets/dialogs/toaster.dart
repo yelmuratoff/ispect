@@ -3,6 +3,7 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A utility class for displaying various types of toast notifications using `SnackBar`.
@@ -251,7 +252,7 @@ final class ISpectToaster {
 
     const titleStyle = TextStyle(
       color: Colors.white,
-      fontSize: 16,
+      fontSize: ISpectFontSize.heading,
       fontWeight: FontWeight.bold,
     );
 

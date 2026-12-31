@@ -46,9 +46,9 @@ class CollapsedBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final badges = [
       if (repeatCount case final count?) RepeatCountBadge(count: count),
-      if (statusCode case final code?) _StatusCodeBadge(statusCode: code),
+      if (statusCode case final code?) StatusCodeBadge(statusCode: code),
       if (grpcStatus case final status?)
-        StatusBadge(text: status, color: color),
+        ISpectBadge(label: status, color: color),
       if (slowDurationMs case final duration?) SlowBadge(durationMs: duration),
     ];
     final stackBadges =
@@ -76,7 +76,7 @@ class CollapsedBody extends StatelessWidget {
                     style: TextStyle(
                       color: color,
                       fontWeight: FontWeight.w700,
-                      fontSize: 13,
+                      fontSize: ISpectFontSize.title,
                       height: 1.1,
                       letterSpacing: -0.1,
                     ),
@@ -86,8 +86,8 @@ class CollapsedBody extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: context.appTheme.textColor.withValues(alpha: 0.7),
-                      fontSize: 10.5,
+                      color: context.ispectMutedColor,
+                      fontSize: ISpectFontSize.meta,
                       fontWeight: FontWeight.w500,
                       height: 1.1,
                       fontFeatures: const [FontFeature.tabularFigures()],
@@ -104,10 +104,8 @@ class CollapsedBody extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: context.appTheme.textColor.withValues(
-                          alpha: 0.7,
-                        ),
-                        fontSize: 10.5,
+                        color: context.ispectMutedColor,
+                        fontSize: ISpectFontSize.meta,
                         fontWeight: FontWeight.w500,
                         height: 1.1,
                         letterSpacing: 0.1,
@@ -131,6 +129,7 @@ class CollapsedBody extends StatelessWidget {
         ),
         if (!stackBadges)
           for (final badge in badges) ...[const Gap(4), badge],
+        if (!stackBadges && badges.isNotEmpty) const Gap(4),
         if (onToggleExpanded != null)
           Semantics(
             expanded: expanded,
@@ -194,8 +193,8 @@ class _CollapsedMessage extends StatelessWidget {
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          color: context.appTheme.textColor.withValues(alpha: 0.7),
-          fontSize: 11,
+          color: context.ispectMutedColor,
+          fontSize: ISpectFontSize.meta,
           height: 1.25,
           fontWeight: FontWeight.w400,
         ),
@@ -335,41 +334,4 @@ class DecoratedLeadingIcon extends StatelessWidget {
       child: Icon(icon, color: color, size: 14),
     ),
   );
-}
-
-class _StatusCodeBadge extends StatelessWidget {
-  const _StatusCodeBadge({required this.statusCode});
-
-  final int statusCode;
-
-  @override
-  Widget build(BuildContext context) {
-    final (color, _) = JsonColors.statusCodeColors(statusCode);
-    return Semantics(
-      container: true,
-      label: context.ispectL10n.httpStatus(statusCode),
-      excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: ISpectSquircle.decoration(
-          color: color.withValues(alpha: 0.12),
-          radius: ISpectConstants.mediumBorderRadius,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-          child: Text(
-            '$statusCode',
-            style: TextStyle(
-              color: JsonColors.statusTextColorFor(
-                color,
-                context.appTheme.brightness,
-              ),
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

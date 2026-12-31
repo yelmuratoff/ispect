@@ -53,7 +53,8 @@ Future<NetworkTransaction?> showRepeatedRequestsSheet(
       repeats.first.request,
       repeats.latest.request,
     ),
-    detailOf: (transaction) => transactionDurationText(transaction, null),
+    detailOf: (transaction) =>
+        transactionDurationText(context.ispectL10n, transaction, null),
   ),
 );
 
@@ -117,7 +118,7 @@ class _RepeatsSheet<T extends Object> extends StatelessWidget {
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: context.appTheme.textTheme.bodySmall?.copyWith(
-              color: context.appTheme.textColor.withValues(alpha: 0.7),
+              color: context.ispectMutedColor,
             ),
           ),
         ),
@@ -176,7 +177,7 @@ class _RepeatTile extends StatelessWidget {
               Text(
                 '#$number',
                 style: context.appTheme.textTheme.bodySmall?.copyWith(
-                  color: textColor.withValues(alpha: 0.7),
+                  color: context.ispectMutedColor,
                   fontFeatures: figures,
                 ),
               ),
@@ -196,7 +197,7 @@ class _RepeatTile extends StatelessWidget {
                 Text(
                   detail,
                   style: context.appTheme.textTheme.bodySmall?.copyWith(
-                    color: textColor.withValues(alpha: 0.7),
+                    color: context.ispectMutedColor,
                     fontFeatures: figures,
                   ),
                 ),

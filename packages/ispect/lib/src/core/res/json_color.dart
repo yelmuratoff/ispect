@@ -154,6 +154,12 @@ class JsonColors {
       ? const Color(0xFFF48FB1)
       : const Color(0xFFAD1457);
 
+  /// Returns the color that marks gRPC calls on the given [brightness].
+  static Color grpcColorFor(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? const Color(0xFFCE93D8)
+      : const Color(0xFF7B1FA2);
+
   /// Semantic status palette (`base` / `dark` pairs) shared by network badges,
   /// status indicators, and slow-call warnings.
   static const Color statusSuccess = Color(0xFF4CAF50);

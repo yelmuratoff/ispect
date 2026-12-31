@@ -64,7 +64,7 @@ class ISpectEmptyView extends StatelessWidget {
                           child: Icon(
                             badgeIcon,
                             size: 24,
-                            color: onSurface.withValues(alpha: 0.7),
+                            color: context.ispectMutedColor,
                           ),
                         ),
                       ),

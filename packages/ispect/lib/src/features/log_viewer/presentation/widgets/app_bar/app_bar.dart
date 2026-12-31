@@ -10,6 +10,7 @@ import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/filter_button.dart';
@@ -158,15 +159,13 @@ class _ISpectAppBarState extends State<ISpectAppBar> {
             ),
           Gap(horizontalPadding - _toolbarButtonOutset(context)),
         ],
-        title: ISpectAppBarTitle(
-          child: _AppBarTitle(
-            title: widget.title,
-            totalCount: widget.totalCount,
-            errorCount: widget.errorCount,
-            warningCount: widget.warningCount,
-            selectedSeverity: widget.controller.severityFilter,
-            onSeverityPressed: widget.controller.toggleSeverityFilter,
-          ),
+        title: _AppBarTitle(
+          title: widget.title,
+          totalCount: widget.totalCount,
+          errorCount: widget.errorCount,
+          warningCount: widget.warningCount,
+          selectedSeverity: widget.controller.severityFilter,
+          onSeverityPressed: widget.controller.toggleSeverityFilter,
         ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(50),
@@ -336,16 +335,19 @@ class _AppBarTitle extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (hasCounter) const Gap(4),
           Flexible(
-            child: Text(
-              title ?? '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.5,
-                height: 1.1,
+            child: ISpectAppBarTitle(
+              child: Text(
+                title ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: ISpectFontSize.screen,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0,
+                  height: 1.1,
+                ),
               ),
             ),
           ),
@@ -399,6 +401,7 @@ class _AppBarCounter extends StatelessWidget {
           identifier: 'ispect-logs-warning-filter',
           label: l10n.warningCount(warningValue),
           color: warningColor,
+          isLeading: totalValue == 0,
           isSelected: selectedSeverity == LogSeverity.warning,
           onPressed: () => onSeverityPressed(LogSeverity.warning),
         ),
@@ -407,6 +410,7 @@ class _AppBarCounter extends StatelessWidget {
           identifier: 'ispect-logs-error-filter',
           label: l10n.errorCount(errorValue),
           color: errorColor,
+          isLeading: totalValue == 0 && warningValue == 0,
           isSelected: selectedSeverity == LogSeverity.error,
           onPressed: () => onSeverityPressed(LogSeverity.error),
         ),
@@ -414,7 +418,7 @@ class _AppBarCounter extends StatelessWidget {
 
     return DefaultTextStyle.merge(
       style: TextStyle(
-        fontSize: 11,
+        fontSize: ISpectFontSize.meta,
         fontWeight: FontWeight.w500,
         color: neutral,
         height: 1.2,
@@ -427,7 +431,8 @@ class _AppBarCounter extends StatelessWidget {
           children: [
             if (totalValue > 0) Text(l10n.logCount(totalValue)),
             for (final (index, button) in severityButtons.indexed) ...[
-              if (index > 0 || totalValue > 0) const Text(' · '),
+              if (index == 0 && totalValue > 0) const Gap(4),
+              if (index > 0 || totalValue > 0) const Text('·'),
               button,
             ],
           ],
@@ -443,6 +448,7 @@ class _SeverityCountButton extends StatelessWidget {
     required this.label,
     required this.color,
     required this.isSelected,
+    required this.isLeading,
     required this.onPressed,
   });
 
@@ -450,6 +456,9 @@ class _SeverityCountButton extends StatelessWidget {
   final String label;
   final Color color;
   final bool isSelected;
+
+  /// Whether the text lines up with the title above it.
+  final bool isLeading;
   final VoidCallback onPressed;
 
   @override
@@ -484,7 +493,12 @@ class _SeverityCountButton extends StatelessWidget {
                     : Colors.transparent,
               ),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+            padding: EdgeInsetsDirectional.fromSTEB(
+              isLeading && !isSelected ? 0 : 4,
+              1,
+              4,
+              1,
+            ),
             child: Text(
               label,
               maxLines: 1,

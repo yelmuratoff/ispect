@@ -1,5 +1,6 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/utils/adjust_color.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// List of extensions for `BuildContext`
@@ -101,6 +102,9 @@ extension ISpectColorTokens on BuildContext {
   /// Neutral tint for secondary row actions such as expand and menu buttons.
   Color get ispectActionColor => appTheme.colorScheme.onSurface;
 
+  /// Text and icons that say less than the main text of their row.
+  Color get ispectMutedColor => appTheme.textColor.withValues(alpha: 0.7);
+
   /// Subtle 1px border tint shared by tiles, inputs, and chips.
   Color get ispectSubtleBorderColor =>
       appTheme.colorScheme.onSurface.withValues(alpha: 0.08);
@@ -109,6 +113,24 @@ extension ISpectColorTokens on BuildContext {
   /// rows, status bar, search-match background).
   Color get ispectFaintBorderColor =>
       appTheme.colorScheme.onSurface.withValues(alpha: 0.06);
+}
+
+/// The text styles that the rows of every ISpect list share.
+extension ISpectTextStyles on BuildContext {
+  /// What a row is about.
+  TextStyle get ispectRowTitleStyle =>
+      TextStyle(fontSize: ISpectFontSize.title, color: appTheme.textColor);
+
+  /// The title of a group of rows.
+  TextStyle get ispectGroupTitleStyle =>
+      ispectRowTitleStyle.copyWith(fontWeight: FontWeight.w700);
+
+  /// Times, counts and other small facts, with digits of equal width.
+  TextStyle get ispectMetaStyle => TextStyle(
+    fontSize: ISpectFontSize.meta,
+    color: ispectMutedColor,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
 }
 
 /// Shared motion tokens. Keep card expands, sheet reveals, and filter chips

@@ -3,6 +3,7 @@ import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/settings/toggle_spec.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -90,11 +91,7 @@ class CompactToggleRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
               children: [
-                Icon(
-                  spec.icon,
-                  size: 16,
-                  color: textColor.withValues(alpha: 0.7),
-                ),
+                Icon(spec.icon, size: 16, color: context.ispectMutedColor),
                 const Gap(10),
                 Expanded(
                   child: Text(
@@ -104,7 +101,7 @@ class CompactToggleRow extends StatelessWidget {
                     style: context.appTheme.textTheme.labelMedium?.copyWith(
                       color: textColor,
                       fontWeight: FontWeight.w500,
-                      fontSize: 13,
+                      fontSize: ISpectFontSize.title,
                     ),
                   ),
                 ),

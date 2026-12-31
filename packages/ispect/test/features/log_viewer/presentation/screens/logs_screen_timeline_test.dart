@@ -323,7 +323,7 @@ void main() {
 
     expect(find.byType(NetworkTransactionCard), findsOneWidget);
     expect(find.text('×2'), findsOneWidget);
-    expect(find.text('48–310ms'), findsOneWidget);
+    expect(find.text('48–310 ms'), findsOneWidget);
     expect(
       find.bySemanticsLabel(RegExp(l10n.identicalRequestCount(2))),
       findsOneWidget,

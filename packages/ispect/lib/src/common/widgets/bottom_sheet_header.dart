@@ -50,7 +50,7 @@ class _HeaderTitleSection extends StatelessWidget {
                 Text(
                   subtitle!,
                   style: context.appTheme.textTheme.bodySmall?.copyWith(
-                    color: textColor.withValues(alpha: 0.7),
+                    color: context.ispectMutedColor,
                   ),
                 ),
             ],
@@ -108,7 +108,7 @@ class ISpectBottomSheetHeader extends StatelessWidget {
           ),
           icon: Icon(
             Icons.close_rounded,
-            color: context.appTheme.textColor.withValues(alpha: 0.7),
+            color: context.ispectMutedColor,
             size: 20,
           ),
         ),
@@ -194,7 +194,7 @@ class ISpectSectionLabel extends StatelessWidget {
       child: Text(
         title,
         style: context.appTheme.textTheme.titleSmall?.copyWith(
-          color: context.appTheme.textColor.withValues(alpha: 0.7),
+          color: context.ispectMutedColor,
           fontWeight: FontWeight.w700,
         ),
       ),

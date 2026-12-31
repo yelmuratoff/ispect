@@ -148,7 +148,7 @@ class _ErrorGroupTile extends StatelessWidget {
     final textTheme = context.appTheme.textTheme;
     final textColor = context.appTheme.textColor;
     final subtle = textTheme.bodySmall?.copyWith(
-      color: textColor.withValues(alpha: 0.7),
+      color: context.ispectMutedColor,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final latestTime = _timeOf(group, group.latest);

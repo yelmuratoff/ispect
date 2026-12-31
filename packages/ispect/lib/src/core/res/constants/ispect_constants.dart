@@ -34,6 +34,15 @@ final class ISpectConstants {
   static const double standardHorizontalPadding = 12;
   static const double standardVerticalPadding = 8;
   static const double standardGap = 6;
+
+  /// The space between a row of a list and the side of the window.
+  static const double rowHorizontalPadding = 16;
+  static const double rowVerticalPadding = 6;
+
+  /// The space between the columns of a row.
+  static const double rowGap = 10;
+  static const double rowIconSize = 18;
+  static const double badgeIconSize = 14;
   static const double settingsTileMinWidth = 240;
   static const double wideModalMaxWidth = 720;
   static const double pageMaxWidth = 720;
@@ -46,6 +55,7 @@ final class ISpectConstants {
   // ===== Opacities =====
 
   static const double standardBackgroundOpacity = 0.08;
+  static const double badgeTintOpacity = 0.12;
   static const double iconButtonBackgroundOpacity = 0.1;
   static const double disabledOpacity = 0.5;
   static const double stashedPanelOpacity = 0.65;

@@ -3,6 +3,7 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,7 +39,7 @@ class DesktopStatusBar extends StatelessWidget {
     final cardColor = context.ispectRowCardColor;
     final onSurface = context.appTheme.colorScheme.onSurface;
     final borderColor = onSurface.withValues(alpha: 0.1);
-    final labelColor = onSurface.withValues(alpha: 0.7);
+    final labelColor = context.ispectMutedColor;
     final brightness = context.appTheme.brightness;
 
     final l10n = context.ispectL10n;
@@ -107,7 +108,7 @@ class DesktopStatusBar extends StatelessWidget {
                               ? l10n.liveTailPaused
                               : l10n.liveTailLive,
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: ISpectFontSize.meta,
                             fontWeight: FontWeight.w700,
                             color: JsonColors.statusTextColorFor(
                               isLiveTailPaused
@@ -133,7 +134,10 @@ class DesktopStatusBar extends StatelessWidget {
                           countText,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 12, color: labelColor),
+                          style: TextStyle(
+                            fontSize: ISpectFontSize.body,
+                            color: labelColor,
+                          ),
                         ),
                       ),
                       if (selectedLog != null) ...[
@@ -154,7 +158,10 @@ class DesktopStatusBar extends StatelessWidget {
                             '${selectedLog!.formattedTime}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12, color: labelColor),
+                            style: TextStyle(
+                              fontSize: ISpectFontSize.body,
+                              color: labelColor,
+                            ),
                           ),
                         ),
                       ],
@@ -303,7 +310,10 @@ class _KeyHint extends StatelessWidget {
     children: [
       _KeyBadge(label: badge),
       const Gap(4),
-      Text(label, style: TextStyle(fontSize: 11, color: labelColor)),
+      Text(
+        label,
+        style: TextStyle(fontSize: ISpectFontSize.meta, color: labelColor),
+      ),
     ],
   );
 }
@@ -328,9 +338,9 @@ class _KeyBadge extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 10,
+            fontSize: ISpectFontSize.meta,
             fontWeight: FontWeight.w600,
-            color: onSurface.withValues(alpha: 0.7),
+            color: context.ispectMutedColor,
             height: 1.3,
           ),
         ),

@@ -11,6 +11,7 @@ import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
 import 'package:ispect/src/common/widgets/slow_badge.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/controllers/logs_screen_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/navigation_flow.dart';
@@ -147,7 +148,7 @@ class _DesktopLogRowState extends State<DesktopLogRow> {
                   maxLines: 6,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: ISpectFontSize.body,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
@@ -314,8 +315,8 @@ class _DesktopLogRowState extends State<DesktopLogRow> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: onSurface.withValues(alpha: 0.7),
-                              fontSize: 11,
+                              color: context.ispectMutedColor,
+                              fontSize: ISpectFontSize.meta,
                               fontFamily: 'monospace',
                             ),
                           ),
@@ -328,7 +329,7 @@ class _DesktopLogRowState extends State<DesktopLogRow> {
                       ],
                       if (widget.data.httpStatusCode
                           case final int statusCode) ...[
-                        DesktopStatusBadge(statusCode: statusCode),
+                        StatusCodeBadge(statusCode: statusCode),
                         const Gap(8),
                       ],
                       if ((widget.data.traceSlow ?? false) &&
@@ -352,8 +353,8 @@ class _DesktopLogRowState extends State<DesktopLogRow> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: onSurface.withValues(alpha: 0.75),
-                                  fontSize: 12,
+                                  color: context.ispectMutedColor,
+                                  fontSize: ISpectFontSize.body,
                                 ),
                               ),
                             ),
@@ -517,7 +518,11 @@ class _TypeFilterTarget extends StatelessWidget {
       typeKey ?? '',
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12),
+      style: TextStyle(
+        color: color,
+        fontWeight: FontWeight.w600,
+        fontSize: ISpectFontSize.body,
+      ),
     );
     if (!isInteractive) {
       return text;

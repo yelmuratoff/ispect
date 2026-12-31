@@ -3,6 +3,7 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:material_ui/material_ui.dart';
 
 class NetworkPayloadPreview extends StatelessWidget {
@@ -79,7 +80,7 @@ class _BodyPreviewState extends State<_BodyPreview> {
     final formattedBody = _formatBody();
     final bodyStyle = TextStyle(
       color: context.appTheme.textColor.withValues(alpha: 0.78),
-      fontSize: 11,
+      fontSize: ISpectFontSize.meta,
       height: 1.35,
       fontFamily: 'monospace',
     );
@@ -98,7 +99,7 @@ class _BodyPreviewState extends State<_BodyPreview> {
               context.ispectL10n.data,
               style: TextStyle(
                 color: color.withValues(alpha: 0.8),
-                fontSize: 10,
+                fontSize: ISpectFontSize.meta,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -157,10 +158,8 @@ class _BodyPreviewState extends State<_BodyPreview> {
                             context.ispectL10n.previewTruncated,
                             textAlign: TextAlign.end,
                             style: TextStyle(
-                              color: context.appTheme.textColor.withValues(
-                                alpha: 0.7,
-                              ),
-                              fontSize: 10,
+                              color: context.ispectMutedColor,
+                              fontSize: ISpectFontSize.meta,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -238,10 +237,8 @@ class _HeadersDisclosureState extends State<_HeadersDisclosure> {
                           child: Text(
                             label,
                             style: TextStyle(
-                              color: context.appTheme.textColor.withValues(
-                                alpha: 0.72,
-                              ),
-                              fontSize: 11,
+                              color: context.ispectMutedColor,
+                              fontSize: ISpectFontSize.meta,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -273,10 +270,8 @@ class _HeadersDisclosureState extends State<_HeadersDisclosure> {
                           maxStringLength: widget.maxStringLength,
                         ),
                         style: TextStyle(
-                          color: context.appTheme.textColor.withValues(
-                            alpha: 0.76,
-                          ),
-                          fontSize: 10.5,
+                          color: context.ispectMutedColor,
+                          fontSize: ISpectFontSize.meta,
                           height: 1.35,
                           fontFamily: 'monospace',
                         ),

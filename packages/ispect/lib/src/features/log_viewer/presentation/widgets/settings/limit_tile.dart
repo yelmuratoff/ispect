@@ -82,7 +82,7 @@ class LimitTile extends StatelessWidget {
                 Text(
                   description,
                   style: context.appTheme.textTheme.bodySmall?.copyWith(
-                    color: textColor.withValues(alpha: 0.7),
+                    color: context.ispectMutedColor,
                   ),
                 ),
               ],

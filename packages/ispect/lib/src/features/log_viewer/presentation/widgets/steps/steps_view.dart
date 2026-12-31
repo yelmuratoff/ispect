@@ -5,6 +5,8 @@ import 'package:ispect/src/common/utils/copy_clipboard.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/core/res/constants/ispect_constants.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/steps_screen_header.dart';
@@ -38,13 +40,16 @@ class StepsSummary extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     color: backgroundColor,
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: ISpectConstants.rowHorizontalPadding,
+        vertical: ISpectConstants.standardVerticalPadding,
+      ),
       child: Text(
         stepsSummaryOf(context.ispectL10n, steps),
         style: TextStyle(
-          fontSize: 12,
+          fontSize: ISpectFontSize.body,
           fontWeight: FontWeight.w500,
-          color: context.appTheme.colorScheme.onSurfaceVariant,
+          color: context.ispectMutedColor,
         ),
       ),
     ),
@@ -61,15 +66,22 @@ class StepsTapsOffNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = context.appTheme.textColor;
     return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+      padding: const EdgeInsetsDirectional.only(
+        start: ISpectConstants.rowHorizontalPadding,
+        end: 4,
+      ),
       child: Row(
         children: [
-          Icon(Icons.info_outline_rounded, size: 18, color: color),
+          Icon(
+            Icons.info_outline_rounded,
+            size: ISpectConstants.rowIconSize,
+            color: color,
+          ),
           const Gap(8),
           Expanded(
             child: Text(
               context.ispectL10n.stepsTapsOff,
-              style: TextStyle(fontSize: 12, color: color),
+              style: TextStyle(fontSize: ISpectFontSize.body, color: color),
             ),
           ),
           Semantics(
@@ -77,7 +89,10 @@ class StepsTapsOffNotice extends StatelessWidget {
             child: IconButton(
               tooltip: context.ispectL10n.close,
               onPressed: onDismiss,
-              icon: const Icon(Icons.close_rounded, size: 18),
+              icon: const Icon(
+                Icons.close_rounded,
+                size: ISpectConstants.rowIconSize,
+              ),
             ),
           ),
         ],
@@ -100,7 +115,7 @@ class StepsSetupLine extends StatelessWidget {
         textAlign: TextAlign.center,
         style: TextStyle(
           fontFamily: 'monospace',
-          fontSize: 12,
+          fontSize: ISpectFontSize.body,
           color: context.appTheme.textColor,
         ),
       ),
@@ -110,7 +125,10 @@ class StepsSetupLine extends StatelessWidget {
         child: TextButton.icon(
           style: TextButton.styleFrom(minimumSize: context.ispectMinButtonSize),
           onPressed: () => copyClipboard(context, value: stepsSetupLine),
-          icon: const Icon(Icons.copy_rounded, size: 18),
+          icon: const Icon(
+            Icons.copy_rounded,
+            size: ISpectConstants.rowIconSize,
+          ),
           label: Text(context.ispectL10n.copy),
         ),
       ),

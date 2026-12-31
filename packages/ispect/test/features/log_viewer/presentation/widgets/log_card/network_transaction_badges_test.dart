@@ -1,74 +1,52 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ispect/ispect.dart';
 import 'package:ispect/src/core/res/json_color.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_badges.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_helpers.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../helpers/pump_ispect.dart';
 
 void main() {
-  group('MethodBadge', () {
-    const fallback = Color(0xFF4CAF50);
-
-    Future<Color?> pumpBadgeColor(
-      WidgetTester tester,
+  group('transactionMethodColor', () {
+    Color colorOf(
       String method, {
       Brightness brightness = Brightness.light,
-    }) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: MethodBadge(method: 'PLACEHOLDER', color: fallback),
+      String category = TraceCategoryIds.network,
+    }) => transactionMethodColor(
+      NetworkTransaction(
+        requestId: 'a',
+        request: ISpectLogData(
+          'request',
+          key: ISpectLogType.httpRequest.key,
+          additionalData: {
+            TraceKeys.category: category,
+            TraceKeys.operation: method,
+          },
         ),
-      );
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Theme(
-            data: ThemeData(brightness: brightness),
-            child: MethodBadge(method: method, color: fallback),
-          ),
-        ),
-      );
-      return tester.widget<Text>(find.text(method)).style?.color;
-    }
+      ),
+      brightness,
+    );
 
-    testWidgets('colors the badge by HTTP method', (tester) async {
-      expect(
-        await pumpBadgeColor(tester, 'POST'),
-        JsonColors.methodColorFor('POST', Brightness.light),
-      );
-      expect(
-        await pumpBadgeColor(tester, 'PUT'),
-        JsonColors.methodColorFor('PUT', Brightness.light),
-      );
-      expect(
-        await pumpBadgeColor(tester, 'DELETE'),
-        JsonColors.methodColorFor('DELETE', Brightness.light),
-      );
+    test('follows the method and the theme in any case', () {
+      for (final brightness in Brightness.values) {
+        for (final method in ['GET', 'POST', 'PUT', 'DELETE']) {
+          final color = JsonColors.methodColorFor(method, brightness);
+          expect(colorOf(method, brightness: brightness), color);
+          expect(colorOf(method.toLowerCase(), brightness: brightness), color);
+        }
+      }
     });
 
-    testWidgets('uses the lighter dark palette on dark theme', (tester) async {
-      final color = await pumpBadgeColor(
-        tester,
-        'DELETE',
-        brightness: Brightness.dark,
-      );
-      expect(color, JsonColors.methodColorFor('DELETE', Brightness.dark));
-      expect(
-        color,
-        isNot(JsonColors.methodColorFor('DELETE', Brightness.light)),
-      );
+    test('is the color of the status for an unknown method', () {
+      expect(colorOf('fetch'), JsonColors.statusWarning);
     });
 
-    testWidgets('matches the method case-insensitively', (tester) async {
+    test('tells gRPC calls apart', () {
       expect(
-        await pumpBadgeColor(tester, 'get'),
-        JsonColors.methodColorFor('GET', Brightness.light),
+        colorOf('Say', category: TraceCategoryIds.grpc),
+        JsonColors.grpcColorFor(Brightness.light),
       );
-    });
-
-    testWidgets('falls back to the provided color for unknown methods', (
-      tester,
-    ) async {
-      expect(await pumpBadgeColor(tester, 'HTTP'), fallback);
     });
   });
 

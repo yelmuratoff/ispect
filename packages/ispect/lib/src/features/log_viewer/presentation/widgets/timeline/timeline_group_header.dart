@@ -4,8 +4,9 @@ import 'package:ispect/src/common/services/network_timeline_service.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/core/res/json_color.dart';
-import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/viewer_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The space after a row, which the parked ISpect panel covers in part.
@@ -73,7 +74,7 @@ class TimelineGroupHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Material(
-        color: stepHighlight(
+        color: rowHighlight(
           context,
           isSelected: isSelected,
           isMatch: isMatch,
@@ -158,14 +159,14 @@ class _GroupTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.appTheme;
-    final metaStyle = StepTile.metaStyleOf(context);
-    final stacksTimes = StepTile.stacksTimes(context);
+    final metaStyle = context.ispectMetaStyle;
+    final stacksTimes = stacksRowFacts(context);
     final meta = this.meta;
     final titleText = Text(
       title,
       textDirection: titleDirection,
       style: TextStyle(
-        fontSize: 13,
+        fontSize: ISpectFontSize.title,
         fontWeight: FontWeight.w700,
         color: theme.textColor,
       ),
