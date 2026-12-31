@@ -20,8 +20,8 @@ import 'package:ispect/src/features/log_viewer/presentation/screens/day_launches
 import 'package:ispect/src/features/log_viewer/presentation/screens/session_logs_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/empty_logs_widget.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/last_launch_tile.dart';
+import 'package:ispect_list/ispect_list.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:super_sliver_list/super_sliver_list.dart';
 
 class DailySessionsScreen extends StatefulWidget {
   const DailySessionsScreen({required this.history, super.key});

@@ -3,11 +3,12 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/services/network_timeline_service.dart';
 import 'package:ispect/src/common/utils/duration_label.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
+import 'package:ispect/src/features/log_viewer/controllers/view_mode_places.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/time_gap_divider.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/timeline_entry_row.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/timeline/timeline_group_header.dart';
+import 'package:ispect_list/ispect_list.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:super_sliver_list/super_sliver_list.dart';
 
 /// The rows of a [NetworkTimeline] as a lazy list.
 class NetworkTimelineList extends StatelessWidget {
@@ -19,11 +20,13 @@ class NetworkTimelineList extends StatelessWidget {
     required this.onOpenLog,
     required this.onToggleRun,
     required this.onToggleGroup,
+    this.initialRow,
     super.key,
   });
 
   final NetworkTimeline timeline;
   final ListController listController;
+  final InitialRow? initialRow;
   final ISpectViewController viewController;
   final ValueChanged<NetworkTransaction> onOpenRequest;
   final ValueChanged<ISpectLogData> onOpenLog;
@@ -65,6 +68,9 @@ class NetworkTimelineList extends StatelessWidget {
     final activeRow = activeId == null ? null : timeline.rowOf(activeId);
     return SuperSliverList.builder(
       listController: listController,
+      keepVisibleItem: true,
+      initialIndex: initialRow?.index,
+      initialOffset: initialRow?.offset ?? 0,
       itemCount: timeline.rows.length,
       findChildIndexCallback: (key) =>
           key is ValueKey<String> ? timeline.rowOfKey(key.value) : null,

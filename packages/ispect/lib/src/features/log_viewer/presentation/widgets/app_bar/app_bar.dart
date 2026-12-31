@@ -73,6 +73,12 @@ class ISpectAppBar extends StatefulWidget {
   /// Called when the user taps ↑/↓ arrows to navigate search matches.
   final VoidCallback? onScrollToFocusedMatch;
 
+  static const double _searchRowHeight = 50;
+
+  /// Height of the bar without the system inset above it.
+  static double heightOf(BuildContext context) =>
+      (context.ispectAppBarToolbarHeight ?? kToolbarHeight) + _searchRowHeight;
+
   @override
   State<ISpectAppBar> createState() => _ISpectAppBarState();
 }
@@ -168,7 +174,7 @@ class _ISpectAppBarState extends State<ISpectAppBar> {
           onSeverityPressed: widget.controller.toggleSeverityFilter,
         ),
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(50),
+          preferredSize: const Size.fromHeight(ISpectAppBar._searchRowHeight),
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               horizontalPadding,

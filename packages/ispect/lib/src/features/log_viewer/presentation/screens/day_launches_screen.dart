@@ -9,8 +9,8 @@ import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/session_logs_screen.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/last_launch_tile.dart';
+import 'package:ispect_list/ispect_list.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:super_sliver_list/super_sliver_list.dart';
 
 class DayLaunchesScreen extends StatelessWidget {
   DayLaunchesScreen({

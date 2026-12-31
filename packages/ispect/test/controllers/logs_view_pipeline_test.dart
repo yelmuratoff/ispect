@@ -24,6 +24,7 @@ void main() {
       logsViewController: view,
       logsScrollController: scroll,
       searchFocusNode: focus,
+      rowOf: (_) => null,
       onStateChanged: () {},
     );
     pipeline = LogsViewPipeline(screen: screen);

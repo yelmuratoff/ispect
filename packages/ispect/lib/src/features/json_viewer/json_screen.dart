@@ -26,8 +26,8 @@ import 'package:ispect/src/features/json_viewer/widgets/store_selector.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/search_bar.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/network_log_outline.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/share_log_bottom_sheet.dart';
+import 'package:ispect_list/ispect_list.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:super_sliver_list/super_sliver_list.dart';
 
 class JsonScreen extends StatefulWidget {
   /// Creates a viewer after eagerly detaching and bounding caller-owned data.
@@ -554,12 +554,14 @@ class _JsonScreenState extends State<JsonScreen> {
       );
       return;
     }
-    _listController.animateToItem(
-      index: index,
-      duration: (_) => ISpectMotion.scroll,
-      curve: (_) => ISpectMotion.standardCurve,
-      scrollController: _scrollController,
-      alignment: alignment,
+    unawaited(
+      _listController.animateToItem(
+        index: () => index,
+        duration: (_) => ISpectMotion.scroll,
+        curve: (_) => ISpectMotion.standardCurve,
+        scrollController: _scrollController,
+        alignment: alignment,
+      ),
     );
   }
 }

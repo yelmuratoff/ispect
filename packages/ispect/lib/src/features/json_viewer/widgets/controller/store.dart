@@ -50,6 +50,26 @@ class JsonExplorerStore extends ChangeNotifier {
   UnmodifiableListView<NodeViewModelState> get displayNodes =>
       UnmodifiableListView(_displayNodes);
 
+  /// The index of [node] in [displayNodes], or null when a collapsed parent
+  /// hides it.
+  int? rowOf(NodeViewModelState node) {
+    // Every change to the visible nodes replaces the list or its length.
+    if (!identical(_indexedNodes, _displayNodes) ||
+        _indexedLength != _displayNodes.length) {
+      _indexedNodes = _displayNodes;
+      _indexedLength = _displayNodes.length;
+      _rowByNode = Map.identity();
+      for (final (row, node) in _displayNodes.indexed) {
+        _rowByNode[node] = row;
+      }
+    }
+    return _rowByNode[node];
+  }
+
+  List<NodeViewModelState>? _indexedNodes;
+  int _indexedLength = 0;
+  Map<NodeViewModelState, int> _rowByNode = const {};
+
   /// Whether the tree contains at least one expandable (object/array) node.
   bool get hasExpandableNodes => _hasExpandableNodes;
 

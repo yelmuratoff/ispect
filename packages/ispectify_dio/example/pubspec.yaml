@@ -16,6 +16,8 @@ dependency_overrides:
     path: ../../ispect
   ispect_layout:
     path: ../../ispect_layout
+  ispect_list:
+    path: ../../ispect_list
 
 dependencies:
   flutter:

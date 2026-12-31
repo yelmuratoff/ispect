@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:collection/collection.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
@@ -8,8 +9,8 @@ import 'package:ispect/src/common/utils/copy_clipboard.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/controllers/log_rows.dart';
 import 'package:ispect/src/features/log_viewer/controllers/logs_view_pipeline.dart';
+import 'package:ispect_list/ispect_list.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:super_sliver_list/super_sliver_list.dart';
 
 enum LogTypeFilterAction { toggle, showOnly, hide }
 
@@ -24,6 +25,7 @@ class LogsScreenController {
     required this.logsViewController,
     required this.logsScrollController,
     required this.searchFocusNode,
+    required this.rowOf,
     required VoidCallback onStateChanged,
   }) : _onStateChanged = onStateChanged,
        _lastActiveId = logsViewController.activeData?.id,
@@ -34,7 +36,7 @@ class LogsScreenController {
     hasNewLogs = ValueNotifier<bool>(false);
     liveTailActive = ValueNotifier<bool>(false);
 
-    logsScrollController.addListener(_onScroll);
+    logsScrollController.addListener(updateScrollState);
     searchFocusNode.addListener(_onSearchFocusChanged);
     logsViewController.addListener(_onControllerChanged);
   }
@@ -42,6 +44,9 @@ class LogsScreenController {
   final ISpectViewController logsViewController;
   final ScrollController logsScrollController;
   final FocusNode searchFocusNode;
+
+  /// The row that shows a log now, or null when no row does.
+  final int? Function(String logId) rowOf;
   final VoidCallback _onStateChanged;
 
   late final FocusNode keyboardFocusNode;
@@ -61,7 +66,7 @@ class LogsScreenController {
   Timer? _errorJumpTimer;
 
   void dispose() {
-    logsScrollController.removeListener(_onScroll);
+    logsScrollController.removeListener(updateScrollState);
     searchFocusNode.removeListener(_onSearchFocusChanged);
     logsViewController.removeListener(_onControllerChanged);
     scrollDirection.dispose();
@@ -77,7 +82,7 @@ class LogsScreenController {
 
   // --- Scroll tracking ---
 
-  void _onScroll() {
+  void updateScrollState() {
     final sc = logsScrollController;
     if (!sc.hasClients) return;
     final offset = sc.offset;
@@ -288,11 +293,7 @@ class LogsScreenController {
 
       _select(nextEntry);
 
-      _scrollToItem(
-        targetVisualIndex,
-        alignment: 0.5,
-        duration: ISpectMotion.short,
-      );
+      _scrollToLog(nextEntry.id, alignment: 0.5, duration: ISpectMotion.short);
 
       return KeyEventResult.handled;
     }
@@ -336,7 +337,7 @@ class LogsScreenController {
     _focusedErrorId = entry.id;
     if (select) _select(entry);
     _onStateChanged();
-    scrollToRow(row);
+    scrollToLog(entry.id);
     _errorJumpTimer?.cancel();
     _errorJumpTimer = Timer(ISpectMotion.scroll, () => _errorJumpTimer = null);
   }
@@ -354,7 +355,8 @@ class LogsScreenController {
     final visible = listController.isAttached
         ? listController.unobstructedVisibleRange
         : null;
-    final (top, bottom) = visible ?? (0, state.rowCount - 1);
+    final top = visible?.first ?? 0;
+    final bottom = visible?.last ?? state.rowCount - 1;
     final currentId = _focusedErrorId ?? logsViewController.activeData?.id;
     final current = state.idToVisualIndex[currentId];
     if (current != null &&
@@ -379,33 +381,37 @@ class LogsScreenController {
         : searchState;
   }
 
-  void scrollToRow(int row) {
+  void scrollToLog(String logId) {
     try {
-      _scrollToItem(row, alignment: 0.3, duration: ISpectMotion.scroll);
+      _scrollToLog(logId, alignment: 0.3, duration: ISpectMotion.scroll);
     } on Object catch (error, stackTrace) {
       ISpect.logger.handle(exception: error, stackTrace: stackTrace);
     }
   }
 
-  void _scrollToItem(
-    int index, {
+  void _scrollToLog(
+    String logId, {
     required double alignment,
     required Duration duration,
   }) {
+    final row = rowOf(logId);
+    if (row == null) return;
     if (ISpectMotion.isReducedByPlatform) {
       listController.jumpToItem(
-        index: index,
+        index: row,
         scrollController: logsScrollController,
         alignment: alignment,
       );
       return;
     }
-    listController.animateToItem(
-      index: index,
-      scrollController: logsScrollController,
-      alignment: alignment,
-      duration: (_) => duration,
-      curve: (_) => ISpectMotion.standardCurve,
+    unawaited(
+      listController.animateToItem(
+        index: () => rowOf(logId),
+        scrollController: logsScrollController,
+        alignment: alignment,
+        duration: (_) => duration,
+        curve: (_) => ISpectMotion.standardCurve,
+      ),
     );
   }
 
@@ -497,17 +503,29 @@ class LogsScreenController {
 
   // --- Live tail ---
 
+  bool get _isUserScrolling =>
+      logsScrollController.hasClients &&
+      logsScrollController.position.userScrollDirection != ScrollDirection.idle;
+
+  /// Follows the newest log, or reports it when the user reads another part of
+  /// the list. Logs that the active filters hide are ignored.
   void checkForNewLogs(
-    String? newestId, {
-    required bool isDesktop,
+    List<ISpectLogData> logs, {
     required VoidCallback onMount,
   }) {
-    if (newestId == newestLogId) return;
-    final hasNewLogsArrived = newestId != null && newestLogId != null;
+    final newestId = logs.lastOrNull?.id;
+    final previousId = newestLogId;
+    if (newestId == previousId) return;
     newestLogId = newestId;
-    if (!hasNewLogsArrived) _onScroll();
-    if (!isDesktop || !hasNewLogsArrived) return;
-    if (liveTailActive.value) {
+    if (newestId == null || previousId == null) {
+      updateScrollState();
+      return;
+    }
+    final isAnyShown = logs.reversed
+        .takeWhile((log) => log.id != previousId)
+        .any((log) => rowOf(log.id) != null);
+    if (!isAnyShown) return;
+    if (liveTailActive.value && !_isUserScrolling) {
       WidgetsBinding.instance.addPostFrameCallback((_) => onMount());
     } else {
       hasNewLogs.value = true;

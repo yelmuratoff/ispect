@@ -8,10 +8,11 @@ import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
+import 'package:ispect/src/features/log_viewer/controllers/view_mode_places.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/steps_screen_header.dart';
+import 'package:ispect_list/ispect_list.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:super_sliver_list/super_sliver_list.dart';
 
 /// The line of code that turns tap recording on.
 const stepsSetupLine = 'ISpectOptions(recordUserActions: true)';
@@ -143,11 +144,13 @@ class StepsList extends StatelessWidget {
     required this.listController,
     required this.viewController,
     required this.onOpen,
+    this.initialRow,
     super.key,
   });
 
   final SessionStepList steps;
   final ListController listController;
+  final InitialRow? initialRow;
   final ISpectViewController viewController;
   final ValueChanged<ISpectLogData> onOpen;
 
@@ -158,6 +161,9 @@ class StepsList extends StatelessWidget {
     final activeRow = activeId == null ? null : steps.rowOf(activeId);
     return SuperSliverList.builder(
       listController: listController,
+      keepVisibleItem: true,
+      initialIndex: initialRow?.index,
+      initialOffset: initialRow?.offset ?? 0,
       itemCount: steps.rows.length,
       findChildIndexCallback: (key) =>
           key is ValueKey<String> ? steps.rowOfKey(key.value) : null,

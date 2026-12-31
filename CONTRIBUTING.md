@@ -19,12 +19,13 @@ packages/
   ispectify_riverpod/ # Riverpod provider lifecycle observer.
   ispect/             # Flutter UI: inspector panel, log viewer, widgets.
   ispect_layout/      # Visual layout inspector and color picker.
+  ispect_list/        # Lists and slivers for long content.
   ispect_devtools/    # Flutter DevTools tab, built from ispect_devtools_extension/.
 ```
 
-`ispect`, `ispect_layout` and `ispect_devtools` need Flutter. Every `ispectify*` package is pure Dart.
+`ispect`, `ispect_layout`, `ispect_list` and `ispect_devtools` need Flutter. Every `ispectify*` package is pure Dart.
 
-Dependencies: every `ispectify_*` package depends on `ispectify`. `ispect` depends on `ispectify`, `ispect_layout`, and `draggable_panel`, not on the `ispectify_*` adapters; apps add those alongside it. `ispect_layout` has no internal dependencies.
+Dependencies: every `ispectify_*` package depends on `ispectify`. `ispect` depends on `ispectify`, `ispect_layout`, `ispect_list`, and `draggable_panel`, not on the `ispectify_*` adapters; apps add those alongside it. `ispect_layout` and `ispect_list` have no internal dependencies.
 
 ## Local setup
 

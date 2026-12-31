@@ -1,0 +1,15 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    # ScrollCacheExtent is exported by widgets.dart from Flutter 3.50 only.
+    unnecessary_import: ignore
+  exclude:
+    - build/**
+
+formatter:
+  page_width: 80

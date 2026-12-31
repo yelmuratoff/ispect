@@ -14,8 +14,8 @@ import 'package:ispect/src/features/log_viewer/controllers/error_summary_control
 import 'package:ispect/src/features/log_viewer/presentation/widgets/empty_logs_widget.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_detail_view.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/repeated_logs_sheet.dart';
+import 'package:ispect_list/ispect_list.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:super_sliver_list/super_sliver_list.dart';
 
 /// Lists the errors among [logs] grouped by cause, or those of the live
 /// [ISpect.logger] history when [logs] is null.
