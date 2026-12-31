@@ -15,7 +15,7 @@ import "extent_manager.dart";
 /// items in between. The animation runs as a [ScrollActivity]: user input
 /// (drag, hold, wheel) or another scroll activity cancels it.
 class TargetScrollAnimation {
-  TargetScrollAnimation._(this.position);
+  TargetScrollAnimation._(this._position);
 
   /// Starts animating [position] towards [target].
   ///
@@ -40,7 +40,11 @@ class TargetScrollAnimation {
     return animation;
   }
 
-  final ScrollPosition position;
+  /// The position being scrolled. A [Scrollable] that replaces its position
+  /// hands the running animation over to the new one.
+  ScrollPosition get position => _activity?.position ?? _position;
+  ScrollPosition _position;
+
   final _completer = Completer<void>();
   _TargetScrollActivity? _activity;
   bool _reachedTarget = false;
@@ -75,6 +79,7 @@ class TargetScrollAnimation {
       return;
     }
     _reachedTarget = reachedTarget;
+    _position = position;
     _activity = null;
     _completer.complete();
   }
@@ -126,7 +131,6 @@ class TargetScrollAnimation {
     }
     final activity = _TargetScrollActivity(
       delegate as ScrollActivityDelegate,
-      position: position,
       vsync: position.context.vsync,
       target: () => _clampedTarget(target),
       duration: duration,
@@ -143,7 +147,6 @@ class TargetScrollAnimation {
 class _TargetScrollActivity extends ScrollActivity {
   _TargetScrollActivity(
     super.delegate, {
-    required this.position,
     required TickerProvider vsync,
     required this.target,
     required this.duration,
@@ -155,7 +158,7 @@ class _TargetScrollActivity extends ScrollActivity {
     _ticker = vsync.createTicker(_tick)..start();
   }
 
-  final ScrollPosition position;
+  ScrollPosition get position => delegate as ScrollPosition;
   final double? Function() target;
   final Duration duration;
   final Curve curve;
@@ -323,7 +326,7 @@ class AnimateToItem implements PositioningOperation {
     _animation = animation;
     animation.done.then((_) {
       if (animation.reachedTarget) {
-        _settle();
+        _settle(animation.position);
       } else {
         extentManager.cancelReveal(_revealOwner);
       }
@@ -332,7 +335,7 @@ class AnimateToItem implements PositioningOperation {
   }
 
   // Lands exactly once the target item has been laid out and measured.
-  void _settle() {
+  void _settle(ScrollPosition position) {
     final index = this.index();
     if (index == null || !_isCurrent || !position.hasPixels) {
       return;

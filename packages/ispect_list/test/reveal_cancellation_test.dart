@@ -55,6 +55,51 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets("an animation lands when the scroll position is replaced", (
+    tester,
+  ) async {
+    final scroll = ScrollController();
+    final list = ListController();
+    addTearDown(scroll.dispose);
+    addTearDown(list.dispose);
+    Widget build(double devicePixelRatio) => MediaQuery(
+      data: MediaQueryData(devicePixelRatio: devicePixelRatio),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: CustomScrollView(
+          controller: scroll,
+          slivers: [
+            SuperSliverList.builder(
+              listController: list,
+              itemCount: 100,
+              extentEstimation: (_, _) => 40,
+              itemBuilder: (_, index) =>
+                  SizedBox(height: 100, child: Text("item $index")),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpWidget(build(1));
+    final position = scroll.position;
+    list.animateToItem(
+      index: () => 50,
+      scrollController: scroll,
+      alignment: 0,
+      duration: (_) => const Duration(milliseconds: 200),
+      curve: (_) => Curves.linear,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+
+    await tester.pumpWidget(build(2));
+    expect(scroll.position, isNot(same(position)));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getTopLeft(find.text("item 50")).dy, closeTo(0, 0.01));
+  });
+
   for (final cancel in [true, false]) {
     testWidgets("pending reveal canceled without replacement=$cancel", (
       tester,
