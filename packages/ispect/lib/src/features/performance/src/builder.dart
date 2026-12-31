@@ -37,17 +37,25 @@ class ISpectPerformanceOverlayBuilder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.appTheme.colorScheme;
-    final useHost = context.ispectTheme.useHostColors;
+    final theme = context.ispectTheme;
+    final useHost = theme.useHostColors;
     final dark = context.ispectIsDark;
 
     final background =
         (useHost
-                ? colorScheme.surfaceContainerHighest
-                : ISpectDefaultPalette.card.pick(isDark: dark)!)
+                ? theme.card?.resolve(context) ??
+                      colorScheme.surfaceContainerHighest
+                : context.ispectOwnedColor(
+                    theme.card,
+                    ISpectDefaultPalette.card,
+                  ))
             .withValues(alpha: 0.95);
     final textColor = useHost
-        ? colorScheme.onSurface
-        : ISpectDefaultPalette.foreground.pick(isDark: dark)!;
+        ? theme.foreground?.resolve(context) ?? colorScheme.onSurface
+        : context.ispectOwnedColor(
+            theme.foreground,
+            ISpectDefaultPalette.foreground,
+          );
     final overTarget = useHost
         ? colorScheme.error
         : ISpectDefaultPalette.error.pick(isDark: dark)!;

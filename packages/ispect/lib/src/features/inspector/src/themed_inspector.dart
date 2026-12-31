@@ -1,5 +1,6 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/core/res/ispect_default_palette.dart';
+import 'package:ispect/src/core/res/ispect_theme.dart';
 import 'package:ispect_layout/ispect_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,24 +33,49 @@ class ThemedInspector extends StatelessWidget {
   );
 
   static InspectorTheme _theme(BuildContext context) {
-    if (context.ispectTheme.useHostColors) {
-      final scheme = context.appTheme.colorScheme;
-      return InspectorTheme(
-        chromeAccentColor: scheme.primary,
-        chromeOnAccentColor: scheme.onPrimary,
-        chromeSurfaceColor: scheme.surfaceContainerHigh,
-        chromeOnSurfaceColor: scheme.onSurface,
-        chromeOutlineColor: scheme.outlineVariant,
-      );
-    }
-    final dark = context.ispectIsDark;
+    final theme = context.ispectTheme;
+    final scheme = context.appTheme.colorScheme;
+    Color color(
+      ISpectDynamicColor? override, {
+      required Color host,
+      required ISpectDynamicColor owned,
+    }) => theme.useHostColors
+        ? override?.resolve(context) ?? host
+        : context.ispectOwnedColor(override, owned);
+
+    final accent = color(
+      theme.primary,
+      host: scheme.primary,
+      owned: ISpectDefaultPalette.primaryFill,
+    );
     return InspectorTheme(
-      chromeAccentColor: ISpectDefaultPalette.primaryFill.pick(isDark: dark)!,
-      chromeSurfaceColor: ISpectDefaultPalette.card.pick(isDark: dark)!,
-      chromeOnSurfaceColor: ISpectDefaultPalette.foreground.pick(isDark: dark)!,
-      chromeOutlineColor: ISpectDefaultPalette.divider.pick(isDark: dark)!,
+      chromeAccentColor: accent,
+      chromeOnAccentColor: accent == scheme.primary
+          ? scheme.onPrimary
+          : _readableOn(accent),
+      chromeSurfaceColor: color(
+        theme.card,
+        host: scheme.surfaceContainerHigh,
+        owned: ISpectDefaultPalette.card,
+      ),
+      chromeOnSurfaceColor: color(
+        theme.foreground,
+        host: scheme.onSurface,
+        owned: ISpectDefaultPalette.foreground,
+      ),
+      chromeOutlineColor: color(
+        theme.divider,
+        host: scheme.outlineVariant,
+        owned: ISpectDefaultPalette.divider,
+      ),
     );
   }
+
+  static Color _readableOn(Color background) =>
+      switch (ThemeData.estimateBrightnessForColor(background)) {
+        Brightness.dark => Colors.white,
+        Brightness.light => Colors.black,
+      };
 
   static InspectorLabels _labels(BuildContext context) {
     final l10n = context.ispectL10n;

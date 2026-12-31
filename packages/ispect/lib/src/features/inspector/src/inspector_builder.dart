@@ -566,15 +566,13 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     }
 
     return _panelShell(
-      _ownedColor(context, theme.divider, ISpectDefaultPalette.divider),
+      context.ispectOwnedColor(theme.divider, ISpectDefaultPalette.divider),
     ).copyWith(
-      surfaceColor: _ownedColor(
-        context,
+      surfaceColor: context.ispectOwnedColor(
         theme.background,
         ISpectDefaultPalette.background,
       ),
-      handleColor: _ownedColor(
-        context,
+      handleColor: context.ispectOwnedColor(
         theme.foreground,
         ISpectDefaultPalette.foreground,
       ),
@@ -588,11 +586,10 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
 
     final background = useHost
         ? theme.card?.resolve(context)
-        : _ownedColor(context, theme.card, ISpectDefaultPalette.card);
+        : context.ispectOwnedColor(theme.card, ISpectDefaultPalette.card);
     final foreground = useHost
         ? theme.foreground?.resolve(context)
-        : _ownedColor(
-            context,
+        : context.ispectOwnedColor(
             theme.foreground,
             ISpectDefaultPalette.foreground,
           );
@@ -649,14 +646,6 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
   static const _maxUnseenErrorLabel = 99;
 
   static const _collapsedPanelIcon = Icons.zoom_out_map_rounded;
-
-  Color _ownedColor(
-    BuildContext context,
-    ISpectDynamicColor? override,
-    ISpectDynamicColor fallback,
-  ) =>
-      override?.resolve(context) ??
-      fallback.pick(isDark: context.ispectIsDark)!;
 
   ShapeBorder _panelShape(Color? border, double radius) =>
       ISpectSquircle.border(

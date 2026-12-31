@@ -677,7 +677,6 @@ class _ChartPainter extends CustomPainter {
   final ValueListenable<_OverlaySnapshot> snapshot;
   final PerformanceOverlayConfig config;
 
-  /// Appended to the readings while the overlay is paused, null otherwise.
   final String? pausedLabel;
 
   double get _pauseInset => config.allowFreeze ? _kPauseReservedWidth : 0;
@@ -689,7 +688,7 @@ class _ChartPainter extends CustomPainter {
   final Paint _capMarkerPaint = Paint();
   final Paint _dividerPaint = Paint();
   late final Paint _backplatePaint = Paint()
-    ..color = config.backgroundColor.withValues(alpha: 0.7)
+    ..color = config.backgroundColor.withValues(alpha: 1)
     ..style = PaintingStyle.fill;
 
   // Pre-allocated triangle buffers - one bar contributes 6 vertices
@@ -1235,7 +1234,6 @@ class _FreezeButton extends StatelessWidget {
   final ISpectGeneratedLocalization l10n;
   final bool paused;
 
-  /// Height of the text row the icon lines up with.
   final double rowHeight;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
@@ -1243,6 +1241,7 @@ class _FreezeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    identifier: 'ispect-performance-pause',
     container: true,
     button: true,
     label: paused

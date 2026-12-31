@@ -63,6 +63,12 @@ extension ISpectColorExtension on ThemeData {
 /// inputs. Prefer these over re-declaring the same resolve/fallback chain in
 /// every widget.
 extension ISpectColorTokens on BuildContext {
+  /// [override] when the host set it, else ISpect's own [fallback].
+  Color ispectOwnedColor(
+    ISpectDynamicColor? override,
+    ISpectDynamicColor fallback,
+  ) => override?.resolve(this) ?? fallback.pick(isDark: ispectIsDark)!;
+
   /// Primary accent (highlights, focus, icon tint).
   Color get ispectPrimaryColor =>
       ispectTheme.primary?.resolve(this) ?? appTheme.colorScheme.primary;

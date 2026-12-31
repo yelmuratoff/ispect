@@ -16,6 +16,8 @@ void main() {
     ISpectThemeMode mode = ISpectThemeMode.dark,
     Locale locale = const Locale('en'),
     bool useHostColors = false,
+    ISpectDynamicColor? primary,
+    ISpectDynamicColor? card,
   }) => MaterialApp(
     locale: locale,
     theme: ThemeData(
@@ -25,7 +27,12 @@ void main() {
     supportedLocales: ISpectLocalization.supportedLocales,
     builder: (context, child) => ISpectBuilder.wrap(
       options: ISpectOptions(locale: locale),
-      theme: ISpectTheme(themeMode: mode, useHostColors: useHostColors),
+      theme: ISpectTheme(
+        themeMode: mode,
+        useHostColors: useHostColors,
+        primary: primary,
+        card: card,
+      ),
       child: child!,
     ),
     home: const Scaffold(body: SizedBox.expand()),
@@ -71,6 +78,30 @@ void main() {
 
     await unmount(tester);
   });
+
+  for (final useHostColors in [false, true]) {
+    testWidgets('takes the ISpectTheme colors, host colors: $useHostColors', (
+      tester,
+    ) async {
+      const accent = Color(0xFFFFD54F);
+      const surface = Color(0xFF203040);
+      await tester.pumpWidget(
+        app(
+          useHostColors: useHostColors,
+          primary: const ISpectDynamicColor(dark: accent, light: accent),
+          card: const ISpectDynamicColor(dark: surface, light: surface),
+        ),
+      );
+      await tester.pump();
+
+      final theme = controllerOf(tester).theme;
+      expect(theme.chromeAccentColor, accent);
+      expect(theme.chromeOnAccentColor, Colors.black);
+      expect(theme.chromeSurfaceColor, surface);
+
+      await unmount(tester);
+    });
+  }
 
   testWidgets('speaks the language of ISpect', (tester) async {
     await tester.pumpWidget(app(locale: const Locale('ru')));

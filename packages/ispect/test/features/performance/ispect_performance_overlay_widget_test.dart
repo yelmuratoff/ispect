@@ -129,6 +129,28 @@ void main() {
       expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
     });
 
+    testWidgets('hides the chart behind its text', (tester) async {
+      const background = Color(0xFF102030);
+      await tester.pumpWidget(
+        wrap(
+          ISpectPerformanceOverlay(
+            backgroundColor: background.withValues(alpha: 0.95),
+            child: const Text(childText, key: childKey),
+          ),
+        ),
+      );
+
+      expect(
+        find
+            .descendant(
+              of: find.bySemanticsLabel(overlayLabel),
+              matching: find.byType(CustomPaint),
+            )
+            .first,
+        paints..rrect(color: background),
+      );
+    });
+
     testWidgets('announces itself in the language of the app', (tester) async {
       await tester.pumpWidget(
         Localizations(

@@ -2598,7 +2598,7 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String get performanceOverlayPause => 'ڕاگرتنی چاودێری کارایی';
 
   @override
-  String get performanceOverlayResume => 'بەردەوامبوونەوەی چاودێری کارایی';
+  String get performanceOverlayResume => 'بەردەوامکردنی چاودێری کارایی';
 
   @override
   String get performanceOverlayReset => 'ڕێکخستنەوەی ئاماری دانیشتن';
