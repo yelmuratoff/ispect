@@ -27,7 +27,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **`ispectify_io`:** Records `dart:io` `HttpClient` traffic, including libraries that take no interceptor. Install it with `ISpectHttpOverrides.install`. Not available on web.
 - **`ispectify_grpc`:** Logs unary and streaming gRPC calls with their method, metadata, messages, status and duration. Not tested on web.
 - **`ispect_native`:** Says why the last launch ended (ANR, crash, native crash, watchdog or a kill by the system), and brings requests of OkHttp and `URLSession` clients and native logs into the log viewer. Its iOS native code stays in builds without `ISPECT_ENABLED`, where it captures nothing. The README lists the limits of each platform.
-- **`ispect_list`:** `ListView` and `SliverList` replacements for long lists with different item heights. They jump to any index without building the items in between, keep the position when content changes, and can stick to the end. `package:ispect_list/positioned_list.dart` replaces `scrollable_positioned_list`. Works without `ISPECT_ENABLED`. `ispect` uses it for logs and JSON instead of `super_sliver_list`.
+- **`ispect_list`:** `ListView` and `SliverList` replacements for long lists with different item heights. They jump to any index without building the items in between, keep the visible item in place when items are added, removed or filtered (`keepVisibleItem`), and can stick to the end. `package:ispect_list/positioned_list.dart` replaces `scrollable_positioned_list`. Works without `ISPECT_ENABLED`. `ispect` uses it for logs and JSON instead of `super_sliver_list`.
 - **`ispect_devtools`:** A dev dependency that shows the running app's logs in a Flutter DevTools tab.
 - **Integrations to copy:** [`integrations_example`](https://github.com/yelmuratoff/ispect/tree/main/integrations_example) holds adapters for GoRouter, AutoRoute, Sentry, Crashlytics, Supabase, MQTT, Firebase Auth, push notifications and background tasks. Their tests use no live service.
 
@@ -50,6 +50,9 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **Request timeline:** Shows requests on one time axis with lanes for WebSocket and database entries, and lists calls that repeat too often.
 - **Errors:** Arrows go to the next or previous error, and an error summary lists unique errors with their counts. Tap the warning or error count to show only those logs. The panel counts errors that are not seen yet.
 - **HTTP composer:** New requests start from the client's base URL, and `QUERY` and custom methods are available.
+- **Reading while logs arrive:** The row you are reading stays in place when new logs come in, and when you change a filter or the sort order and the row is still in the list. JSON rows stay in place when you expand everything.
+- **New logs on phones:** The "New logs" button and following the newest log work on phones too. Logs that your filter hides no longer bring up the button.
+- **Switching views:** The log list, request timeline and steps each return to the row where you left them.
 - **Hosting it yourself:** `ISpectLogsScreen` is the log viewer as a public widget.
 - **Screen readers:** Settings, filter chips, menus and floating buttons are announced once with their state, and touch targets are larger.
 - **Long histories:** The app stays responsive while the log viewer exports or imports them, on web too.
@@ -77,6 +80,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **Stack traces on failed traces:** Errors logged through `ISpectLogger.trace` and by the BLoC, Riverpod, WebSocket and database packages keep their redacted stack trace.
 - **Plugin screens that replace their route:** A screen opened with `pushReplacement` takes taps and stays visible to screen readers.
 - **Export sheet:** A failed share or download shows an error instead of closing silently.
+- **Jumping while logs arrive:** Going to a search match or an error lands on it even if new logs come in during the scroll.
 - **New logs in the log viewer:** The "New logs" button and following the newest log keep working after the history reaches its size limit.
 - **Search:** The selected match stays selected when new matches arrive, and Clear all filters also clears the search text.
 - **Keyboard in the log viewer:** Enter on a focused button presses that button, and Cmd/Ctrl+K opens search only while the logs pane has focus.

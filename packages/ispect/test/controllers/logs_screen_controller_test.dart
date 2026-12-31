@@ -10,6 +10,7 @@ void main() {
     late ScrollController scroll;
     late FocusNode focus;
     late LogsScreenController screen;
+    var rows = <String, int>{};
 
     setUp(() {
       view = ISpectViewController();
@@ -19,6 +20,7 @@ void main() {
         logsViewController: view,
         logsScrollController: scroll,
         searchFocusNode: focus,
+        rowOf: (logId) => rows[logId],
         onStateChanged: () {},
       );
     });
@@ -119,10 +121,20 @@ void main() {
       expect(screen.applySortingIfNeeded(second).map((e) => e.id), ['D', 'E']);
     });
 
-    test('a narrow layout still records the newest log', () {
-      screen.checkForNewLogs('LOG-5', isDesktop: false, onMount: () {});
+    test('new logs are reported only when a row shows them', () {
+      final first = log('1', ISpectLogType.info);
+      final hidden = log('2', ISpectLogType.debug);
+      final shown = log('3', ISpectLogType.info);
+      rows = {'1': 0};
+      screen
+        ..checkForNewLogs([first], onMount: () {})
+        ..checkForNewLogs([first, hidden], onMount: () {});
+      expect(screen.hasNewLogs.value, isFalse);
 
-      expect(screen.newestLogId, 'LOG-5');
+      rows = {'1': 1, '3': 0};
+      screen.checkForNewLogs([first, hidden, shown], onMount: () {});
+
+      expect(screen.hasNewLogs.value, isTrue);
     });
   });
 }

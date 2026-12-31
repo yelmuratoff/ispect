@@ -4,6 +4,7 @@ import 'package:ispect/src/common/services/session_steps_service.dart';
 import 'package:ispect/src/common/utils/copy_clipboard.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
+import 'package:ispect/src/features/log_viewer/controllers/view_mode_places.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:ispect_list/ispect_list.dart';
 import 'package:material_ui/material_ui.dart';
@@ -126,17 +127,22 @@ class StepsList extends StatelessWidget {
     required this.listController,
     required this.viewController,
     required this.onOpen,
+    this.initialRow,
     super.key,
   });
 
   final SessionStepList steps;
   final ListController listController;
+  final InitialRow? initialRow;
   final ISpectViewController viewController;
   final ValueChanged<ISpectLogData> onOpen;
 
   @override
   Widget build(BuildContext context) => SuperSliverList.builder(
     listController: listController,
+    keepVisibleItem: true,
+    initialIndex: initialRow?.index,
+    initialOffset: initialRow?.offset ?? 0,
     itemCount: steps.steps.length,
     findChildIndexCallback: (key) =>
         key is ValueKey<String> ? steps.rowOf(key.value) : null,

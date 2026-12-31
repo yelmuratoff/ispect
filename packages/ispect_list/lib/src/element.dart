@@ -178,7 +178,11 @@ class SuperSliverMultiBoxAdaptorElement extends SliverMultiBoxAdaptorElement
   @override
   void update(covariant SuperSliverList newWidget) {
     final childCountBefore = childCount;
+    final visibleItems = newWidget.keepVisibleItem
+        ? _visibleItems()
+        : const <({Key key, int index, double offset})>[];
     super.update(newWidget);
+    _keepInPlace(visibleItems, newWidget.delegate);
     if (childCountBefore != childCount) {
       renderObject.markNeedsLayout();
     }
@@ -186,6 +190,39 @@ class SuperSliverMultiBoxAdaptorElement extends SliverMultiBoxAdaptorElement
       _currentController?.unsetDelegate(_extentManager);
       _currentController = newWidget.listController;
       _currentController?.setDelegate(_extentManager);
+    }
+  }
+
+  /// Keyed items on screen with their offset in the viewport, the preferred
+  /// one to keep first. Empty when nothing should be kept in place.
+  List<({Key key, int index, double offset})> _visibleItems() {
+    final controller = _currentController;
+    if (_extentManager.stickTarget != null ||
+        (controller != null &&
+            (controller.isAnimatingToItem ||
+                controller.hasActiveHeaderAnchor))) {
+      return const [];
+    }
+    final offsets = renderObject.visibleItemOffsets();
+    if (offsets.isEmpty) return const [];
+    final keys = <int, Key?>{};
+    visitChildren((child) => keys[child.slot! as int] = child.widget.key);
+    return [
+      for (final MapEntry(key: index, value: offset) in offsets.entries)
+        if (keys[index] case final key?)
+          (key: key, index: index, offset: offset),
+    ];
+  }
+
+  void _keepInPlace(
+    List<({Key key, int index, double offset})> visibleItems,
+    SliverChildDelegate delegate,
+  ) {
+    for (final item in visibleItems) {
+      final index = delegate.findIndexByKey(item.key);
+      if (index == null) continue;
+      if (index != item.index) renderObject.keepItemAt(index, item.offset);
+      return;
     }
   }
 

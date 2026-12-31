@@ -39,6 +39,7 @@ class SuperListView extends BoxScrollView {
     this.initialOffset = 0.0,
     this.initialTargetRectResolver,
     this.overscrollToTarget = OverscrollToTarget.none,
+    this.keepVisibleItem = false,
   }) : childrenDelegate = SliverChildListDelegate(
          children,
          addAutomaticKeepAlives: addAutomaticKeepAlives,
@@ -83,6 +84,7 @@ class SuperListView extends BoxScrollView {
     this.initialOffset = 0.0,
     this.initialTargetRectResolver,
     this.overscrollToTarget = OverscrollToTarget.none,
+    this.keepVisibleItem = false,
   }) : assert(itemCount == null || itemCount >= 0),
        assert(semanticChildCount == null || semanticChildCount <= itemCount!),
        childrenDelegate = SliverChildBuilderDelegate(
@@ -137,6 +139,7 @@ class SuperListView extends BoxScrollView {
     this.initialOffset = 0.0,
     this.initialTargetRectResolver,
     this.overscrollToTarget = OverscrollToTarget.none,
+    this.keepVisibleItem = false,
   }) : assert(itemCount >= 0),
        assert(
          findItemIndexCallback == null || findChildIndexCallback == null,
@@ -197,6 +200,7 @@ class SuperListView extends BoxScrollView {
     this.initialOffset = 0.0,
     this.initialTargetRectResolver,
     this.overscrollToTarget = OverscrollToTarget.none,
+    this.keepVisibleItem = false,
   });
 
   /// A delegate that provides the children for the [ListView].
@@ -262,6 +266,9 @@ class SuperListView extends BoxScrollView {
   /// See [SuperSliverList.overscrollToTarget].
   final OverscrollToTarget overscrollToTarget;
 
+  /// See [SuperSliverList.keepVisibleItem].
+  final bool keepVisibleItem;
+
   @override
   Widget buildChildLayout(BuildContext context) {
     return SuperSliverList(
@@ -278,6 +285,7 @@ class SuperListView extends BoxScrollView {
       initialOffset: initialOffset,
       initialTargetRectResolver: initialTargetRectResolver,
       overscrollToTarget: overscrollToTarget,
+      keepVisibleItem: keepVisibleItem,
     );
   }
 

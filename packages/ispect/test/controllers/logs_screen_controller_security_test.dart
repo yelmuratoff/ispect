@@ -31,6 +31,7 @@ void main() {
         logsViewController: viewController,
         logsScrollController: scrollController,
         searchFocusNode: searchFocusNode,
+        rowOf: (_) => null,
         onStateChanged: () {},
       );
       addTearDown(() {
@@ -90,6 +91,7 @@ void main() {
       logsViewController: viewController,
       logsScrollController: scrollController,
       searchFocusNode: searchFocusNode,
+      rowOf: (_) => null,
       onStateChanged: () {},
     );
     addTearDown(() {
@@ -145,6 +147,7 @@ void main() {
       logsViewController: viewController,
       logsScrollController: scrollController,
       searchFocusNode: searchFocusNode,
+      rowOf: (_) => null,
       onStateChanged: () {},
     );
     addTearDown(() {

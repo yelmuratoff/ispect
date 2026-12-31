@@ -141,11 +141,14 @@ class JsonExplorer extends StatelessWidget {
   Widget build(BuildContext context) => SelectionArea(
     child: SuperListView.builder(
       itemCount: nodes.length,
+      keepVisibleItem: true,
+      findChildIndexCallback: _rowForKey,
       controller: scrollController,
       listController: listController,
       itemBuilder: (context, index) {
         final node = nodes[index];
         final item = _JsonAttributeItem(
+          key: ObjectKey(node),
           node: node,
           store: store,
           theme: theme,
@@ -161,6 +164,7 @@ class JsonExplorer extends StatelessWidget {
         );
         if (onNodeTap == null) return item;
         return GestureDetector(
+          key: ObjectKey(node),
           behavior: HitTestBehavior.translucent,
           onTap: () => onNodeTap!(node),
           child: item,
@@ -169,6 +173,16 @@ class JsonExplorer extends StatelessWidget {
       physics: physics,
     ),
   );
+
+  int? _rowForKey(Key key) {
+    if (key is! ObjectKey) return null;
+    final node = key.value;
+    if (node is! NodeViewModelState) return null;
+    final row = store.rowOf(node);
+    return row != null && row < nodes.length && identical(nodes[row], node)
+        ? row
+        : null;
+  }
 }
 
 /// A wrapper widget that caches the JsonAttribute widget inside an AnimatedBuilder
@@ -187,6 +201,7 @@ class _JsonAttributeItem extends StatelessWidget {
     this.valueStyleBuilder,
     this.itemSpacing = 4,
     this.maxRootNodeWidth,
+    super.key,
   });
 
   final NodeViewModelState node;

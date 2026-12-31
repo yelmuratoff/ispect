@@ -607,6 +607,60 @@ class RenderSuperSliverList extends RenderSliverMultiBoxAdaptor
 
   bool get hasPendingTarget => _pendingTarget != null;
 
+  /// Viewport offsets by index of the items that are visible below any pinned
+  /// header. Items that start on screen come first, then the one that starts
+  /// above it. Empty at the start of the list and while a position is already
+  /// being resolved.
+  Map<int, double> visibleItemOffsets() {
+    final pixels = _viewportPixels;
+    final layoutPixels = _layoutPixels;
+    if (!attached ||
+        geometry == null ||
+        pixels == null ||
+        layoutPixels == null ||
+        _extentManager.isLocked ||
+        _pendingTarget != null ||
+        _pinnedIndex != null ||
+        _childScrollOffsetEstimation != null) {
+      return const {};
+    }
+    final constraints = super.constraints;
+    if (constraints.growthDirection != GrowthDirection.forward ||
+        constraints.scrollOffset <= 0) {
+      return const {};
+    }
+    final start = constraints.scrollOffset - _leadingSpace;
+    final visibleStart = start + math.max(0.0, constraints.overlap);
+    final visibleEnd = start + constraints.remainingPaintExtent;
+    final scrolledSinceLayout = pixels - layoutPixels;
+    final startingAbove = <int, double>{};
+    final startingOnScreen = <int, double>{};
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      final offset = _parentDataOf(c).layoutOffset;
+      if (offset == null ||
+          !c.hasSize ||
+          offset + paintExtentOf(c) <= visibleStart ||
+          offset >= visibleEnd) {
+        continue;
+      }
+      final items = offset < visibleStart ? startingAbove : startingOnScreen;
+      items[_indexOf(c)] = offset - start - scrolledSinceLayout;
+    }
+    return {...startingOnScreen, ...startingAbove};
+  }
+
+  /// Puts the leading edge of the item at [index] at [offset] of the viewport
+  /// in the next layout. Unlike [jumpToIndex] it leaves scroll activity alone.
+  void keepItemAt(int index, double offset) {
+    _pendingTarget = _PendingItemTarget(
+      index: index,
+      alignment: 0,
+      offset: offset,
+      owner: _extentManager.beginReveal(),
+    );
+    markNeedsLayout();
+  }
+
   void _completePendingTarget() {
     final target = _pendingTarget;
     _pendingTarget = null;
