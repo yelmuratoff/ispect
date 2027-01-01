@@ -12,12 +12,16 @@ final class DemoSettings extends ChangeNotifier {
   static const _initialCartItems = 2;
 
   bool _paymentFails = true;
+  bool _reportFails = false;
   DemoEnvironment _environment = DemoEnvironment.staging;
   int _discountPercent = 0;
   int _cartItems = _initialCartItems;
 
   bool get paymentFails => _paymentFails;
   set paymentFails(bool value) => _change(() => _paymentFails = value);
+
+  bool get reportFails => _reportFails;
+  set reportFails(bool value) => _change(() => _reportFails = value);
 
   DemoEnvironment get environment => _environment;
   set environment(DemoEnvironment value) => _change(() => _environment = value);
@@ -42,6 +46,13 @@ final class DemoSettings extends ChangeNotifier {
       description: 'The demo checkout gets a 500 from the server',
       read: () => paymentFails,
       write: (value) => paymentFails = value,
+    ),
+    ISpectToggleControl(
+      id: 'report-fails',
+      label: 'Report sending fails',
+      description: 'The demo tracker does not accept bug reports',
+      read: () => reportFails,
+      write: (value) => reportFails = value,
     ),
     ISpectChoiceControl<DemoEnvironment>(
       id: 'environment',
@@ -74,6 +85,24 @@ final class DemoSettings extends ChangeNotifier {
         osVersion: kIsWeb ? null : Platform.operatingSystemVersion,
         extra: {'paymentFails': paymentFails},
       );
+}
+
+/// Stands in for a tracker such as GitLab or Jira. Nothing leaves the app.
+final class DemoTracker {
+  DemoTracker(this._settings);
+
+  static const _latency = Duration(seconds: 1);
+
+  final DemoSettings _settings;
+  int _issues = 0;
+
+  Future<String?> send(ISpectReportRequest request) async {
+    await Future<void>.delayed(_latency);
+    if (_settings.reportFails) {
+      throw Exception('The demo tracker is down');
+    }
+    return 'https://tracker.example.com/issues/DEMO-${++_issues}';
+  }
 }
 
 /// Preferences kept in a JSON file, so that pinned network rules survive a

@@ -232,6 +232,7 @@ class _MyAppState extends State<MyApp> {
   final _clients = _NetworkClients(ISpect.logger);
   final _navigatorKey = GlobalKey<NavigatorState>();
   final _settings = DemoSettings();
+  late final _tracker = DemoTracker(_settings);
   late final _storages = [widget.preferences, DemoSecrets()];
 
   @override
@@ -332,6 +333,7 @@ class _MyAppState extends State<MyApp> {
             subject: req.subject,
             files: req.filePaths.map(XFile.new).toList(),
           )),
+          onSendReport: _tracker.send,
           onPickComposerFile: _pickComposerFile,
         ),
         theme: ISpectTheme(

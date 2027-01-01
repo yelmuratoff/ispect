@@ -29,6 +29,7 @@ class CheckoutPage extends StatefulWidget {
 
 class _CheckoutPageState extends State<CheckoutPage> {
   _PaymentStatus _status = _PaymentStatus.idle;
+  ISpectLogData? _failure;
 
   Future<void> _pay() async {
     final settings = widget.settings;
@@ -51,6 +52,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
         stackTrace: stackTrace,
         message: 'Payment failed',
       );
+      _failure = ISpect.logger.history.lastOrNull;
     }
     if (mounted) setState(() => _status = status);
   }
@@ -87,7 +89,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 child: const Text('Pay'),
               ),
               const SizedBox(height: 16),
-              _PaymentResult(status: _status),
+              _PaymentResult(
+                status: _status,
+                onReport: () => ISpect.openBugReport(about: _failure),
+              ),
             ],
           ),
         ),
@@ -146,9 +151,10 @@ class _Cart extends StatelessWidget {
 }
 
 class _PaymentResult extends StatelessWidget {
-  const _PaymentResult({required this.status});
+  const _PaymentResult({required this.status, required this.onReport});
 
   final _PaymentStatus status;
+  final VoidCallback onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -162,10 +168,20 @@ class _PaymentResult extends StatelessWidget {
           'Paid. Thank you!',
           style: TextStyle(color: colors.primary),
         ),
-      _PaymentStatus.failed => Text(
-          'The payment did not go through. Open the ISpect panel and choose '
-          '"Report a bug".',
-          style: TextStyle(color: colors.error),
+      _PaymentStatus.failed => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'The payment did not go through.',
+              style: TextStyle(color: colors.error),
+            ),
+            TextButton.icon(
+              key: const ValueKey('checkout-report-bug'),
+              onPressed: onReport,
+              icon: const Icon(Icons.bug_report_outlined),
+              label: const Text('Report a bug'),
+            ),
+          ],
         ),
     };
   }

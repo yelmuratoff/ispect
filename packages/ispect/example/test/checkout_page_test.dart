@@ -59,7 +59,9 @@ void main() {
 
   testWidgets('the payment goes through when a tester turns the bug off',
       (tester) async {
-    final control = settings.controls.whereType<ISpectToggleControl>().single;
+    final control = settings.controls
+        .whereType<ISpectToggleControl>()
+        .firstWhere((control) => control.id == 'payment-fails');
     await control.write(false);
 
     await pay(tester);

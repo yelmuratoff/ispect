@@ -27,5 +27,14 @@ void main() {
     expect(messages, contains(contains('home-open-checkout')));
     expect(messages, contains(contains('checkout-pay')));
     expect(find.textContaining('did not go through'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('checkout-report-bug')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('What went wrong?'), findsOneWidget);
+    expect(
+      find.bySemanticsIdentifier('ispect-bug-report-about'),
+      findsOneWidget,
+    );
   });
 }
