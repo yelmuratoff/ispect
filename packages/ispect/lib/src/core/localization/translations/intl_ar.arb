@@ -746,5 +746,7 @@
    "performanceOverlayPaused": "متوقف مؤقتًا",
   "bugReportCopyText": "نسخ النص",
   "bugReportTextCopied": "تم نسخ نص التقرير",
-  "bugReportEarlierSteps": "خطوات أقدم في الملف: {count}"
+  "bugReportEarlierSteps": "خطوات أقدم في الملف: {count}",
+  "bugReportShareFile": "مشاركة الملف",
+  "bugReportNotSent": "لم يتم إرسال التقرير. تم الاحتفاظ بنصك. حاول مرة أخرى أو احفظ الملف."
 }

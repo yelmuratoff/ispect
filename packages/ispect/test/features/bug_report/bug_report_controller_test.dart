@@ -408,5 +408,132 @@ void main() {
       expect(requests.single.text, isNot(contains(secret)));
       expect(requests.single.subject, isNot(contains(secret)));
     });
+
+    test('sends a redacted request and clears the draft', () async {
+      const secret = 'hunter2secret';
+      log('password=$secret', error: true);
+      late ISpectReportRequest sent;
+      controller
+        ..open(
+          metadataProvider: () => const ISpectMetadata(
+            appName: 'Shop',
+            extra: {'password': secret},
+          ),
+        )
+        ..whatHappened = 'Broken password=$secret\nmore';
+
+      final outcome = await controller.send(
+        onSendReport: (request) async {
+          sent = request;
+          return ' APP-7 ';
+        },
+      );
+
+      expect(outcome, BugReportOutcome.sent);
+      expect(controller.sentLink, 'APP-7');
+      expect(controller.whatHappened, isEmpty);
+      expect(controller.sentCount, 1);
+      expect(contents, isEmpty);
+      expect(sent.fileName, 'ispect-report-2026-03-04.json');
+      expect(sent.title, startsWith('Broken'));
+      expect(sent.title, isNot(contains('more')));
+      expect(sent.markdown, startsWith('### What went wrong?'));
+      expect(
+        const LogsJsonService().getReportFromJson(sent.sessionJson)!.steps,
+        hasLength(1),
+      );
+      for (final text in [
+        sent.title,
+        sent.markdown,
+        sent.sessionJson,
+        sent.report.whatHappened,
+        sent.report.steps.single.text,
+      ]) {
+        expect(text, isNot(contains(secret)));
+      }
+    });
+
+    test('has no link when sending returns none', () async {
+      controller
+        ..open()
+        ..whatHappened = 'Broken';
+
+      final outcome = await controller.send(onSendReport: (_) async => null);
+
+      expect(outcome, BugReportOutcome.sent);
+      expect(controller.sentLink, isEmpty);
+    });
+
+    test('puts the picture into the request', () async {
+      final withPicture = BugReportController(capture: _FakeCapture());
+      addTearDown(withPicture.dispose);
+      late ISpectReportRequest sent;
+      withPicture.open();
+      await pumpEventQueue();
+      withPicture
+        ..attachScreenshot()
+        ..whatHappened = 'Broken';
+
+      await withPicture.send(
+        onSendReport: (request) async {
+          sent = request;
+          return null;
+        },
+      );
+
+      expect(sent.report.screenshot, isNotNull);
+    });
+
+    test('keeps the draft and logs no content when sending fails', () async {
+      controller
+        ..open()
+        ..whatHappened = 'Broken widget';
+
+      final outcome = await controller.send(
+        onSendReport: (_) async => throw StateError('Broken widget refused'),
+      );
+
+      expect(outcome, BugReportOutcome.notSent);
+      expect(controller.isNotSent, isTrue);
+      expect(controller.isSending, isFalse);
+      expect(controller.whatHappened, 'Broken widget');
+      expect(logger.history.last.message, 'Bug report not sent: StateError');
+    });
+
+    test('sends once however often it is asked to', () async {
+      final answer = Completer<String?>();
+      var calls = 0;
+      Future<String?> onSendReport(ISpectReportRequest request) {
+        calls++;
+        return answer.future;
+      }
+
+      controller
+        ..open()
+        ..whatHappened = 'Broken';
+
+      final first = controller.send(onSendReport: onSendReport);
+      final second = await controller.send(onSendReport: onSendReport);
+      answer.complete(null);
+
+      expect(second, BugReportOutcome.busy);
+      expect(await first, BugReportOutcome.sent);
+      expect(calls, 1);
+    });
+
+    test('finishes sending after the form and its owner are gone', () async {
+      final disposed = BugReportController();
+      final answer = Completer<String?>();
+      disposed
+        ..open()
+        ..whatHappened = 'Broken';
+      final sending = disposed.send(onSendReport: (_) => answer.future);
+      disposed
+        ..close(disposed.opening)
+        ..dispose();
+      answer.complete('APP-1');
+
+      expect(await sending, BugReportOutcome.sent);
+    });
   });
 }

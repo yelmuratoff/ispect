@@ -746,5 +746,7 @@
     "performanceOverlayPaused": "Кідіртілді",
   "bugReportCopyText": "Мәтінді көшіру",
   "bugReportTextCopied": "Есеп мәтіні көшірілді",
-  "bugReportEarlierSteps": "Файлдағы бұрынғы қадамдар: {count}"
+  "bugReportEarlierSteps": "Файлдағы бұрынғы қадамдар: {count}",
+  "bugReportShareFile": "Файлмен бөлісу",
+  "bugReportNotSent": "Есеп жіберілмеді. Мәтініңіз сақталды. Қайталап көріңіз немесе файлды сақтаңыз."
 }

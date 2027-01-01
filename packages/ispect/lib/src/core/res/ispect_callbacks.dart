@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ispect/src/common/models/ispect_report_request.dart';
 import 'package:ispectify/ispectify.dart';
 
 /// Invoked when the user shares logs from the inspector panel.
@@ -10,6 +11,17 @@ import 'package:ispectify/ispectify.dart';
 /// Implementations typically hand [request] to `share_plus` or a platform
 /// share sheet.
 typedef ISpectShareCallback = Future<void> Function(ISpectShareRequest request);
+
+/// Sends a bug report to a tracker or a server.
+///
+/// Called when a tester presses "Send" in the bug report form. Every field of
+/// [request] is redacted. Nothing is written to disk, and it works on web.
+///
+/// Return a link to the ticket or its key to show it to the tester, or null.
+/// Throw to report a failure: the tester is told that the report was not sent
+/// and the draft is kept.
+typedef ISpectSendReportCallback =
+    Future<String?> Function(ISpectReportRequest request);
 
 /// Invoked when the user taps an exported log file path in the viewer.
 ///

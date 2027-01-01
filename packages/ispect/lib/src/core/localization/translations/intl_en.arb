@@ -1321,5 +1321,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "bugReportShareFile": "Share file",
+  "bugReportNotSent": "The report was not sent. Your text is kept. Try again or save the file."
 }

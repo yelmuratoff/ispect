@@ -2616,4 +2616,11 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String bugReportEarlierSteps(int count) {
     return 'هەنگاوە پێشووەکان لە فایلەکەدا: $count';
   }
+
+  @override
+  String get bugReportShareFile => 'هاوبەشکردنی فایل';
+
+  @override
+  String get bugReportNotSent =>
+      'ڕاپۆرتەکە نەنێردرا. دەقەکەت پارێزراوە. دووبارە هەوڵبدە یان فایلەکە پاشەکەوت بکە.';
 }

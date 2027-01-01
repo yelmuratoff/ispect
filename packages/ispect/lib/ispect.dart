@@ -54,6 +54,7 @@ export 'src/common/models/ispect_bug_report.dart';
 export 'src/common/models/ispect_control.dart';
 export 'src/common/models/ispect_replay_frame.dart';
 export 'src/common/models/ispect_report_image.dart';
+export 'src/common/models/ispect_report_request.dart';
 export 'src/common/models/panel_button.dart';
 export 'src/common/models/panel_item.dart';
 export 'src/common/observers/route_observer.dart';

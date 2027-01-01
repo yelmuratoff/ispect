@@ -746,5 +746,7 @@
    "performanceOverlayPaused": "रुका हुआ",
   "bugReportCopyText": "पाठ कॉपी करें",
   "bugReportTextCopied": "रिपोर्ट का पाठ कॉपी किया गया",
-  "bugReportEarlierSteps": "फ़ाइल में पहले के चरण: {count}"
+  "bugReportEarlierSteps": "फ़ाइल में पहले के चरण: {count}",
+  "bugReportShareFile": "फ़ाइल साझा करें",
+  "bugReportNotSent": "रिपोर्ट नहीं भेजी गई। आपका पाठ सुरक्षित है। फिर से प्रयास करें या फ़ाइल सहेजें।"
 }

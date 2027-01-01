@@ -2656,4 +2656,11 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
   String bugReportEarlierSteps(int count) {
     return 'Frühere Schritte in der Datei: $count';
   }
+
+  @override
+  String get bugReportShareFile => 'Datei teilen';
+
+  @override
+  String get bugReportNotSent =>
+      'Der Bericht wurde nicht gesendet. Ihr Text bleibt erhalten. Versuchen Sie es erneut oder speichern Sie die Datei.';
 }

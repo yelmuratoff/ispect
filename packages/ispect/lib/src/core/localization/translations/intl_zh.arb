@@ -746,5 +746,7 @@
     "performanceOverlayPaused": "已暂停",
   "bugReportCopyText": "复制文字",
   "bugReportTextCopied": "报告文字已复制",
-  "bugReportEarlierSteps": "文件中更早的步骤：{count}"
+  "bugReportEarlierSteps": "文件中更早的步骤：{count}",
+  "bugReportShareFile": "分享文件",
+  "bugReportNotSent": "报告未发送。您输入的文字已保留。请重试或保存文件。"
 }

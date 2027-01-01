@@ -746,5 +746,7 @@
     "performanceOverlayPaused": "일시중지됨",
   "bugReportCopyText": "텍스트 복사",
   "bugReportTextCopied": "보고서 텍스트 복사됨",
-  "bugReportEarlierSteps": "파일에 있는 이전 단계: {count}"
+  "bugReportEarlierSteps": "파일에 있는 이전 단계: {count}",
+  "bugReportShareFile": "파일 공유",
+  "bugReportNotSent": "보고서를 보내지 못했습니다. 입력한 글은 유지됩니다. 다시 시도하거나 파일을 저장하세요."
 }

@@ -4612,6 +4612,18 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Earlier steps in the file: {count}'**
   String bugReportEarlierSteps(int count);
+
+  /// No description provided for @bugReportShareFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Share file'**
+  String get bugReportShareFile;
+
+  /// No description provided for @bugReportNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'The report was not sent. Your text is kept. Try again or save the file.'**
+  String get bugReportNotSent;
 }
 
 class _ISpectGeneratedLocalizationDelegate

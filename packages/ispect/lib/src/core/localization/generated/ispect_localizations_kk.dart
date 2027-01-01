@@ -2623,4 +2623,11 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String bugReportEarlierSteps(int count) {
     return 'Файлдағы бұрынғы қадамдар: $count';
   }
+
+  @override
+  String get bugReportShareFile => 'Файлмен бөлісу';
+
+  @override
+  String get bugReportNotSent =>
+      'Есеп жіберілмеді. Мәтініңіз сақталды. Қайталап көріңіз немесе файлды сақтаңыз.';
 }

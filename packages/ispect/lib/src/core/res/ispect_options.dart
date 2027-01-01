@@ -69,6 +69,7 @@ final class ISpectOptions {
     this.plugins = const [],
     this.logBuilder,
     this.onShare,
+    this.onSendReport,
     this.onOpenFile,
     this.onLoadLogContent,
     this.onSettingsChanged,
@@ -207,6 +208,12 @@ final class ISpectOptions {
   /// When provided, built-in share buttons delegate to this callback instead of
   /// relying on external packages. If omitted, share-related UI is hidden.
   final ISpectShareCallback? onShare;
+
+  /// Sends a bug report from its form, for example to GitLab or Jira.
+  ///
+  /// When set, "Send" in the form calls it instead of [onShare], which stays
+  /// for sharing the file.
+  final ISpectSendReportCallback? onSendReport;
 
   /// Custom handler for file opening actions triggered inside ISpect.
   ///
@@ -353,6 +360,7 @@ final class ISpectOptions {
     List<InspectorPlugin>? plugins,
     ISpectLogDataBuilder? logBuilder,
     ISpectShareCallback? onShare,
+    ISpectSendReportCallback? onSendReport,
     ISpectOpenFileCallback? onOpenFile,
     ISpectLoadLogContentCallback? onLoadLogContent,
     ISpectSettingsChangedCallback? onSettingsChanged,
@@ -383,6 +391,7 @@ final class ISpectOptions {
     plugins: plugins ?? this.plugins,
     logBuilder: logBuilder ?? this.logBuilder,
     onShare: onShare ?? this.onShare,
+    onSendReport: onSendReport ?? this.onSendReport,
     onOpenFile: onOpenFile ?? this.onOpenFile,
     onLoadLogContent: onLoadLogContent ?? this.onLoadLogContent,
     onSettingsChanged: onSettingsChanged ?? this.onSettingsChanged,
@@ -420,6 +429,7 @@ final class ISpectOptions {
         listEquals(other.plugins, plugins) &&
         other.logBuilder == logBuilder &&
         other.onShare == onShare &&
+        other.onSendReport == onSendReport &&
         other.onOpenFile == onOpenFile &&
         other.onLoadLogContent == onLoadLogContent &&
         other.onSettingsChanged == onSettingsChanged &&
@@ -455,6 +465,7 @@ final class ISpectOptions {
     _deepEquality.hash(plugins),
     logBuilder,
     onShare,
+    onSendReport,
     onOpenFile,
     onLoadLogContent,
     onSettingsChanged,
@@ -489,6 +500,7 @@ final class ISpectOptions {
       plugins: $plugins,
       logBuilder: $logBuilder,
       onShare: $onShare,
+      onSendReport: $onSendReport,
       onOpenFile: $onOpenFile,
       onLoadLogContent: $onLoadLogContent,
       onSettingsChanged: $onSettingsChanged,

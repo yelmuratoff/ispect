@@ -8,6 +8,9 @@ import 'package:material_ui/material_ui.dart';
 const bugReportMetadataSetupLine =
     "ISpectOptions(metadataProvider: () => const ISpectMetadata(appName: 'My App'))";
 
+const bugReportSendSetupLine =
+    'ISpectOptions(onSendReport: (request) async { /* send request.markdown and request.sessionJson */ return null; })';
+
 const bugReportShareSetupLine =
     'ISpectOptions(onShare: (request) async { /* send request.filePaths */ })';
 
@@ -70,6 +73,11 @@ class BugReportSetup extends StatelessWidget {
             const Gap(12),
             Text(l10n.bugReportShareSetup, style: style),
             const Gap(4),
+            const BugReportSetupLine(
+              line: bugReportSendSetupLine,
+              identifier: 'ispect-bug-report-send-setup-copy',
+            ),
+            const Gap(8),
             const BugReportSetupLine(
               line: bugReportShareSetupLine,
               identifier: 'ispect-bug-report-share-setup-copy',
