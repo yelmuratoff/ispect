@@ -15,11 +15,14 @@ published.
 | `lib/firebase_auth.dart` | Firebase Auth sign in, sign out and user changes to ISpect |
 | `lib/firebase_messaging.dart` | push messages to ISpect |
 | `lib/background.dart` | logs of background isolates to the app's ISpect |
+| `lib/gitlab_report.dart` | bug reports to GitLab as issues with the session file |
+| `lib/jira_report.dart` | bug reports to Jira as issues with the session file |
 
 ```sh
 flutter test --dart-define=ISPECT_ENABLED=true
 ```
 
 The tests use fakes for Sentry, Crashlytics, MQTT, Firebase Auth and push messages,
-and a local server for Supabase. None was checked against a live project, a public
-broker, a real push message or a background task started by the system.
+a local server for Supabase, and a mock HTTP client for GitLab and Jira. None was
+checked against a live project or tracker, a public broker, a real push message or
+a background task started by the system.
