@@ -80,6 +80,20 @@ void main() {
       expect(answer('$users/42')?.body, {'name': 'Ann'});
     });
 
+    test('gives a fixed path with hidden values no answer of '
+        'another path', () async {
+      const users = 'https://api.example.com/users';
+      await add([
+        ...exchange(1, url: '$users/42', body: {'name': 'Ann'}),
+        ...exchange(2, url: '$users/me', body: {'email': '[REDACTED]'}),
+        ...exchange(3),
+      ]);
+
+      expect(answer('$users/me'), isNull);
+      expect(answer('$users/42'), isNull);
+      expect(answer(_cart)?.body, {'total': 1});
+    });
+
     test('orders the responses by time when the file lists them '
         'newest first', () async {
       final logs = [

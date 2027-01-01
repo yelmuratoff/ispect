@@ -57,7 +57,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 ### Changing the App While Testing
 
 - **Network rules:** Simulate offline or a slow network, mock a captured request, or pause one to edit, answer or fail it. Add `ISpectDioRulesInterceptor` or `ISpectHttpRulesClient`. Results that ISpect caused are marked in logs and exports. Rules are gone after a restart unless the tester pins them. Removing or resetting rules can be undone.
-- **Repeat server responses:** A session file or a stored day can answer the app in place of the server, so that a developer sees what the tester saw. Responses with masked values are added turned off.
+- **Repeat server responses:** A session file or a stored day can answer the app in place of the server, so that a developer sees what the tester saw. Responses with masked values are added turned off, and so are those that would answer in their place.
 - **Tools screen:** Testers switch the values you register as `ISpectOptions.controls`, open deep links through `onOpenLink`, browse storage through `ISpectStorage`, and change text size, theme and direction with `displayOverrides: true`.
 - **Active changes:** The panel and the log viewer say what ISpect has changed, and "Reset all" puts it back.
 

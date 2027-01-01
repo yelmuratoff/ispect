@@ -114,6 +114,9 @@ Future<List<SessionResponse>> sessionResponsesOf(
 /// Puts [responses] into [rules] in place of those added earlier, the rules
 /// for a fixed path before those with an id in it.
 ///
+/// A rule that would answer in place of one that is turned off is added turned
+/// off too.
+///
 /// Returns whether earlier ones were removed.
 bool addSessionResponses(
   List<SessionResponse> responses, {
@@ -126,8 +129,31 @@ bool addSessionResponses(
     ordered,
     compare: (a, b) => _anyParts(a.match).compareTo(_anyParts(b.match)),
   );
-  ordered.forEach(target.put);
+  final withoutAnswer = [
+    for (final rule in ordered)
+      if (!rule.enabled && rule.match.maxCalls == null) rule.match,
+  ];
+  for (final rule in ordered) {
+    final answersOthers = withoutAnswer.any(
+      (match) => _isWiderThan(rule.match, match),
+    );
+    target.put(answersOthers ? rule.copyWith(enabled: false) : rule);
+  }
   return hasReplaced;
+}
+
+/// Whether [match] also fits the requests of [other], which is narrower.
+bool _isWiderThan(NetworkRuleMatch match, NetworkRuleMatch other) {
+  final pattern = match.pathPattern;
+  final path = other.pathPattern;
+  return pattern != null &&
+      path != null &&
+      match.method == other.method &&
+      match.host == other.host &&
+      (match.graphqlOperation == null ||
+          match.graphqlOperation == other.graphqlOperation) &&
+      _anyParts(match) > _anyParts(other) &&
+      NetworkPathPattern.matches(pattern, path);
 }
 
 /// Returns whether [rules] had responses of a session.
