@@ -759,5 +759,10 @@
    "bugReportDetails": "詳細",
    "bugReportLastLaunch": "前回の起動を報告",
    "bugReportAboutLastLaunch": "このレポートは前回の起動についてです",
-   "bugReportCurrentLaunch": "代わりに今回の起動を報告"
+   "bugReportCurrentLaunch": "代わりに今回の起動を報告",
+   "markMoment": "この瞬間を記録",
+   "momentMarked": "記録しました。あとでバグ報告に説明を書いてください。",
+   "bugReportMarks": "記録した瞬間",
+   "bugReportRemoveMark": "記録を削除",
+   "markLogDesc": "テスターがバグ報告用に記録した瞬間"
 }

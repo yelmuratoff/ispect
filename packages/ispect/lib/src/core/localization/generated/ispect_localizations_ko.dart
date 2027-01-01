@@ -2572,4 +2572,19 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportCurrentLaunch => '대신 이번 실행 신고';
+
+  @override
+  String get markMoment => '순간 표시';
+
+  @override
+  String get momentMarked => '순간을 표시했습니다. 나중에 버그 신고에서 설명하세요.';
+
+  @override
+  String get bugReportMarks => '표시한 순간';
+
+  @override
+  String get bugReportRemoveMark => '표시 삭제';
+
+  @override
+  String get markLogDesc => '테스터가 버그 신고용으로 표시한 순간';
 }

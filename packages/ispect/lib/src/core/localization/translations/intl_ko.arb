@@ -759,5 +759,10 @@
     "bugReportDetails": "세부 정보",
     "bugReportLastLaunch": "지난 실행 신고",
     "bugReportAboutLastLaunch": "이 보고서는 지난 실행에 관한 것입니다",
-    "bugReportCurrentLaunch": "대신 이번 실행 신고"
+    "bugReportCurrentLaunch": "대신 이번 실행 신고",
+    "markMoment": "순간 표시",
+    "momentMarked": "순간을 표시했습니다. 나중에 버그 신고에서 설명하세요.",
+    "bugReportMarks": "표시한 순간",
+    "bugReportRemoveMark": "표시 삭제",
+    "markLogDesc": "테스터가 버그 신고용으로 표시한 순간"
 }

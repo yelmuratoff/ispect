@@ -2565,4 +2565,19 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportCurrentLaunch => '改为报告本次启动';
+
+  @override
+  String get markMoment => '标记此刻';
+
+  @override
+  String get momentMarked => '已标记。稍后可在错误报告中描述。';
+
+  @override
+  String get bugReportMarks => '已标记的时刻';
+
+  @override
+  String get bugReportRemoveMark => '移除标记';
+
+  @override
+  String get markLogDesc => '测试人员为错误报告标记的时刻';
 }

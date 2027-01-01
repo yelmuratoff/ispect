@@ -245,6 +245,9 @@ _Step? _stepOf(Json log) {
   if (key == 'app-change') {
     return (kind: 'change', text: message, isFailure: false);
   }
+  if (key == 'mark') {
+    return (kind: 'mark', text: message, isFailure: false);
+  }
   final data = _data(log);
   if (key == 'http-response' ||
       key == 'http-error' ||

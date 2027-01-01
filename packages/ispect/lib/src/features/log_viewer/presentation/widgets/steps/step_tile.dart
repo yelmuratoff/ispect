@@ -58,6 +58,7 @@ class StepTile extends StatelessWidget {
             SessionStepKind.request => Icons.cloud_off_rounded,
             SessionStepKind.error => Icons.bug_report_rounded,
             SessionStepKind.change => Icons.tune_rounded,
+            SessionStepKind.mark => Icons.bookmark_rounded,
           };
     final metaStyle = context.ispectMetaStyle;
     final stacksTrailing = stacksRowFacts(context);

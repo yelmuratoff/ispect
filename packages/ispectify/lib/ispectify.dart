@@ -93,6 +93,7 @@ export 'src/trace/extensions/bloc.dart';
 export 'src/trace/extensions/graphql.dart';
 export 'src/trace/extensions/grpc.dart';
 export 'src/trace/extensions/launch_end.dart';
+export 'src/trace/extensions/mark.dart';
 export 'src/trace/extensions/native_log.dart';
 export 'src/trace/extensions/navigation.dart';
 export 'src/trace/extensions/network.dart';

@@ -461,6 +461,7 @@ void main() {
     );
 
     expect(ISpect.openBugReport(), isFalse);
+    expect(ISpect.markMoment(), isFalse);
   }, skip: kISpectEnabled);
 
   testWidgets('a session screen shows nothing without the flag', (

@@ -40,6 +40,7 @@ final Map<String, Color> _kLightTypeColors = Map.unmodifiable({
   ISpectLogType.userAction.key: const Color(0xFF3949AB),
   ISpectLogType.appLifecycle.key: const Color(0xFF546E7A),
   ISpectLogType.appChange.key: const Color(0xFF6D4C41),
+  ISpectLogType.mark.key: const Color(0xFF8E24AA),
   ISpectLogType.launchEnd.key: const Color(0xFFAD1457),
   ISpectLogType.nativeLog.key: const Color(0xFF4A7328),
 
@@ -135,6 +136,7 @@ final Map<String, Color> _kDarkTypeColors = Map.unmodifiable({
   ISpectLogType.userAction.key: const Color(0xFF8C9EFF),
   ISpectLogType.appLifecycle.key: const Color(0xFF90A4AE),
   ISpectLogType.appChange.key: const Color(0xFFBCAAA4),
+  ISpectLogType.mark.key: const Color(0xFFCE93D8),
   ISpectLogType.launchEnd.key: const Color(0xFFF48FB1),
   ISpectLogType.nativeLog.key: const Color(0xFFAED581),
 

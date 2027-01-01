@@ -6,6 +6,8 @@ abstract interface class BugReportHost {
   bool get canOpenBugReport;
 
   bool openBugReport(ISpectLogData? about);
+
+  bool markMoment(String? note);
 }
 
 /// The mounted hosts of the bug report form. The one mounted last is used.
@@ -20,4 +22,7 @@ abstract final class BugReportHosts {
 
   static bool open(ISpectLogData? about) =>
       canOpen && _hosts.last.openBugReport(about);
+
+  static bool mark(String? note) =>
+      _hosts.lastOrNull?.markMoment(note) ?? false;
 }

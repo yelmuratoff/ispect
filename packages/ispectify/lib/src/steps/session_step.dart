@@ -1,5 +1,13 @@
 /// What a [SessionStep] is about.
-enum SessionStepKind { navigation, action, lifecycle, request, error, change }
+enum SessionStepKind {
+  navigation,
+  action,
+  lifecycle,
+  request,
+  error,
+  change,
+  mark,
+}
 
 /// One thing that happened in a session, in words.
 final class SessionStep {

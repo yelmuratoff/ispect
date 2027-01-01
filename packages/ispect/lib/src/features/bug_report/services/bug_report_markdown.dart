@@ -64,6 +64,14 @@ String bugReportMarkdown(
       ]),
     ),
     (
+      l10n.bugReportMarks,
+      _list([
+        for (final step in report.steps)
+          if (step.kind == SessionStepKind.mark)
+            '${reportStamp(step.time)} ${step.text}',
+      ]),
+    ),
+    (
       l10n.logsViewSteps,
       [
         if (earlier > 0) l10n.bugReportEarlierSteps(earlier),

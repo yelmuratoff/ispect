@@ -1341,5 +1341,10 @@
    "bugReportDetails": "Details",
    "bugReportLastLaunch": "Report the last launch",
    "bugReportAboutLastLaunch": "This report is about the last launch",
-   "bugReportCurrentLaunch": "Report this launch instead"
+   "bugReportCurrentLaunch": "Report this launch instead",
+   "markMoment": "Mark moment",
+   "momentMarked": "Moment marked. Describe it later in the bug report.",
+   "bugReportMarks": "Marked moments",
+   "bugReportRemoveMark": "Remove mark",
+   "markLogDesc": "A moment the tester marked for a bug report"
 }

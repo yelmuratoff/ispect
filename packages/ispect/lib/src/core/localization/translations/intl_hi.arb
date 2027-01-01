@@ -759,5 +759,10 @@
    "bugReportDetails": "विवरण",
    "bugReportLastLaunch": "पिछले लॉन्च की रिपोर्ट करें",
    "bugReportAboutLastLaunch": "यह रिपोर्ट पिछले लॉन्च के बारे में है",
-   "bugReportCurrentLaunch": "इसके बजाय मौजूदा लॉन्च की रिपोर्ट करें"
+   "bugReportCurrentLaunch": "इसके बजाय मौजूदा लॉन्च की रिपोर्ट करें",
+   "markMoment": "पल चिह्नित करें",
+   "momentMarked": "पल चिह्नित हुआ। बाद में बग रिपोर्ट में इसका वर्णन करें।",
+   "bugReportMarks": "चिह्नित पल",
+   "bugReportRemoveMark": "चिह्न हटाएँ",
+   "markLogDesc": "बग रिपोर्ट के लिए टेस्टर द्वारा चिह्नित पल"
 }

@@ -759,5 +759,10 @@
    "bugReportDetails": "Détails",
    "bugReportLastLaunch": "Signaler le dernier lancement",
    "bugReportAboutLastLaunch": "Ce rapport porte sur le dernier lancement",
-   "bugReportCurrentLaunch": "Signaler plutôt ce lancement"
+   "bugReportCurrentLaunch": "Signaler plutôt ce lancement",
+   "markMoment": "Marquer l’instant",
+   "momentMarked": "Instant marqué. Décrivez-le plus tard dans le rapport de bug.",
+   "bugReportMarks": "Instants marqués",
+   "bugReportRemoveMark": "Retirer la marque",
+   "markLogDesc": "Un instant marqué par le testeur pour un rapport de bug"
 }

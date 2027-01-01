@@ -299,6 +299,7 @@ ISpectOptions(
 - **Failed requests:** the ticket lists the last failed requests with the status, duration and a masked cURL command.
 - **Error code:** a report about an error carries a short code that stays the same when the same failure happens again. Search your tracker for it to find duplicates.
 - **Open from anywhere:** call `ISpect.openBugReport()`, or pick "Report a bug" on a failed log of this session. It returns false when ISpect is disabled, turned off or not mounted.
+- **Mark a moment:** "Mark moment" in the panel keeps the time, the open screen and a masked picture, so that the tester can go on and describe the bug later. `ISpect.markMoment(note: '…')` does the same in code. The next report carries up to ten moments.
 - **Screenshot:** the tester can add a picture of the screen that was open, draw on it and hide more of it, or choose a frame of the replay. Text, images and custom painting are masked.
 - **Replay:** with `recordScreen`, the report carries masked frames of what led to the bug, at most one per second.
 - **Open a report:** paste or load the file in the log viewer, open it in the web viewer, or show it with `ISpectSessionScreen`. The replay plays next to the steps when you press "Play". ISpect 7.2.0 imports the file but does not show the report or its pictures.

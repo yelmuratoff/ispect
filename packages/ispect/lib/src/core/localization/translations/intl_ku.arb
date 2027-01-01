@@ -787,5 +787,10 @@
     "bugReportDetails": "هوورکاری",
     "bugReportLastLaunch": "ڕاپۆرتا دەستپێکرنا دوماهیێ بدە",
     "bugReportAboutLastLaunch": "ئەڤ ڕاپۆرتە ل سەر دەستپێکرنا دوماهیێیە",
-    "bugReportCurrentLaunch": "ل شوونا وێ ڕاپۆرتا ڤێ دەستپێکرنێ بدە"
+    "bugReportCurrentLaunch": "ل شوونا وێ ڕاپۆرتا ڤێ دەستپێکرنێ بدە",
+    "markMoment": "دەمی نیشان بکە",
+    "momentMarked": "دەم هاتە نیشانکرن. پاشی د ڕاپۆرتا خەلەتیێ دا وەسف بکە.",
+    "bugReportMarks": "دەمێن نیشانکری",
+    "bugReportRemoveMark": "نیشانێ راکە",
+    "markLogDesc": "دەمەکێ تاقیکەری بۆ ڕاپۆرتا خەلەتیێ نیشانکری"
 }

@@ -2667,4 +2667,20 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   @override
   String get bugReportCurrentLaunch =>
       'Оның орнына ағымдағы іске қосу туралы хабарлау';
+
+  @override
+  String get markMoment => 'Сәтті белгілеу';
+
+  @override
+  String get momentMarked =>
+      'Сәт белгіленді. Кейін қате туралы есепте сипаттаңыз.';
+
+  @override
+  String get bugReportMarks => 'Белгіленген сәттер';
+
+  @override
+  String get bugReportRemoveMark => 'Белгіні алып тастау';
+
+  @override
+  String get markLogDesc => 'Тестер қате туралы есеп үшін белгілеген сәт';
 }

@@ -217,6 +217,20 @@ final class ISpect {
     return BugReportHosts.open(about);
   }
 
+  /// Marks this moment for the next bug report, from any place.
+  ///
+  /// The moment becomes a step of the session with the screen that was open and
+  /// [note]. The report carries it with a masked picture of the screen, and its
+  /// time window widens to reach it. The ten newest moments are kept until a
+  /// report with them leaves the form.
+  ///
+  /// Returns false, and does nothing, when `kISpectEnabled` is `false`, ISpect
+  /// is turned off or no `ISpectBuilder` is mounted.
+  static bool markMoment({String? note}) {
+    if (!kISpectEnabled) return false;
+    return BugReportHosts.mark(note);
+  }
+
   /// Disposes current ISpect state (useful for testing or hot restart).
   ///
   /// Concurrent calls join the same operation. Await completion before

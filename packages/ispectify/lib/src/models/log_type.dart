@@ -308,6 +308,10 @@ final class ISpectLogType {
     'app-change',
     category: TraceCategoryIds.user,
   );
+  static const mark = ISpectLogType(
+    'mark',
+    category: TraceCategoryIds.user,
+  );
   static const launchEnd = ISpectLogType(
     'launch-end',
     category: TraceCategoryIds.user,
@@ -391,6 +395,7 @@ final class ISpectLogType {
     userAction,
     appLifecycle,
     appChange,
+    mark,
     launchEnd,
     nativeLog,
     performanceJank,

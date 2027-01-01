@@ -4690,6 +4690,36 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Report this launch instead'**
   String get bugReportCurrentLaunch;
+
+  /// No description provided for @markMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark moment'**
+  String get markMoment;
+
+  /// No description provided for @momentMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Moment marked. Describe it later in the bug report.'**
+  String get momentMarked;
+
+  /// No description provided for @bugReportMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked moments'**
+  String get bugReportMarks;
+
+  /// No description provided for @bugReportRemoveMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove mark'**
+  String get bugReportRemoveMark;
+
+  /// No description provided for @markLogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A moment the tester marked for a bug report'**
+  String get markLogDesc;
 }
 
 class _ISpectGeneratedLocalizationDelegate

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/logger_settings.dart';
@@ -406,6 +407,7 @@ class _ISpectBuilderState extends State<ISpectBuilder>
         final tools = iSpect.tools;
         final pausedCount = tools.rules.pausedCount;
         final changeCount = tools.activeChanges.length;
+        final markCount = _bugReportController.marks.moments.length;
         final inLoggerPage = _logPageController.inLoggerPage;
         final unseenErrorCount = settings.isLogPageEnabled
             ? _logPageController.unseenErrorCount
@@ -516,7 +518,14 @@ class _ISpectBuilderState extends State<ISpectBuilder>
                     ? context.ispectL10n.pausedRequestsCount(pausedCount)
                     : context.ispectL10n.tools,
               ),
-            if (settings.isLogPageEnabled)
+            if (settings.isLogPageEnabled) ...[
+              PanelAction(
+                icon: Icons.bookmark_add_outlined,
+                badge: markCount > 0 ? PanelBadge(label: '$markCount') : null,
+                onPressed: () => _markFromPanel(context),
+                label: context.ispectL10n.markMoment,
+                tooltip: context.ispectL10n.markMoment,
+              ),
               PanelAction(
                 icon: Icons.bug_report_outlined,
                 badge: _bugReportController.hasNewCrash
@@ -528,6 +537,7 @@ class _ISpectBuilderState extends State<ISpectBuilder>
                     ? context.ispectL10n.bugReportLastLaunch
                     : context.ispectL10n.bugReport,
               ),
+            ],
             ...options.panelItems,
             // Plugin-generated panel items
             for (final plugin in options.plugins)
@@ -693,6 +703,23 @@ class _ISpectBuilderState extends State<ISpectBuilder>
 
   @override
   bool openBugReport(ISpectLogData? about) => _showBugReport(about);
+
+  @override
+  bool markMoment(String? note) =>
+      model.isISpectEnabled && _bugReportController.marks.mark(note: note);
+
+  void _markFromPanel(BuildContext context) {
+    _panelController.collapse();
+    if (!markMoment(null)) return;
+    unawaited(HapticFeedback.selectionClick());
+    unawaited(
+      ISpectToaster.showSuccessToast(
+        null,
+        title: context.ispectL10n.momentMarked,
+        messenger: ScaffoldMessenger.maybeOf(context),
+      ),
+    );
+  }
 
   bool _showBugReport(ISpectLogData? about) {
     final navigator = _navigatorKey.currentState;

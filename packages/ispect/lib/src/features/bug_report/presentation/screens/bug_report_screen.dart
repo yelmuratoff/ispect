@@ -14,6 +14,7 @@ import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_a
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_custom_fields.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_field.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_launch.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_marks.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_preview.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_screenshot.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_setup.dart';
@@ -358,6 +359,14 @@ class _BugReportScreenState extends State<BugReportScreen> {
           BugReportCustomFields(key: _customFields, controller: controller),
         if (!controller.isAboutLastLaunch) ...[
           BugReportScreenshot(controller: controller),
+          const Gap(16),
+        ],
+        if (controller.markedMoments case final moments
+            when moments.isNotEmpty) ...[
+          BugReportMarks(
+            moments: moments,
+            onRemove: isSending ? null : controller.removeMark,
+          ),
           const Gap(16),
         ],
         BugReportWindowSelector(

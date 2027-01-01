@@ -759,5 +759,10 @@
    "bugReportDetails": "التفاصيل",
    "bugReportLastLaunch": "الإبلاغ عن التشغيل السابق",
    "bugReportAboutLastLaunch": "هذا التقرير عن التشغيل السابق",
-   "bugReportCurrentLaunch": "الإبلاغ عن التشغيل الحالي بدلاً منه"
+   "bugReportCurrentLaunch": "الإبلاغ عن التشغيل الحالي بدلاً منه",
+   "markMoment": "تمييز اللحظة",
+   "momentMarked": "تم تمييز اللحظة. صِفها لاحقًا في بلاغ الخطأ.",
+   "bugReportMarks": "اللحظات المميزة",
+   "bugReportRemoveMark": "إزالة العلامة",
+   "markLogDesc": "لحظة ميّزها المختبِر لبلاغ خطأ"
 }

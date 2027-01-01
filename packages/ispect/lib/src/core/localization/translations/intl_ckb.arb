@@ -787,5 +787,10 @@
    "bugReportDetails": "وردەکارییەکان",
    "bugReportLastLaunch": "ڕاپۆرتی کردنەوەی پێشوو بدە",
    "bugReportAboutLastLaunch": "ئەم ڕاپۆرتە دەربارەی کردنەوەی پێشووە",
-   "bugReportCurrentLaunch": "لەبری ئەوە ڕاپۆرتی کردنەوەی ئێستا بدە"
+   "bugReportCurrentLaunch": "لەبری ئەوە ڕاپۆرتی کردنەوەی ئێستا بدە",
+   "markMoment": "نیشانکردنی سات",
+   "momentMarked": "ساتەکە نیشان کرا. دواتر لە ڕاپۆرتی هەڵەدا باسی بکە.",
+   "bugReportMarks": "ساتە نیشانکراوەکان",
+   "bugReportRemoveMark": "لابردنی نیشانە",
+   "markLogDesc": "ساتێک کە تاقیکەرەوە بۆ ڕاپۆرتی هەڵە نیشانی کردووە"
 }

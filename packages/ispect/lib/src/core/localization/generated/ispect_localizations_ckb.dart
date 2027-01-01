@@ -2658,4 +2658,20 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportCurrentLaunch => 'لەبری ئەوە ڕاپۆرتی کردنەوەی ئێستا بدە';
+
+  @override
+  String get markMoment => 'نیشانکردنی سات';
+
+  @override
+  String get momentMarked =>
+      'ساتەکە نیشان کرا. دواتر لە ڕاپۆرتی هەڵەدا باسی بکە.';
+
+  @override
+  String get bugReportMarks => 'ساتە نیشانکراوەکان';
+
+  @override
+  String get bugReportRemoveMark => 'لابردنی نیشانە';
+
+  @override
+  String get markLogDesc => 'ساتێک کە تاقیکەرەوە بۆ ڕاپۆرتی هەڵە نیشانی کردووە';
 }

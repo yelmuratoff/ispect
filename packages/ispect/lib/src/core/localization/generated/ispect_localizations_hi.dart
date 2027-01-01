@@ -2657,4 +2657,20 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportCurrentLaunch => 'इसके बजाय मौजूदा लॉन्च की रिपोर्ट करें';
+
+  @override
+  String get markMoment => 'पल चिह्नित करें';
+
+  @override
+  String get momentMarked =>
+      'पल चिह्नित हुआ। बाद में बग रिपोर्ट में इसका वर्णन करें।';
+
+  @override
+  String get bugReportMarks => 'चिह्नित पल';
+
+  @override
+  String get bugReportRemoveMark => 'चिह्न हटाएँ';
+
+  @override
+  String get markLogDesc => 'बग रिपोर्ट के लिए टेस्टर द्वारा चिह्नित पल';
 }

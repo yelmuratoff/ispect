@@ -759,5 +759,10 @@
    "bugReportDetails": "Detalles",
    "bugReportLastLaunch": "Informar del último inicio",
    "bugReportAboutLastLaunch": "Este informe trata del último inicio",
-   "bugReportCurrentLaunch": "Informar del inicio actual"
+   "bugReportCurrentLaunch": "Informar del inicio actual",
+   "markMoment": "Marcar momento",
+   "momentMarked": "Momento marcado. Descríbalo después en el informe de error.",
+   "bugReportMarks": "Momentos marcados",
+   "bugReportRemoveMark": "Quitar la marca",
+   "markLogDesc": "Un momento que el probador marcó para un informe de error"
 }

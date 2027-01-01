@@ -2667,4 +2667,19 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportCurrentLaunch => 'الإبلاغ عن التشغيل الحالي بدلاً منه';
+
+  @override
+  String get markMoment => 'تمييز اللحظة';
+
+  @override
+  String get momentMarked => 'تم تمييز اللحظة. صِفها لاحقًا في بلاغ الخطأ.';
+
+  @override
+  String get bugReportMarks => 'اللحظات المميزة';
+
+  @override
+  String get bugReportRemoveMark => 'إزالة العلامة';
+
+  @override
+  String get markLogDesc => 'لحظة ميّزها المختبِر لبلاغ خطأ';
 }

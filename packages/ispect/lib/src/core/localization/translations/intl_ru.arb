@@ -759,5 +759,10 @@
     "bugReportDetails": "Подробности",
     "bugReportLastLaunch": "Сообщить о прошлом запуске",
     "bugReportAboutLastLaunch": "Этот отчёт о прошлом запуске",
-    "bugReportCurrentLaunch": "Сообщить о текущем запуске"
+    "bugReportCurrentLaunch": "Сообщить о текущем запуске",
+    "markMoment": "Отметить момент",
+    "momentMarked": "Момент отмечен. Опишите его позже в отчёте об ошибке.",
+    "bugReportMarks": "Отмеченные моменты",
+    "bugReportRemoveMark": "Убрать отметку",
+    "markLogDesc": "Момент, который тестировщик отметил для отчёта об ошибке"
 }

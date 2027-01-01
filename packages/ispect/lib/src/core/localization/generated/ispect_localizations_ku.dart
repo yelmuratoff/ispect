@@ -2650,4 +2650,20 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportCurrentLaunch => 'ل شوونا وێ ڕاپۆرتا ڤێ دەستپێکرنێ بدە';
+
+  @override
+  String get markMoment => 'دەمی نیشان بکە';
+
+  @override
+  String get momentMarked =>
+      'دەم هاتە نیشانکرن. پاشی د ڕاپۆرتا خەلەتیێ دا وەسف بکە.';
+
+  @override
+  String get bugReportMarks => 'دەمێن نیشانکری';
+
+  @override
+  String get bugReportRemoveMark => 'نیشانێ راکە';
+
+  @override
+  String get markLogDesc => 'دەمەکێ تاقیکەری بۆ ڕاپۆرتا خەلەتیێ نیشانکری';
 }

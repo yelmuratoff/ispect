@@ -131,6 +131,11 @@ List<LogDescription> _buildDefaultLogDescriptions(BuildContext context) {
       description: l10n.appChangeLogDesc,
     ),
     LogDescription(
+      key: ISpectLogType.mark.key,
+      title: 'Mark',
+      description: l10n.markLogDesc,
+    ),
+    LogDescription(
       key: ISpectLogType.launchEnd.key,
       title: 'Launch End',
       description: l10n.launchEndLogDesc,

@@ -759,5 +759,10 @@
     "bugReportDetails": "详细信息",
     "bugReportLastLaunch": "报告上次启动",
     "bugReportAboutLastLaunch": "此报告针对上次启动",
-    "bugReportCurrentLaunch": "改为报告本次启动"
+    "bugReportCurrentLaunch": "改为报告本次启动",
+    "markMoment": "标记此刻",
+    "momentMarked": "已标记。稍后可在错误报告中描述。",
+    "bugReportMarks": "已标记的时刻",
+    "bugReportRemoveMark": "移除标记",
+    "markLogDesc": "测试人员为错误报告标记的时刻"
 }

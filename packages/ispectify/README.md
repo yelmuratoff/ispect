@@ -338,6 +338,14 @@ logger.appChange(
 );
 ```
 
+## Marked moments
+
+`mark` records a moment worth a look. It becomes a step of the session.
+
+```dart
+logger.mark(note: 'The total is wrong', screen: '/cart');
+```
+
 ## Steps
 
 `SessionSteps.of` turns log entries into the steps of a session: screens, user

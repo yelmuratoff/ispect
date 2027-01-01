@@ -2649,4 +2649,20 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportCurrentLaunch => 'Report this launch instead';
+
+  @override
+  String get markMoment => 'Mark moment';
+
+  @override
+  String get momentMarked =>
+      'Moment marked. Describe it later in the bug report.';
+
+  @override
+  String get bugReportMarks => 'Marked moments';
+
+  @override
+  String get bugReportRemoveMark => 'Remove mark';
+
+  @override
+  String get markLogDesc => 'A moment the tester marked for a bug report';
 }

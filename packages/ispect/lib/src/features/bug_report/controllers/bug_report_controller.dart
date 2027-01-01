@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
@@ -7,6 +8,7 @@ import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/services/network_transaction_service.dart';
 import 'package:ispect/src/common/utils/resource_limits.dart';
 import 'package:ispect/src/core/localization/generated/ispect_localizations_en.dart';
+import 'package:ispect/src/features/bug_report/controllers/marked_moments.dart';
 import 'package:ispect/src/features/bug_report/services/bug_report_markdown.dart';
 import 'package:ispect/src/features/bug_report/services/report_error_code.dart';
 import 'package:ispect/src/features/bug_report/services/report_failed_requests.dart';
@@ -117,7 +119,9 @@ class BugReportController extends ChangeNotifier {
        _save = save ?? _saveFile,
        _clock = clock ?? DateTime.now,
        _isWeb = isWeb,
-       _sendTimeout = sendTimeout;
+       _sendTimeout = sendTimeout {
+    marks.addListener(_onMarksChanged);
+  }
 
   static const _maxSteps = 200;
   static const _maxSubjectLength = 80;
@@ -135,6 +139,9 @@ class BugReportController extends ChangeNotifier {
   final ScreenRecorder? _recorder;
   final BugReportLaunchLogs _launchLogs;
 
+  /// The moments marked for the next report.
+  late final marks = MarkedMoments(capture: _capture);
+
   List<ISpectReplayFrame> _frames = const [];
   List<String> _activeChanges = const [];
   SessionStep? _about;
@@ -150,6 +157,7 @@ class BugReportController extends ChangeNotifier {
   Set<String> _missingFields = const {};
   bool _includesReplay = true;
   int _opening = 0;
+  bool _isOpen = false;
   Timer? _captureTimer;
   ScreenshotState _screenshotState = ScreenshotState.unavailable;
   ISpectReportImage? _candidate;
@@ -263,12 +271,9 @@ class BugReportController extends ChangeNotifier {
     _isLoadingLaunch = false;
     if (opening == _opening && !_isSending) {
       _launch = _sourceOf(end, logs);
-      _window = BugReportWindow.values.skip(_window.index).firstWhere((window) {
-        final duration = window.duration;
-        return duration == null ||
-            logs.isEmpty ||
-            !logs.last.time.isBefore(_until.subtract(duration));
-      });
+      if (logs.lastOrNull case final last?) {
+        _widenWindow(last.time, until: _until);
+      }
       _contents = _contentsFor(_window);
     }
     _notify();
@@ -408,6 +413,7 @@ class BugReportController extends ChangeNotifier {
   void close(int opening) {
     if (opening != _opening) return;
     _opening++;
+    _isOpen = false;
     _captureTimer?.cancel();
     _candidate = null;
     _screenshotState = ScreenshotState.unavailable;
@@ -453,12 +459,37 @@ class BugReportController extends ChangeNotifier {
     _aboutLog = log;
     _errorCode = reportErrorCode(log);
     _keepInLogs(log);
+    _widenWindow(step.time, until: _openedAt);
+    return true;
+  }
+
+  void _widenWindow(DateTime time, {required DateTime until}) {
     _window = BugReportWindow.values.skip(_window.index).firstWhere((window) {
       final duration = window.duration;
-      return duration == null ||
-          !step.time.isBefore(_openedAt.subtract(duration));
+      return duration == null || !time.isBefore(until.subtract(duration));
     });
-    return true;
+  }
+
+  /// The marked moments of the chosen window.
+  List<MarkedMoment> get markedMoments {
+    final from = _contents.from;
+    return [
+      if (_launch == null)
+        for (final moment in _openMoments)
+          if (from == null || !moment.time.isBefore(from)) moment,
+    ];
+  }
+
+  Iterable<MarkedMoment> get _openMoments =>
+      marks.moments.where((moment) => !moment.time.isAfter(_openedAt));
+
+  void removeMark(MarkedMoment moment) {
+    if (!_isSending) marks.remove([moment.logId]);
+  }
+
+  void _onMarksChanged() {
+    if (_isOpen && !_isSending) _contents = _contentsFor(_window);
+    _notify();
   }
 
   void _keepInLogs(ISpectLogData log) {
@@ -484,6 +515,7 @@ class BugReportController extends ChangeNotifier {
     ISpectLogData? about,
   }) {
     if (!kISpectEnabled) return;
+    _isOpen = true;
     unawaited(_takeScreenshot(pixelRatio));
     if (_isSending) return;
     _openedAt = _clock();
@@ -507,6 +539,9 @@ class BugReportController extends ChangeNotifier {
       _launch = null;
     } else if (kept != null) {
       _setAbout(kept);
+    }
+    if (_openMoments.firstOrNull case final oldest? when _launch == null) {
+      _widenWindow(oldest.time, until: _openedAt);
     }
     _isLaunchSeen = true;
     _contents = _contentsFor(_window);
@@ -610,6 +645,7 @@ class BugReportController extends ChangeNotifier {
       }
     }
 
+    final sentMarks = markedMoments.map((moment) => moment.logId).toList();
     _whatHappened = '';
     expected = '';
     _window = BugReportWindow.fiveMinutes;
@@ -621,6 +657,7 @@ class BugReportController extends ChangeNotifier {
     _includesReplay = true;
     _isSending = false;
     _sentCount++;
+    marks.remove(sentMarks);
     _notify();
     return outcome;
   }
@@ -637,6 +674,9 @@ class BugReportController extends ChangeNotifier {
   void dispose() {
     _isDisposed = true;
     _captureTimer?.cancel();
+    marks
+      ..removeListener(_onMarksChanged)
+      ..dispose();
     super.dispose();
   }
 
@@ -684,16 +724,16 @@ class BugReportController extends ChangeNotifier {
     final duration = window.duration;
     final from = duration == null ? null : _until.subtract(duration);
     final source = _source;
-    final logs = from == null
-        ? source
-        : [
-            for (final log in source)
-              if (!log.time.isBefore(from)) log,
-          ];
+    final logs = [
+      for (final log in source)
+        if ((from == null || !log.time.isBefore(from)) &&
+            !marks.isRemoved(log.id))
+          log,
+    ];
     final steps = SessionSteps.of(logs);
     final frames = [
       if (_launch == null)
-        for (final frame in _frames)
+        for (final frame in _framesWithMarks())
           if (from == null || !frame.time.isBefore(from)) frame,
     ];
     return BugReportContents(
@@ -712,6 +752,16 @@ class BugReportController extends ChangeNotifier {
       errors: logs.where((log) => log.isError).length,
       from: from,
     );
+  }
+
+  List<ISpectReplayFrame> _framesWithMarks() {
+    final marked = [for (final moment in _openMoments) ?moment.frame];
+    if (marked.isEmpty) return _frames;
+    final excess = _frames.length + marked.length - ISpectBugReport.maxFrames;
+    return [
+      ...marked,
+      ..._frames.skip(math.max(0, excess)),
+    ].sortedBy((frame) => frame.time);
   }
 
   static Duration _durationOf(List<ISpectReplayFrame> frames) {
@@ -840,9 +890,11 @@ class BugReportController extends ChangeNotifier {
     until: _launch?.until,
     steps: contents.steps,
     screenshot: _launch == null ? _screenshot : null,
-    frames: _includesReplay && (_recorder?.isStarted ?? false)
+    frames: !_includesReplay
+        ? const []
+        : _recorder?.isStarted ?? false
         ? contents.frames
-        : const [],
+        : [for (final moment in markedMoments) ?moment.frame],
     activeChanges: activeChanges,
     about: about,
     errorCode: errorCode,

@@ -2688,4 +2688,21 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportCurrentLaunch => 'Сообщить о текущем запуске';
+
+  @override
+  String get markMoment => 'Отметить момент';
+
+  @override
+  String get momentMarked =>
+      'Момент отмечен. Опишите его позже в отчёте об ошибке.';
+
+  @override
+  String get bugReportMarks => 'Отмеченные моменты';
+
+  @override
+  String get bugReportRemoveMark => 'Убрать отметку';
+
+  @override
+  String get markLogDesc =>
+      'Момент, который тестировщик отметил для отчёта об ошибке';
 }

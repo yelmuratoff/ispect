@@ -279,13 +279,15 @@ void main() {
         ..launchEnd(
           LaunchEnd(kind: LaunchEndKind.crash, endedAt: DateTime(2026)),
         )
-        ..nativeLog('synthetic native', source: 'tag', level: LogLevel.info);
+        ..nativeLog('synthetic native', source: 'tag', level: LogLevel.info)
+        ..mark(note: 'synthetic mark');
 
       expect(logger.history, isEmpty);
       expect(
         SessionSteps.of([
           ISpectLogData('Tapped FilledButton', key: 'user-action'),
           ISpectLogData('Flag set', key: 'app-change'),
+          ISpectLogData('Marked moment', key: 'mark'),
           ISpectLogData('Last launch crashed', key: 'launch-end'),
         ]),
         isEmpty,

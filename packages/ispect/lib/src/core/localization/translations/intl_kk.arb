@@ -759,5 +759,10 @@
     "bugReportDetails": "Толығырақ",
     "bugReportLastLaunch": "Соңғы іске қосу туралы хабарлау",
     "bugReportAboutLastLaunch": "Бұл есеп соңғы іске қосу туралы",
-    "bugReportCurrentLaunch": "Оның орнына ағымдағы іске қосу туралы хабарлау"
+    "bugReportCurrentLaunch": "Оның орнына ағымдағы іске қосу туралы хабарлау",
+    "markMoment": "Сәтті белгілеу",
+    "momentMarked": "Сәт белгіленді. Кейін қате туралы есепте сипаттаңыз.",
+    "bugReportMarks": "Белгіленген сәттер",
+    "bugReportRemoveMark": "Белгіні алып тастау",
+    "markLogDesc": "Тестер қате туралы есеп үшін белгілеген сәт"
 }

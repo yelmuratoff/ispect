@@ -251,6 +251,10 @@ none while an ISpect screen or dialog covers the app or the app is in the
 background. Recording slows down, or stops until the next launch, on a device
 where a frame is expensive.
 
+Marking a moment, from the panel or with `ISpect.markMoment()`, takes one masked
+picture even when `recordScreen` is off. Up to 10 marks are kept in memory. The
+form lists them, and a mark that is removed there takes its picture with it.
+
 ### Known limits
 
 - Replay cost was not measured on a phone. The recorder limits its own cost, and

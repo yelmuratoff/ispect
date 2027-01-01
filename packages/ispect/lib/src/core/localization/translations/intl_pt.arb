@@ -759,5 +759,10 @@
     "bugReportDetails": "Detalhes",
     "bugReportLastLaunch": "Relatar a última execução",
     "bugReportAboutLastLaunch": "Este relatório é sobre a última execução",
-    "bugReportCurrentLaunch": "Relatar a execução atual"
+    "bugReportCurrentLaunch": "Relatar a execução atual",
+    "markMoment": "Marcar momento",
+    "momentMarked": "Momento marcado. Descreva-o depois no relatório de erro.",
+    "bugReportMarks": "Momentos marcados",
+    "bugReportRemoveMark": "Remover a marca",
+    "markLogDesc": "Um momento que o testador marcou para um relatório de erro"
 }

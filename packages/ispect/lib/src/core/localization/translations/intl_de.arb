@@ -759,5 +759,10 @@
    "bugReportDetails": "Details",
    "bugReportLastLaunch": "Letzten Start melden",
    "bugReportAboutLastLaunch": "Dieser Bericht betrifft den letzten Start",
-   "bugReportCurrentLaunch": "Stattdessen aktuellen Start melden"
+   "bugReportCurrentLaunch": "Stattdessen aktuellen Start melden",
+   "markMoment": "Moment markieren",
+   "momentMarked": "Moment markiert. Beschreiben Sie ihn später im Fehlerbericht.",
+   "bugReportMarks": "Markierte Momente",
+   "bugReportRemoveMark": "Markierung entfernen",
+   "markLogDesc": "Ein Moment, den der Tester für einen Fehlerbericht markiert hat"
 }
