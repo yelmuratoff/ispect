@@ -2606,4 +2606,15 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
 
   @override
   String get performanceOverlayPaused => 'रुका हुआ';
+
+  @override
+  String get bugReportCopyText => 'पाठ कॉपी करें';
+
+  @override
+  String get bugReportTextCopied => 'रिपोर्ट का पाठ कॉपी किया गया';
+
+  @override
+  String bugReportEarlierSteps(int count) {
+    return 'फ़ाइल में पहले के चरण: $count';
+  }
 }

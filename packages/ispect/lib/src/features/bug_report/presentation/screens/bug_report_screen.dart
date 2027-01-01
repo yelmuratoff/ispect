@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/copy_clipboard.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
@@ -100,9 +101,10 @@ class _BugReportScreenState extends State<BugReportScreen> {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final outcome = await controller.send(
       onShare: context.iSpect.options.onShare,
+      l10n: l10n,
     );
     switch (outcome) {
-      case BugReportOutcome.busy:
+      case BugReportOutcome.busy || BugReportOutcome.copied:
         return;
       case BugReportOutcome.failed:
         if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) return;
@@ -114,12 +116,7 @@ class _BugReportScreenState extends State<BugReportScreen> {
           ),
         );
       case BugReportOutcome.missingText:
-        if (!mounted) return;
-        _whatHappenedFocus.requestFocus();
-        final field = _whatHappenedFocus.context;
-        if (field != null && field.mounted) {
-          unawaited(Scrollable.ensureVisible(field));
-        }
+        _showMissingText();
       case BugReportOutcome.shared || BugReportOutcome.saved:
         unawaited(
           ISpectToaster.showSuccessToast(
@@ -130,6 +127,42 @@ class _BugReportScreenState extends State<BugReportScreen> {
             messenger: messenger,
           ),
         );
+    }
+  }
+
+  void _showMissingText() {
+    if (!mounted) return;
+    _whatHappenedFocus.requestFocus();
+    final field = _whatHappenedFocus.context;
+    if (field != null && field.mounted) {
+      unawaited(Scrollable.ensureVisible(field));
+    }
+  }
+
+  Future<void> _copyText() async {
+    final l10n = context.ispectL10n;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final copy = await widget.controller.copyText(l10n: l10n);
+    if (messenger == null || !messenger.mounted) return;
+    if (copy.text case final text?) {
+      copyClipboard(
+        null,
+        value: text,
+        title: l10n.bugReportTextCopied,
+        showValue: false,
+        l10n: l10n,
+        messenger: messenger,
+      );
+    } else if (copy.outcome == BugReportOutcome.missingText) {
+      _showMissingText();
+    } else if (copy.outcome == BugReportOutcome.failed) {
+      unawaited(
+        ISpectToaster.showErrorToast(
+          null,
+          title: l10n.copyToClipboardFailed,
+          messenger: messenger,
+        ),
+      );
     }
   }
 
@@ -204,6 +237,7 @@ class _BugReportScreenState extends State<BugReportScreen> {
                 isSending: isSending,
                 hasFailed: controller.hasFailed,
                 onSubmit: _submit,
+                onCopyText: _copyText,
               ),
             ],
           ),

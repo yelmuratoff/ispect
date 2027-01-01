@@ -4,6 +4,7 @@ import 'package:ispect/src/common/widgets/bottom_sheet_header.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/features/bug_report/presentation/report_metadata_lines.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/report_image_view.dart';
+import 'package:ispect/src/features/bug_report/services/bug_report_markdown.dart';
 import 'package:ispect/src/features/bug_report/services/session_file_loader.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:ispect/src/features/replay/replay_player.dart';
@@ -29,15 +30,12 @@ class SessionReportView extends StatelessWidget {
   final ValueChanged<ISpectLogData> onOpenLog;
   final Widget? note;
 
-  static String _stamp(DateTime time) =>
-      time.toIso8601String().substring(0, 19).replaceFirst('T', ' ');
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.ispectL10n;
     final style = TextStyle(color: context.appTheme.textColor);
     final from = report.from;
-    final createdAt = _stamp(report.createdAt);
+    final createdAt = reportStamp(report.createdAt);
     final texts = SliverPadding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       sliver: SliverList.list(
@@ -65,7 +63,7 @@ class SessionReportView extends StatelessWidget {
           ],
           _Heading(l10n.sessionContext),
           Text(
-            from == null ? createdAt : '${_stamp(from)} – $createdAt',
+            from == null ? createdAt : '${reportStamp(from)} – $createdAt',
             textDirection: TextDirection.ltr,
             style: style,
           ),

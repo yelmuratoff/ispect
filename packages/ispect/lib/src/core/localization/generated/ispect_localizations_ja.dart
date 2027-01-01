@@ -2521,4 +2521,15 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
 
   @override
   String get performanceOverlayPaused => '一時停止中';
+
+  @override
+  String get bugReportCopyText => 'テキストをコピー';
+
+  @override
+  String get bugReportTextCopied => 'レポートのテキストをコピーしました';
+
+  @override
+  String bugReportEarlierSteps(int count) {
+    return 'ファイル内の以前の手順: $count';
+  }
 }

@@ -350,5 +350,63 @@ void main() {
       expect(outcome, BugReportOutcome.shared);
       expect(controller.metadataState, BugReportMetadataState.failed);
     });
+
+    test('shares the Markdown of the report as the text', () async {
+      log('failure', error: true);
+      controller
+        ..open()
+        ..whatHappened = 'Broken';
+
+      await controller.send(onShare: onShare);
+
+      expect(requests.single.text, startsWith('### What went wrong?'));
+      expect(requests.single.text, contains('failure'));
+    });
+
+    test('gives the Markdown and keeps the draft when copying', () async {
+      controller
+        ..open()
+        ..whatHappened = 'Broken';
+
+      final copy = await controller.copyText();
+
+      expect(copy.outcome, BugReportOutcome.copied);
+      expect(copy.text, startsWith('### What went wrong?\n\nBroken'));
+      expect(controller.whatHappened, 'Broken');
+      expect(controller.sentCount, 0);
+      expect(contents, isEmpty);
+    });
+
+    test('asks for the description before copying', () async {
+      controller.open();
+
+      final copy = await controller.copyText();
+
+      expect(copy.outcome, BugReportOutcome.missingText);
+      expect(copy.text, isNull);
+      expect(controller.isTextMissing, isTrue);
+    });
+
+    test('keeps secrets out of the Markdown', () async {
+      const secret = 'hunter2secret';
+      log('password=$secret', error: true);
+      controller
+        ..open(
+          metadataProvider: () => const ISpectMetadata(
+            appName: 'Shop',
+            extra: {'password': secret},
+          ),
+        )
+        ..whatHappened = 'Broken password=$secret'
+        ..expected = 'token=$secret';
+
+      final copy = await controller.copyText();
+      await controller.send(onShare: onShare);
+
+      expect(copy.text, contains('Shop'));
+      expect(copy.text, isNot(contains(secret)));
+      expect(requests.single.text, isNot(contains(secret)));
+      expect(requests.single.subject, isNot(contains(secret)));
+    });
   });
 }

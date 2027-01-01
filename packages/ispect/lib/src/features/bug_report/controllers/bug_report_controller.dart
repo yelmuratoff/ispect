@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/services/network_transaction_service.dart';
 import 'package:ispect/src/common/utils/resource_limits.dart';
+import 'package:ispect/src/core/localization/generated/ispect_localizations_en.dart';
+import 'package:ispect/src/features/bug_report/services/bug_report_markdown.dart';
 import 'package:ispect/src/features/replay/screen_recorder.dart';
 import 'package:ispect/src/features/screen_capture/screen_capture.dart';
 
@@ -23,7 +25,7 @@ enum BugReportWindow {
       index + 1 < values.length ? values[index + 1] : null;
 }
 
-enum BugReportOutcome { busy, missingText, failed, shared, saved }
+enum BugReportOutcome { busy, missingText, failed, shared, saved, copied }
 
 enum BugReportMetadataState { notConfigured, loading, ready, failed }
 
@@ -64,6 +66,8 @@ typedef BugReportShare =
 typedef BugReportSave =
     Future<String> Function(String content, {required String fileName});
 
+typedef _Ticket = ({String title, String? markdown});
+
 /// Keeps the draft of a bug report and turns it into a session file.
 class BugReportController extends ChangeNotifier {
   BugReportController({
@@ -86,14 +90,6 @@ class BugReportController extends ChangeNotifier {
   static const _metadataTimeout = Duration(seconds: 10);
   static const _captureTimeout = Duration(seconds: 10);
   static const _screenshotBudgetShare = 8;
-  static const _exportFields = {
-    'exportedAt',
-    'version',
-    'totalLogs',
-    'exportedLogs',
-    'truncated',
-    'platform',
-  };
 
   final BugReportShare _share;
   final BugReportSave _save;
@@ -265,13 +261,12 @@ class BugReportController extends ChangeNotifier {
 
   /// Shares the report through [onShare], or saves it to a file without one and
   /// on the web.
-  Future<BugReportOutcome> send({ISpectShareCallback? onShare}) async {
+  Future<BugReportOutcome> send({
+    ISpectShareCallback? onShare,
+    ISpectGeneratedLocalization? l10n,
+  }) async {
     if (!kISpectEnabled || _isSending) return BugReportOutcome.busy;
-    if (_whatHappened.trim().isEmpty) {
-      _isTextMissing = true;
-      _notify();
-      return BugReportOutcome.missingText;
-    }
+    if (_isTextBlank()) return BugReportOutcome.missingText;
     _isSending = true;
     _hasFailed = false;
     _notify();
@@ -279,22 +274,12 @@ class BugReportController extends ChangeNotifier {
     final BugReportOutcome outcome;
     try {
       final contents = _contents;
-      final report = ISpectBugReport(
-        whatHappened: _whatHappened,
-        expected: expected,
-        createdAt: _openedAt,
-        from: contents.from,
-        steps: contents.steps,
-        screenshot: _screenshot,
-        frames: _includesReplay && (_recorder?.isStarted ?? false)
-            ? contents.frames
-            : const [],
-        activeChanges: _activeChanges,
-      );
+      final report = _draft(contents);
+      final metadata = await _metadata;
       const service = LogsJsonService();
       final content = await service.exportToJson(
         contents.logs,
-        metadata: await _metadata,
+        metadata: metadata,
         report: report,
       );
       final date = _openedAt.toIso8601String().substring(0, 10);
@@ -303,11 +288,16 @@ class BugReportController extends ChangeNotifier {
         _savedPath = await _save(content, fileName: fileName);
         outcome = BugReportOutcome.saved;
       } else {
-        final subject = await _subjectOf(report);
+        final ticket = await _ticketOf(report, metadata, l10n);
         await _share(
           content,
           fileName: fileName,
-          onShare: (request) => onShare(request.copyWith(subject: subject)),
+          onShare: (request) => onShare(
+            request.copyWith(
+              subject: ticket.title,
+              text: ticket.markdown ?? request.text,
+            ),
+          ),
         );
         outcome = BugReportOutcome.shared;
       }
@@ -445,7 +435,7 @@ class BugReportController extends ChangeNotifier {
       fields = {
         for (final MapEntry(:key, :value)
             in (service.getMetadataFromJson(json) ?? const {}).entries)
-          if (!_exportFields.contains(key)) key: value as Object?,
+          if (!sessionExportFields.contains(key)) key: value as Object?,
       };
       state = BugReportMetadataState.ready;
     } on Object {
@@ -459,23 +449,92 @@ class BugReportController extends ChangeNotifier {
     return metadata;
   }
 
-  Future<String> _subjectOf(ISpectBugReport report) async {
+  /// The title and the Markdown of [report], written from what the redacting
+  /// export gives back. [_Ticket.markdown] is null when the export had no room
+  /// for the report.
+  Future<_Ticket> _ticketOf(
+    ISpectBugReport report,
+    ISpectMetadata? metadata,
+    ISpectGeneratedLocalization? l10n,
+  ) async {
     const service = LogsJsonService();
     final json = await service.exportToJson(
       const [],
-      includeMetadata: false,
+      metadata: metadata,
       report: ISpectBugReport(
         whatHappened: report.whatHappened,
         expected: report.expected,
         createdAt: report.createdAt,
         from: report.from,
         steps: report.steps,
+        activeChanges: report.activeChanges,
       ),
     );
-    final text = service.getReportFromJson(json)?.whatHappened.trim() ?? '';
-    if (text.isEmpty) return _fallbackSubject;
-    final line = const LineSplitter().convert(text).first.trim();
-    return String.fromCharCodes(line.runes.take(_maxSubjectLength));
+    final written = service.getReportFromJson(json);
+    final text = written?.whatHappened.trim() ?? '';
+    return (
+      title: text.isEmpty
+          ? _fallbackSubject
+          : String.fromCharCodes(
+              const LineSplitter()
+                  .convert(text)
+                  .first
+                  .trim()
+                  .runes
+                  .take(_maxSubjectLength),
+            ),
+      markdown: written == null
+          ? null
+          : bugReportMarkdown(
+              written,
+              metadata: service.getMetadataFromJson(json) ?? const {},
+              l10n: l10n ?? ISpectGeneratedLocalizationEn(),
+            ),
+    );
+  }
+
+  bool _isTextBlank() {
+    if (_whatHappened.trim().isNotEmpty) return false;
+    _isTextMissing = true;
+    _notify();
+    return true;
+  }
+
+  ISpectBugReport _draft(BugReportContents contents) => ISpectBugReport(
+    whatHappened: _whatHappened,
+    expected: expected,
+    createdAt: _openedAt,
+    from: contents.from,
+    steps: contents.steps,
+    screenshot: _screenshot,
+    frames: _includesReplay && (_recorder?.isStarted ?? false)
+        ? contents.frames
+        : const [],
+    activeChanges: _activeChanges,
+  );
+
+  /// The Markdown of the draft. [send] still has the draft afterwards.
+  Future<({BugReportOutcome outcome, String? text})> copyText({
+    ISpectGeneratedLocalization? l10n,
+  }) async {
+    if (!kISpectEnabled || _isSending) {
+      return (outcome: BugReportOutcome.busy, text: null);
+    }
+    if (_isTextBlank()) {
+      return (outcome: BugReportOutcome.missingText, text: null);
+    }
+    try {
+      final report = _draft(_contents);
+      final ticket = await _ticketOf(report, await _metadata, l10n);
+      if (ticket.markdown case final text?) {
+        return (outcome: BugReportOutcome.copied, text: text);
+      }
+    } on Object catch (error) {
+      ISpect.loggerIfInitialized?.error(
+        'Bug report text failed: ${error.runtimeType}',
+      );
+    }
+    return (outcome: BugReportOutcome.failed, text: null);
   }
 
   static Future<void> _shareFile(

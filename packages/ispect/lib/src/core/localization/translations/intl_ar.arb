@@ -744,5 +744,8 @@
    "performanceOverlayPause": "إيقاف مراقب الأداء مؤقتًا",
    "performanceOverlayResume": "استئناف مراقب الأداء",
    "performanceOverlayReset": "إعادة ضبط إحصاءات الجلسة",
-   "performanceOverlayPaused": "متوقف مؤقتًا"
+   "performanceOverlayPaused": "متوقف مؤقتًا",
+  "bugReportCopyText": "نسخ النص",
+  "bugReportTextCopied": "تم نسخ نص التقرير",
+  "bugReportEarlierSteps": "خطوات أقدم في الملف: {count}"
 }

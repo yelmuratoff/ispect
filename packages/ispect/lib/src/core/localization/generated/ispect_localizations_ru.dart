@@ -2638,4 +2638,15 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
 
   @override
   String get performanceOverlayPaused => 'Пауза';
+
+  @override
+  String get bugReportCopyText => 'Скопировать текст';
+
+  @override
+  String get bugReportTextCopied => 'Текст отчёта скопирован';
+
+  @override
+  String bugReportEarlierSteps(int count) {
+    return 'Более ранние шаги в файле: $count';
+  }
 }

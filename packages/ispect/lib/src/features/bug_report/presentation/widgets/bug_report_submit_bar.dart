@@ -10,6 +10,7 @@ class BugReportSubmitBar extends StatelessWidget {
     required this.isSending,
     required this.hasFailed,
     required this.onSubmit,
+    required this.onCopyText,
     super.key,
   });
 
@@ -17,6 +18,7 @@ class BugReportSubmitBar extends StatelessWidget {
   final bool isSending;
   final bool hasFailed;
   final VoidCallback onSubmit;
+  final VoidCallback onCopyText;
 
   @override
   Widget build(BuildContext context) {
@@ -69,8 +71,46 @@ class BugReportSubmitBar extends StatelessWidget {
               label: Text(canShare ? l10n.composerSend : l10n.bugReportSave),
             ),
           ),
+          const Gap(4),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            children: [
+              _SecondaryAction(
+                identifier: 'ispect-bug-report-copy-text',
+                icon: Icons.copy_rounded,
+                label: l10n.bugReportCopyText,
+                onPressed: isSending ? null : onCopyText,
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
+}
+
+class _SecondaryAction extends StatelessWidget {
+  const _SecondaryAction({
+    required this.identifier,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String identifier;
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    identifier: identifier,
+    child: TextButton.icon(
+      style: TextButton.styleFrom(minimumSize: context.ispectMinButtonSize),
+      onPressed: onPressed,
+      icon: Icon(icon),
+      label: Text(label),
+    ),
+  );
 }

@@ -2616,4 +2616,15 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
 
   @override
   String get performanceOverlayPaused => 'Кідіртілді';
+
+  @override
+  String get bugReportCopyText => 'Мәтінді көшіру';
+
+  @override
+  String get bugReportTextCopied => 'Есеп мәтіні көшірілді';
+
+  @override
+  String bugReportEarlierSteps(int count) {
+    return 'Файлдағы бұрынғы қадамдар: $count';
+  }
 }

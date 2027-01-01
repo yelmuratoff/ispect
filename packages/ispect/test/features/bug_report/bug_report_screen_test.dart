@@ -735,5 +735,43 @@ void main() {
         isEmpty,
       );
     });
+
+    testWidgets('copies the text and keeps the form', (tester) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await openForm(tester);
+      await tester.enterText(whatHappened(), 'Broken');
+
+      await tester.tap(find.text(l10n.bugReportCopyText));
+      await tester.pumpAndSettle();
+
+      expect(copied, startsWith('### What went wrong?\n\nBroken'));
+      expect(find.text(l10n.bugReportTextCopied), findsOneWidget);
+      expect(find.byType(BugReportScreen), findsOneWidget);
+      expect(controller.whatHappened, 'Broken');
+    });
+
+    testWidgets('asks for the description before copying', (tester) async {
+      await openForm(tester);
+
+      await tester.tap(find.text(l10n.bugReportCopyText));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.bugReportWhatHappenedRequired), findsOneWidget);
+    });
   });
 }

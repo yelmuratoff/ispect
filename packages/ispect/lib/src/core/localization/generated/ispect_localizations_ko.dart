@@ -2522,4 +2522,15 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get performanceOverlayPaused => '일시중지됨';
+
+  @override
+  String get bugReportCopyText => '텍스트 복사';
+
+  @override
+  String get bugReportTextCopied => '보고서 텍스트 복사됨';
+
+  @override
+  String bugReportEarlierSteps(int count) {
+    return '파일에 있는 이전 단계: $count';
+  }
 }

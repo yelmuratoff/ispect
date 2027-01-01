@@ -744,5 +744,8 @@
    "performanceOverlayPause": "パフォーマンスモニターを一時停止",
    "performanceOverlayResume": "パフォーマンスモニターを再開",
    "performanceOverlayReset": "セッションの統計をリセット",
-   "performanceOverlayPaused": "一時停止中"
+   "performanceOverlayPaused": "一時停止中",
+  "bugReportCopyText": "テキストをコピー",
+  "bugReportTextCopied": "レポートのテキストをコピーしました",
+  "bugReportEarlierSteps": "ファイル内の以前の手順: {count}"
 }

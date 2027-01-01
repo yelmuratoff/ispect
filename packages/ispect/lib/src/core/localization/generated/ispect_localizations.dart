@@ -4600,6 +4600,24 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Paused'**
   String get performanceOverlayPaused;
+
+  /// No description provided for @bugReportCopyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get bugReportCopyText;
+
+  /// No description provided for @bugReportTextCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Report text copied'**
+  String get bugReportTextCopied;
+
+  /// No description provided for @bugReportEarlierSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier steps in the file: {count}'**
+  String bugReportEarlierSteps(int count);
 }
 
 class _ISpectGeneratedLocalizationDelegate

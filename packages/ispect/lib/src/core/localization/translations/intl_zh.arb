@@ -744,5 +744,8 @@
     "performanceOverlayPause": "暂停性能监视器",
     "performanceOverlayResume": "恢复性能监视器",
     "performanceOverlayReset": "重置会话统计",
-    "performanceOverlayPaused": "已暂停"
+    "performanceOverlayPaused": "已暂停",
+  "bugReportCopyText": "复制文字",
+  "bugReportTextCopied": "报告文字已复制",
+  "bugReportEarlierSteps": "文件中更早的步骤：{count}"
 }

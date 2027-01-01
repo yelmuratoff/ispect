@@ -2516,4 +2516,15 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get performanceOverlayPaused => '已暂停';
+
+  @override
+  String get bugReportCopyText => '复制文字';
+
+  @override
+  String get bugReportTextCopied => '报告文字已复制';
+
+  @override
+  String bugReportEarlierSteps(int count) {
+    return '文件中更早的步骤：$count';
+  }
 }

@@ -772,5 +772,8 @@
     "performanceOverlayPause": "چاڤدێریا کاراییێ ڕاوەستینە",
     "performanceOverlayResume": "چاڤدێریا کاراییێ بەردەوام بکە",
     "performanceOverlayReset": "ئامارێن دانیشتنێ ژنوو ڕێک بخە",
-    "performanceOverlayPaused": "ڕاوەستاندی"
+    "performanceOverlayPaused": "ڕاوەستاندی",
+  "bugReportCopyText": "نڤیسینێ کۆپی بکە",
+  "bugReportTextCopied": "نڤیسینا ڕاپۆرتێ هاتە کۆپیکرن",
+  "bugReportEarlierSteps": "پێنگاڤێن بەرێ د فایلێ دا: {count}"
 }

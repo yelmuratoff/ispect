@@ -2608,4 +2608,15 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
 
   @override
   String get performanceOverlayPaused => 'ڕاگیراوە';
+
+  @override
+  String get bugReportCopyText => 'کۆپیکردنی دەق';
+
+  @override
+  String get bugReportTextCopied => 'دەقی ڕاپۆرت کۆپی کرا';
+
+  @override
+  String bugReportEarlierSteps(int count) {
+    return 'هەنگاوە پێشووەکان لە فایلەکەدا: $count';
+  }
 }

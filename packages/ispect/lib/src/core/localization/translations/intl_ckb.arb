@@ -772,5 +772,8 @@
    "performanceOverlayPause": "ڕاگرتنی چاودێری کارایی",
    "performanceOverlayResume": "بەردەوامکردنی چاودێری کارایی",
    "performanceOverlayReset": "ڕێکخستنەوەی ئاماری دانیشتن",
-   "performanceOverlayPaused": "ڕاگیراوە"
+   "performanceOverlayPaused": "ڕاگیراوە",
+  "bugReportCopyText": "کۆپیکردنی دەق",
+  "bugReportTextCopied": "دەقی ڕاپۆرت کۆپی کرا",
+  "bugReportEarlierSteps": "هەنگاوە پێشووەکان لە فایلەکەدا: {count}"
 }

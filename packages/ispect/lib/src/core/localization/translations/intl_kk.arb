@@ -744,5 +744,8 @@
     "performanceOverlayPause": "Өнімділік мониторын кідірту",
     "performanceOverlayResume": "Өнімділік мониторын жалғастыру",
     "performanceOverlayReset": "Сеанс статистикасын ысыру",
-    "performanceOverlayPaused": "Кідіртілді"
+    "performanceOverlayPaused": "Кідіртілді",
+  "bugReportCopyText": "Мәтінді көшіру",
+  "bugReportTextCopied": "Есеп мәтіні көшірілді",
+  "bugReportEarlierSteps": "Файлдағы бұрынғы қадамдар: {count}"
 }
