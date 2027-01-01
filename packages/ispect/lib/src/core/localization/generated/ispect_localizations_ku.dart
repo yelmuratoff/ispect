@@ -2629,24 +2629,25 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
 
   @override
   String bugReportErrorCode(String code) {
-    return 'Koda çewtiyê: $code';
+    return 'کۆدا خەلەتیێ: $code';
   }
 
   @override
-  String get bugReportFailedRequests => 'Daxwazên têkçûyî';
+  String get bugReportFailedRequests => 'داخوازیێن سەرنەکەفتی';
 
   @override
-  String get bugReportFieldRequired => 'Ev qad pêwîst e';
+  String get bugReportFieldRequired => 'ڤێ خانەیێ تژی بکە';
 
   @override
-  String get bugReportDetails => 'Hûragahî';
+  String get bugReportDetails => 'هوورکاری';
 
   @override
-  String get bugReportLastLaunch => 'Vekirina dawî ragihîne';
+  String get bugReportLastLaunch => 'ڕاپۆرتا دەستپێکرنا دوماهیێ بدە';
 
   @override
-  String get bugReportAboutLastLaunch => 'Ev rapor li ser vekirina dawî ye';
+  String get bugReportAboutLastLaunch =>
+      'ئەڤ ڕاپۆرتە ل سەر دەستپێکرنا دوماهیێیە';
 
   @override
-  String get bugReportCurrentLaunch => 'Li şûna wê vekirina niha ragihîne';
+  String get bugReportCurrentLaunch => 'ل شوونا وێ ڕاپۆرتا ڤێ دەستپێکرنێ بدە';
 }

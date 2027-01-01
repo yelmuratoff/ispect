@@ -781,11 +781,11 @@
     "bugReportChooseFromReplay": "ژ دووبارە لێدانێ هەلبژێرە",
     "bugReportUseFrame": "ڤی وێنەی بکاربینە",
     "bugReportRemoveError": "خەلەتیێ راکە",
-    "bugReportErrorCode": "Koda çewtiyê: {code}",
-    "bugReportFailedRequests": "Daxwazên têkçûyî",
-    "bugReportFieldRequired": "Ev qad pêwîst e",
-    "bugReportDetails": "Hûragahî",
-    "bugReportLastLaunch": "Vekirina dawî ragihîne",
-    "bugReportAboutLastLaunch": "Ev rapor li ser vekirina dawî ye",
-    "bugReportCurrentLaunch": "Li şûna wê vekirina niha ragihîne"
+    "bugReportErrorCode": "کۆدا خەلەتیێ: {code}",
+    "bugReportFailedRequests": "داخوازیێن سەرنەکەفتی",
+    "bugReportFieldRequired": "ڤێ خانەیێ تژی بکە",
+    "bugReportDetails": "هوورکاری",
+    "bugReportLastLaunch": "ڕاپۆرتا دەستپێکرنا دوماهیێ بدە",
+    "bugReportAboutLastLaunch": "ئەڤ ڕاپۆرتە ل سەر دەستپێکرنا دوماهیێیە",
+    "bugReportCurrentLaunch": "ل شوونا وێ ڕاپۆرتا ڤێ دەستپێکرنێ بدە"
 }
