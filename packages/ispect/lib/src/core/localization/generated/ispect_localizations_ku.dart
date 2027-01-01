@@ -2640,4 +2640,13 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportDetails => 'Hûragahî';
+
+  @override
+  String get bugReportLastLaunch => 'Vekirina dawî ragihîne';
+
+  @override
+  String get bugReportAboutLastLaunch => 'Ev rapor li ser vekirina dawî ye';
+
+  @override
+  String get bugReportCurrentLaunch => 'Li şûna wê vekirina niha ragihîne';
 }

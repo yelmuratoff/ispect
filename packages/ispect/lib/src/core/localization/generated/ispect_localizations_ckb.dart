@@ -2649,4 +2649,13 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportDetails => 'وردەکارییەکان';
+
+  @override
+  String get bugReportLastLaunch => 'ڕاپۆرتی کردنەوەی پێشوو بدە';
+
+  @override
+  String get bugReportAboutLastLaunch => 'ئەم ڕاپۆرتە دەربارەی کردنەوەی پێشووە';
+
+  @override
+  String get bugReportCurrentLaunch => 'لەبری ئەوە ڕاپۆرتی کردنەوەی ئێستا بدە';
 }

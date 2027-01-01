@@ -2689,4 +2689,14 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportDetails => 'Details';
+
+  @override
+  String get bugReportLastLaunch => 'Letzten Start melden';
+
+  @override
+  String get bugReportAboutLastLaunch =>
+      'Dieser Bericht betrifft den letzten Start';
+
+  @override
+  String get bugReportCurrentLaunch => 'Stattdessen aktuellen Start melden';
 }

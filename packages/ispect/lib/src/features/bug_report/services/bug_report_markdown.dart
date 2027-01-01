@@ -21,6 +21,12 @@ final _backticks = RegExp('`+');
 String reportStamp(DateTime time) =>
     time.toIso8601String().substring(0, 19).replaceFirst('T', ' ');
 
+/// The time that [report] covers, or only its end when that is all it has.
+String reportPeriod(ISpectBugReport report) => [
+  ?report.from,
+  report.until ?? report.createdAt,
+].map(reportStamp).join(' – ');
+
 /// The text of a ticket for [report]. [report] and [metadata] have to be what
 /// the redacting export gives back.
 String bugReportMarkdown(
@@ -30,8 +36,6 @@ String bugReportMarkdown(
   List<ISpectFailedRequest> failedRequests = const [],
 }) {
   final earlier = math.max(0, report.steps.length - _maxSteps);
-  final from = report.from;
-  final createdAt = reportStamp(report.createdAt);
   final fields = {
     for (final MapEntry(:key, :value) in metadata.entries)
       if (!sessionExportFields.contains(key)) key: value,
@@ -72,10 +76,7 @@ String bugReportMarkdown(
     ),
     (
       l10n.sessionContext,
-      _list([
-        ...reportMetadataLines(fields, l10n),
-        if (from == null) createdAt else '${reportStamp(from)} – $createdAt',
-      ]),
+      _list([...reportMetadataLines(fields, l10n), reportPeriod(report)]),
     ),
     (l10n.bugReportChanges, _list(report.activeChanges)),
   ];

@@ -350,6 +350,7 @@ void main() => ISpect.run(
 Then pass `ISpectOptions(launchEnds: native)` to `ISpectBuilder.wrap`.
 
 - **Log viewer:** the Sessions screen shows "Last launch" with the reason, and one tap opens the logs of that launch. This needs file history.
+- **Bug report:** after a crash or a hang, the bug button has a dot, and the form offers to report the last launch with its reason and logs.
 - **Log:** each new end is logged once as `launch-end`, a failed step of the current session.
 - **Quiet exits:** a swipe from recents, a force stop, `exit()`, an update and a low-memory kill of an app in the background report nothing.
 - **Platforms:** Android 11 or later, and iOS 15 or later on a device. A kill for memory is reported on iOS 27 and later only.

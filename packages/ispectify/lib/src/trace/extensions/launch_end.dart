@@ -19,7 +19,7 @@ extension ISpectLoggerLaunchEnd on ISpectLogger {
     safeTrace(
       this,
       () => ISpectLogData(
-        _redacted(_messageOf(end)),
+        _redacted(end.summary),
         key: type.key,
         logLevel: type.level,
         pen: options.penByKey(type.key),
@@ -36,20 +36,6 @@ extension ISpectLoggerLaunchEnd on ISpectLogger {
       ),
     );
   }
-}
-
-String _messageOf(LaunchEnd end) {
-  final message = switch (end.kind) {
-    LaunchEndKind.notResponding => 'Last launch stopped responding (ANR)',
-    LaunchEndKind.watchdog => 'Last launch was stopped by the system watchdog',
-    LaunchEndKind.crash => 'Last launch crashed',
-    LaunchEndKind.nativeCrash => 'Last launch crashed in native code',
-    LaunchEndKind.lowMemory => 'Last launch was killed: low memory',
-    LaunchEndKind.killed => 'Last launch was killed by the system',
-  };
-  final detail = end.detail;
-  if (detail == null || detail.isEmpty) return message;
-  return '$message${message.contains(':') ? ' - ' : ': '}$detail';
 }
 
 String _redacted(String message) {

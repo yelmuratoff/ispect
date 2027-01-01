@@ -328,7 +328,8 @@ final class ISpectOptions {
   final FutureOr<void> Function(Uri link)? onOpenLink;
 
   /// Knows how earlier launches ended, so that the Sessions screen can show
-  /// why the last one did.
+  /// why the last one did, and the bug report form can report it when it
+  /// crashed or hung.
   ///
   /// Not called without `ISPECT_ENABLED`.
   final LaunchEndSource? launchEnds;

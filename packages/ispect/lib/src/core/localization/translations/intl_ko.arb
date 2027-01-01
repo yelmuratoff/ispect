@@ -756,5 +756,8 @@
     "bugReportErrorCode": "오류 코드: {code}",
     "bugReportFailedRequests": "실패한 요청",
     "bugReportFieldRequired": "필수 항목입니다",
-    "bugReportDetails": "세부 정보"
+    "bugReportDetails": "세부 정보",
+    "bugReportLastLaunch": "지난 실행 신고",
+    "bugReportAboutLastLaunch": "이 보고서는 지난 실행에 관한 것입니다",
+    "bugReportCurrentLaunch": "대신 이번 실행 신고"
 }

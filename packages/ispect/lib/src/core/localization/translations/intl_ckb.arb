@@ -784,5 +784,8 @@
    "bugReportErrorCode": "کۆدی هەڵە: {code}",
    "bugReportFailedRequests": "داواکارییە سەرنەکەوتووەکان",
    "bugReportFieldRequired": "ئەم خانەیە پێویستە",
-   "bugReportDetails": "وردەکارییەکان"
+   "bugReportDetails": "وردەکارییەکان",
+   "bugReportLastLaunch": "ڕاپۆرتی کردنەوەی پێشوو بدە",
+   "bugReportAboutLastLaunch": "ئەم ڕاپۆرتە دەربارەی کردنەوەی پێشووە",
+   "bugReportCurrentLaunch": "لەبری ئەوە ڕاپۆرتی کردنەوەی ئێستا بدە"
 }

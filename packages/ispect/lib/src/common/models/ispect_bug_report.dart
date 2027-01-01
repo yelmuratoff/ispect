@@ -16,6 +16,7 @@ final class ISpectBugReport {
     required this.expected,
     required this.createdAt,
     this.from,
+    this.until,
     this.steps = const [],
     this.screenshot,
     this.frames = const [],
@@ -55,6 +56,10 @@ final class ISpectBugReport {
 
   /// The start of the reported time window, or null for the whole session.
   final DateTime? from;
+
+  /// The end of the period when it is not [createdAt], as in a report about an
+  /// earlier launch.
+  final DateTime? until;
 
   /// The steps of the window, oldest first.
   final List<SessionStep> steps;
@@ -96,6 +101,7 @@ final class ISpectBugReport {
     'version': _version,
     'createdAt': createdAt.toIso8601String(),
     'from': from?.toIso8601String(),
+    if (until case final until?) 'until': until.toIso8601String(),
     'whatHappened': cutText(whatHappened),
     'expected': cutText(expected),
     if (about case final about?) 'about': about.toJson(),
@@ -191,6 +197,7 @@ final class ISpectBugReport {
 
     final rawChanges = json['activeChanges'];
     final rawFields = json['fields'];
+    final until = json['until'];
     final errorCode = json['errorCode'];
 
     return (
@@ -199,6 +206,7 @@ final class ISpectBugReport {
         expected: cutText(expected),
         createdAt: parsedCreatedAt,
         from: parsedFrom,
+        until: until is String ? DateTime.tryParse(until) : null,
         steps: List.unmodifiable(
           _newest([
             for (final step in steps)

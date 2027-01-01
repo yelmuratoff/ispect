@@ -2658,4 +2658,13 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportDetails => 'التفاصيل';
+
+  @override
+  String get bugReportLastLaunch => 'الإبلاغ عن التشغيل السابق';
+
+  @override
+  String get bugReportAboutLastLaunch => 'هذا التقرير عن التشغيل السابق';
+
+  @override
+  String get bugReportCurrentLaunch => 'الإبلاغ عن التشغيل الحالي بدلاً منه';
 }

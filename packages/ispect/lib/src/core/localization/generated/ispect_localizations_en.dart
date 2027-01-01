@@ -2640,4 +2640,13 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportDetails => 'Details';
+
+  @override
+  String get bugReportLastLaunch => 'Report the last launch';
+
+  @override
+  String get bugReportAboutLastLaunch => 'This report is about the last launch';
+
+  @override
+  String get bugReportCurrentLaunch => 'Report this launch instead';
 }

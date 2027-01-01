@@ -4672,6 +4672,24 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Details'**
   String get bugReportDetails;
+
+  /// No description provided for @bugReportLastLaunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Report the last launch'**
+  String get bugReportLastLaunch;
+
+  /// No description provided for @bugReportAboutLastLaunch.
+  ///
+  /// In en, this message translates to:
+  /// **'This report is about the last launch'**
+  String get bugReportAboutLastLaunch;
+
+  /// No description provided for @bugReportCurrentLaunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this launch instead'**
+  String get bugReportCurrentLaunch;
 }
 
 class _ISpectGeneratedLocalizationDelegate

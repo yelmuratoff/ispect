@@ -756,5 +756,8 @@
    "bugReportErrorCode": "رمز الخطأ: {code}",
    "bugReportFailedRequests": "الطلبات الفاشلة",
    "bugReportFieldRequired": "هذا الحقل مطلوب",
-   "bugReportDetails": "التفاصيل"
+   "bugReportDetails": "التفاصيل",
+   "bugReportLastLaunch": "الإبلاغ عن التشغيل السابق",
+   "bugReportAboutLastLaunch": "هذا التقرير عن التشغيل السابق",
+   "bugReportCurrentLaunch": "الإبلاغ عن التشغيل الحالي بدلاً منه"
 }

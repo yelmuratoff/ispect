@@ -2657,4 +2657,14 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportDetails => 'Толығырақ';
+
+  @override
+  String get bugReportLastLaunch => 'Соңғы іске қосу туралы хабарлау';
+
+  @override
+  String get bugReportAboutLastLaunch => 'Бұл есеп соңғы іске қосу туралы';
+
+  @override
+  String get bugReportCurrentLaunch =>
+      'Оның орнына ағымдағы іске қосу туралы хабарлау';
 }

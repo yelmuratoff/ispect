@@ -784,5 +784,8 @@
     "bugReportErrorCode": "Koda çewtiyê: {code}",
     "bugReportFailedRequests": "Daxwazên têkçûyî",
     "bugReportFieldRequired": "Ev qad pêwîst e",
-    "bugReportDetails": "Hûragahî"
+    "bugReportDetails": "Hûragahî",
+    "bugReportLastLaunch": "Vekirina dawî ragihîne",
+    "bugReportAboutLastLaunch": "Ev rapor li ser vekirina dawî ye",
+    "bugReportCurrentLaunch": "Li şûna wê vekirina niha ragihîne"
 }

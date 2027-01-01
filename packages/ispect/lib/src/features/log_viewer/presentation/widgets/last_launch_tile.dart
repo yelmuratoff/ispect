@@ -21,29 +21,37 @@ class LastLaunchTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
+  Widget build(BuildContext context) => ISpectNavRow(
+    identifier: 'ispect-launch-last',
+    title: context.ispectL10n.lastLaunch,
+    subtitle: LaunchEndSummary(end: end),
+    isLoading: isOpening,
+    onTap: onTap,
+  );
+}
+
+/// The reason, the detail and the time of the end of a launch.
+class LaunchEndSummary extends StatelessWidget {
+  const LaunchEndSummary({required this.end, super.key});
+
+  final LaunchEnd end;
+
+  @override
   Widget build(BuildContext context) {
-    final theme = context.appTheme;
-    final subtle = theme.textTheme.bodySmall?.copyWith(
+    final subtle = context.appTheme.textTheme.bodySmall?.copyWith(
       color: context.ispectMutedColor,
     );
-    return ISpectNavRow(
-      identifier: 'ispect-launch-last',
-      title: context.ispectL10n.lastLaunch,
-      subtitle: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          LaunchEndReason(kind: end.kind),
-          if (end.detail case final detail?) Text(detail, style: subtle),
-          Text(
-            '${end.endedAt.toFormattedString()} '
-            '${end.endedAt.toTimeString()}',
-            style: subtle,
-          ),
-        ],
-      ),
-      isLoading: isOpening,
-      onTap: onTap,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        LaunchEndReason(kind: end.kind),
+        if (end.detail case final detail?) Text(detail, style: subtle),
+        Text(
+          '${end.endedAt.toFormattedString()} ${end.endedAt.toTimeString()}',
+          style: subtle,
+        ),
+      ],
     );
   }
 }

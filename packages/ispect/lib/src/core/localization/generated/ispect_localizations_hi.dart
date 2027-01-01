@@ -2647,4 +2647,14 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportDetails => 'विवरण';
+
+  @override
+  String get bugReportLastLaunch => 'पिछले लॉन्च की रिपोर्ट करें';
+
+  @override
+  String get bugReportAboutLastLaunch =>
+      'यह रिपोर्ट पिछले लॉन्च के बारे में है';
+
+  @override
+  String get bugReportCurrentLaunch => 'इसके बजाय मौजूदा लॉन्च की रिपोर्ट करें';
 }

@@ -13,6 +13,7 @@ import 'package:ispect/src/features/bug_report/controllers/bug_report_controller
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_about.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_custom_fields.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_field.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_launch.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_preview.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_screenshot.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_setup.dart';
@@ -318,7 +319,12 @@ class _BugReportScreenState extends State<BugReportScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (controller.about case final about?) ...[
+        if (controller.crashedLaunch case final end?) ...[
+          BugReportLaunch(controller: controller, end: end),
+          const Gap(16),
+        ],
+        if (controller.about case final about?
+            when !controller.isAboutLastLaunch) ...[
           BugReportAbout(
             step: about,
             errorCode: controller.errorCode,
@@ -350,8 +356,10 @@ class _BugReportScreenState extends State<BugReportScreen> {
         const Gap(16),
         if (controller.customFields.isNotEmpty)
           BugReportCustomFields(key: _customFields, controller: controller),
-        BugReportScreenshot(controller: controller),
-        const Gap(16),
+        if (!controller.isAboutLastLaunch) ...[
+          BugReportScreenshot(controller: controller),
+          const Gap(16),
+        ],
         BugReportWindowSelector(
           selected: controller.window,
           onSelected: isSending ? null : controller.selectWindow,

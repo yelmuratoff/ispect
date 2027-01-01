@@ -756,5 +756,8 @@
     "bugReportErrorCode": "Код ошибки: {code}",
     "bugReportFailedRequests": "Упавшие запросы",
     "bugReportFieldRequired": "Это поле обязательно",
-    "bugReportDetails": "Подробности"
+    "bugReportDetails": "Подробности",
+    "bugReportLastLaunch": "Сообщить о прошлом запуске",
+    "bugReportAboutLastLaunch": "Этот отчёт о прошлом запуске",
+    "bugReportCurrentLaunch": "Сообщить о текущем запуске"
 }

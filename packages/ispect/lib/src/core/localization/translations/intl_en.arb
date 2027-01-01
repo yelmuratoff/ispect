@@ -1338,5 +1338,8 @@
    },
    "bugReportFailedRequests": "Failed requests",
    "bugReportFieldRequired": "This field is required",
-   "bugReportDetails": "Details"
+   "bugReportDetails": "Details",
+   "bugReportLastLaunch": "Report the last launch",
+   "bugReportAboutLastLaunch": "This report is about the last launch",
+   "bugReportCurrentLaunch": "Report this launch instead"
 }

@@ -756,5 +756,8 @@
     "bugReportErrorCode": "Código do erro: {code}",
     "bugReportFailedRequests": "Requisições com falha",
     "bugReportFieldRequired": "Este campo é obrigatório",
-    "bugReportDetails": "Detalhes"
+    "bugReportDetails": "Detalhes",
+    "bugReportLastLaunch": "Relatar a última execução",
+    "bugReportAboutLastLaunch": "Este relatório é sobre a última execução",
+    "bugReportCurrentLaunch": "Relatar a execução atual"
 }

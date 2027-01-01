@@ -191,9 +191,11 @@ class _ISpectBuilderState extends State<ISpectBuilder>
     _applyInitialSettings();
     model
       ..addListener(_syncLifecycleRecorder)
-      ..addListener(_syncScreenRecorder);
+      ..addListener(_syncScreenRecorder)
+      ..addListener(_checkLastLaunch);
     _syncLifecycleRecorder();
     _syncScreenRecorder();
+    _checkLastLaunch();
     BugReportHosts.register(this);
   }
 
@@ -205,6 +207,9 @@ class _ISpectBuilderState extends State<ISpectBuilder>
   void _syncLifecycleRecorder() => model.options.recordUserActions
       ? _lifecycleRecorder.attach()
       : _lifecycleRecorder.detach();
+
+  void _checkLastLaunch() =>
+      unawaited(_bugReportController.checkLastLaunch(model.options.launchEnds));
 
   void _syncScreenRecorder() => model.options.recordScreen
       ? _screenRecorder.start()
@@ -316,6 +321,7 @@ class _ISpectBuilderState extends State<ISpectBuilder>
     model
       ..removeListener(_syncLifecycleRecorder)
       ..removeListener(_syncScreenRecorder)
+      ..removeListener(_checkLastLaunch)
       ..dispose();
     super.dispose();
   }
@@ -391,6 +397,7 @@ class _ISpectBuilderState extends State<ISpectBuilder>
       listenable: Listenable.merge([
         controller.modeNotifier,
         _logPageController,
+        _bugReportController,
         _isPanelVisible,
         iSpect.tools,
       ]),
@@ -512,9 +519,14 @@ class _ISpectBuilderState extends State<ISpectBuilder>
             if (settings.isLogPageEnabled)
               PanelAction(
                 icon: Icons.bug_report_outlined,
+                badge: _bugReportController.hasNewCrash
+                    ? PanelBadge.dot(color: errorColor)
+                    : null,
                 onPressed: () => _showBugReport(null),
                 label: context.ispectL10n.bugReport,
-                tooltip: context.ispectL10n.bugReport,
+                tooltip: _bugReportController.hasNewCrash
+                    ? context.ispectL10n.bugReportLastLaunch
+                    : context.ispectL10n.bugReport,
               ),
             ...options.panelItems,
             // Plugin-generated panel items

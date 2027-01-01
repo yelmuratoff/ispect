@@ -756,5 +756,8 @@
    "bugReportErrorCode": "त्रुटि कोड: {code}",
    "bugReportFailedRequests": "विफल अनुरोध",
    "bugReportFieldRequired": "यह फ़ील्ड ज़रूरी है",
-   "bugReportDetails": "विवरण"
+   "bugReportDetails": "विवरण",
+   "bugReportLastLaunch": "पिछले लॉन्च की रिपोर्ट करें",
+   "bugReportAboutLastLaunch": "यह रिपोर्ट पिछले लॉन्च के बारे में है",
+   "bugReportCurrentLaunch": "इसके बजाय मौजूदा लॉन्च की रिपोर्ट करें"
 }

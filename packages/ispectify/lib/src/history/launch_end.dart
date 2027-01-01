@@ -42,6 +42,22 @@ final class LaunchEnd {
   /// A short description of the end, without any app data.
   final String? detail;
 
+  /// What happened in one English sentence, with [detail] when there is one.
+  String get summary {
+    final message = switch (kind) {
+      LaunchEndKind.notResponding => 'Last launch stopped responding (ANR)',
+      LaunchEndKind.watchdog =>
+        'Last launch was stopped by the system watchdog',
+      LaunchEndKind.crash => 'Last launch crashed',
+      LaunchEndKind.nativeCrash => 'Last launch crashed in native code',
+      LaunchEndKind.lowMemory => 'Last launch was killed: low memory',
+      LaunchEndKind.killed => 'Last launch was killed by the system',
+    };
+    final detail = this.detail;
+    if (detail == null || detail.isEmpty) return message;
+    return '$message${message.contains(':') ? ' - ' : ': '}$detail';
+  }
+
   static const _maxEpochMilliseconds = 8640000000000000;
 
   /// Reads the value written by [toJson], or returns `null` when [json] is

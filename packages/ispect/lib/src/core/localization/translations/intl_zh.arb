@@ -756,5 +756,8 @@
     "bugReportErrorCode": "错误代码：{code}",
     "bugReportFailedRequests": "失败的请求",
     "bugReportFieldRequired": "此项为必填",
-    "bugReportDetails": "详细信息"
+    "bugReportDetails": "详细信息",
+    "bugReportLastLaunch": "报告上次启动",
+    "bugReportAboutLastLaunch": "此报告针对上次启动",
+    "bugReportCurrentLaunch": "改为报告本次启动"
 }

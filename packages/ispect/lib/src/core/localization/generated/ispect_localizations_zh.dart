@@ -2556,4 +2556,13 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportDetails => '详细信息';
+
+  @override
+  String get bugReportLastLaunch => '报告上次启动';
+
+  @override
+  String get bugReportAboutLastLaunch => '此报告针对上次启动';
+
+  @override
+  String get bugReportCurrentLaunch => '改为报告本次启动';
 }

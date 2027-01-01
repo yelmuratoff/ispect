@@ -48,6 +48,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **Error code:** A report about an error carries a short code that is the same for the same failure, so that duplicates can be found in a tracker.
 - **Picture from the replay:** "Choose from replay" takes any recorded frame as the picture of a report.
 - **Report from anywhere:** `ISpect.openBugReport()` opens the form, and a failed log offers "Report a bug" in its menu and details. The report then names that error.
+- **Report after a crash:** With `launchEnds` set, the form offers to report the last launch when it crashed or hung, with its reason and logs.
 - **Launches:** A day with several launches opens as a list with the time span, log count and error count of each. `LaunchLogs.groupByLaunch` does the same in code.
 - **HAR export:** The log viewer exports HTTP requests as a HAR file with headers, query values and bodies redacted.
 

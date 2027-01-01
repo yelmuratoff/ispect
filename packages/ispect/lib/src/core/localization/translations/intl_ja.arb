@@ -756,5 +756,8 @@
    "bugReportErrorCode": "エラーコード: {code}",
    "bugReportFailedRequests": "失敗したリクエスト",
    "bugReportFieldRequired": "この項目は必須です",
-   "bugReportDetails": "詳細"
+   "bugReportDetails": "詳細",
+   "bugReportLastLaunch": "前回の起動を報告",
+   "bugReportAboutLastLaunch": "このレポートは前回の起動についてです",
+   "bugReportCurrentLaunch": "代わりに今回の起動を報告"
 }

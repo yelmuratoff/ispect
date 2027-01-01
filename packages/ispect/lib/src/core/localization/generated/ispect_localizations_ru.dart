@@ -2679,4 +2679,13 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportDetails => 'Подробности';
+
+  @override
+  String get bugReportLastLaunch => 'Сообщить о прошлом запуске';
+
+  @override
+  String get bugReportAboutLastLaunch => 'Этот отчёт о прошлом запуске';
+
+  @override
+  String get bugReportCurrentLaunch => 'Сообщить о текущем запуске';
 }

@@ -35,8 +35,6 @@ class SessionReportView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.ispectL10n;
     final style = TextStyle(color: context.appTheme.textColor);
-    final from = report.from;
-    final createdAt = reportStamp(report.createdAt);
     final texts = SliverPadding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       sliver: SliverList.list(
@@ -79,7 +77,7 @@ class SessionReportView extends StatelessWidget {
           ],
           _Heading(l10n.sessionContext),
           Text(
-            from == null ? createdAt : '${reportStamp(from)} – $createdAt',
+            reportPeriod(report),
             textDirection: TextDirection.ltr,
             style: style,
           ),

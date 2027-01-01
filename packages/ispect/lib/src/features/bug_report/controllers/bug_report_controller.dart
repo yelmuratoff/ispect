@@ -79,6 +79,19 @@ typedef BugReportShare =
 typedef BugReportSave =
     Future<String> Function(String content, {required String fileName});
 
+/// The logs that are still stored of a launch.
+typedef BugReportLaunchLogs =
+    Future<List<ISpectLogData>> Function(LaunchEnd end);
+
+/// What a report about an earlier launch is written from.
+typedef _LaunchSource = ({
+  List<ISpectLogData> logs,
+  DateTime until,
+  SessionStep? about,
+  String? errorCode,
+  bool hasLogs,
+});
+
 typedef _Ticket = ({
   String title,
   String? markdown,
@@ -95,9 +108,11 @@ class BugReportController extends ChangeNotifier {
     bool isWeb = kIsWeb,
     ScreenCapture? capture,
     ScreenRecorder? recorder,
+    BugReportLaunchLogs? launchLogs,
     Duration sendTimeout = const Duration(minutes: 2),
   }) : _capture = capture,
        _recorder = recorder,
+       _launchLogs = launchLogs ?? _storedLogsOf,
        _share = share ?? _shareFile,
        _save = save ?? _saveFile,
        _clock = clock ?? DateTime.now,
@@ -118,12 +133,18 @@ class BugReportController extends ChangeNotifier {
   final Duration _sendTimeout;
   final ScreenCapture? _capture;
   final ScreenRecorder? _recorder;
+  final BugReportLaunchLogs _launchLogs;
 
   List<ISpectReplayFrame> _frames = const [];
   List<String> _activeChanges = const [];
   SessionStep? _about;
   ISpectLogData? _aboutLog;
   String? _errorCode;
+  LaunchEndSource? _launchEnds;
+  LaunchEnd? _crashedLaunch;
+  _LaunchSource? _launch;
+  bool _isLaunchSeen = false;
+  bool _isLoadingLaunch = false;
   List<ISpectReportField> _customFields = const [];
   final _fieldValues = <String, String>{};
   Set<String> _missingFields = const {};
@@ -173,14 +194,114 @@ class BugReportController extends ChangeNotifier {
   BugReportContents get contents => _contents;
 
   /// What ISpect had changed in the app when the form was opened.
-  List<String> get activeChanges => _activeChanges;
+  List<String> get activeChanges => _launch == null ? _activeChanges : const [];
   Map<String, Object?> get metadataFields => _metadataFields;
 
   /// The failed step the draft is about.
-  SessionStep? get about => _about;
+  SessionStep? get about => _launch == null ? _about : _launch?.about;
 
   /// The code of the failure in [about].
-  String? get errorCode => _errorCode;
+  String? get errorCode => _launch == null ? _errorCode : _launch?.errorCode;
+
+  /// How the launch before this one crashed or hung, until it is reported.
+  LaunchEnd? get crashedLaunch => _crashedLaunch;
+
+  /// Whether the form was not opened yet since [crashedLaunch] is known.
+  bool get hasNewCrash => _crashedLaunch != null && !_isLaunchSeen;
+
+  /// Whether the report is about [crashedLaunch] and not about this launch.
+  bool get isAboutLastLaunch => _launch != null;
+  bool get isLoadingLaunch => _isLoadingLaunch;
+
+  /// Whether the logs of [crashedLaunch] were still stored.
+  bool get hasLaunchLogs => _launch?.hasLogs ?? false;
+
+  /// Asks [source] once whether the launch before this one crashed or hung.
+  Future<void> checkLastLaunch(LaunchEndSource? source) async {
+    if (!kISpectEnabled || identical(source, _launchEnds)) return;
+    _launchEnds = source;
+    LaunchEnd? end;
+    try {
+      end = await source?.lastLaunch();
+    } on Object catch (error, stackTrace) {
+      ISpect.loggerIfInitialized?.handle(
+        exception: error,
+        stackTrace: stackTrace,
+        message: 'Failed to load how the last launch ended',
+      );
+    }
+    if (!identical(source, _launchEnds) || _launch != null) return;
+    _crashedLaunch = switch (end?.kind) {
+      LaunchEndKind.notResponding ||
+      LaunchEndKind.watchdog ||
+      LaunchEndKind.crash ||
+      LaunchEndKind.nativeCrash => end,
+      LaunchEndKind.lowMemory || LaunchEndKind.killed || null => null,
+    };
+    _notify();
+  }
+
+  /// Makes the draft about [crashedLaunch], with the logs of that launch.
+  Future<void> reportLastLaunch() async {
+    final end = _crashedLaunch;
+    if (!kISpectEnabled || _isSending || _isLoadingLaunch || end == null) {
+      return;
+    }
+    _isLoadingLaunch = true;
+    _notify();
+    final opening = _opening;
+    var logs = const <ISpectLogData>[];
+    try {
+      logs = await _launchLogs(end);
+    } on Object catch (error, stackTrace) {
+      ISpect.loggerIfInitialized?.handle(
+        exception: error,
+        stackTrace: stackTrace,
+        message: 'Failed to load the logs of the last launch',
+      );
+    }
+    _isLoadingLaunch = false;
+    if (opening == _opening && !_isSending) {
+      _launch = _sourceOf(end, logs);
+      _window = BugReportWindow.values.skip(_window.index).firstWhere((window) {
+        final duration = window.duration;
+        return duration == null ||
+            logs.isEmpty ||
+            !logs.last.time.isBefore(_until.subtract(duration));
+      });
+      _contents = _contentsFor(_window);
+    }
+    _notify();
+  }
+
+  static _LaunchSource _sourceOf(LaunchEnd end, List<ISpectLogData> logs) {
+    final crash = ISpectLogData(
+      end.summary,
+      key: ISpectLogType.launchEnd.key,
+      time: end.endedAt,
+      logLevel: ISpectLogType.launchEnd.level,
+    );
+    final last = logs.lastOrNull?.time;
+    return (
+      logs: _insertByTime(logs, crash),
+      until: last != null && last.isAfter(end.endedAt) ? last : end.endedAt,
+      about: SessionSteps.of([crash]).firstOrNull,
+      errorCode: reportErrorCode(crash),
+      hasLogs: logs.isNotEmpty,
+    );
+  }
+
+  /// Takes the draft back to this launch.
+  void reportThisLaunch() {
+    if (_isSending || _launch == null) return;
+    _launch = null;
+    if (_aboutLog case final log?) _setAbout(log);
+    _contents = _contentsFor(_window);
+    _notify();
+  }
+
+  DateTime get _until => _launch?.until ?? _openedAt;
+  List<ISpectLogData> get _source => _launch?.logs ?? _logs;
 
   /// The fields of the app, each id once.
   List<ISpectReportField> get customFields => _customFields;
@@ -306,6 +427,7 @@ class BugReportController extends ChangeNotifier {
   /// nothing for a log that is not a failure.
   void attachAbout(ISpectLogData log) {
     if (!kISpectEnabled || _isSending || !_setAbout(log)) return;
+    _launch = null;
     _contents = _contentsFor(_window);
     _notify();
   }
@@ -341,8 +463,15 @@ class BugReportController extends ChangeNotifier {
 
   void _keepInLogs(ISpectLogData log) {
     if (_logs.any((other) => other.id == log.id)) return;
-    final later = _logs.indexWhere((other) => other.time.isAfter(log.time));
-    _logs = [..._logs]..insert(later < 0 ? _logs.length : later, log);
+    _logs = _insertByTime(_logs, log);
+  }
+
+  static List<ISpectLogData> _insertByTime(
+    List<ISpectLogData> logs,
+    ISpectLogData log,
+  ) {
+    final later = logs.indexWhere((other) => other.time.isAfter(log.time));
+    return [...logs]..insert(later < 0 ? logs.length : later, log);
   }
 
   /// Fixes the logs, replay frames and [activeChanges], so that what happens
@@ -374,7 +503,12 @@ class BugReportController extends ChangeNotifier {
           .take(ISpectBugReport.maxFields),
     );
     final kept = _aboutLog;
-    if ((about == null || !_setAbout(about)) && kept != null) _setAbout(kept);
+    if (about != null && _setAbout(about)) {
+      _launch = null;
+    } else if (kept != null) {
+      _setAbout(kept);
+    }
+    _isLaunchSeen = true;
     _contents = _contentsFor(_window);
     _metadata = _loadMetadata(metadataProvider);
     _notify();
@@ -481,6 +615,8 @@ class BugReportController extends ChangeNotifier {
     _window = BugReportWindow.fiveMinutes;
     _screenshot = null;
     _clearAbout();
+    if (_launch != null) _crashedLaunch = null;
+    _launch = null;
     _dropFieldValues();
     _includesReplay = true;
     _isSending = false;
@@ -546,17 +682,19 @@ class BugReportController extends ChangeNotifier {
 
   BugReportContents _contentsFor(BugReportWindow window) {
     final duration = window.duration;
-    final from = duration == null ? null : _openedAt.subtract(duration);
+    final from = duration == null ? null : _until.subtract(duration);
+    final source = _source;
     final logs = from == null
-        ? _logs
+        ? source
         : [
-            for (final log in _logs)
+            for (final log in source)
               if (!log.time.isBefore(from)) log,
           ];
     final steps = SessionSteps.of(logs);
     final frames = [
-      for (final frame in _frames)
-        if (from == null || !frame.time.isBefore(from)) frame,
+      if (_launch == null)
+        for (final frame in _frames)
+          if (from == null || !frame.time.isBefore(from)) frame,
     ];
     return BugReportContents(
       frames: List.unmodifiable(frames),
@@ -642,6 +780,7 @@ class BugReportController extends ChangeNotifier {
         expected: report.expected,
         createdAt: report.createdAt,
         from: report.from,
+        until: report.until,
         steps: report.steps,
         activeChanges: report.activeChanges,
         about: report.about,
@@ -653,7 +792,7 @@ class BugReportController extends ChangeNotifier {
     final text = written?.whatHappened.trim() ?? '';
     final failedRequests = await reportFailedRequests(
       contents.logs,
-      source: _logs,
+      source: _source,
     );
     return (
       report: written,
@@ -698,14 +837,15 @@ class BugReportController extends ChangeNotifier {
     expected: expected,
     createdAt: _openedAt,
     from: contents.from,
+    until: _launch?.until,
     steps: contents.steps,
-    screenshot: _screenshot,
+    screenshot: _launch == null ? _screenshot : null,
     frames: _includesReplay && (_recorder?.isStarted ?? false)
         ? contents.frames
         : const [],
-    activeChanges: _activeChanges,
-    about: _about,
-    errorCode: _errorCode,
+    activeChanges: activeChanges,
+    about: about,
+    errorCode: errorCode,
     fields: [
       for (final field in _customFields)
         if (fieldValue(field).trim() case final value when value.isNotEmpty)
@@ -740,6 +880,10 @@ class BugReportController extends ChangeNotifier {
     }
     return (outcome: BugReportOutcome.failed, text: null);
   }
+
+  static Future<List<ISpectLogData>> _storedLogsOf(LaunchEnd end) async =>
+      await ISpect.loggerIfInitialized?.fileLogHistory?.logsOfLaunch(end) ??
+      const [];
 
   static Future<void> _shareFile(
     String content, {

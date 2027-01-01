@@ -2563,4 +2563,13 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportDetails => '세부 정보';
+
+  @override
+  String get bugReportLastLaunch => '지난 실행 신고';
+
+  @override
+  String get bugReportAboutLastLaunch => '이 보고서는 지난 실행에 관한 것입니다';
+
+  @override
+  String get bugReportCurrentLaunch => '대신 이번 실행 신고';
 }

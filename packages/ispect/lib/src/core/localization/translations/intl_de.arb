@@ -756,5 +756,8 @@
    "bugReportErrorCode": "Fehlercode: {code}",
    "bugReportFailedRequests": "Fehlgeschlagene Anfragen",
    "bugReportFieldRequired": "Pflichtfeld",
-   "bugReportDetails": "Details"
+   "bugReportDetails": "Details",
+   "bugReportLastLaunch": "Letzten Start melden",
+   "bugReportAboutLastLaunch": "Dieser Bericht betrifft den letzten Start",
+   "bugReportCurrentLaunch": "Stattdessen aktuellen Start melden"
 }
