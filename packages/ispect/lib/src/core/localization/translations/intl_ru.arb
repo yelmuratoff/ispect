@@ -769,5 +769,11 @@
     "sessionResponsesHint": "Приложение получит эти ответы из файла, а не от сервера.",
     "sessionResponsesMasked": "Есть скрытые значения. Добавится выключенным.",
     "sessionResponsesMaskedHint": "Заполните скрытые значения в сетевых правилах, затем включите эти ответы.",
-    "sessionResponsesAdd": "Добавить ответы: {count}"
+    "sessionResponsesAdd": "Добавить ответы: {count}",
+    "bugReportSendLater": "Отправить позже",
+    "bugReportKept": "Отчёт сохранён на этом устройстве. Дней до удаления: {days}.",
+    "bugReportNotKept": "Не удалось сохранить отчёт на этом устройстве.",
+    "bugReportUnsent": "Неотправленные отчёты: {count}",
+    "bugReportDeleteUnsent": "Удалить",
+    "bugReportStillUnsent": "Отчёт всё ещё не отправлен. Повторите, когда появится связь."
 }

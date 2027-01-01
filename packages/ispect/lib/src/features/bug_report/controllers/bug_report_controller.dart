@@ -9,6 +9,7 @@ import 'package:ispect/src/common/services/network_transaction_service.dart';
 import 'package:ispect/src/common/utils/resource_limits.dart';
 import 'package:ispect/src/core/localization/generated/ispect_localizations_en.dart';
 import 'package:ispect/src/features/bug_report/controllers/marked_moments.dart';
+import 'package:ispect/src/features/bug_report/controllers/unsent_reports.dart';
 import 'package:ispect/src/features/bug_report/services/bug_report_markdown.dart';
 import 'package:ispect/src/features/bug_report/services/report_error_code.dart';
 import 'package:ispect/src/features/bug_report/services/report_failed_requests.dart';
@@ -39,6 +40,8 @@ enum BugReportOutcome {
   saved,
   sent,
   notSent,
+  kept,
+  notKept,
   copied,
 }
 
@@ -121,6 +124,7 @@ class BugReportController extends ChangeNotifier {
        _isWeb = isWeb,
        _sendTimeout = sendTimeout {
     marks.addListener(_onMarksChanged);
+    unsent.addListener(_notify);
   }
 
   static const _maxSteps = 200;
@@ -141,6 +145,13 @@ class BugReportController extends ChangeNotifier {
 
   /// The moments marked for the next report.
   late final marks = MarkedMoments(capture: _capture);
+
+  /// The reports that are kept to be sent again, and the stored draft.
+  late final unsent = UnsentReports(
+    clock: _clock,
+    sendTimeout: _sendTimeout,
+    isWeb: _isWeb,
+  );
 
   List<ISpectReplayFrame> _frames = const [];
   List<String> _activeChanges = const [];
@@ -164,9 +175,7 @@ class BugReportController extends ChangeNotifier {
   ISpectReportImage? _screenshot;
   int _screenshotOpening = 0;
 
-  /// The optional second text of the draft.
-  String expected = '';
-
+  String _expected = '';
   String _whatHappened = '';
   BugReportWindow _window = BugReportWindow.fiveMinutes;
   List<ISpectLogData> _logs = const [];
@@ -198,6 +207,15 @@ class BugReportController extends ChangeNotifier {
   ]) => !_isWeb && onShare == null && onSendReport == null;
 
   String get whatHappened => _whatHappened;
+
+  /// The optional second text of the draft.
+  String get expected => _expected;
+
+  set expected(String value) {
+    _expected = value;
+    _storeDraft();
+  }
+
   BugReportWindow get window => _window;
   BugReportContents get contents => _contents;
 
@@ -223,6 +241,39 @@ class BugReportController extends ChangeNotifier {
 
   /// Whether the logs of [crashedLaunch] were still stored.
   bool get hasLaunchLogs => _launch?.hasLogs ?? false;
+
+  /// Keeps the draft and unsent reports in [store] from now on, and takes the
+  /// stored draft over when this one is empty.
+  Future<void> useStore(ISpectReportStore? store) async {
+    final draft = await unsent.useStore(store);
+    if (draft == null || _isDisposed || _isOpen || !_isDraftEmpty) return;
+    _whatHappened = draft.whatHappened;
+    _expected = draft.expected;
+    _fieldValues.addAll({
+      for (final field in draft.fields) field.id: field.value,
+    });
+    _notify();
+  }
+
+  bool get _isDraftEmpty =>
+      _whatHappened.isEmpty &&
+      _expected.isEmpty &&
+      _fieldValues.values.every((value) => value.isEmpty);
+
+  void _storeDraft() => unsent.storeDraft(
+    () => _isDraftEmpty
+        ? null
+        : ISpectBugReport(
+            whatHappened: _whatHappened,
+            expected: _expected,
+            createdAt: _clock(),
+            fields: [
+              for (final MapEntry(:key, :value) in _fieldValues.entries)
+                if (value.isNotEmpty)
+                  ISpectReportFieldValue(id: key, label: key, value: value),
+            ],
+          ),
+  );
 
   /// Asks [source] once whether the launch before this one crashed or hung.
   Future<void> checkLastLaunch(LaunchEndSource? source) async {
@@ -324,6 +375,7 @@ class BugReportController extends ChangeNotifier {
   void setFieldValue(ISpectReportField field, String value) {
     if (!kISpectEnabled || _isSending) return;
     _fieldValues[field.id] = value;
+    _storeDraft();
     final isFilledIn = value.trim().isNotEmpty && isMissing(field);
     if (isFilledIn) _missingFields = {..._missingFields}..remove(field.id);
     if (isFilledIn || field is ISpectReportChoice) _notify();
@@ -335,6 +387,9 @@ class BugReportController extends ChangeNotifier {
 
   /// Whether the failure of [hasFailed] was in sending, not in the export.
   bool get isNotSent => _isNotSent;
+
+  /// Whether the report that was not sent can be kept to send it later.
+  bool get canKeep => _isNotSent && unsent.isAvailable;
 
   /// What the last successful sending returned, or empty.
   String get sentLink => _sentLink;
@@ -417,6 +472,7 @@ class BugReportController extends ChangeNotifier {
     _captureTimer?.cancel();
     _candidate = null;
     _screenshotState = ScreenshotState.unavailable;
+    unawaited(unsent.flushDraft());
     if (_frames.isEmpty) return;
     _frames = const [];
     _contents = _contentsFor(_window);
@@ -424,6 +480,7 @@ class BugReportController extends ChangeNotifier {
 
   set whatHappened(String value) {
     _whatHappened = value;
+    _storeDraft();
     if (!_isTextMissing || value.trim().isEmpty) return;
     _isTextMissing = false;
     _notify();
@@ -575,41 +632,20 @@ class BugReportController extends ChangeNotifier {
     final BugReportOutcome outcome;
     ISpectReportRequest? request;
     try {
-      final contents = _contents;
-      final report = _draft(contents);
-      final metadata = await _metadata;
-      const service = LogsJsonService();
-      final content = await service.exportToJson(
-        contents.logs,
-        metadata: metadata,
-        report: report,
-      );
-      final date = _openedAt.toIso8601String().substring(0, 10);
-      final fileName = 'ispect-report-$date';
       if (onSendReport != null) {
-        final ticket = await _ticketOf(contents, report, metadata, l10n);
-        final markdown = ticket.markdown;
-        final written = ticket.report;
-        if (markdown == null || written == null) {
-          throw StateError('The export has no room for the report');
-        }
-        request = ISpectReportRequest(
-          title: ticket.title,
-          markdown: markdown,
-          report: service.getReportFromJson(content) ?? written,
-          sessionJson: content,
-          fileName: '$fileName.json',
-          failedRequests: ticket.failedRequests,
-        );
+        request = await _requestOf(_contents, l10n);
         outcome = BugReportOutcome.sent;
       } else if (onShare == null || _isWeb) {
-        _savedPath = await _save(content, fileName: fileName);
+        final (:content, report: _, metadata: _) = await _export(_contents);
+        _savedPath = await _save(content, fileName: _fileName);
         outcome = BugReportOutcome.saved;
       } else {
+        final contents = _contents;
+        final (:content, :report, :metadata) = await _export(contents);
         final ticket = await _ticketOf(contents, report, metadata, l10n);
         await _share(
           content,
-          fileName: fileName,
+          fileName: _fileName,
           onShare: (request) => onShare(
             request.copyWith(
               subject: ticket.title,
@@ -645,9 +681,78 @@ class BugReportController extends ChangeNotifier {
       }
     }
 
+    _clearDraft();
+    return outcome;
+  }
+
+  /// Keeps the report that was not sent, to send it again from the form.
+  Future<BugReportOutcome> keepForLater({
+    ISpectGeneratedLocalization? l10n,
+  }) async {
+    if (!kISpectEnabled || _isSending || !canKeep) return BugReportOutcome.busy;
+    final missing = _findMissing();
+    if (missing != null) return missing;
+    _isSending = true;
+    _notify();
+    var isKept = false;
+    try {
+      isKept = await unsent.keep(await _requestOf(_contents, l10n));
+    } on Object catch (error) {
+      ISpect.loggerIfInitialized?.error(
+        'Bug report export failed: ${error.runtimeType}',
+      );
+    }
+    if (isKept) {
+      _hasFailed = false;
+      _isNotSent = false;
+      _clearDraft();
+      return BugReportOutcome.kept;
+    }
+    _isSending = false;
+    _notify();
+    return BugReportOutcome.notKept;
+  }
+
+  String get _fileName =>
+      'ispect-report-${_openedAt.toIso8601String().substring(0, 10)}';
+
+  Future<({String content, ISpectBugReport report, ISpectMetadata? metadata})>
+  _export(BugReportContents contents) async {
+    final report = _draft(contents);
+    final metadata = await _metadata;
+    final content = await const LogsJsonService().exportToJson(
+      contents.logs,
+      metadata: metadata,
+      report: report,
+    );
+    return (content: content, report: report, metadata: metadata);
+  }
+
+  Future<ISpectReportRequest> _requestOf(
+    BugReportContents contents,
+    ISpectGeneratedLocalization? l10n,
+  ) async {
+    final (:content, :report, :metadata) = await _export(contents);
+    final ticket = await _ticketOf(contents, report, metadata, l10n);
+    final markdown = ticket.markdown;
+    final written = ticket.report;
+    if (markdown == null || written == null) {
+      throw StateError('The export has no room for the report');
+    }
+    return ISpectReportRequest(
+      title: ticket.title,
+      markdown: markdown,
+      report: const LogsJsonService().getReportFromJson(content) ?? written,
+      sessionJson: content,
+      fileName: '$_fileName.json',
+      failedRequests: ticket.failedRequests,
+    );
+  }
+
+  void _clearDraft() {
     final sentMarks = markedMoments.map((moment) => moment.logId).toList();
     _whatHappened = '';
-    expected = '';
+    _expected = '';
     _window = BugReportWindow.fiveMinutes;
     _screenshot = null;
     _clearAbout();
@@ -658,8 +763,8 @@ class BugReportController extends ChangeNotifier {
     _isSending = false;
     _sentCount++;
     marks.remove(sentMarks);
+    unawaited(unsent.dropDraft());
     _notify();
-    return outcome;
   }
 
   void _dropFieldValues() {
@@ -676,6 +781,9 @@ class BugReportController extends ChangeNotifier {
     _captureTimer?.cancel();
     marks
       ..removeListener(_onMarksChanged)
+      ..dispose();
+    unsent
+      ..removeListener(_notify)
       ..dispose();
     super.dispose();
   }
@@ -849,14 +957,7 @@ class BugReportController extends ChangeNotifier {
       failedRequests: failedRequests,
       title: text.isEmpty
           ? _fallbackSubject
-          : String.fromCharCodes(
-              const LineSplitter()
-                  .convert(text)
-                  .first
-                  .trim()
-                  .runes
-                  .take(_maxSubjectLength),
-            ),
+          : _subjectOf(const LineSplitter().convert(text).first.trim()),
       markdown: written == null
           ? null
           : bugReportMarkdown(
@@ -866,6 +967,13 @@ class BugReportController extends ChangeNotifier {
               failedRequests: failedRequests,
             ),
     );
+  }
+
+  static String _subjectOf(String line) {
+    final runes = line.runes;
+    if (runes.length <= _maxSubjectLength) return line;
+    final start = String.fromCharCodes(runes.take(_maxSubjectLength - 1));
+    return '${start.trimRight()}…';
   }
 
   /// Marks what the report cannot be sent without.

@@ -769,5 +769,11 @@
    "sessionResponsesHint": "L’app reçoit ces réponses du fichier au lieu d’interroger le serveur.",
    "sessionResponsesMasked": "Contient des valeurs masquées. Ajoutée désactivée.",
    "sessionResponsesMaskedHint": "Complétez les valeurs masquées dans les règles réseau, puis activez ces réponses.",
-   "sessionResponsesAdd": "Ajouter les réponses : {count}"
+   "sessionResponsesAdd": "Ajouter les réponses : {count}",
+   "bugReportSendLater": "Envoyer plus tard",
+   "bugReportKept": "Rapport conservé sur cet appareil. Jours avant suppression : {days}.",
+   "bugReportNotKept": "Impossible de conserver le rapport sur cet appareil.",
+   "bugReportUnsent": "Rapports non envoyés : {count}",
+   "bugReportDeleteUnsent": "Supprimer",
+   "bugReportStillUnsent": "Le rapport n’est toujours pas envoyé. Réessayez quand la connexion sera rétablie."
 }

@@ -50,6 +50,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **Report from anywhere:** `ISpect.openBugReport()` opens the form, and a failed log offers "Report a bug" in its menu and details. The report then names that error.
 - **Marked moments:** "Mark moment" in the panel, or `ISpect.markMoment()`, keeps the time, the open screen and a masked picture without stopping the test. The next report lists the moments.
 - **Report after a crash:** With `launchEnds` set, the form offers to report the last launch when it crashed or hung, with its reason and logs.
+- **Unsent reports:** With `ISpectOptions(reportStore: ISpectFileReportStore())`, a report that could not be sent can be kept and sent again from the form, and an unfinished text returns after a restart. Only redacted data is stored, for at most seven days. Nothing is stored without the option.
 - **Launches:** A day with several launches opens as a list with the time span, log count and error count of each. `LaunchLogs.groupByLaunch` does the same in code.
 - **HAR export:** The log viewer exports HTTP requests as a HAR file with headers, query values and bodies redacted.
 

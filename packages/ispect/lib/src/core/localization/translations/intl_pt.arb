@@ -769,5 +769,11 @@
     "sessionResponsesHint": "O app recebe estas respostas do arquivo em vez de perguntar ao servidor.",
     "sessionResponsesMasked": "Tem valores ocultos. É adicionada desativada.",
     "sessionResponsesMaskedHint": "Preencha os valores ocultos nas regras de rede e depois ative essas respostas.",
-    "sessionResponsesAdd": "Adicionar respostas: {count}"
+    "sessionResponsesAdd": "Adicionar respostas: {count}",
+    "bugReportSendLater": "Enviar depois",
+    "bugReportKept": "Relatório mantido neste dispositivo. Dias até ser excluído: {days}.",
+    "bugReportNotKept": "Não foi possível manter o relatório neste dispositivo.",
+    "bugReportUnsent": "Relatórios não enviados: {count}",
+    "bugReportDeleteUnsent": "Excluir",
+    "bugReportStillUnsent": "O relatório ainda não foi enviado. Tente de novo quando a conexão voltar."
 }

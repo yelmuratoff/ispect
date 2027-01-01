@@ -15,7 +15,8 @@ typedef ISpectShareCallback = Future<void> Function(ISpectShareRequest request);
 /// Sends a bug report to a tracker or a server.
 ///
 /// Called when a tester presses "Send" in the bug report form. Every field of
-/// [request] is redacted. Nothing is written to disk, and it works on web.
+/// [request] is redacted. It works on web. Nothing is written to disk unless
+/// `ISpectOptions.reportStore` is set and the tester presses "Send later".
 ///
 /// Return a link to the ticket or its key to show it to the tester, or null.
 /// Throw to report a failure: the tester is told that the report was not sent

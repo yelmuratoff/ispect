@@ -16,6 +16,8 @@ import 'package:ispect/src/features/replay/screen_recorder.dart';
 import 'package:ispect/src/features/screen_capture/screen_capture.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/ispect_texts_in.dart';
+
 final class _FakeCapture implements ScreenCapture {
   int _taken = 0;
 
@@ -33,23 +35,6 @@ final class _FakeCapture implements ScreenCapture {
     )!;
     return (image: image, recordTime: Duration.zero);
   }
-}
-
-final class _ISpectTextsIn
-    extends LocalizationsDelegate<ISpectGeneratedLocalization> {
-  const _ISpectTextsIn(this.locale);
-
-  final Locale locale;
-
-  @override
-  bool isSupported(Locale _) => true;
-
-  @override
-  Future<ISpectGeneratedLocalization> load(Locale _) =>
-      ISpectGeneratedLocalization.delegate.load(locale);
-
-  @override
-  bool shouldReload(_ISpectTextsIn old) => old.locale != locale;
 }
 
 void main() {
@@ -149,7 +134,7 @@ void main() {
               ? scaled
               : Localizations.override(
                   context: context,
-                  delegates: [_ISpectTextsIn(locale)],
+                  delegates: [ISpectTextsIn(locale)],
                   child: scaled,
                 );
         },

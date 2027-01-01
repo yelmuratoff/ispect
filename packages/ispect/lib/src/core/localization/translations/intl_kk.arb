@@ -769,5 +769,11 @@
     "sessionResponsesHint": "Қолданба серверге сұрау жібермей, бұл жауаптарды файлдан алады.",
     "sessionResponsesMasked": "Жасырын мәндері бар. Өшірулі күйде қосылады.",
     "sessionResponsesMaskedHint": "Жасырын мәндерді желі ережелерінде толтырып, содан кейін сол жауаптарды қосыңыз.",
-    "sessionResponsesAdd": "Жауаптарды қосу: {count}"
+    "sessionResponsesAdd": "Жауаптарды қосу: {count}",
+    "bugReportSendLater": "Кейін жіберу",
+    "bugReportKept": "Есеп осы құрылғыда сақталды. Жойылғанға дейінгі күн саны: {days}.",
+    "bugReportNotKept": "Есепті осы құрылғыда сақтау мүмкін болмады.",
+    "bugReportUnsent": "Жіберілмеген есептер: {count}",
+    "bugReportDeleteUnsent": "Жою",
+    "bugReportStillUnsent": "Есеп әлі жіберілмеді. Байланыс қалпына келгенде қайталап көріңіз."
 }

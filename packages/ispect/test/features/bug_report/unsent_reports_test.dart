@@ -1,0 +1,507 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ispect/ispect.dart';
+import 'package:ispect/src/core/localization/generated/ispect_localizations_en.dart';
+import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
+import 'package:ispect/src/features/bug_report/controllers/unsent_reports.dart';
+import 'package:ispect/src/features/bug_report/presentation/screens/bug_report_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../helpers/ispect_texts_in.dart';
+import '../../helpers/memory_report_store.dart';
+
+void main() {
+  const secret =
+      'sk_live_'
+      '51H8xQ2eZvKYlo2C9aBcDeFgH';
+  const ticket = ISpectReportText(id: 'ticket', label: 'Ticket');
+  final l10n = ISpectGeneratedLocalizationEn();
+  final start = DateTime(2026, 3, 4, 12);
+
+  late ISpectLogger logger;
+  late MemoryReportStore store;
+  late DateTime now;
+  late List<BugReportController> controllers;
+
+  Future<String?> offline(ISpectReportRequest _) async =>
+      throw StateError('offline');
+
+  BugReportController newController({bool isWeb = false}) {
+    final controller = BugReportController(
+      clock: () => now,
+      isWeb: isWeb,
+      sendTimeout: const Duration(seconds: 5),
+    );
+    controllers.add(controller);
+    return controller;
+  }
+
+  Future<BugReportController> launch() async {
+    final controller = newController();
+    await controller.useStore(store);
+    return controller;
+  }
+
+  Future<BugReportOutcome> keep(
+    BugReportController controller,
+    String text,
+  ) async {
+    controller
+      ..open()
+      ..whatHappened = text;
+    await controller.send(onSendReport: offline);
+    return controller.keepForLater();
+  }
+
+  setUp(() {
+    logger = ISpectFlutter.init(
+      options: ISpectLoggerOptions(useConsoleLogs: false),
+    );
+    ISpect.initialize(logger, force: true);
+    logger.clearHistory();
+    store = MemoryReportStore();
+    now = start;
+    controllers = [];
+  });
+
+  tearDown(() async {
+    for (final controller in controllers) {
+      controller.dispose();
+    }
+    await ISpect.dispose();
+  });
+
+  group('unsent reports', skip: !kISpectEnabled, () {
+    test('are not offered without a store', () async {
+      final controller = newController()
+        ..open()
+        ..whatHappened = 'Broken';
+      await controller.send(onSendReport: offline);
+
+      expect(controller.isNotSent, isTrue);
+      expect(controller.canKeep, isFalse);
+      expect(await controller.keepForLater(), BugReportOutcome.busy);
+      expect(controller.whatHappened, 'Broken');
+    });
+
+    test('are not kept in files on web', () async {
+      final controller = newController(isWeb: true);
+      await controller.useStore(ISpectFileReportStore());
+
+      expect(controller.unsent.isAvailable, isFalse);
+    });
+
+    test('are kept only after sending failed', () async {
+      final controller = await launch();
+      controller
+        ..open()
+        ..whatHappened = 'Broken';
+
+      expect(controller.canKeep, isFalse);
+      expect(await controller.keepForLater(), BugReportOutcome.busy);
+      expect(store.reportKeys, isEmpty);
+    });
+
+    test('clear the draft and survive a restart', () async {
+      final controller = await launch();
+      logger.error('payment failed');
+
+      expect(await keep(controller, 'Broken'), BugReportOutcome.kept);
+      expect(controller.whatHappened, isEmpty);
+      expect(controller.hasFailed, isFalse);
+      expect(controller.isSending, isFalse);
+
+      final restarted = await launch();
+      late ISpectReportRequest sent;
+      final link = await restarted.unsent.sendAgain(
+        restarted.unsent.reports.single,
+        (request) async {
+          sent = request;
+          return ' SHOP-1 ';
+        },
+      );
+
+      expect(link, 'SHOP-1');
+      expect(sent.title, 'Broken');
+      expect(sent.markdown, startsWith('### What went wrong?'));
+      expect(sent.fileName, 'ispect-report-2026-03-04.json');
+      expect(sent.report.whatHappened, 'Broken');
+      expect(sent.sessionJson, contains('payment failed'));
+      expect(restarted.unsent.reports, isEmpty);
+      expect(store.values, isEmpty);
+    });
+
+    test('carry the text as it is when they are kept', () async {
+      final controller = await launch();
+      controller
+        ..open()
+        ..whatHappened = 'Before';
+      await controller.send(onSendReport: offline);
+      controller.whatHappened = 'After';
+      await controller.keepForLater();
+
+      expect(controller.unsent.reports.single.title, 'After');
+    });
+
+    test('reach the store redacted', () async {
+      final controller = await launch();
+      controller
+        ..open(customFields: const [ticket])
+        ..setFieldValue(ticket, 'token=$secret');
+      logger.error('Authorization: Bearer $secret');
+      await keep(controller, 'Broken, api_key=$secret');
+      controller.whatHappened = 'Again, api_key=$secret';
+      await controller.unsent.flushDraft();
+
+      expect(store.values, hasLength(3));
+      for (final value in store.values.values) {
+        expect(value, isNot(contains(secret)));
+      }
+    });
+
+    test('stay when sending again fails', () async {
+      final controller = await launch();
+      await keep(controller, 'Broken');
+      final report = controller.unsent.reports.single;
+
+      expect(await controller.unsent.sendAgain(report, offline), isNull);
+      expect(controller.unsent.hasFailed(report), isTrue);
+      expect(controller.unsent.isSending, isFalse);
+      expect(controller.unsent.reports, [report]);
+      expect(
+        logger.history.last.message,
+        'Bug report not sent again: StateError',
+      );
+    });
+
+    test('are sent once however often they are asked to', () async {
+      final controller = await launch();
+      await keep(controller, 'Broken');
+      final report = controller.unsent.reports.single;
+      final answer = Completer<String?>();
+      var calls = 0;
+      Future<String?> onSendReport(ISpectReportRequest _) {
+        calls++;
+        return answer.future;
+      }
+
+      final first = controller.unsent.sendAgain(report, onSendReport);
+      await pumpEventQueue();
+      expect(await controller.unsent.sendAgain(report, onSendReport), isNull);
+      expect((await controller.unsent.delete(report)).isDone, isFalse);
+      answer.complete(null);
+
+      expect(await first, '');
+      expect(calls, 1);
+    });
+
+    test('leave the list once sent even if the file stays', () async {
+      final controller = await launch();
+      await keep(controller, 'Broken');
+      store
+        ..failsToDelete = true
+        ..failsToWrite = true;
+
+      final link = await controller.unsent.sendAgain(
+        controller.unsent.reports.single,
+        (_) async => null,
+      );
+
+      expect(link, '');
+      expect(controller.unsent.reports, isEmpty);
+    });
+
+    test('keep the draft when the store does not take them', () async {
+      final controller = await launch();
+      store.failsToWrite = true;
+
+      expect(await keep(controller, 'Broken'), BugReportOutcome.notKept);
+      expect(controller.whatHappened, 'Broken');
+      expect(controller.canKeep, isTrue);
+      expect(controller.isSending, isFalse);
+      expect(controller.unsent.reports, isEmpty);
+      expect(logger.history.last.message, 'Bug report not kept: StateError');
+    });
+
+    test('hold the newest five', () async {
+      final controller = await launch();
+      for (var i = 0; i < 7; i++) {
+        now = now.add(const Duration(minutes: 1));
+        await keep(controller, 'Report $i');
+      }
+      await pumpEventQueue();
+
+      expect(controller.unsent.reports.map((report) => report.title), [
+        for (var i = 6; i > 1; i--) 'Report $i',
+      ]);
+      expect(store.reportKeys, hasLength(UnsentReports.maxReports));
+    });
+
+    test('are deleted after seven days', () async {
+      await keep(await launch(), 'Old');
+      now = start.add(const Duration(days: 3));
+      await keep(await launch(), 'New');
+
+      now = start.add(UnsentReports.keptFor);
+      final controller = await launch();
+
+      expect(controller.unsent.reports.single.title, 'New');
+      expect(store.reportKeys, hasLength(1));
+    });
+
+    test('leave nothing behind when the list is unreadable', () async {
+      await keep(await launch(), 'Broken');
+      store.values['unsent-reports'] = 'not json';
+      store.values['other-key'] = 'not ours';
+
+      final controller = await launch();
+
+      expect(controller.unsent.reports, isEmpty);
+      expect(store.reportKeys, isEmpty);
+      expect(store.values, contains('other-key'));
+    });
+
+    test('come back after an undone deletion', () async {
+      final controller = await launch();
+      await keep(controller, 'Broken');
+      final report = controller.unsent.reports.single;
+
+      final deletion = await controller.unsent.delete(report);
+
+      expect(deletion.isDone, isTrue);
+      expect(store.values, isEmpty);
+      expect(await deletion.undo!(), isTrue);
+      expect(controller.unsent.reports, [report]);
+      expect((await launch()).unsent.reports.single.title, 'Broken');
+    });
+  });
+
+  group('stored draft', skip: !kISpectEnabled, () {
+    test('returns after a restart', () async {
+      final controller = await launch();
+      controller.open(customFields: const [ticket]);
+      controller
+        ..whatHappened = 'Half a sen'
+        ..expected = 'A total'
+        ..setFieldValue(ticket, 'SHOP-1')
+        ..close(controller.opening);
+      await pumpEventQueue();
+
+      final restarted = await launch();
+
+      expect(restarted.whatHappened, 'Half a sen');
+      expect(restarted.expected, 'A total');
+      expect(restarted.fieldValue(ticket), 'SHOP-1');
+    });
+
+    testWidgets('is written once typing pauses', (tester) async {
+      final controller = await launch();
+      store.calls = 0;
+      for (final text in ['B', 'Br', 'Bro']) {
+        controller.whatHappened = text;
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(store.calls, 0);
+
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(store.calls, 1);
+      expect(store.values['report-draft'], contains('"Bro"'));
+    });
+
+    test('does not replace what is typed already', () async {
+      final first = await launch();
+      first.whatHappened = 'Old';
+      await first.unsent.flushDraft();
+
+      final controller = newController()..whatHappened = 'New';
+      await controller.useStore(store);
+
+      expect(controller.whatHappened, 'New');
+    });
+
+    test('is deleted once sent, emptied or a week old', () async {
+      final controller = await launch();
+      Future<void> type(String text) {
+        controller.whatHappened = text;
+        return controller.unsent.flushDraft();
+      }
+
+      controller.open();
+      await type('Broken');
+      expect(store.values, isNotEmpty);
+      await controller.send(onSendReport: (_) async => null);
+      await pumpEventQueue();
+      expect(store.values, isEmpty);
+
+      await type('Broken');
+      await type('');
+      expect(store.values, isEmpty);
+
+      await type('Broken');
+      now = start.add(UnsentReports.keptFor);
+      expect((await launch()).whatHappened, isEmpty);
+      expect(store.values, isEmpty);
+    });
+  });
+
+  group('BugReportScreen', skip: !kISpectEnabled, () {
+    Finder byId(String id) => find.bySemanticsIdentifier(id);
+
+    Future<BugReportController> openForm(
+      WidgetTester tester, {
+      required ISpectSendReportCallback? onSendReport,
+      List<String> kept = const [],
+      String text = '',
+      Size size = const Size(400, 900),
+      double textScale = 1,
+      Locale locale = const Locale('en'),
+    }) async {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final controller = await launch();
+      for (final text in kept) {
+        now = now.add(const Duration(minutes: 1));
+        await keep(controller, text);
+      }
+      controller.whatHappened = text;
+      final model = ISpectScopeModel(
+        isISpectEnabled: true,
+        options: ISpectOptions(onSendReport: onSendReport, reportStore: store),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: ISpectLocalization.localizationDelegates,
+          supportedLocales: ISpectLocalization.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: Localizations.override(
+              context: context,
+              delegates: [ISpectTextsIn(locale)],
+              child: child,
+            ),
+          ),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  BugReportScreen.route(model: model, controller: controller),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      return controller;
+    }
+
+    Future<void> tap(WidgetTester tester, Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('offers to send later once sending failed', (tester) async {
+      final controller = await openForm(
+        tester,
+        onSendReport: offline,
+        text: 'Broken',
+      );
+      expect(byId('ispect-bug-report-send-later'), findsNothing);
+
+      await tap(tester, byId('ispect-bug-report-send'));
+      await tap(tester, byId('ispect-bug-report-send-later'));
+
+      expect(find.byType(BugReportScreen), findsNothing);
+      expect(find.text(l10n.bugReportKept(7)), findsOneWidget);
+      expect(controller.unsent.reports.single.title, 'Broken');
+    });
+
+    testWidgets('sends a kept report again and shows its link', (tester) async {
+      final controller = await openForm(
+        tester,
+        onSendReport: (_) async => 'SHOP-1',
+        kept: ['Broken'],
+      );
+      expect(find.text('Broken'), findsNothing);
+
+      await tap(tester, find.text(l10n.bugReportUnsent(1)));
+      expect(find.text('Broken'), findsOneWidget);
+      expect(find.text('Mar 4, 12:01'), findsOneWidget);
+      await tap(tester, byId('ispect-bug-report-send-again'));
+
+      expect(find.text('SHOP-1'), findsOneWidget);
+      expect(find.byType(BugReportScreen), findsOneWidget);
+      expect(find.text(l10n.bugReportUnsent(1)), findsNothing);
+      expect(controller.unsent.reports, isEmpty);
+    });
+
+    testWidgets('says that a kept report is still not sent', (tester) async {
+      await openForm(tester, onSendReport: offline, kept: ['Broken']);
+      await tap(tester, find.text(l10n.bugReportUnsent(1)));
+      await tap(tester, byId('ispect-bug-report-send-again'));
+
+      expect(find.text(l10n.bugReportStillUnsent), findsOneWidget);
+      expect(find.text('Broken'), findsOneWidget);
+    });
+
+    testWidgets('undoes the deletion of a kept report', (tester) async {
+      await openForm(tester, onSendReport: offline, kept: ['Broken']);
+      await tap(tester, find.text(l10n.bugReportUnsent(1)));
+      await tap(tester, byId('ispect-bug-report-delete-unsent'));
+      expect(find.text(l10n.bugReportUnsent(1)), findsNothing);
+
+      await tester.tap(find.text(l10n.screenshotEditorUndo));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.bugReportUnsent(1)), findsOneWidget);
+    });
+
+    testWidgets('only deletes kept reports without a way to send', (
+      tester,
+    ) async {
+      await openForm(tester, onSendReport: null, kept: ['Broken']);
+      await tap(tester, find.text(l10n.bugReportUnsent(1)));
+
+      expect(byId('ispect-bug-report-send-again'), findsNothing);
+      expect(byId('ispect-bug-report-delete-unsent'), findsOneWidget);
+    });
+
+    for (final locale in ISpectLocalization.supportedLocales) {
+      testWidgets('fits 320 px with 200% text in $locale', (tester) async {
+        await openForm(
+          tester,
+          onSendReport: offline,
+          kept: ['The total is wrong after I change the amount twice'],
+          text: 'Broken',
+          size: const Size(320, 640),
+          textScale: 2,
+          locale: locale,
+        );
+        await tap(tester, byId('ispect-bug-report-unsent'));
+        await tap(tester, byId('ispect-bug-report-send-again'));
+        await tap(tester, byId('ispect-bug-report-send'));
+
+        expect(tester.takeException(), isNull);
+        for (final id in [
+          'ispect-bug-report-send-again',
+          'ispect-bug-report-delete-unsent',
+          'ispect-bug-report-send-later',
+        ]) {
+          final size = tester.getSize(byId(id));
+          expect(size.width, lessThanOrEqualTo(320));
+          expect(size.height, greaterThanOrEqualTo(48));
+        }
+      });
+    }
+  });
+}

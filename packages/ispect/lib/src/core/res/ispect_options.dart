@@ -9,6 +9,7 @@ import 'package:ispect/src/common/plugins/inspector_plugin.dart';
 import 'package:ispect/src/common/widgets/builder/data_builder.dart';
 import 'package:ispect/src/core/res/ispect_callbacks.dart';
 import 'package:ispect/src/core/res/ispect_panel.dart';
+import 'package:ispect/src/features/bug_report/store/ispect_report_store.dart';
 import 'package:ispectify/ispectify.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -72,6 +73,7 @@ final class ISpectOptions {
     this.onShare,
     this.onSendReport,
     this.reportFields = const [],
+    this.reportStore,
     this.onOpenFile,
     this.onLoadLogContent,
     this.onSettingsChanged,
@@ -223,6 +225,20 @@ final class ISpectOptions {
   /// The first 20 with different ids are shown.
   final List<ISpectReportField> reportFields;
 
+  /// Keeps the draft of a bug report over a restart, and the reports that
+  /// [onSendReport] could not send, until the tester sends them again.
+  ///
+  /// Without it, which is the default, nothing of a draft or an unsent report
+  /// is written to disk. The entries are redacted, hold at most five reports
+  /// and are deleted after seven days. [ISpectFileReportStore] keeps them in
+  /// files:
+  /// ```dart
+  /// ISpectOptions(reportStore: ISpectFileReportStore())
+  /// ```
+  ///
+  /// Not called without `ISPECT_ENABLED`.
+  final ISpectReportStore? reportStore;
+
   /// Custom handler for file opening actions triggered inside ISpect.
   ///
   /// When provided, locations that previously relied on external packages will
@@ -371,6 +387,7 @@ final class ISpectOptions {
     ISpectShareCallback? onShare,
     ISpectSendReportCallback? onSendReport,
     List<ISpectReportField>? reportFields,
+    ISpectReportStore? reportStore,
     ISpectOpenFileCallback? onOpenFile,
     ISpectLoadLogContentCallback? onLoadLogContent,
     ISpectSettingsChangedCallback? onSettingsChanged,
@@ -403,6 +420,7 @@ final class ISpectOptions {
     onShare: onShare ?? this.onShare,
     onSendReport: onSendReport ?? this.onSendReport,
     reportFields: reportFields ?? this.reportFields,
+    reportStore: reportStore ?? this.reportStore,
     onOpenFile: onOpenFile ?? this.onOpenFile,
     onLoadLogContent: onLoadLogContent ?? this.onLoadLogContent,
     onSettingsChanged: onSettingsChanged ?? this.onSettingsChanged,
@@ -442,6 +460,7 @@ final class ISpectOptions {
         other.onShare == onShare &&
         other.onSendReport == onSendReport &&
         listEquals(other.reportFields, reportFields) &&
+        other.reportStore == reportStore &&
         other.onOpenFile == onOpenFile &&
         other.onLoadLogContent == onLoadLogContent &&
         other.onSettingsChanged == onSettingsChanged &&
@@ -479,6 +498,7 @@ final class ISpectOptions {
     onShare,
     onSendReport,
     _deepEquality.hash(reportFields),
+    reportStore,
     onOpenFile,
     onLoadLogContent,
     onSettingsChanged,
@@ -515,6 +535,7 @@ final class ISpectOptions {
       onShare: $onShare,
       onSendReport: $onSendReport,
       reportFields: ${reportFields.length},
+      reportStore: $reportStore,
       onOpenFile: $onOpenFile,
       onLoadLogContent: $onLoadLogContent,
       onSettingsChanged: $onSettingsChanged,

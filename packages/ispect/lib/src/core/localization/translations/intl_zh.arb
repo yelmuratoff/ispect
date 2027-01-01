@@ -769,5 +769,11 @@
     "sessionResponsesHint": "应用将从文件获取这些响应，而不是请求服务器。",
     "sessionResponsesMasked": "包含隐藏的值。将以关闭状态添加。",
     "sessionResponsesMaskedHint": "请在网络规则中填写隐藏的值，然后开启这些响应。",
-    "sessionResponsesAdd": "添加响应：{count}"
+    "sessionResponsesAdd": "添加响应：{count}",
+    "bugReportSendLater": "稍后发送",
+    "bugReportKept": "报告已保存在此设备上。距删除天数：{days}。",
+    "bugReportNotKept": "无法将报告保存在此设备上。",
+    "bugReportUnsent": "未发送的报告：{count}",
+    "bugReportDeleteUnsent": "删除",
+    "bugReportStillUnsent": "报告仍未发送。请在恢复连接后重试。"
 }

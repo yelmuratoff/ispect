@@ -453,6 +453,22 @@ void main() {
       }
     });
 
+    test('marks a title that was cut short', () async {
+      late ISpectReportRequest sent;
+      controller
+        ..open()
+        ..whatHappened = '${'word ' * 15}tail is too long';
+
+      await controller.send(
+        onSendReport: (request) async {
+          sent = request;
+          return null;
+        },
+      );
+
+      expect(sent.title, '${'word ' * 15}tail…');
+    });
+
     test('has no link when sending returns none', () async {
       controller
         ..open()

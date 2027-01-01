@@ -13,6 +13,7 @@ class BugReportSubmitBar extends StatelessWidget {
     required this.onSubmit,
     required this.onExportFile,
     required this.onCopyText,
+    required this.onSendLater,
     super.key,
   });
 
@@ -27,6 +28,9 @@ class BugReportSubmitBar extends StatelessWidget {
   /// Shares or saves the file when the main action does something else.
   final VoidCallback onExportFile;
   final VoidCallback onCopyText;
+
+  /// Keeps the report that was not sent, or null when that is not possible.
+  final VoidCallback? onSendLater;
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +87,13 @@ class BugReportSubmitBar extends StatelessWidget {
             alignment: WrapAlignment.center,
             spacing: 8,
             children: [
+              if (onSendLater case final onSendLater?)
+                _SecondaryAction(
+                  identifier: 'ispect-bug-report-send-later',
+                  icon: Icons.schedule_send_rounded,
+                  label: l10n.bugReportSendLater,
+                  onPressed: isSending ? null : onSendLater,
+                ),
               _SecondaryAction(
                 identifier: 'ispect-bug-report-copy-text',
                 icon: Icons.copy_rounded,

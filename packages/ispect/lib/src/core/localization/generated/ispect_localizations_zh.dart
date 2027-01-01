@@ -2597,4 +2597,26 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String sessionResponsesAdd(int count) {
     return '添加响应：$count';
   }
+
+  @override
+  String get bugReportSendLater => '稍后发送';
+
+  @override
+  String bugReportKept(int days) {
+    return '报告已保存在此设备上。距删除天数：$days。';
+  }
+
+  @override
+  String get bugReportNotKept => '无法将报告保存在此设备上。';
+
+  @override
+  String bugReportUnsent(int count) {
+    return '未发送的报告：$count';
+  }
+
+  @override
+  String get bugReportDeleteUnsent => '删除';
+
+  @override
+  String get bugReportStillUnsent => '报告仍未发送。请在恢复连接后重试。';
 }

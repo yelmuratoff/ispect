@@ -193,10 +193,12 @@ class _ISpectBuilderState extends State<ISpectBuilder>
     model
       ..addListener(_syncLifecycleRecorder)
       ..addListener(_syncScreenRecorder)
-      ..addListener(_checkLastLaunch);
+      ..addListener(_checkLastLaunch)
+      ..addListener(_syncReportStore);
     _syncLifecycleRecorder();
     _syncScreenRecorder();
     _checkLastLaunch();
+    _syncReportStore();
     BugReportHosts.register(this);
   }
 
@@ -211,6 +213,9 @@ class _ISpectBuilderState extends State<ISpectBuilder>
 
   void _checkLastLaunch() =>
       unawaited(_bugReportController.checkLastLaunch(model.options.launchEnds));
+
+  void _syncReportStore() =>
+      unawaited(_bugReportController.useStore(model.options.reportStore));
 
   void _syncScreenRecorder() => model.options.recordScreen
       ? _screenRecorder.start()
@@ -323,6 +328,7 @@ class _ISpectBuilderState extends State<ISpectBuilder>
       ..removeListener(_syncLifecycleRecorder)
       ..removeListener(_syncScreenRecorder)
       ..removeListener(_checkLastLaunch)
+      ..removeListener(_syncReportStore)
       ..dispose();
     super.dispose();
   }
@@ -408,6 +414,7 @@ class _ISpectBuilderState extends State<ISpectBuilder>
         final pausedCount = tools.rules.pausedCount;
         final changeCount = tools.activeChanges.length;
         final markCount = _bugReportController.marks.moments.length;
+        final unsentCount = _bugReportController.unsent.reports.length;
         final inLoggerPage = _logPageController.inLoggerPage;
         final unseenErrorCount = settings.isLogPageEnabled
             ? _logPageController.unseenErrorCount
@@ -530,11 +537,15 @@ class _ISpectBuilderState extends State<ISpectBuilder>
                 icon: Icons.bug_report_outlined,
                 badge: _bugReportController.hasNewCrash
                     ? PanelBadge.dot(color: errorColor)
+                    : unsentCount > 0
+                    ? PanelBadge(label: '$unsentCount')
                     : null,
                 onPressed: () => _showBugReport(null),
                 label: context.ispectL10n.bugReport,
                 tooltip: _bugReportController.hasNewCrash
                     ? context.ispectL10n.bugReportLastLaunch
+                    : unsentCount > 0
+                    ? context.ispectL10n.bugReportUnsent(unsentCount)
                     : context.ispectL10n.bugReport,
               ),
             ],

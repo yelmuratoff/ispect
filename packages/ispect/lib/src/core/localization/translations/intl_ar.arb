@@ -769,5 +769,11 @@
    "sessionResponsesHint": "يحصل التطبيق على هذه الردود من الملف بدلاً من سؤال الخادم.",
    "sessionResponsesMasked": "يحتوي على قيم مخفية. يُضاف متوقفًا.",
    "sessionResponsesMaskedHint": "املأ القيم المخفية في قواعد الشبكة، ثم شغّل تلك الردود.",
-   "sessionResponsesAdd": "إضافة الردود: {count}"
+   "sessionResponsesAdd": "إضافة الردود: {count}",
+   "bugReportSendLater": "الإرسال لاحقًا",
+   "bugReportKept": "حُفظ التقرير على هذا الجهاز. الأيام حتى حذفه: {days}.",
+   "bugReportNotKept": "تعذّر حفظ التقرير على هذا الجهاز.",
+   "bugReportUnsent": "التقارير غير المرسلة: {count}",
+   "bugReportDeleteUnsent": "حذف",
+   "bugReportStillUnsent": "لم يُرسل التقرير بعد. أعد المحاولة عند عودة الاتصال."
 }

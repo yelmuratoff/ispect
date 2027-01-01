@@ -2604,4 +2604,26 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String sessionResponsesAdd(int count) {
     return '応答を追加: $count';
   }
+
+  @override
+  String get bugReportSendLater => 'あとで送信';
+
+  @override
+  String bugReportKept(int days) {
+    return 'レポートをこの端末に保存しました。削除までの日数: $days';
+  }
+
+  @override
+  String get bugReportNotKept => 'レポートをこの端末に保存できませんでした。';
+
+  @override
+  String bugReportUnsent(int count) {
+    return '未送信のレポート: $count';
+  }
+
+  @override
+  String get bugReportDeleteUnsent => '削除';
+
+  @override
+  String get bugReportStillUnsent => 'レポートはまだ送信されていません。接続が戻ったら再試行してください。';
 }

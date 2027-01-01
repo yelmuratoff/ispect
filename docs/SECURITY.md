@@ -181,8 +181,24 @@ Treat the file like any other exported session. The rule for taps does not cover
 the rest of the report: it includes the log entries from the chosen time window,
 and its steps can contain route names, request paths and the first line of an
 error message. These pass through redaction, which masks only the values it
-recognizes. ISpect sends nothing by itself: it hands the file to `onShare`, or
-saves it.
+recognizes. ISpect sends nothing by itself: it hands the report to `onSendReport`
+or `onShare`, or saves it.
+
+Nothing of a draft or an unsent report is written to disk by default.
+`ISpectOptions(reportStore: ISpectFileReportStore())` turns that on:
+
+- The unfinished text and the values of `reportFields` are stored after a pause in
+  typing. Pictures of a draft are not stored.
+- A report that `onSendReport` could not send is stored only when the tester taps
+  "Send later". It holds the same redacted session file, with its masked pictures.
+- At most five reports are kept. A sixth deletes the oldest. Reports and the draft
+  are deleted when they are sent or deleted in the form, and at the next start of
+  ISpect with the same store once they are seven days old.
+- ISpect never sends a kept report by itself.
+- The files are in `ispect_reports` in the cache directory of the app, readable
+  only by its owner on macOS and Linux. They are not encrypted. Implement
+  `ISpectReportStore` to encrypt them. When you remove the option, delete that
+  directory.
 
 Not recorded: clicks inside an `iframe` on web and activation by a hardware
 keyboard. A custom widget appears as `InkWell` or `GestureDetector` with its

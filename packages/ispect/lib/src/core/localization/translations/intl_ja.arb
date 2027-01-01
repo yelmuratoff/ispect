@@ -769,5 +769,11 @@
    "sessionResponsesHint": "アプリはサーバーに問い合わせず、ファイル内のこの応答を受け取ります。",
    "sessionResponsesMasked": "伏せられた値があります。オフの状態で追加されます。",
    "sessionResponsesMaskedHint": "ネットワークルールで伏せられた値を入力してから、その応答をオンにしてください。",
-   "sessionResponsesAdd": "応答を追加: {count}"
+   "sessionResponsesAdd": "応答を追加: {count}",
+   "bugReportSendLater": "あとで送信",
+   "bugReportKept": "レポートをこの端末に保存しました。削除までの日数: {days}",
+   "bugReportNotKept": "レポートをこの端末に保存できませんでした。",
+   "bugReportUnsent": "未送信のレポート: {count}",
+   "bugReportDeleteUnsent": "削除",
+   "bugReportStillUnsent": "レポートはまだ送信されていません。接続が戻ったら再試行してください。"
 }

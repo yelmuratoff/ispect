@@ -2604,4 +2604,26 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String sessionResponsesAdd(int count) {
     return '응답 추가: $count';
   }
+
+  @override
+  String get bugReportSendLater => '나중에 보내기';
+
+  @override
+  String bugReportKept(int days) {
+    return '보고서를 이 기기에 보관했습니다. 삭제까지 남은 일수: $days';
+  }
+
+  @override
+  String get bugReportNotKept => '보고서를 이 기기에 보관하지 못했습니다.';
+
+  @override
+  String bugReportUnsent(int count) {
+    return '보내지 않은 보고서: $count';
+  }
+
+  @override
+  String get bugReportDeleteUnsent => '삭제';
+
+  @override
+  String get bugReportStillUnsent => '보고서를 아직 보내지 못했습니다. 연결되면 다시 시도하세요.';
 }

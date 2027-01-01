@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/observers/transition.dart';
+import 'package:ispect/src/features/bug_report/controllers/unsent_reports.dart';
 import 'package:ispect/src/features/display/display_overrides_controller.dart';
 import 'package:ispect/src/features/display/display_overrides_host.dart';
 import 'package:ispect/src/features/log_viewer/presentation/launch_ends_controller.dart';
@@ -16,6 +17,7 @@ import 'package:ispect/src/features/tools/controllers/app_tools.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/fake_launch_end_source.dart';
+import 'helpers/memory_report_store.dart';
 
 final class _ProductionSafetyPlugin extends InspectorPlugin {
   int initCalls = 0;
@@ -450,6 +452,22 @@ void main() {
       ),
       isNull,
     );
+  }, skip: kISpectEnabled);
+
+  test('no report store is called without the flag', () async {
+    final store = MemoryReportStore();
+    final unsent = UnsentReports(
+      clock: DateTime.now,
+      sendTimeout: Duration.zero,
+    );
+
+    await unsent.useStore(store);
+    unsent.storeDraft(() => null);
+    await unsent.flushDraft();
+    unsent.dispose();
+
+    expect(store.calls, 0);
+    expect(unsent.isAvailable, isFalse);
   }, skip: kISpectEnabled);
 
   testWidgets('no bug report form opens without the flag', (tester) async {

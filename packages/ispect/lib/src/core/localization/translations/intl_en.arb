@@ -1358,5 +1358,25 @@
          "type": "int"
        }
      }
-   }
+   },
+   "bugReportSendLater": "Send later",
+   "bugReportKept": "Report kept on this device. Days until it is deleted: {days}.",
+   "@bugReportKept": {
+     "placeholders": {
+       "days": {
+         "type": "int"
+       }
+     }
+   },
+   "bugReportNotKept": "Could not keep the report on this device.",
+   "bugReportUnsent": "Unsent reports: {count}",
+   "@bugReportUnsent": {
+     "placeholders": {
+       "count": {
+         "type": "int"
+       }
+     }
+   },
+   "bugReportDeleteUnsent": "Delete",
+   "bugReportStillUnsent": "The report is still not sent. Try again when the connection is back."
 }

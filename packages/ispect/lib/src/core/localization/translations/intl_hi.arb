@@ -769,5 +769,11 @@
    "sessionResponsesHint": "ऐप सर्वर से पूछने के बजाय ये जवाब फ़ाइल से लेता है।",
    "sessionResponsesMasked": "इसमें छिपे मान हैं। बंद करके जोड़ा जाता है।",
    "sessionResponsesMaskedHint": "नेटवर्क नियमों में छिपे मान भरें, फिर वे जवाब चालू करें।",
-   "sessionResponsesAdd": "जवाब जोड़ें: {count}"
+   "sessionResponsesAdd": "जवाब जोड़ें: {count}",
+   "bugReportSendLater": "बाद में भेजें",
+   "bugReportKept": "रिपोर्ट इस डिवाइस पर रखी गई। हटने में बचे दिन: {days}।",
+   "bugReportNotKept": "रिपोर्ट इस डिवाइस पर नहीं रखी जा सकी।",
+   "bugReportUnsent": "न भेजी गई रिपोर्ट: {count}",
+   "bugReportDeleteUnsent": "हटाएँ",
+   "bugReportStillUnsent": "रिपोर्ट अब भी नहीं भेजी गई। कनेक्शन लौटने पर फिर कोशिश करें।"
 }

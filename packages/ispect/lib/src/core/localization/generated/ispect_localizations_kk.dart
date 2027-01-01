@@ -2703,4 +2703,27 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String sessionResponsesAdd(int count) {
     return 'Жауаптарды қосу: $count';
   }
+
+  @override
+  String get bugReportSendLater => 'Кейін жіберу';
+
+  @override
+  String bugReportKept(int days) {
+    return 'Есеп осы құрылғыда сақталды. Жойылғанға дейінгі күн саны: $days.';
+  }
+
+  @override
+  String get bugReportNotKept => 'Есепті осы құрылғыда сақтау мүмкін болмады.';
+
+  @override
+  String bugReportUnsent(int count) {
+    return 'Жіберілмеген есептер: $count';
+  }
+
+  @override
+  String get bugReportDeleteUnsent => 'Жою';
+
+  @override
+  String get bugReportStillUnsent =>
+      'Есеп әлі жіберілмеді. Байланыс қалпына келгенде қайталап көріңіз.';
 }

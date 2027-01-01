@@ -769,5 +769,11 @@
     "sessionResponsesHint": "앱이 서버에 묻지 않고 파일의 이 응답을 받습니다.",
     "sessionResponsesMasked": "가려진 값이 있습니다. 꺼진 상태로 추가됩니다.",
     "sessionResponsesMaskedHint": "네트워크 규칙에서 가려진 값을 채운 뒤 해당 응답을 켜세요.",
-    "sessionResponsesAdd": "응답 추가: {count}"
+    "sessionResponsesAdd": "응답 추가: {count}",
+    "bugReportSendLater": "나중에 보내기",
+    "bugReportKept": "보고서를 이 기기에 보관했습니다. 삭제까지 남은 일수: {days}",
+    "bugReportNotKept": "보고서를 이 기기에 보관하지 못했습니다.",
+    "bugReportUnsent": "보내지 않은 보고서: {count}",
+    "bugReportDeleteUnsent": "삭제",
+    "bugReportStillUnsent": "보고서를 아직 보내지 못했습니다. 연결되면 다시 시도하세요."
 }

@@ -2736,4 +2736,28 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
   String sessionResponsesAdd(int count) {
     return 'Antworten hinzufügen: $count';
   }
+
+  @override
+  String get bugReportSendLater => 'Später senden';
+
+  @override
+  String bugReportKept(int days) {
+    return 'Bericht auf diesem Gerät gespeichert. Tage bis zur Löschung: $days.';
+  }
+
+  @override
+  String get bugReportNotKept =>
+      'Der Bericht konnte nicht auf diesem Gerät gespeichert werden.';
+
+  @override
+  String bugReportUnsent(int count) {
+    return 'Nicht gesendete Berichte: $count';
+  }
+
+  @override
+  String get bugReportDeleteUnsent => 'Löschen';
+
+  @override
+  String get bugReportStillUnsent =>
+      'Der Bericht ist noch nicht gesendet. Versuchen Sie es erneut, wenn die Verbindung wieder da ist.';
 }

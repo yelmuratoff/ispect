@@ -4750,6 +4750,42 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Add responses: {count}'**
   String sessionResponsesAdd(int count);
+
+  /// No description provided for @bugReportSendLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Send later'**
+  String get bugReportSendLater;
+
+  /// No description provided for @bugReportKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Report kept on this device. Days until it is deleted: {days}.'**
+  String bugReportKept(int days);
+
+  /// No description provided for @bugReportNotKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not keep the report on this device.'**
+  String get bugReportNotKept;
+
+  /// No description provided for @bugReportUnsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsent reports: {count}'**
+  String bugReportUnsent(int count);
+
+  /// No description provided for @bugReportDeleteUnsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get bugReportDeleteUnsent;
+
+  /// No description provided for @bugReportStillUnsent.
+  ///
+  /// In en, this message translates to:
+  /// **'The report is still not sent. Try again when the connection is back.'**
+  String get bugReportStillUnsent;
 }
 
 class _ISpectGeneratedLocalizationDelegate

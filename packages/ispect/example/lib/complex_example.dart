@@ -233,6 +233,7 @@ class _MyAppState extends State<MyApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
   final _settings = DemoSettings();
   late final _tracker = DemoTracker(_settings);
+  final _reportStore = ISpectFileReportStore();
   late final _storages = [widget.preferences, DemoSecrets()];
 
   @override
@@ -334,6 +335,7 @@ class _MyAppState extends State<MyApp> {
             files: req.filePaths.map(XFile.new).toList(),
           )),
           onSendReport: _tracker.send,
+          reportStore: _reportStore,
           reportFields: const [
             ISpectReportChoice(
               id: 'severity',

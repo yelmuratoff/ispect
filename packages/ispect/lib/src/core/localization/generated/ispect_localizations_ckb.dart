@@ -2694,4 +2694,28 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String sessionResponsesAdd(int count) {
     return 'زیادکردنی وەڵامەکان: $count';
   }
+
+  @override
+  String get bugReportSendLater => 'دواتر بینێرە';
+
+  @override
+  String bugReportKept(int days) {
+    return 'ڕاپۆرتەکە لەسەر ئەم ئامێرە هەڵگیرا. ڕۆژەکانی تا سڕینەوە: $days.';
+  }
+
+  @override
+  String get bugReportNotKept =>
+      'نەتوانرا ڕاپۆرتەکە لەسەر ئەم ئامێرە هەڵبگیرێت.';
+
+  @override
+  String bugReportUnsent(int count) {
+    return 'ڕاپۆرتە نەنێردراوەکان: $count';
+  }
+
+  @override
+  String get bugReportDeleteUnsent => 'سڕینەوە';
+
+  @override
+  String get bugReportStillUnsent =>
+      'ڕاپۆرتەکە هێشتا نەنێردراوە. کاتێک پەیوەندی گەڕایەوە هەوڵ بدەوە.';
 }

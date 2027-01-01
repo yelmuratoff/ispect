@@ -797,5 +797,11 @@
     "sessionResponsesHint": "ئەپ ڤان بەرسڤان ژ فایلێ وەردگریت، نە ژ سێرڤەری.",
     "sessionResponsesMasked": "بهایێن ڤەشارتی تێدا هەنە. گرتی دهێتە زێدەکرن.",
     "sessionResponsesMaskedHint": "بهایێن ڤەشارتی د یاسایێن تۆڕێ دا تژی بکە، پاشی وان بەرسڤان ڤەکە.",
-    "sessionResponsesAdd": "بەرسڤان زێدە بکە: {count}"
+    "sessionResponsesAdd": "بەرسڤان زێدە بکە: {count}",
+    "bugReportSendLater": "پاشی بفرێستە",
+    "bugReportKept": "ڕاپۆرت ل سەر ڤی ئامیری هاتە پاراستن. ڕۆژ هەتا ژێبرنێ: {days}.",
+    "bugReportNotKept": "ڕاپۆرت ل سەر ڤی ئامیری نەهاتە پاراستن.",
+    "bugReportUnsent": "ڕاپۆرتێن نەهنارتی: {count}",
+    "bugReportDeleteUnsent": "ژێببە",
+    "bugReportStillUnsent": "ڕاپۆرت هێشتا نەهاتیە هنارتن. دەمێ پەیوەندی زڤڕی دووبارە هەول بدە."
 }
