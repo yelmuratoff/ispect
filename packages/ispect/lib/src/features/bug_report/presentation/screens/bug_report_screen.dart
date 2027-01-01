@@ -56,6 +56,7 @@ class BugReportScreen extends StatefulWidget {
 
 class _BugReportScreenState extends State<BugReportScreen> {
   static const _maxActionsShare = 0.6;
+  static const _linkToastDuration = Duration(seconds: 10);
 
   late final _whatHappened = TextEditingController(
     text: widget.controller.whatHappened,
@@ -142,6 +143,8 @@ class _BugReportScreenState extends State<BugReportScreen> {
                 ? l10n.bugReportSaved(controller.savedPath)
                 : l10n.bugReportSent,
             message: link.isEmpty ? null : link,
+            duration: link.isEmpty ? null : _linkToastDuration,
+            persist: false,
             action: link.isEmpty
                 ? null
                 : SnackBarAction(
@@ -267,9 +270,14 @@ class _BugReportScreenState extends State<BugReportScreen> {
                     ],
                   ),
                 ),
-                ConstrainedBox(
+                Container(
                   constraints: BoxConstraints(
                     maxHeight: constraints.maxHeight * _maxActionsShare,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(color: context.ispectSubtleBorderColor),
+                    ),
                   ),
                   child: SingleChildScrollView(
                     reverse: true,

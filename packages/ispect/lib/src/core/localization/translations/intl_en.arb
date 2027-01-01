@@ -1313,19 +1313,19 @@
    "performanceOverlayResume": "Resume performance overlay",
    "performanceOverlayReset": "Reset session stats",
    "performanceOverlayPaused": "Paused",
-  "bugReportCopyText": "Copy text",
-  "bugReportTextCopied": "Report text copied",
-  "bugReportEarlierSteps": "Earlier steps in the file: {count}",
-  "@bugReportEarlierSteps": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "bugReportShareFile": "Share file",
-  "bugReportNotSent": "The report was not sent. Your text is kept. Try again or save the file.",
-  "bugReportChooseFromReplay": "Choose from replay",
-  "bugReportUseFrame": "Use this picture",
-  "bugReportRemoveError": "Remove error"
+   "bugReportCopyText": "Copy text",
+   "bugReportTextCopied": "Report text copied",
+   "bugReportEarlierSteps": "Earlier steps in the file: {count}",
+   "@bugReportEarlierSteps": {
+     "placeholders": {
+       "count": {
+         "type": "int"
+       }
+     }
+   },
+   "bugReportShareFile": "Share file",
+   "bugReportNotSent": "The report was not sent. Your text is kept. Try again or save the file.",
+   "bugReportChooseFromReplay": "Choose from replay",
+   "bugReportUseFrame": "Use this picture",
+   "bugReportRemoveError": "Remove error"
 }

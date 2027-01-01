@@ -745,12 +745,12 @@
     "performanceOverlayResume": "恢复性能监视器",
     "performanceOverlayReset": "重置会话统计",
     "performanceOverlayPaused": "已暂停",
-  "bugReportCopyText": "复制文字",
-  "bugReportTextCopied": "报告文字已复制",
-  "bugReportEarlierSteps": "文件中更早的步骤：{count}",
-  "bugReportShareFile": "分享文件",
-  "bugReportNotSent": "报告未发送。您输入的文字已保留。请重试或保存文件。",
-  "bugReportChooseFromReplay": "从回放中选择",
-  "bugReportUseFrame": "使用此图片",
-  "bugReportRemoveError": "移除错误"
+    "bugReportCopyText": "复制文字",
+    "bugReportTextCopied": "报告文字已复制",
+    "bugReportEarlierSteps": "文件中更早的步骤：{count}",
+    "bugReportShareFile": "分享文件",
+    "bugReportNotSent": "报告未发送。您输入的文字已保留。请重试或保存文件。",
+    "bugReportChooseFromReplay": "从回放中选择",
+    "bugReportUseFrame": "使用此图片",
+    "bugReportRemoveError": "移除错误"
 }

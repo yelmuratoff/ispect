@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -40,12 +41,20 @@ void main() {
     return logger.history.last;
   }
 
-  Widget host(Widget child, {bool isEnabled = true, Key? key}) => MaterialApp(
+  Widget host(
+    Widget child, {
+    bool isEnabled = true,
+    Key? key,
+    ISpectOptions? options,
+  }) => MaterialApp(
     key: key,
     localizationsDelegates: ISpectLocalization.localizationDelegates,
     supportedLocales: ISpectLocalization.supportedLocales,
-    builder: (context, app) =>
-        ISpectBuilder.wrap(isISpectEnabled: isEnabled, child: app!),
+    builder: (context, app) => ISpectBuilder.wrap(
+      isISpectEnabled: isEnabled,
+      options: options,
+      child: app!,
+    ),
     home: Scaffold(body: child),
   );
 
@@ -83,6 +92,30 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(BugReportAbout), findsNothing);
+    });
+
+    testWidgets('does nothing while a report is being sent', (tester) async {
+      final answer = Completer<String?>();
+      await tester.pumpWidget(
+        host(
+          const SizedBox(),
+          options: ISpectOptions(onSendReport: (_) => answer.future),
+        ),
+      );
+      await tester.pumpAndSettle();
+      ISpect.openBugReport();
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Broken');
+      await tester.tap(find.bySubtype<FilledButton>());
+      await tester.pump();
+
+      expect(ISpect.openBugReport(about: log('payment failed')), isFalse);
+
+      answer.complete(null);
+      await tester.pumpAndSettle();
+      expect(ISpect.openBugReport(), isTrue);
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 10));
     });
 
     testWidgets('uses the host that was mounted last', (tester) async {
@@ -163,6 +196,65 @@ void main() {
         ..attachAbout(log('failed', time: now));
 
       expect(controller.window, BugReportWindow.session);
+    });
+
+    test('adds a log that the history does not have, in order', () {
+      final earlier = log(
+        'before',
+        time: now.subtract(const Duration(minutes: 3)),
+      );
+      final later = log(
+        'after',
+        time: now.subtract(const Duration(minutes: 1)),
+      );
+      final missing = entry(
+        'failed',
+        time: now.subtract(const Duration(minutes: 2)),
+      );
+
+      controller.open(about: missing);
+
+      expect(controller.contents.logs, [earlier, missing, later]);
+    });
+
+    test('still reaches the error when the form is opened again later', () {
+      var time = now;
+      final reopened = BugReportController(clock: () => time);
+      addTearDown(reopened.dispose);
+      final failure = log('failed', time: now);
+      reopened.open(about: failure);
+
+      time = now.add(const Duration(minutes: 10));
+      logger.clearHistory();
+      reopened.open();
+
+      expect(reopened.about!.logId, failure.id);
+      expect(reopened.window, BugReportWindow.fifteenMinutes);
+      expect(reopened.contents.logs, contains(failure));
+    });
+
+    testWidgets('is a button only when it can be opened', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final step = SessionStep(
+        logId: '1',
+        time: now,
+        kind: SessionStepKind.error,
+        text: 'payment failed',
+        isFailure: true,
+      );
+      final button = find.bySemanticsIdentifier('ispect-bug-report-open-about');
+      await tester.pumpWidget(appShell(BugReportAbout(step: step)));
+      expect(button, findsNothing);
+
+      await tester.pumpWidget(
+        appShell(BugReportAbout(step: step, onTap: () {})),
+      );
+
+      expect(
+        tester.getSemantics(button),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+      semantics.dispose();
     });
 
     test('takes no log that is not a failure', () {

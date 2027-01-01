@@ -745,12 +745,12 @@
    "performanceOverlayResume": "استئناف مراقب الأداء",
    "performanceOverlayReset": "إعادة ضبط إحصاءات الجلسة",
    "performanceOverlayPaused": "متوقف مؤقتًا",
-  "bugReportCopyText": "نسخ النص",
-  "bugReportTextCopied": "تم نسخ نص التقرير",
-  "bugReportEarlierSteps": "خطوات أقدم في الملف: {count}",
-  "bugReportShareFile": "مشاركة الملف",
-  "bugReportNotSent": "لم يتم إرسال التقرير. تم الاحتفاظ بنصك. حاول مرة أخرى أو احفظ الملف.",
-  "bugReportChooseFromReplay": "اختيار من إعادة العرض",
-  "bugReportUseFrame": "استخدام هذه الصورة",
-  "bugReportRemoveError": "إزالة الخطأ"
+    "bugReportCopyText": "نسخ النص",
+    "bugReportTextCopied": "تم نسخ نص التقرير",
+    "bugReportEarlierSteps": "خطوات أقدم في الملف: {count}",
+    "bugReportShareFile": "مشاركة الملف",
+    "bugReportNotSent": "لم يتم إرسال التقرير. تم الاحتفاظ بنصك. حاول مرة أخرى أو احفظ الملف.",
+    "bugReportChooseFromReplay": "اختيار من إعادة العرض",
+    "bugReportUseFrame": "استخدام هذه الصورة",
+    "bugReportRemoveError": "إزالة الخطأ"
 }

@@ -119,6 +119,8 @@ final class ISpectToaster {
   /// - `title`: The title of the success message.
   /// - `message`: (Optional) Additional details.
   /// - `trailing`: (Optional) A trailing widget (e.g., an icon or button).
+  /// - `persist`: (Optional) Whether the toast stays until it is dismissed. By
+  ///   default, a toast with an `action` stays.
   /// - `messenger`: (Optional) An explicit `ScaffoldMessengerState` to use.
   ///
   /// ### Example:
@@ -132,6 +134,7 @@ final class ISpectToaster {
     Widget? trailing,
     Duration? duration,
     SnackBarAction? action,
+    bool? persist,
     ScaffoldMessengerState? messenger,
   }) => _showToast(
     context,
@@ -144,6 +147,7 @@ final class ISpectToaster {
     trailing: trailing,
     duration: duration,
     action: action,
+    persist: persist,
     messenger: messenger,
   );
 
@@ -190,6 +194,7 @@ final class ISpectToaster {
     Widget? trailing,
     Duration? duration,
     SnackBarAction? action,
+    bool? persist,
     ScaffoldMessengerState? messenger,
   }) async {
     final m =
@@ -202,6 +207,7 @@ final class ISpectToaster {
         ispectSnackBar(
           duration: duration,
           action: action,
+          persist: persist,
           content: Row(
             children: [
               if (leading != null) ...[leading, const Gap(12)],

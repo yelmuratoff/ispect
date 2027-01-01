@@ -910,6 +910,48 @@ void main() {
       expect(copied, 'https://example.com/issues/7');
     });
 
+    testWidgets('hides the link of a sent report after ten seconds', (
+      tester,
+    ) async {
+      await openForm(
+        tester,
+        configure: (model) => model.options = model.options.copyWith(
+          onSendReport: (_) async => 'https://example.com/issues/7',
+        ),
+      );
+      await tester.enterText(whatHappened(), 'Broken');
+      await tester.tap(sendButton());
+      await tester.pumpAndSettle();
+      expect(find.text('https://example.com/issues/7'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+
+      expect(find.text('https://example.com/issues/7'), findsNothing);
+    });
+
+    testWidgets('shares the file next to sending to the tracker', (
+      tester,
+    ) async {
+      var sends = 0;
+      await openForm(
+        tester,
+        configure: (model) => model.options = model.options.copyWith(
+          onSendReport: (_) async {
+            sends++;
+            return null;
+          },
+        ),
+      );
+      await tester.enterText(whatHappened(), 'Broken');
+
+      await tester.tap(find.text(l10n.bugReportShareFile));
+      await tester.pumpAndSettle();
+
+      expect(sends, 0);
+      expect(contents, hasLength(1));
+    });
+
     testWidgets('says that the report was not sent and keeps the text', (
       tester,
     ) async {

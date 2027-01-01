@@ -676,7 +676,8 @@ class _ISpectBuilderState extends State<ISpectBuilder>
   }
 
   @override
-  bool get canOpenBugReport => model.isISpectEnabled;
+  bool get canOpenBugReport =>
+      model.isISpectEnabled && !_bugReportController.isSending;
 
   @override
   bool openBugReport(ISpectLogData? about) => _showBugReport(about);

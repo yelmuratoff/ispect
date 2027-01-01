@@ -745,12 +745,12 @@
    "performanceOverlayResume": "Leistungsanzeige fortsetzen",
    "performanceOverlayReset": "Sitzungsstatistik zurücksetzen",
    "performanceOverlayPaused": "Pausiert",
-  "bugReportCopyText": "Text kopieren",
-  "bugReportTextCopied": "Berichtstext kopiert",
-  "bugReportEarlierSteps": "Frühere Schritte in der Datei: {count}",
-  "bugReportShareFile": "Datei teilen",
-  "bugReportNotSent": "Der Bericht wurde nicht gesendet. Ihr Text bleibt erhalten. Versuchen Sie es erneut oder speichern Sie die Datei.",
-  "bugReportChooseFromReplay": "Aus der Wiedergabe wählen",
-  "bugReportUseFrame": "Dieses Bild verwenden",
-  "bugReportRemoveError": "Fehler entfernen"
+    "bugReportCopyText": "Text kopieren",
+    "bugReportTextCopied": "Berichtstext kopiert",
+    "bugReportEarlierSteps": "Frühere Schritte in der Datei: {count}",
+    "bugReportShareFile": "Datei teilen",
+    "bugReportNotSent": "Der Bericht wurde nicht gesendet. Ihr Text bleibt erhalten. Versuchen Sie es erneut oder speichern Sie die Datei.",
+    "bugReportChooseFromReplay": "Aus der Wiedergabe wählen",
+    "bugReportUseFrame": "Dieses Bild verwenden",
+    "bugReportRemoveError": "Fehler entfernen"
 }

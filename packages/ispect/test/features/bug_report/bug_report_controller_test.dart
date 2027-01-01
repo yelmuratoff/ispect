@@ -521,6 +521,22 @@ void main() {
       expect(calls, 1);
     });
 
+    test('keeps the draft when sending never answers', () async {
+      final hanging = BugReportController(sendTimeout: Duration.zero);
+      addTearDown(hanging.dispose);
+      hanging
+        ..open()
+        ..whatHappened = 'Broken';
+
+      final outcome = await hanging.send(
+        onSendReport: (_) => Completer<String?>().future,
+      );
+
+      expect(outcome, BugReportOutcome.notSent);
+      expect(hanging.isSending, isFalse);
+      expect(hanging.whatHappened, 'Broken');
+    });
+
     test('finishes sending after the form and its owner are gone', () async {
       final disposed = BugReportController();
       final answer = Completer<String?>();

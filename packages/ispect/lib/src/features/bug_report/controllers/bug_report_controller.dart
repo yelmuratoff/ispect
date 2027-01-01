@@ -87,12 +87,14 @@ class BugReportController extends ChangeNotifier {
     bool isWeb = kIsWeb,
     ScreenCapture? capture,
     ScreenRecorder? recorder,
+    Duration sendTimeout = const Duration(minutes: 2),
   }) : _capture = capture,
        _recorder = recorder,
        _share = share ?? _shareFile,
        _save = save ?? _saveFile,
        _clock = clock ?? DateTime.now,
-       _isWeb = isWeb;
+       _isWeb = isWeb,
+       _sendTimeout = sendTimeout;
 
   static const _maxSteps = 200;
   static const _maxSubjectLength = 80;
@@ -105,12 +107,14 @@ class BugReportController extends ChangeNotifier {
   final BugReportSave _save;
   final DateTime Function() _clock;
   final bool _isWeb;
+  final Duration _sendTimeout;
   final ScreenCapture? _capture;
   final ScreenRecorder? _recorder;
 
   List<ISpectReplayFrame> _frames = const [];
   List<String> _activeChanges = const [];
   SessionStep? _about;
+  ISpectLogData? _aboutLog;
   bool _includesReplay = true;
   int _opening = 0;
   Timer? _captureTimer;
@@ -272,6 +276,7 @@ class BugReportController extends ChangeNotifier {
   void removeAbout() {
     if (_isSending || _about == null) return;
     _about = null;
+    _aboutLog = null;
     _notify();
   }
 
@@ -281,12 +286,20 @@ class BugReportController extends ChangeNotifier {
     ]).where((step) => step.isFailure).firstOrNull;
     if (step == null) return false;
     _about = step;
+    _aboutLog = log;
+    _keepInLogs(log);
     _window = BugReportWindow.values.skip(_window.index).firstWhere((window) {
       final duration = window.duration;
       return duration == null ||
           !step.time.isBefore(_openedAt.subtract(duration));
     });
     return true;
+  }
+
+  void _keepInLogs(ISpectLogData log) {
+    if (_logs.any((other) => other.id == log.id)) return;
+    final later = _logs.indexWhere((other) => other.time.isAfter(log.time));
+    _logs = [..._logs]..insert(later < 0 ? _logs.length : later, log);
   }
 
   /// Fixes the logs, replay frames and [activeChanges], so that what happens
@@ -309,7 +322,8 @@ class BugReportController extends ChangeNotifier {
     _hasFailed = false;
     _isNotSent = false;
     _isTextMissing = false;
-    if (about != null) _setAbout(about);
+    final kept = _aboutLog;
+    if ((about == null || !_setAbout(about)) && kept != null) _setAbout(kept);
     _contents = _contentsFor(_window);
     _metadata = _loadMetadata(metadataProvider);
     _notify();
@@ -395,7 +409,8 @@ class BugReportController extends ChangeNotifier {
 
     if (request != null && onSendReport != null) {
       try {
-        _sentLink = (await onSendReport(request))?.trim() ?? '';
+        _sentLink =
+            (await onSendReport(request).timeout(_sendTimeout))?.trim() ?? '';
       } on Object catch (error) {
         ISpect.loggerIfInitialized?.error(
           'Bug report not sent: ${error.runtimeType}',
@@ -413,6 +428,7 @@ class BugReportController extends ChangeNotifier {
     _window = BugReportWindow.fiveMinutes;
     _screenshot = null;
     _about = null;
+    _aboutLog = null;
     _includesReplay = true;
     _isSending = false;
     _sentCount++;

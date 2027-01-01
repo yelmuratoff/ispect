@@ -19,7 +19,9 @@ typedef ISpectShareCallback = Future<void> Function(ISpectShareRequest request);
 ///
 /// Return a link to the ticket or its key to show it to the tester, or null.
 /// Throw to report a failure: the tester is told that the report was not sent
-/// and the draft is kept.
+/// and the draft is kept. A future that takes more than two minutes counts as
+/// a failure. Give the request a shorter timeout, since one that succeeds later
+/// leads to a second ticket when the tester sends again.
 typedef ISpectSendReportCallback =
     Future<String?> Function(ISpectReportRequest request);
 

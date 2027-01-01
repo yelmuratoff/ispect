@@ -1,5 +1,6 @@
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
@@ -30,6 +31,9 @@ class BugReportAbout extends StatelessWidget {
       explicitChildNodes: true,
       child: ISpectBorderedSurface(
         onTap: onTap,
+        semanticsIdentifier: onTap == null
+            ? null
+            : 'ispect-bug-report-open-about',
         backgroundColor: Colors.transparent,
         child: Row(
           children: [
@@ -62,6 +66,9 @@ class BugReportAbout extends StatelessWidget {
               Semantics(
                 identifier: 'ispect-bug-report-remove-about',
                 child: IconButton(
+                  style: IconButton.styleFrom(
+                    minimumSize: context.ispectMinButtonSize,
+                  ),
                   icon: const Icon(Icons.close_rounded),
                   tooltip: context.ispectL10n.bugReportRemoveError,
                   onPressed: onRemove,

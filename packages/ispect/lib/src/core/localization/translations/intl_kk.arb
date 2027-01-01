@@ -745,12 +745,12 @@
     "performanceOverlayResume": "Өнімділік мониторын жалғастыру",
     "performanceOverlayReset": "Сеанс статистикасын ысыру",
     "performanceOverlayPaused": "Кідіртілді",
-  "bugReportCopyText": "Мәтінді көшіру",
-  "bugReportTextCopied": "Есеп мәтіні көшірілді",
-  "bugReportEarlierSteps": "Файлдағы бұрынғы қадамдар: {count}",
-  "bugReportShareFile": "Файлмен бөлісу",
-  "bugReportNotSent": "Есеп жіберілмеді. Мәтініңіз сақталды. Қайталап көріңіз немесе файлды сақтаңыз.",
-  "bugReportChooseFromReplay": "Қайта ойнатудан таңдау",
-  "bugReportUseFrame": "Осы суретті пайдалану",
-  "bugReportRemoveError": "Қатені алып тастау"
+    "bugReportCopyText": "Мәтінді көшіру",
+    "bugReportTextCopied": "Есеп мәтіні көшірілді",
+    "bugReportEarlierSteps": "Файлдағы бұрынғы қадамдар: {count}",
+    "bugReportShareFile": "Файлмен бөлісу",
+    "bugReportNotSent": "Есеп жіберілмеді. Мәтініңіз сақталды. Қайталап көріңіз немесе файлды сақтаңыз.",
+    "bugReportChooseFromReplay": "Қайта ойнатудан таңдау",
+    "bugReportUseFrame": "Осы суретті пайдалану",
+    "bugReportRemoveError": "Қатені алып тастау"
 }

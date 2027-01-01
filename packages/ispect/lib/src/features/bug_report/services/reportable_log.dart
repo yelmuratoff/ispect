@@ -11,17 +11,14 @@ ISpectLogData? reportableLogOf(ISpectLogData log, {ISpectLogData? correlated}) {
   if (history == null) return null;
   bool isInHistory(ISpectLogData candidate) =>
       history.any((entry) => identical(entry, candidate));
-  final related = [
-    log,
-    correlated ??
-        (isInHistory(log)
-            ? LogCorrelationIndex().find(log, history, 0)?.log
-            : null),
-  ];
-  for (final candidate in related.nonNulls) {
-    if (SessionSteps.of([candidate]).any((step) => step.isFailure)) {
-      return isInHistory(candidate) ? candidate : null;
-    }
-  }
-  return null;
+  if (!isInHistory(log)) return null;
+  if (_isFailure(log)) return log;
+  final related =
+      correlated ?? LogCorrelationIndex().find(log, history, 0)?.log;
+  return related != null && _isFailure(related) && isInHistory(related)
+      ? related
+      : null;
 }
+
+bool _isFailure(ISpectLogData log) =>
+    SessionSteps.of([log]).any((step) => step.isFailure);

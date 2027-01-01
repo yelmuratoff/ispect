@@ -773,12 +773,12 @@
     "performanceOverlayResume": "چاڤدێریا کاراییێ بەردەوام بکە",
     "performanceOverlayReset": "ئامارێن دانیشتنێ ژنوو ڕێک بخە",
     "performanceOverlayPaused": "ڕاوەستاندی",
-  "bugReportCopyText": "نڤیسینێ کۆپی بکە",
-  "bugReportTextCopied": "نڤیسینا ڕاپۆرتێ هاتە کۆپیکرن",
-  "bugReportEarlierSteps": "پێنگاڤێن بەرێ د فایلێ دا: {count}",
-  "bugReportShareFile": "فایلێ بارڤە بکە",
-  "bugReportNotSent": "ڕاپۆرت نەهاتە هنارتن. نڤیسینا تە پاراستیە. دووبارە هەول بدە یان فایلێ پاشەکەوت بکە.",
-  "bugReportChooseFromReplay": "ژ دووبارە لێدانێ هەلبژێرە",
-  "bugReportUseFrame": "ڤی وێنەی بکاربینە",
-  "bugReportRemoveError": "خەلەتیێ راکە"
+    "bugReportCopyText": "نڤیسینێ کۆپی بکە",
+    "bugReportTextCopied": "نڤیسینا ڕاپۆرتێ هاتە کۆپیکرن",
+    "bugReportEarlierSteps": "پێنگاڤێن بەرێ د فایلێ دا: {count}",
+    "bugReportShareFile": "فایلێ بارڤە بکە",
+    "bugReportNotSent": "ڕاپۆرت نەهاتە هنارتن. نڤیسینا تە پاراستیە. دووبارە هەول بدە یان فایلێ پاشەکەوت بکە.",
+    "bugReportChooseFromReplay": "ژ دووبارە لێدانێ هەلبژێرە",
+    "bugReportUseFrame": "ڤی وێنەی بکاربینە",
+    "bugReportRemoveError": "خەلەتیێ راکە"
 }
