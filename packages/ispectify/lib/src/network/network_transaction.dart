@@ -31,8 +31,8 @@ class NetworkTransaction {
   /// Duration from request to response/error, or `null` if still pending.
   Duration? get duration {
     // v5: check trace durationMs first
-    final respDurationMs = _metaInt(response, TraceKeys.durationMs) ??
-        _metaInt(error, TraceKeys.durationMs);
+    final respDurationMs = _intField(response, TraceKeys.durationMs) ??
+        _intField(error, TraceKeys.durationMs);
     if (respDurationMs != null) {
       return Duration(milliseconds: respDurationMs);
     }
@@ -57,27 +57,18 @@ class NetworkTransaction {
 
   /// HTTP status code from response or error, if available.
   int? get statusCode {
-    final code = _traceMeta(response)?[NetworkJsonKeys.statusCode] ??
-        _traceMeta(error)?[NetworkJsonKeys.statusCode];
+    final code = _metaField(response, NetworkJsonKeys.statusCode) ??
+        _metaField(error, NetworkJsonKeys.statusCode);
     if (code is int) return code;
     // v4 fallback: flat additionalData
-    final responseData = response == null
-        ? null
-        : captureISpectLogDataForEgress(response!).additionalData;
-    final errorData = error == null
-        ? null
-        : captureISpectLogDataForEgress(error!).additionalData;
-    final responseCode = responseData?['statusCode'];
-    if (responseCode is int) return responseCode;
-    final errorCode = errorData?['statusCode'];
-    return errorCode is int ? errorCode : null;
+    return _intField(response, 'statusCode') ?? _intField(error, 'statusCode');
   }
 
   /// The ISpect rule that made or delayed the result, with its `id`, `name`
   /// and `action`, or `null` when no rule did.
   Map<String, Object?>? get networkRule {
-    final rule = _traceMeta(response)?[NetworkJsonKeys.networkRule] ??
-        _traceMeta(error)?[NetworkJsonKeys.networkRule];
+    final rule = _metaField(response, NetworkJsonKeys.networkRule) ??
+        _metaField(error, NetworkJsonKeys.networkRule);
     return rule is Map<String, dynamic> ? rule : null;
   }
 
@@ -100,28 +91,25 @@ class NetworkTransaction {
 
   /// Whether this is a gRPC call.
   bool get isGrpc =>
-      captureISpectLogDataForEgress(request)
-          .additionalData?[TraceKeys.category] ==
+      maskedDiagnosticField(request, TraceKeys.category) ==
       TraceCategoryIds.grpc;
 
   /// The status name of a finished gRPC call, such as `OK`, or `null`.
   String? get grpcStatus {
     if (!isGrpc) return null;
     final status =
-        _traceMeta(response)?['grpcStatus'] ?? _traceMeta(error)?['grpcStatus'];
+        _metaField(response, 'grpcStatus') ?? _metaField(error, 'grpcStatus');
     return _nonEmptyString(status);
   }
 
   /// HTTP method from the request, or `gRPC` for a gRPC call.
   String? get method {
     if (isGrpc) return 'gRPC';
-    final additionalData =
-        captureISpectLogDataForEgress(request).additionalData;
     // v5: trace operation field
-    final op = additionalData?[TraceKeys.operation];
+    final op = maskedDiagnosticField(request, TraceKeys.operation);
     if (op is String) return op;
     // v4 fallback
-    final method = additionalData?['method'];
+    final method = maskedDiagnosticField(request, 'method');
     return method is String ? method : null;
   }
 
@@ -175,11 +163,11 @@ class NetworkTransaction {
   Object? _responseField(String key) =>
       _dataMap(response, NetworkJsonKeys.responseData)?[key];
 
-  /// Extract int from trace envelope.
-  static int? _metaInt(ISpectLogData? log, String key) {
-    final v = log == null
-        ? null
-        : captureISpectLogDataForEgress(log).additionalData?[key];
+  static Object? _metaField(ISpectLogData? log, String key) =>
+      log == null ? null : maskedDiagnosticSubfield(log, TraceKeys.meta, key);
+
+  static int? _intField(ISpectLogData? log, String key) {
+    final v = log == null ? null : maskedDiagnosticField(log, key);
     return v is int ? v : null;
   }
 

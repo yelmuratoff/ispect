@@ -29,14 +29,11 @@ class TransactionMatcher {
   String? extractCorrelationId(ISpectLogData log) {
     if (!_belongsToCategory(log)) return null;
 
-    final meta = log.additionalData?[TraceKeys.meta];
-    if (meta is Map<String, dynamic>) {
-      final id = meta['requestId'];
-      if (id is String) return id;
-    }
-    final corrId = log.additionalData?[TraceKeys.correlationId];
+    final id = maskedDiagnosticSubfield(log, TraceKeys.meta, 'requestId');
+    if (id is String) return id;
+    final corrId = maskedDiagnosticField(log, TraceKeys.correlationId);
     if (corrId is String) return corrId;
-    final legacyId = log.additionalData?[NetworkJsonKeys.requestId];
+    final legacyId = maskedDiagnosticField(log, NetworkJsonKeys.requestId);
     if (legacyId is String) return legacyId;
     return null;
   }
@@ -44,7 +41,7 @@ class TransactionMatcher {
   /// The key of the transaction of [log], which keeps the ids of gRPC calls
   /// apart from those of other requests.
   String transactionKey(ISpectLogData log, String correlationId) =>
-      log.additionalData?[TraceKeys.category] == TraceCategoryIds.grpc
+      maskedDiagnosticField(log, TraceKeys.category) == TraceCategoryIds.grpc
       ? '${TraceCategoryIds.grpc}:$correlationId'
       : correlationId;
 
@@ -52,14 +49,14 @@ class TransactionMatcher {
     final key = log.key;
     if (key != null && errorLogTypes.contains(key)) return LogRole.error;
     if (key != null && requestLogTypes.contains(key)) return LogRole.request;
-    if (log.additionalData?[TraceKeys.success] == false) {
+    if (maskedDiagnosticField(log, TraceKeys.success) == false) {
       return LogRole.error;
     }
     return LogRole.response;
   }
 
   bool _belongsToCategory(ISpectLogData log) {
-    final cat = log.additionalData?[TraceKeys.category];
+    final cat = maskedDiagnosticField(log, TraceKeys.category);
     if (cat is String && categories.contains(cat)) return true;
     final key = log.key;
     if (key == null) return false;

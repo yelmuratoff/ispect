@@ -46,6 +46,45 @@ Iterable<String> _rowIds(List<Object> entries) => entries.map(
 );
 
 void main() {
+  test('reads ids and statuses without masking the payloads', () {
+    final masked = <Map<String, dynamic>?>[];
+    ISpectLogData entry(String id, String key) => ISpectLogData(
+      'GET /orders',
+      id: id,
+      key: key,
+      additionalData: const {
+        TraceKeys.category: TraceCategoryIds.network,
+        TraceKeys.operation: 'GET',
+        TraceKeys.meta: {
+          'requestId': 'r1',
+          NetworkJsonKeys.statusCode: 200,
+          NetworkJsonKeys.responseData: {'body': 'large'},
+        },
+      },
+      // ignore: invalid_use_of_internal_member
+      maskAdditionalData: (data, _) {
+        masked.add(data);
+        return data;
+      },
+    );
+    final logs = [
+      entry('1', ISpectLogType.httpRequest.key),
+      entry('2', ISpectLogType.httpResponse.key),
+    ];
+
+    final transaction = NetworkTransactionService()
+        .getGroupedEntries(logs, 0)
+        .transactions
+        .values
+        .single;
+
+    expect(transaction.statusCode, 200);
+    expect(transaction.method, 'GET');
+    expect(SessionSteps.of(logs), isEmpty);
+    expect(masked, isNotEmpty);
+    expect('$masked', isNot(contains('large')));
+  });
+
   late NetworkTransactionService service;
 
   setUp(() {

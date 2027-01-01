@@ -103,6 +103,7 @@ base class ISpectLogData {
     if (!cache.ready) {
       cache
         ..value = _computeMasked()
+        ..fields = null
         ..ready = true;
     }
     return cache.value;
@@ -315,7 +316,10 @@ Object? maskedDiagnosticField(ISpectLogData data, String key) {
   if (value == null) return null;
   final mask = data._maskAdditionalData;
   if (mask == null) return value;
-  return mask(<String, dynamic>{key: value}, data._resourceLimits)?[key];
+  return (data._masked.fields ??= {}).putIfAbsent(
+    (key, null),
+    () => mask(<String, dynamic>{key: value}, data._resourceLimits)?[key],
+  );
 }
 
 /// Masks the captured values under [keys] in one pass without materializing
@@ -346,9 +350,36 @@ Map<String, Object?> maskedDiagnosticFields(
   return mask(subset, data._resourceLimits) ?? const <String, Object?>{};
 }
 
+/// Masks the captured value under [key] of the map under [field] without
+/// materializing the rest of that map, such as captured bodies.
+Object? maskedDiagnosticSubfield(
+  ISpectLogData data,
+  String field,
+  String key,
+) {
+  final isReady = data._masked.ready;
+  final captured =
+      (isReady ? data._masked.value : data._additionalData)?[field];
+  final value = captured is Map ? captured[key] : null;
+  final mask = data._maskAdditionalData;
+  if (value == null || isReady || mask == null) return value;
+  return (data._masked.fields ??= {}).putIfAbsent((field, key), () {
+    final masked = mask(
+      <String, dynamic>{
+        field: <String, dynamic>{key: value},
+      },
+      data._resourceLimits,
+    )?[field];
+    return masked is Map ? masked[key] : null;
+  });
+}
+
 final class _MaskedPayloadCache {
   Map<String, dynamic>? value;
   bool ready = false;
+
+  /// The fields that were masked on their own before [value] was needed.
+  Map<(String, String?), Object?>? fields;
 }
 
 String? _captureDiagnostic(
