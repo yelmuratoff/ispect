@@ -41,7 +41,7 @@ abstract final class SessionSteps {
   /// The steps as a numbered Markdown list.
   static String toMarkdown(List<SessionStep> steps) => [
         for (final (index, step) in steps.indexed)
-          '${index + 1}. ${_clock(step.time)} ${_escape(step.text)}',
+          '${index + 1}. ${_clock(step.time)} ${escapeMarkdown(step.text)}',
       ].join('\n');
 
   static SessionStep? _stepOf(ISpectLogData log, RedactionService? redactor) {
@@ -199,7 +199,9 @@ abstract final class SessionSteps {
       .map((part) => part.toString().padLeft(2, '0'))
       .join(':');
 
-  static String _escape(String text) => text
+  /// [text] on one line, with the characters that Markdown reads as markup
+  /// escaped.
+  static String escapeMarkdown(String text) => text
       .replaceAll(_lineBreaks, ' ')
       .replaceAllMapped(_markdownControl, (match) => '\\${match[0]}');
 }

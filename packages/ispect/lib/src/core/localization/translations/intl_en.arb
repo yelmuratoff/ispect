@@ -1311,5 +1311,15 @@
    "performanceOverlayPause": "Pause performance overlay",
    "performanceOverlayResume": "Resume performance overlay",
    "performanceOverlayReset": "Reset session stats",
-   "performanceOverlayPaused": "Paused"
+   "performanceOverlayPaused": "Paused",
+  "bugReportCopyText": "Copy text",
+  "bugReportTextCopied": "Report text copied",
+  "bugReportEarlierSteps": "Earlier steps in the file: {count}",
+  "@bugReportEarlierSteps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

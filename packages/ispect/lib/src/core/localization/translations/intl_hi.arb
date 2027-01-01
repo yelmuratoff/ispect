@@ -743,5 +743,8 @@
    "performanceOverlayPause": "प्रदर्शन मॉनिटर रोकें",
    "performanceOverlayResume": "प्रदर्शन मॉनिटर फिर से शुरू करें",
    "performanceOverlayReset": "सत्र के आँकड़े रीसेट करें",
-   "performanceOverlayPaused": "रुका हुआ"
+   "performanceOverlayPaused": "रुका हुआ",
+  "bugReportCopyText": "पाठ कॉपी करें",
+  "bugReportTextCopied": "रिपोर्ट का पाठ कॉपी किया गया",
+  "bugReportEarlierSteps": "फ़ाइल में पहले के चरण: {count}"
 }

@@ -743,5 +743,8 @@
    "performanceOverlayPause": "Pausar panel de rendimiento",
    "performanceOverlayResume": "Reanudar panel de rendimiento",
    "performanceOverlayReset": "Restablecer estadísticas de la sesión",
-   "performanceOverlayPaused": "En pausa"
+   "performanceOverlayPaused": "En pausa",
+  "bugReportCopyText": "Copiar texto",
+  "bugReportTextCopied": "Texto del informe copiado",
+  "bugReportEarlierSteps": "Pasos anteriores en el archivo: {count}"
 }

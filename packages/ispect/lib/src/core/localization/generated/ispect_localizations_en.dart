@@ -2596,4 +2596,15 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
 
   @override
   String get performanceOverlayPaused => 'Paused';
+
+  @override
+  String get bugReportCopyText => 'Copy text';
+
+  @override
+  String get bugReportTextCopied => 'Report text copied';
+
+  @override
+  String bugReportEarlierSteps(int count) {
+    return 'Earlier steps in the file: $count';
+  }
 }

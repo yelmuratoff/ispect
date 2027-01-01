@@ -743,5 +743,8 @@
     "performanceOverlayPause": "Приостановить монитор производительности",
     "performanceOverlayResume": "Возобновить монитор производительности",
     "performanceOverlayReset": "Сбросить статистику сеанса",
-    "performanceOverlayPaused": "Пауза"
+    "performanceOverlayPaused": "Пауза",
+  "bugReportCopyText": "Скопировать текст",
+  "bugReportTextCopied": "Текст отчёта скопирован",
+  "bugReportEarlierSteps": "Более ранние шаги в файле: {count}"
 }

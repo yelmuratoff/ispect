@@ -2596,4 +2596,15 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
 
   @override
   String get performanceOverlayPaused => 'ڕاوەستاندی';
+
+  @override
+  String get bugReportCopyText => 'نڤیسینێ کۆپی بکە';
+
+  @override
+  String get bugReportTextCopied => 'نڤیسینا ڕاپۆرتێ هاتە کۆپیکرن';
+
+  @override
+  String bugReportEarlierSteps(int count) {
+    return 'پێنگاڤێن بەرێ د فایلێ دا: $count';
+  }
 }

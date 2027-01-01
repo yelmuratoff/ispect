@@ -743,5 +743,8 @@
    "performanceOverlayPause": "Leistungsanzeige pausieren",
    "performanceOverlayResume": "Leistungsanzeige fortsetzen",
    "performanceOverlayReset": "Sitzungsstatistik zurücksetzen",
-   "performanceOverlayPaused": "Pausiert"
+   "performanceOverlayPaused": "Pausiert",
+  "bugReportCopyText": "Text kopieren",
+  "bugReportTextCopied": "Berichtstext kopiert",
+  "bugReportEarlierSteps": "Frühere Schritte in der Datei: {count}"
 }
