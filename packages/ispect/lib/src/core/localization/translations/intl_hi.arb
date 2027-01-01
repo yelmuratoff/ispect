@@ -749,5 +749,7 @@
   "bugReportTextCopied": "रिपोर्ट का पाठ कॉपी किया गया",
   "bugReportEarlierSteps": "फ़ाइल में पहले के चरण: {count}",
   "bugReportShareFile": "फ़ाइल साझा करें",
-  "bugReportNotSent": "रिपोर्ट नहीं भेजी गई। आपका पाठ सुरक्षित है। फिर से प्रयास करें या फ़ाइल सहेजें।"
+  "bugReportNotSent": "रिपोर्ट नहीं भेजी गई। आपका पाठ सुरक्षित है। फिर से प्रयास करें या फ़ाइल सहेजें।",
+  "bugReportChooseFromReplay": "रीप्ले से चुनें",
+  "bugReportUseFrame": "इस चित्र का उपयोग करें"
 }

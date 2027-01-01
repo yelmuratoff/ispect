@@ -7,6 +7,7 @@ import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:ispect/src/features/bug_report/presentation/screens/screenshot_editor_screen.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/report_image_view.dart';
+import 'package:ispect/src/features/replay/replay_player.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The screenshot part of the form.
@@ -21,6 +22,14 @@ class BugReportScreenshot extends StatelessWidget {
     final style = TextStyle(color: context.appTheme.textColor);
     final isSending = controller.isSending;
     final covered = Text(l10n.bugReportScreenshotCovered, style: style);
+    final hasReplay = controller.replayFrames.isNotEmpty;
+    final pickFromReplay = isSending
+        ? null
+        : () => unawaited(_pickFromReplay(context));
+    final replayButton = Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: _ReplayPickButton(onPressed: pickFromReplay),
+    );
 
     final List<Widget> children;
     if (controller.screenshot case final screenshot?) {
@@ -50,6 +59,14 @@ class BugReportScreenshot extends StatelessWidget {
               label: l10n.bugReportRemoveScreenshot,
               onPressed: isSending ? null : controller.removeScreenshot,
             ),
+            if (hasReplay)
+              _action(
+                context,
+                identifier: 'ispect-bug-report-choose-from-replay',
+                icon: Icons.video_library_outlined,
+                label: l10n.bugReportChooseFromReplay,
+                onPressed: pickFromReplay,
+              ),
             if (controller.canUseCurrentScreen)
               _action(
                 context,
@@ -83,27 +100,33 @@ class BugReportScreenshot extends StatelessWidget {
           ),
           const Gap(4),
           covered,
+          if (hasReplay) replayButton,
         ],
         ScreenshotState.available => [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Semantics(
-              identifier: 'ispect-bug-report-add-screenshot',
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: context.ispectMinButtonSize,
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              Semantics(
+                identifier: 'ispect-bug-report-add-screenshot',
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: context.ispectMinButtonSize,
+                  ),
+                  onPressed: isSending ? null : controller.attachScreenshot,
+                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                  label: Text(l10n.bugReportAddScreenshot),
                 ),
-                onPressed: isSending ? null : controller.attachScreenshot,
-                icon: const Icon(Icons.add_photo_alternate_outlined),
-                label: Text(l10n.bugReportAddScreenshot),
               ),
-            ),
+              if (hasReplay) _ReplayPickButton(onPressed: pickFromReplay),
+            ],
           ),
           const Gap(4),
           covered,
         ],
         ScreenshotState.unavailable => [
           Text(l10n.bugReportScreenshotUnavailable, style: style),
+          if (hasReplay) ...[const Gap(4), replayButton],
         ],
       };
     }
@@ -112,6 +135,22 @@ class BugReportScreenshot extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: children,
     );
+  }
+
+  Future<void> _pickFromReplay(BuildContext context) async {
+    final model = ISpect.read(context);
+    final frames = controller.replayFrames;
+    final steps = controller.contents.steps;
+    final picked = await Navigator.of(context).push(
+      MaterialPageRoute<ISpectReportImage>(
+        builder: (_) => ISpectScopeController(
+          model: model,
+          child: ReplayScreen(frames: frames, steps: steps, canPickFrame: true),
+        ),
+        settings: const RouteSettings(name: 'ISpect Replay'),
+      ),
+    );
+    if (picked != null) controller.useReplayFrame(picked);
   }
 
   Future<void> _edit(BuildContext context, ISpectReportImage image) async {
@@ -138,6 +177,23 @@ class BugReportScreenshot extends StatelessWidget {
       onPressed: onPressed,
       icon: Icon(icon),
       label: Text(label),
+    ),
+  );
+}
+
+class _ReplayPickButton extends StatelessWidget {
+  const _ReplayPickButton({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    identifier: 'ispect-bug-report-choose-from-replay',
+    child: OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(minimumSize: context.ispectMinButtonSize),
+      onPressed: onPressed,
+      icon: const Icon(Icons.video_library_outlined),
+      label: Text(context.ispectL10n.bugReportChooseFromReplay),
     ),
   );
 }

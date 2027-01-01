@@ -2644,4 +2644,10 @@ class ISpectGeneratedLocalizationEs extends ISpectGeneratedLocalization {
   @override
   String get bugReportNotSent =>
       'El informe no se envió. Tu texto se conserva. Inténtalo de nuevo o guarda el archivo.';
+
+  @override
+  String get bugReportChooseFromReplay => 'Elegir de la repetición';
+
+  @override
+  String get bugReportUseFrame => 'Usar esta imagen';
 }

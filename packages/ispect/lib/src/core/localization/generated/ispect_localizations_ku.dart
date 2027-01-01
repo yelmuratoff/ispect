@@ -2617,4 +2617,10 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   @override
   String get bugReportNotSent =>
       'ڕاپۆرت نەهاتە هنارتن. نڤیسینا تە پاراستیە. دووبارە هەول بدە یان فایلێ پاشەکەوت بکە.';
+
+  @override
+  String get bugReportChooseFromReplay => 'ژ دووبارە لێدانێ هەلبژێرە';
+
+  @override
+  String get bugReportUseFrame => 'ڤی وێنەی بکاربینە';
 }

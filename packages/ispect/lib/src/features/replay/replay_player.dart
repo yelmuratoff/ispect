@@ -500,11 +500,32 @@ class _ReplayLayoutState extends State<ReplayLayout> {
 
 /// The replay of a draft on its own screen. Place it below an
 /// [ISpectScopeController].
-class ReplayScreen extends StatelessWidget {
-  const ReplayScreen({required this.frames, required this.steps, super.key});
+///
+/// With [canPickFrame], the screen offers to take the shown frame and pops with
+/// its [ISpectReportImage].
+class ReplayScreen extends StatefulWidget {
+  const ReplayScreen({
+    required this.frames,
+    required this.steps,
+    this.canPickFrame = false,
+    super.key,
+  });
 
   final List<ISpectReplayFrame> frames;
   final List<SessionStep> steps;
+  final bool canPickFrame;
+
+  @override
+  State<ReplayScreen> createState() => _ReplayScreenState();
+}
+
+class _ReplayScreenState extends State<ReplayScreen> {
+  final _layout = GlobalKey<_ReplayLayoutState>();
+
+  void _pickFrame() {
+    final frame = _layout.currentState?._controller.frame;
+    if (frame != null) Navigator.of(context).pop(frame.image);
+  }
 
   @override
   Widget build(BuildContext context) => ISpectThemeScope(
@@ -522,14 +543,44 @@ class ReplayScreen extends StatelessWidget {
               constraints: const BoxConstraints(
                 maxWidth: replayContentMaxWidth,
               ),
-              child: ReplayLayout(
-                frames: frames,
-                steps: steps,
-                autofocus: true,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: ReplayLayout(
+                      key: _layout,
+                      frames: widget.frames,
+                      steps: widget.steps,
+                      autofocus: true,
+                    ),
+                  ),
+                  if (widget.canPickFrame) _UseFrameButton(onTap: _pickFrame),
+                ],
               ),
             ),
           ),
         ),
+      ),
+    ),
+  );
+}
+
+class _UseFrameButton extends StatelessWidget {
+  const _UseFrameButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(12),
+    child: Semantics(
+      identifier: 'ispect-replay-use-frame',
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          minimumSize: Size.fromHeight(context.ispectMinButtonSize.height),
+        ),
+        onPressed: onTap,
+        icon: const Icon(Icons.check_rounded),
+        label: Text(context.ispectL10n.bugReportUseFrame),
       ),
     ),
   );

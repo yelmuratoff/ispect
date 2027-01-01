@@ -749,5 +749,7 @@
   "bugReportTextCopied": "Текст отчёта скопирован",
   "bugReportEarlierSteps": "Более ранние шаги в файле: {count}",
   "bugReportShareFile": "Поделиться файлом",
-  "bugReportNotSent": "Отчёт не отправлен. Ваш текст сохранён. Повторите попытку или сохраните файл."
+  "bugReportNotSent": "Отчёт не отправлен. Ваш текст сохранён. Повторите попытку или сохраните файл.",
+  "bugReportChooseFromReplay": "Выбрать из повтора",
+  "bugReportUseFrame": "Взять этот кадр"
 }

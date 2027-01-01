@@ -2634,4 +2634,10 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   @override
   String get bugReportNotSent =>
       'Есеп жіберілмеді. Мәтініңіз сақталды. Қайталап көріңіз немесе файлды сақтаңыз.';
+
+  @override
+  String get bugReportChooseFromReplay => 'Қайта ойнатудан таңдау';
+
+  @override
+  String get bugReportUseFrame => 'Осы суретті пайдалану';
 }

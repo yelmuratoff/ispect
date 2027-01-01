@@ -2626,4 +2626,10 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   @override
   String get bugReportNotSent =>
       'ڕاپۆرتەکە نەنێردرا. دەقەکەت پارێزراوە. دووبارە هەوڵبدە یان فایلەکە پاشەکەوت بکە.';
+
+  @override
+  String get bugReportChooseFromReplay => 'هەڵبژاردن لە دووبارە لێدانەوە';
+
+  @override
+  String get bugReportUseFrame => 'ئەم وێنەیە بەکاربهێنە';
 }

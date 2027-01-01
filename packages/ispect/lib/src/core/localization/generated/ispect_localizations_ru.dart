@@ -2656,4 +2656,10 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   @override
   String get bugReportNotSent =>
       'Отчёт не отправлен. Ваш текст сохранён. Повторите попытку или сохраните файл.';
+
+  @override
+  String get bugReportChooseFromReplay => 'Выбрать из повтора';
+
+  @override
+  String get bugReportUseFrame => 'Взять этот кадр';
 }

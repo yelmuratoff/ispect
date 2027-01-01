@@ -2624,4 +2624,10 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   @override
   String get bugReportNotSent =>
       'रिपोर्ट नहीं भेजी गई। आपका पाठ सुरक्षित है। फिर से प्रयास करें या फ़ाइल सहेजें।';
+
+  @override
+  String get bugReportChooseFromReplay => 'रीप्ले से चुनें';
+
+  @override
+  String get bugReportUseFrame => 'इस चित्र का उपयोग करें';
 }
