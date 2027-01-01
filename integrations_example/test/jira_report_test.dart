@@ -108,6 +108,68 @@ void main() {
     );
   });
 
+  test('writes the code, the details and the failed requests', () async {
+    late String description;
+    final client = MockClient((request) async {
+      if (request.url.path.endsWith('/issue')) {
+        final body = jsonDecode(request.body) as Map<String, Object?>;
+        final fields = body['fields']! as Map<String, Object?>;
+        description = fields['description']! as String;
+        return _created();
+      }
+      return Response('[]', 200);
+    });
+
+    await _reports(client).send(
+      ISpectReportRequest(
+        title: 'Cart',
+        markdown: '',
+        report: ISpectBugReport(
+          whatHappened: 'Cart',
+          expected: '',
+          createdAt: _at,
+          about: SessionStep(
+            logId: '1',
+            time: _at,
+            kind: SessionStepKind.error,
+            text: 'StateError',
+          ),
+          errorCode: '0a1b2c3d',
+          fields: const [
+            ISpectReportFieldValue(
+              id: 'severity',
+              label: 'Severity',
+              value: 'Major',
+            ),
+          ],
+        ),
+        sessionJson: '{}',
+        fileName: 'report.json',
+        failedRequests: [
+          ISpectFailedRequest(
+            method: 'GET',
+            url: 'https://api.test/cart',
+            time: _at,
+            status: '500',
+            count: 2,
+          ),
+        ],
+      ),
+    );
+
+    expect(
+      description,
+      contains('h3. Error\nStateError\nError code: 0a1b2c3d'),
+    );
+    expect(description, contains('h3. Details\n* Severity\\: Major'));
+    expect(
+      description,
+      contains(
+        'h3. Failed requests\n* GET https\\://api.test/cart 500 2 times',
+      ),
+    );
+  });
+
   test('fails on an error status and attaches nothing', () async {
     var calls = 0;
     final client = MockClient((request) async {

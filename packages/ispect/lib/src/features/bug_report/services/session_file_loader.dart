@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/utils/resource_limits.dart';
+import 'package:ispect/src/features/bug_report/services/bug_report_markdown.dart';
 
 /// The decoded content of a session file.
 @immutable
@@ -13,15 +14,6 @@ final class SessionFile {
     this.skippedImages = 0,
     this.isReportUnreadable = false,
   });
-
-  static const _exportFields = {
-    'exportedAt',
-    'version',
-    'totalLogs',
-    'exportedLogs',
-    'truncated',
-    'platform',
-  };
 
   final List<ISpectLogData> logs;
   final ISpectBugReport? report;
@@ -37,8 +29,8 @@ final class SessionFile {
   bool get isTruncated => metadata['truncated'] == true;
 
   /// The metadata that describes the app and the device.
-  Iterable<MapEntry<String, dynamic>> get hostMetadata =>
-      metadata.entries.where((entry) => !_exportFields.contains(entry.key));
+  Iterable<MapEntry<String, dynamic>> get hostMetadata => metadata.entries
+      .where((entry) => !sessionExportFields.contains(entry.key));
 }
 
 typedef _SessionInput = ({

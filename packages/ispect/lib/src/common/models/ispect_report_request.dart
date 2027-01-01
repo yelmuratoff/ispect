@@ -1,4 +1,5 @@
 import 'package:ispect/src/common/models/ispect_bug_report.dart';
+import 'package:ispect/src/common/models/ispect_failed_request.dart';
 import 'package:meta/meta.dart';
 
 /// A bug report that is ready to be sent to a tracker or a server.
@@ -14,6 +15,7 @@ final class ISpectReportRequest {
     required this.report,
     required this.sessionJson,
     required this.fileName,
+    this.failedRequests = const [],
   });
 
   /// The first line of the description, cut to 80 characters.
@@ -30,6 +32,9 @@ final class ISpectReportRequest {
 
   /// A name for the session file, with its extension.
   final String fileName;
+
+  /// The failed requests that [markdown] lists, newest first.
+  final List<ISpectFailedRequest> failedRequests;
 
   @override
   String toString() => 'ISpectReportRequest(fileName: $fileName)';

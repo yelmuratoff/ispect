@@ -752,5 +752,9 @@
     "bugReportNotSent": "Le rapport n’a pas été envoyé. Votre texte est conservé. Réessayez ou enregistrez le fichier.",
     "bugReportChooseFromReplay": "Choisir dans la relecture",
     "bugReportUseFrame": "Utiliser cette image",
-    "bugReportRemoveError": "Retirer l’erreur"
+    "bugReportRemoveError": "Retirer l’erreur",
+   "bugReportErrorCode": "Code d’erreur : {code}",
+   "bugReportFailedRequests": "Requêtes en échec",
+   "bugReportFieldRequired": "Ce champ est obligatoire",
+   "bugReportDetails": "Détails"
 }

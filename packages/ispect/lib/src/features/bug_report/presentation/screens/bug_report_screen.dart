@@ -11,6 +11,7 @@ import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_about.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_custom_fields.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_field.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_preview.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_screenshot.dart';
@@ -36,6 +37,7 @@ class BugReportScreen extends StatefulWidget {
       about: about,
       metadataProvider: model.options.metadataProvider,
       pixelRatio: pixelRatio,
+      customFields: model.options.reportFields,
       activeChanges: [
         if (kISpectEnabled)
           for (final change in model.tools.activeChanges) change.summary,
@@ -66,6 +68,7 @@ class _BugReportScreenState extends State<BugReportScreen> {
   );
   final _whatHappenedFocus = FocusNode();
   final _expectedFocus = FocusNode();
+  final _customFields = GlobalKey<BugReportCustomFieldsState>();
   bool _isStepsExpanded = false;
   bool _isSetupExpanded = false;
   late final int _sentCountAtOpening;
@@ -129,6 +132,8 @@ class _BugReportScreenState extends State<BugReportScreen> {
         );
       case BugReportOutcome.missingText:
         _showMissingText();
+      case BugReportOutcome.missingField:
+        _customFields.currentState?.showMissing();
       case BugReportOutcome.shared ||
           BugReportOutcome.saved ||
           BugReportOutcome.sent:
@@ -188,6 +193,8 @@ class _BugReportScreenState extends State<BugReportScreen> {
       );
     } else if (copy.outcome == BugReportOutcome.missingText) {
       _showMissingText();
+    } else if (copy.outcome == BugReportOutcome.missingField) {
+      _customFields.currentState?.showMissing();
     } else if (copy.outcome == BugReportOutcome.failed) {
       unawaited(
         ISpectToaster.showErrorToast(
@@ -314,6 +321,7 @@ class _BugReportScreenState extends State<BugReportScreen> {
         if (controller.about case final about?) ...[
           BugReportAbout(
             step: about,
+            errorCode: controller.errorCode,
             onRemove: isSending ? null : controller.removeAbout,
           ),
           const Gap(16),
@@ -340,6 +348,8 @@ class _BugReportScreenState extends State<BugReportScreen> {
           onChanged: (value) => controller.expected = value,
         ),
         const Gap(16),
+        if (controller.customFields.isNotEmpty)
+          BugReportCustomFields(key: _customFields, controller: controller),
         BugReportScreenshot(controller: controller),
         const Gap(16),
         BugReportWindowSelector(

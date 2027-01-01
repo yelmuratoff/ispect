@@ -2643,4 +2643,18 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportRemoveError => 'Қатені алып тастау';
+
+  @override
+  String bugReportErrorCode(String code) {
+    return 'Қате коды: $code';
+  }
+
+  @override
+  String get bugReportFailedRequests => 'Сәтсіз сұраулар';
+
+  @override
+  String get bugReportFieldRequired => 'Бұл өрісті толтыру міндетті';
+
+  @override
+  String get bugReportDetails => 'Толығырақ';
 }

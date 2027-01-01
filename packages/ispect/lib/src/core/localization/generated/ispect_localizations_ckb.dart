@@ -2635,4 +2635,18 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportRemoveError => 'لابردنی هەڵە';
+
+  @override
+  String bugReportErrorCode(String code) {
+    return 'کۆدی هەڵە: $code';
+  }
+
+  @override
+  String get bugReportFailedRequests => 'داواکارییە سەرنەکەوتووەکان';
+
+  @override
+  String get bugReportFieldRequired => 'ئەم خانەیە پێویستە';
+
+  @override
+  String get bugReportDetails => 'وردەکارییەکان';
 }

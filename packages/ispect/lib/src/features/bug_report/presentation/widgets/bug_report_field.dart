@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:ispect/src/common/extensions/context.dart';
+import 'package:ispect/src/common/models/ispect_bug_report.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_input.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +14,8 @@ class BugReportField extends StatelessWidget {
     required this.focusNode,
     required this.onChanged,
     required this.readOnly,
+    this.isSingleLine = false,
+    this.hintText,
     this.helperText,
     this.errorText,
     super.key,
@@ -26,6 +29,8 @@ class BugReportField extends StatelessWidget {
   final FocusNode focusNode;
   final ValueChanged<String> onChanged;
   final bool readOnly;
+  final bool isSingleLine;
+  final String? hintText;
   final String? helperText;
   final String? errorText;
 
@@ -36,31 +41,46 @@ class BugReportField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: context.appTheme.textColor,
-            ),
-          ),
+          BugReportFieldLabel(label),
           const Gap(8),
           TextField(
             controller: controller,
             focusNode: focusNode,
             onChanged: onChanged,
             readOnly: readOnly,
-            minLines: 2,
-            maxLines: 5,
+            minLines: isSingleLine ? 1 : 2,
+            maxLines: isSingleLine ? 1 : 5,
             textCapitalization: TextCapitalization.sentences,
-            inputFormatters: [LengthLimitingTextInputFormatter(_maxLength)],
+            inputFormatters: [
+              LengthLimitingTextInputFormatter(
+                isSingleLine ? ISpectBugReport.maxLineLength : _maxLength,
+              ),
+            ],
             decoration: ispectInputDecoration(
               context,
+              hintText: hintText,
               helperText: helperText,
               errorText: errorText,
             ),
           ),
         ],
       ),
+    ),
+  );
+}
+
+/// The label above a field of the form.
+class BugReportFieldLabel extends StatelessWidget {
+  const BugReportFieldLabel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: TextStyle(
+      fontWeight: FontWeight.w700,
+      color: context.appTheme.textColor,
     ),
   );
 }

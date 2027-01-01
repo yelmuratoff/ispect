@@ -752,5 +752,9 @@
     "bugReportNotSent": "レポートを送信できませんでした。入力内容は保持されています。再試行するか、ファイルを保存してください。",
     "bugReportChooseFromReplay": "リプレイから選ぶ",
     "bugReportUseFrame": "この画像を使用",
-    "bugReportRemoveError": "エラーを削除"
+    "bugReportRemoveError": "エラーを削除",
+   "bugReportErrorCode": "エラーコード: {code}",
+   "bugReportFailedRequests": "失敗したリクエスト",
+   "bugReportFieldRequired": "この項目は必須です",
+   "bugReportDetails": "詳細"
 }

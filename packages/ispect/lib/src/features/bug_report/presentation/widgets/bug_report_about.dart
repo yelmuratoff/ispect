@@ -11,12 +11,14 @@ import 'package:material_ui/material_ui.dart';
 class BugReportAbout extends StatelessWidget {
   const BugReportAbout({
     required this.step,
+    this.errorCode,
     this.onTap,
     this.onRemove,
     super.key,
   });
 
   final SessionStep step;
+  final String? errorCode;
   final VoidCallback? onTap;
 
   /// Adds a button that takes the error out of the draft.
@@ -25,6 +27,10 @@ class BugReportAbout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = context.appTheme.textColor;
+    final metaStyle = TextStyle(
+      color: context.ispectMutedColor,
+      fontSize: ISpectFontSize.meta,
+    );
     return Semantics(
       identifier: 'ispect-bug-report-about',
       container: true,
@@ -54,11 +60,13 @@ class BugReportAbout extends StatelessWidget {
                   Text(
                     formatClockTime(step.time),
                     textDirection: TextDirection.ltr,
-                    style: TextStyle(
-                      color: context.ispectMutedColor,
-                      fontSize: ISpectFontSize.meta,
-                    ),
+                    style: metaStyle,
                   ),
+                  if (errorCode case final code?)
+                    Text(
+                      context.ispectL10n.bugReportErrorCode(code),
+                      style: metaStyle,
+                    ),
                 ],
               ),
             ),

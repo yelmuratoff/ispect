@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:ispect/src/common/models/ispect_replay_frame.dart';
+import 'package:ispect/src/common/models/ispect_report_field.dart';
 import 'package:ispect/src/common/models/ispect_report_image.dart';
 import 'package:ispect/src/common/services/logs_json_service.dart';
 import 'package:ispect/src/common/utils/resource_limits.dart';
@@ -20,6 +21,8 @@ final class ISpectBugReport {
     this.frames = const [],
     this.activeChanges = const [],
     this.about,
+    this.errorCode,
+    this.fields = const [],
   });
 
   /// The session JSON field that holds the report.
@@ -33,7 +36,15 @@ final class ISpectBugReport {
   @internal
   static const maxActiveChanges = 50;
 
-  static const _maxChangeLength = 200;
+  /// The most values of custom fields the block stores.
+  @internal
+  static const maxFields = 20;
+
+  /// The longest active change or value of a custom field.
+  @internal
+  static const maxLineLength = 200;
+
+  static final _errorCode = RegExp(r'^[0-9a-f]{8}$');
   static const _version = 1;
   static const _maxTextLength = 4000;
   static const _maxSteps = 200;
@@ -60,9 +71,16 @@ final class ISpectBugReport {
   /// The failed step the report is about, or null.
   final SessionStep? about;
 
+  /// A code that is the same in reports about the same failure as [about], so
+  /// that repeats can be found in a tracker.
+  final String? errorCode;
+
+  /// What the tester entered in the fields of the app.
+  final List<ISpectReportFieldValue> fields;
+
   /// Texts are cut at 4,000 characters, [steps] to the newest 200 and [frames]
-  /// to the newest 300. [activeChanges] keeps the first 50, each cut at 200
-  /// characters.
+  /// to the newest 300. [activeChanges] keeps the first 50 and [fields] the
+  /// first 20, each cut at 200 characters.
   Map<String, Object?> toJson() => {
     ...toTextJson(),
     if (screenshot case final image?) 'screenshot': screenshotJson(image),
@@ -81,10 +99,20 @@ final class ISpectBugReport {
     'whatHappened': cutText(whatHappened),
     'expected': cutText(expected),
     if (about case final about?) 'about': about.toJson(),
+    if (errorCode case final code?) 'errorCode': code,
+    if (fields.isNotEmpty)
+      'fields': [
+        for (final field in fields.take(maxFields))
+          {
+            'id': cutLine(field.id),
+            'label': cutLine(field.label),
+            'value': cutLine(field.value),
+          },
+      ],
     if (activeChanges.isNotEmpty)
       'activeChanges': [
         for (final change in activeChanges.take(maxActiveChanges))
-          cutChange(change),
+          cutLine(change),
       ],
     'steps': [for (final step in _newest(steps, _maxSteps)) step.toJson()],
   };
@@ -162,6 +190,8 @@ final class ISpectBugReport {
     }
 
     final rawChanges = json['activeChanges'];
+    final rawFields = json['fields'];
+    final errorCode = json['errorCode'];
 
     return (
       report: ISpectBugReport(
@@ -176,6 +206,15 @@ final class ISpectBugReport {
           ], _maxSteps),
         ),
         about: SessionStep.tryParse(json['about']),
+        errorCode: errorCode is String && _errorCode.hasMatch(errorCode)
+            ? errorCode
+            : null,
+        fields: rawFields is List
+            ? List.unmodifiable([
+                for (final field in rawFields.take(maxFields))
+                  if (_parseField(field) case final parsed?) parsed,
+              ])
+            : const [],
         screenshot: screenshot,
         frames: List.unmodifiable(frames),
         activeChanges: rawChanges is List
@@ -183,7 +222,7 @@ final class ISpectBugReport {
                 rawChanges
                     .whereType<String>()
                     .take(maxActiveChanges)
-                    .map(cutChange),
+                    .map(cutLine),
               )
             : const [],
       ),
@@ -195,13 +234,27 @@ final class ISpectBugReport {
   @internal
   static String cutText(String text) => _cut(text, _maxTextLength);
 
-  /// Cuts an active change to the length the block stores.
+  /// Cuts an active change or a custom field to the length the block stores.
   @internal
-  static String cutChange(String change) => _cut(change, _maxChangeLength);
+  static String cutLine(String line) => _cut(line, maxLineLength);
 
   static String _cut(String text, int length) => text.length <= length
       ? text
       : String.fromCharCodes(text.runes.take(length));
+
+  static ISpectReportFieldValue? _parseField(Object? json) => switch (json) {
+    {
+      'id': final String id,
+      'label': final String label,
+      'value': final String value,
+    } =>
+      ISpectReportFieldValue(
+        id: cutLine(id),
+        label: cutLine(label),
+        value: cutLine(value),
+      ),
+    _ => null,
+  };
 
   static ISpectReplayFrame? _parseFrame(Object? json, int maxImageLength) {
     if (json is! Map) return null;

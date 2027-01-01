@@ -780,5 +780,9 @@
     "bugReportNotSent": "ڕاپۆرت نەهاتە هنارتن. نڤیسینا تە پاراستیە. دووبارە هەول بدە یان فایلێ پاشەکەوت بکە.",
     "bugReportChooseFromReplay": "ژ دووبارە لێدانێ هەلبژێرە",
     "bugReportUseFrame": "ڤی وێنەی بکاربینە",
-    "bugReportRemoveError": "خەلەتیێ راکە"
+    "bugReportRemoveError": "خەلەتیێ راکە",
+    "bugReportErrorCode": "Koda çewtiyê: {code}",
+    "bugReportFailedRequests": "Daxwazên têkçûyî",
+    "bugReportFieldRequired": "Ev qad pêwîst e",
+    "bugReportDetails": "Hûragahî"
 }

@@ -2680,4 +2680,18 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportRemoveError => 'Retirer l’erreur';
+
+  @override
+  String bugReportErrorCode(String code) {
+    return 'Code d’erreur : $code';
+  }
+
+  @override
+  String get bugReportFailedRequests => 'Requêtes en échec';
+
+  @override
+  String get bugReportFieldRequired => 'Ce champ est obligatoire';
+
+  @override
+  String get bugReportDetails => 'Détails';
 }

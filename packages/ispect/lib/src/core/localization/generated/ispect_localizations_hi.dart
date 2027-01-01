@@ -2633,4 +2633,18 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportRemoveError => 'त्रुटि हटाएँ';
+
+  @override
+  String bugReportErrorCode(String code) {
+    return 'त्रुटि कोड: $code';
+  }
+
+  @override
+  String get bugReportFailedRequests => 'विफल अनुरोध';
+
+  @override
+  String get bugReportFieldRequired => 'यह फ़ील्ड ज़रूरी है';
+
+  @override
+  String get bugReportDetails => 'विवरण';
 }

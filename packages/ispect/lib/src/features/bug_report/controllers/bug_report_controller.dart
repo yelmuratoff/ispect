@@ -8,6 +8,8 @@ import 'package:ispect/src/common/services/network_transaction_service.dart';
 import 'package:ispect/src/common/utils/resource_limits.dart';
 import 'package:ispect/src/core/localization/generated/ispect_localizations_en.dart';
 import 'package:ispect/src/features/bug_report/services/bug_report_markdown.dart';
+import 'package:ispect/src/features/bug_report/services/report_error_code.dart';
+import 'package:ispect/src/features/bug_report/services/report_failed_requests.dart';
 import 'package:ispect/src/features/replay/screen_recorder.dart';
 import 'package:ispect/src/features/screen_capture/screen_capture.dart';
 
@@ -29,6 +31,7 @@ enum BugReportWindow {
 enum BugReportOutcome {
   busy,
   missingText,
+  missingField,
   failed,
   shared,
   saved,
@@ -76,7 +79,12 @@ typedef BugReportShare =
 typedef BugReportSave =
     Future<String> Function(String content, {required String fileName});
 
-typedef _Ticket = ({String title, String? markdown, ISpectBugReport? report});
+typedef _Ticket = ({
+  String title,
+  String? markdown,
+  ISpectBugReport? report,
+  List<ISpectFailedRequest> failedRequests,
+});
 
 /// Keeps the draft of a bug report and turns it into a session file.
 class BugReportController extends ChangeNotifier {
@@ -115,6 +123,10 @@ class BugReportController extends ChangeNotifier {
   List<String> _activeChanges = const [];
   SessionStep? _about;
   ISpectLogData? _aboutLog;
+  String? _errorCode;
+  List<ISpectReportField> _customFields = const [];
+  final _fieldValues = <String, String>{};
+  Set<String> _missingFields = const {};
   bool _includesReplay = true;
   int _opening = 0;
   Timer? _captureTimer;
@@ -166,6 +178,31 @@ class BugReportController extends ChangeNotifier {
 
   /// The failed step the draft is about.
   SessionStep? get about => _about;
+
+  /// The code of the failure in [about].
+  String? get errorCode => _errorCode;
+
+  /// The fields of the app, each id once.
+  List<ISpectReportField> get customFields => _customFields;
+
+  String fieldValue(ISpectReportField field) {
+    final value = _fieldValues[field.id] ?? '';
+    return field is ISpectReportChoice && !field.options.contains(value)
+        ? ''
+        : value;
+  }
+
+  /// Whether sending was stopped because [field] has no value.
+  bool isMissing(ISpectReportField field) => _missingFields.contains(field.id);
+
+  void setFieldValue(ISpectReportField field, String value) {
+    if (!kISpectEnabled || _isSending) return;
+    _fieldValues[field.id] = value;
+    final isFilledIn = value.trim().isNotEmpty && isMissing(field);
+    if (isFilledIn) _missingFields = {..._missingFields}..remove(field.id);
+    if (isFilledIn || field is ISpectReportChoice) _notify();
+  }
+
   BugReportMetadataState get metadataState => _metadataState;
   bool get isSending => _isSending;
   bool get hasFailed => _hasFailed;
@@ -275,9 +312,14 @@ class BugReportController extends ChangeNotifier {
 
   void removeAbout() {
     if (_isSending || _about == null) return;
+    _clearAbout();
+    _notify();
+  }
+
+  void _clearAbout() {
     _about = null;
     _aboutLog = null;
-    _notify();
+    _errorCode = null;
   }
 
   bool _setAbout(ISpectLogData log) {
@@ -287,6 +329,7 @@ class BugReportController extends ChangeNotifier {
     if (step == null) return false;
     _about = step;
     _aboutLog = log;
+    _errorCode = reportErrorCode(log);
     _keepInLogs(log);
     _window = BugReportWindow.values.skip(_window.index).firstWhere((window) {
       final duration = window.duration;
@@ -308,6 +351,7 @@ class BugReportController extends ChangeNotifier {
     ISpectMetadataProvider? metadataProvider,
     double pixelRatio = 1,
     List<String> activeChanges = const [],
+    List<ISpectReportField> customFields = const [],
     ISpectLogData? about,
   }) {
     if (!kISpectEnabled) return;
@@ -322,6 +366,13 @@ class BugReportController extends ChangeNotifier {
     _hasFailed = false;
     _isNotSent = false;
     _isTextMissing = false;
+    _missingFields = const {};
+    final ids = <String>{};
+    _customFields = List.unmodifiable(
+      customFields
+          .where((field) => ids.add(field.id))
+          .take(ISpectBugReport.maxFields),
+    );
     final kept = _aboutLog;
     if ((about == null || !_setAbout(about)) && kept != null) _setAbout(kept);
     _contents = _contentsFor(_window);
@@ -344,7 +395,8 @@ class BugReportController extends ChangeNotifier {
     ISpectGeneratedLocalization? l10n,
   }) async {
     if (!kISpectEnabled || _isSending) return BugReportOutcome.busy;
-    if (_isTextBlank()) return BugReportOutcome.missingText;
+    final missing = _findMissing();
+    if (missing != null) return missing;
     _isSending = true;
     _hasFailed = false;
     _isNotSent = false;
@@ -366,7 +418,7 @@ class BugReportController extends ChangeNotifier {
       final date = _openedAt.toIso8601String().substring(0, 10);
       final fileName = 'ispect-report-$date';
       if (onSendReport != null) {
-        final ticket = await _ticketOf(report, metadata, l10n);
+        final ticket = await _ticketOf(contents, report, metadata, l10n);
         final markdown = ticket.markdown;
         final written = ticket.report;
         if (markdown == null || written == null) {
@@ -378,13 +430,14 @@ class BugReportController extends ChangeNotifier {
           report: service.getReportFromJson(content) ?? written,
           sessionJson: content,
           fileName: '$fileName.json',
+          failedRequests: ticket.failedRequests,
         );
         outcome = BugReportOutcome.sent;
       } else if (onShare == null || _isWeb) {
         _savedPath = await _save(content, fileName: fileName);
         outcome = BugReportOutcome.saved;
       } else {
-        final ticket = await _ticketOf(report, metadata, l10n);
+        final ticket = await _ticketOf(contents, report, metadata, l10n);
         await _share(
           content,
           fileName: fileName,
@@ -427,13 +480,21 @@ class BugReportController extends ChangeNotifier {
     expected = '';
     _window = BugReportWindow.fiveMinutes;
     _screenshot = null;
-    _about = null;
-    _aboutLog = null;
+    _clearAbout();
+    _dropFieldValues();
     _includesReplay = true;
     _isSending = false;
     _sentCount++;
     _notify();
     return outcome;
+  }
+
+  void _dropFieldValues() {
+    final kept = {
+      for (final field in _customFields)
+        if (field is ISpectReportText && field.keepsValue) field.id,
+    };
+    _fieldValues.removeWhere((id, _) => !kept.contains(id));
   }
 
   @override
@@ -567,6 +628,7 @@ class BugReportController extends ChangeNotifier {
   /// export gives back. [_Ticket.markdown] is null when the export had no room
   /// for the report.
   Future<_Ticket> _ticketOf(
+    BugReportContents contents,
     ISpectBugReport report,
     ISpectMetadata? metadata,
     ISpectGeneratedLocalization? l10n,
@@ -583,12 +645,19 @@ class BugReportController extends ChangeNotifier {
         steps: report.steps,
         activeChanges: report.activeChanges,
         about: report.about,
+        errorCode: report.errorCode,
+        fields: report.fields,
       ),
     );
     final written = service.getReportFromJson(json);
     final text = written?.whatHappened.trim() ?? '';
+    final failedRequests = await reportFailedRequests(
+      contents.logs,
+      source: _logs,
+    );
     return (
       report: written,
+      failedRequests: failedRequests,
       title: text.isEmpty
           ? _fallbackSubject
           : String.fromCharCodes(
@@ -605,15 +674,23 @@ class BugReportController extends ChangeNotifier {
               written,
               metadata: service.getMetadataFromJson(json) ?? const {},
               l10n: l10n ?? ISpectGeneratedLocalizationEn(),
+              failedRequests: failedRequests,
             ),
     );
   }
 
-  bool _isTextBlank() {
-    if (_whatHappened.trim().isNotEmpty) return false;
-    _isTextMissing = true;
+  /// Marks what the report cannot be sent without.
+  BugReportOutcome? _findMissing() {
+    _isTextMissing = _whatHappened.trim().isEmpty;
+    _missingFields = {
+      for (final field in _customFields)
+        if (field.isRequired && fieldValue(field).trim().isEmpty) field.id,
+    };
+    if (!_isTextMissing && _missingFields.isEmpty) return null;
     _notify();
-    return true;
+    return _isTextMissing
+        ? BugReportOutcome.missingText
+        : BugReportOutcome.missingField;
   }
 
   ISpectBugReport _draft(BugReportContents contents) => ISpectBugReport(
@@ -628,6 +705,16 @@ class BugReportController extends ChangeNotifier {
         : const [],
     activeChanges: _activeChanges,
     about: _about,
+    errorCode: _errorCode,
+    fields: [
+      for (final field in _customFields)
+        if (fieldValue(field).trim() case final value when value.isNotEmpty)
+          ISpectReportFieldValue(
+            id: field.id,
+            label: field.label,
+            value: value,
+          ),
+    ],
   );
 
   /// The Markdown of the draft. [send] still has the draft afterwards.
@@ -637,12 +724,12 @@ class BugReportController extends ChangeNotifier {
     if (!kISpectEnabled || _isSending) {
       return (outcome: BugReportOutcome.busy, text: null);
     }
-    if (_isTextBlank()) {
-      return (outcome: BugReportOutcome.missingText, text: null);
-    }
+    final missing = _findMissing();
+    if (missing != null) return (outcome: missing, text: null);
     try {
-      final report = _draft(_contents);
-      final ticket = await _ticketOf(report, await _metadata, l10n);
+      final contents = _contents;
+      final report = _draft(contents);
+      final ticket = await _ticketOf(contents, report, await _metadata, l10n);
       if (ticket.markdown case final text?) {
         return (outcome: BugReportOutcome.copied, text: text);
       }

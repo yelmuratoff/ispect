@@ -780,5 +780,9 @@
     "bugReportNotSent": "ڕاپۆرتەکە نەنێردرا. دەقەکەت پارێزراوە. دووبارە هەوڵبدە یان فایلەکە پاشەکەوت بکە.",
     "bugReportChooseFromReplay": "هەڵبژاردن لە دووبارە لێدانەوە",
     "bugReportUseFrame": "ئەم وێنەیە بەکاربهێنە",
-    "bugReportRemoveError": "لابردنی هەڵە"
+    "bugReportRemoveError": "لابردنی هەڵە",
+   "bugReportErrorCode": "کۆدی هەڵە: {code}",
+   "bugReportFailedRequests": "داواکارییە سەرنەکەوتووەکان",
+   "bugReportFieldRequired": "ئەم خانەیە پێویستە",
+   "bugReportDetails": "وردەکارییەکان"
 }

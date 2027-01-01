@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:draggable_panel/draggable_panel.dart';
 import 'package:ispect/src/common/models/action_item.dart';
 import 'package:ispect/src/common/models/ispect_control.dart';
+import 'package:ispect/src/common/models/ispect_report_field.dart';
 import 'package:ispect/src/common/plugins/inspector_plugin.dart';
 import 'package:ispect/src/common/widgets/builder/data_builder.dart';
 import 'package:ispect/src/core/res/ispect_callbacks.dart';
@@ -70,6 +71,7 @@ final class ISpectOptions {
     this.logBuilder,
     this.onShare,
     this.onSendReport,
+    this.reportFields = const [],
     this.onOpenFile,
     this.onLoadLogContent,
     this.onSettingsChanged,
@@ -214,6 +216,12 @@ final class ISpectOptions {
   /// When set, "Send" in the form calls it instead of [onShare], which stays
   /// for sharing the file.
   final ISpectSendReportCallback? onSendReport;
+
+  /// The fields that the bug report form asks for besides its own, for example
+  /// the severity or a ticket number.
+  ///
+  /// The first 20 with different ids are shown.
+  final List<ISpectReportField> reportFields;
 
   /// Custom handler for file opening actions triggered inside ISpect.
   ///
@@ -361,6 +369,7 @@ final class ISpectOptions {
     ISpectLogDataBuilder? logBuilder,
     ISpectShareCallback? onShare,
     ISpectSendReportCallback? onSendReport,
+    List<ISpectReportField>? reportFields,
     ISpectOpenFileCallback? onOpenFile,
     ISpectLoadLogContentCallback? onLoadLogContent,
     ISpectSettingsChangedCallback? onSettingsChanged,
@@ -392,6 +401,7 @@ final class ISpectOptions {
     logBuilder: logBuilder ?? this.logBuilder,
     onShare: onShare ?? this.onShare,
     onSendReport: onSendReport ?? this.onSendReport,
+    reportFields: reportFields ?? this.reportFields,
     onOpenFile: onOpenFile ?? this.onOpenFile,
     onLoadLogContent: onLoadLogContent ?? this.onLoadLogContent,
     onSettingsChanged: onSettingsChanged ?? this.onSettingsChanged,
@@ -430,6 +440,7 @@ final class ISpectOptions {
         other.logBuilder == logBuilder &&
         other.onShare == onShare &&
         other.onSendReport == onSendReport &&
+        listEquals(other.reportFields, reportFields) &&
         other.onOpenFile == onOpenFile &&
         other.onLoadLogContent == onLoadLogContent &&
         other.onSettingsChanged == onSettingsChanged &&
@@ -466,6 +477,7 @@ final class ISpectOptions {
     logBuilder,
     onShare,
     onSendReport,
+    _deepEquality.hash(reportFields),
     onOpenFile,
     onLoadLogContent,
     onSettingsChanged,
@@ -501,6 +513,7 @@ final class ISpectOptions {
       logBuilder: $logBuilder,
       onShare: $onShare,
       onSendReport: $onSendReport,
+      reportFields: ${reportFields.length},
       onOpenFile: $onOpenFile,
       onLoadLogContent: $onLoadLogContent,
       onSettingsChanged: $onSettingsChanged,

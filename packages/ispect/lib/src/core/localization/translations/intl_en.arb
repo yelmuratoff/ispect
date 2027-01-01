@@ -1327,5 +1327,16 @@
    "bugReportNotSent": "The report was not sent. Your text is kept. Try again or save the file.",
    "bugReportChooseFromReplay": "Choose from replay",
    "bugReportUseFrame": "Use this picture",
-   "bugReportRemoveError": "Remove error"
+   "bugReportRemoveError": "Remove error",
+   "bugReportErrorCode": "Error code: {code}",
+   "@bugReportErrorCode": {
+     "placeholders": {
+       "code": {
+         "type": "String"
+       }
+     }
+   },
+   "bugReportFailedRequests": "Failed requests",
+   "bugReportFieldRequired": "This field is required",
+   "bugReportDetails": "Details"
 }

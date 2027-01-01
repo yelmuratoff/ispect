@@ -752,5 +752,9 @@
     "bugReportNotSent": "Der Bericht wurde nicht gesendet. Ihr Text bleibt erhalten. Versuchen Sie es erneut oder speichern Sie die Datei.",
     "bugReportChooseFromReplay": "Aus der Wiedergabe wählen",
     "bugReportUseFrame": "Dieses Bild verwenden",
-    "bugReportRemoveError": "Fehler entfernen"
+    "bugReportRemoveError": "Fehler entfernen",
+   "bugReportErrorCode": "Fehlercode: {code}",
+   "bugReportFailedRequests": "Fehlgeschlagene Anfragen",
+   "bugReportFieldRequired": "Pflichtfeld",
+   "bugReportDetails": "Details"
 }

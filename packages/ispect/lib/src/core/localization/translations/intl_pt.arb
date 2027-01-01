@@ -752,5 +752,9 @@
     "bugReportNotSent": "O relatório não foi enviado. Seu texto foi mantido. Tente novamente ou salve o arquivo.",
     "bugReportChooseFromReplay": "Escolher da reprodução",
     "bugReportUseFrame": "Usar esta imagem",
-    "bugReportRemoveError": "Remover o erro"
+    "bugReportRemoveError": "Remover o erro",
+    "bugReportErrorCode": "Código do erro: {code}",
+    "bugReportFailedRequests": "Requisições com falha",
+    "bugReportFieldRequired": "Este campo é obrigatório",
+    "bugReportDetails": "Detalhes"
 }

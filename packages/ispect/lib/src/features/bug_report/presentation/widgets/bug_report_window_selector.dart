@@ -2,6 +2,7 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BugReportWindowSelector extends StatelessWidget {
@@ -21,16 +22,11 @@ class BugReportWindowSelector extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.bugReportWindow,
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: context.appTheme.textColor,
-          ),
-        ),
+        BugReportFieldLabel(l10n.bugReportWindow),
         const Gap(8),
         Wrap(
           spacing: 8,
+          runSpacing: 4,
           children: [
             for (final window in BugReportWindow.values)
               Semantics(

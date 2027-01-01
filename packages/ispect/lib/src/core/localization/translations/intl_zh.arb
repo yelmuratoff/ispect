@@ -752,5 +752,9 @@
     "bugReportNotSent": "报告未发送。您输入的文字已保留。请重试或保存文件。",
     "bugReportChooseFromReplay": "从回放中选择",
     "bugReportUseFrame": "使用此图片",
-    "bugReportRemoveError": "移除错误"
+    "bugReportRemoveError": "移除错误",
+    "bugReportErrorCode": "错误代码：{code}",
+    "bugReportFailedRequests": "失败的请求",
+    "bugReportFieldRequired": "此项为必填",
+    "bugReportDetails": "详细信息"
 }

@@ -295,6 +295,9 @@ ISpectOptions(
 - **Steps:** the log viewer lists screens, taps, app state changes, failed requests and errors in order. The share button sends, saves or copies them as Markdown. A tap keeps the widget type, a string `ValueKey` or `Semantics.identifier` and the route, never a label, typed text or position.
 - **Report a bug:** from the panel, a tester writes what went wrong, checks what will be included and sends a session file through `onShare`. Without `onShare`, and on web, the file is saved. "Copy text" copies the report as Markdown.
 - **Send to a tracker:** with `onSendReport`, "Send" passes the redacted title, Markdown, report and session file to your code, on web too. Sharing or saving the file stays as a second button. See the GitLab and Jira versions in [`integrations_example`](https://github.com/yelmuratoff/ispect/tree/main/integrations_example).
+- **Your own fields:** `reportFields` adds choices and text fields to the form, such as the severity or a ticket number. A required field has to be filled in before the report is sent.
+- **Failed requests:** the ticket lists the last failed requests with the status, duration and a masked cURL command.
+- **Error code:** a report about an error carries a short code that stays the same when the same failure happens again. Search your tracker for it to find duplicates.
 - **Open from anywhere:** call `ISpect.openBugReport()`, or pick "Report a bug" on a failed log of this session. It returns false when ISpect is disabled, turned off or not mounted.
 - **Screenshot:** the tester can add a picture of the screen that was open, draw on it and hide more of it, or choose a frame of the replay. Text, images and custom painting are masked.
 - **Replay:** with `recordScreen`, the report carries masked frames of what led to the bug, at most one per second.

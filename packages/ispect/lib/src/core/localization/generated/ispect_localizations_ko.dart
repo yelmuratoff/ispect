@@ -2549,4 +2549,18 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportRemoveError => '오류 삭제';
+
+  @override
+  String bugReportErrorCode(String code) {
+    return '오류 코드: $code';
+  }
+
+  @override
+  String get bugReportFailedRequests => '실패한 요청';
+
+  @override
+  String get bugReportFieldRequired => '필수 항목입니다';
+
+  @override
+  String get bugReportDetails => '세부 정보';
 }

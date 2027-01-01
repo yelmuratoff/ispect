@@ -2542,4 +2542,18 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportRemoveError => '移除错误';
+
+  @override
+  String bugReportErrorCode(String code) {
+    return '错误代码：$code';
+  }
+
+  @override
+  String get bugReportFailedRequests => '失败的请求';
+
+  @override
+  String get bugReportFieldRequired => '此项为必填';
+
+  @override
+  String get bugReportDetails => '详细信息';
 }

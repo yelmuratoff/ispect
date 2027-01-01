@@ -180,6 +180,69 @@ void main() {
   }
 
   group('BugReportScreen', skip: !kISpectEnabled, () {
+    const customFields = [
+      ISpectReportChoice(
+        id: 'severity',
+        label: 'Severity',
+        options: ['Blocker with a long name', 'Major', 'Minor'],
+        isRequired: true,
+      ),
+      ISpectReportText(id: 'ticket', label: 'Ticket', hint: 'SHOP-123'),
+    ];
+
+    testWidgets('asks for a required field of the app before sending', (
+      tester,
+    ) async {
+      await openForm(
+        tester,
+        configure: (model) =>
+            model.options = model.options.copyWith(reportFields: customFields),
+      );
+      await tester.enterText(whatHappened(), 'Broken');
+      await tester.tap(sendButton());
+      await tester.pumpAndSettle();
+
+      expect(contents, isEmpty);
+      expect(find.text(l10n.bugReportFieldRequired), findsOneWidget);
+
+      await tester.tap(
+        find.bySemanticsIdentifier('ispect-bug-report-field-severity-1'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.bugReportFieldRequired), findsNothing);
+      final ticket = find.descendant(
+        of: find.bySemanticsIdentifier('ispect-bug-report-field-ticket'),
+        matching: find.byType(TextField),
+      );
+      await reveal(tester, ticket);
+      await tester.enterText(ticket, 'SHOP-7');
+      await tester.tap(sendButton());
+      await tester.pumpAndSettle();
+
+      final report = const LogsJsonService().getReportFromJson(
+        contents.single,
+      )!;
+      expect(
+        [for (final field in report.fields) field.value],
+        ['Major', 'SHOP-7'],
+      );
+    });
+
+    testWidgets('fits the fields of the app at 320 px with large text', (
+      tester,
+    ) async {
+      await openForm(
+        tester,
+        size: const Size(320, 3000),
+        textScale: 2,
+        configure: (model) =>
+            model.options = model.options.copyWith(reportFields: customFields),
+      );
+
+      expect(find.text('Severity'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('lists the changes taken at opening above the steps', (
       tester,
     ) async {

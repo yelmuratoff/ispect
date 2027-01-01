@@ -2665,4 +2665,18 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportRemoveError => 'Убрать ошибку';
+
+  @override
+  String bugReportErrorCode(String code) {
+    return 'Код ошибки: $code';
+  }
+
+  @override
+  String get bugReportFailedRequests => 'Упавшие запросы';
+
+  @override
+  String get bugReportFieldRequired => 'Это поле обязательно';
+
+  @override
+  String get bugReportDetails => 'Подробности';
 }

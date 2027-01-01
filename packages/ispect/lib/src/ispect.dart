@@ -210,8 +210,8 @@ final class ISpect {
   /// form is open, no second form is opened.
   ///
   /// Returns false, and does nothing, when `kISpectEnabled` is `false`, ISpect
-  /// is turned off, no `ISpectBuilder` is mounted or a report is being sent. Call it from a callback,
-  /// not during a build.
+  /// is turned off, no `ISpectBuilder` is mounted or a report is being sent.
+  /// Call it from a callback, not during a build.
   static bool openBugReport({ISpectLogData? about}) {
     if (!kISpectEnabled) return false;
     return BugReportHosts.open(about);

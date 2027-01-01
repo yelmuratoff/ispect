@@ -752,5 +752,9 @@
     "bugReportNotSent": "Отчёт не отправлен. Ваш текст сохранён. Повторите попытку или сохраните файл.",
     "bugReportChooseFromReplay": "Выбрать из повтора",
     "bugReportUseFrame": "Взять этот кадр",
-    "bugReportRemoveError": "Убрать ошибку"
+    "bugReportRemoveError": "Убрать ошибку",
+    "bugReportErrorCode": "Код ошибки: {code}",
+    "bugReportFailedRequests": "Упавшие запросы",
+    "bugReportFieldRequired": "Это поле обязательно",
+    "bugReportDetails": "Подробности"
 }

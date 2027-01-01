@@ -69,7 +69,7 @@ final class ISpectJiraReports {
           'project': {'key': projectKey},
           'issuetype': {'name': issueType},
           'summary': request.title,
-          'description': _description(request.report),
+          'description': _description(request),
         },
       }),
     );
@@ -121,18 +121,30 @@ final class ISpectJiraReports {
     }
   }
 
-  static String _description(ISpectBugReport report) {
+  static String _description(ISpectReportRequest request) {
+    final report = request.report;
     final steps = report.steps.sublist(
       math.max(0, report.steps.length - _maxSteps),
     );
     final earlier = report.steps.length - steps.length;
     final sections = {
-      'Error': [if (report.about case final about?) _escape(about.text)],
+      'Error': [
+        if (report.about case final about?) _escape(about.text),
+        if (report.errorCode case final code?) 'Error code: $code',
+      ],
       'What went wrong': [_escape(report.whatHappened)],
       'Expected': [_escape(report.expected)],
+      'Details': [
+        for (final field in report.fields)
+          '* ${_escapeLine('${field.label}: ${field.value}')}',
+      ],
       'Steps': [
         if (earlier > 0) 'Earlier steps in the file: $earlier',
         for (final step in steps) '# ${_escapeLine(step.text)}',
+      ],
+      'Failed requests': [
+        for (final failure in request.failedRequests)
+          '* ${_escapeLine(_failureLine(failure))}',
       ],
       'Changed with ISpect': [
         for (final change in report.activeChanges) '* ${_escapeLine(change)}',
@@ -144,6 +156,13 @@ final class ISpectJiraReports {
         if (value.join().trim().isNotEmpty) 'h3. $key\n${value.join('\n')}',
     ].join('\n\n');
   }
+
+  static String _failureLine(ISpectFailedRequest failure) => [
+    failure.method,
+    failure.url,
+    failure.status ?? 'no answer',
+    if (failure.count > 1) '${failure.count} times',
+  ].join(' ');
 
   static String _escape(String text) => text.replaceAllMapped(
     _markup,

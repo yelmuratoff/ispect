@@ -48,7 +48,11 @@ class SessionReportView extends StatelessWidget {
           ],
           if (report.about case final about?) ...[
             _Heading(l10n.error),
-            BugReportAbout(step: about, onTap: _openStep(about)),
+            BugReportAbout(
+              step: about,
+              errorCode: report.errorCode,
+              onTap: _openStep(about),
+            ),
             const Gap(16),
           ],
           _Heading(l10n.bugReportWhatHappened),
@@ -57,6 +61,12 @@ class SessionReportView extends StatelessWidget {
           if (report.expected.trim().isNotEmpty) ...[
             _Heading(l10n.bugReportExpected),
             Text(report.expected, style: style),
+            const Gap(16),
+          ],
+          if (report.fields.isNotEmpty) ...[
+            _Heading(l10n.bugReportDetails),
+            for (final field in report.fields)
+              Text('${field.label}: ${field.value}', style: style),
             const Gap(16),
           ],
           if (report.screenshot case final screenshot?) ...[

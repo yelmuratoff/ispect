@@ -43,6 +43,9 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **Screenshots and replay:** A report can include a picture of the open screen, which the tester can edit. `ISpectOptions(recordScreen: true)` adds a short replay and is off by default. Text, images and custom painting are masked before a picture exists. `ISpectMask` covers or uncovers a region.
 - **Ticket text:** A report is also written as Markdown, with steps and app details. It is the text of a shared report, and "Copy text" copies it.
 - **Direct sending:** Set `ISpectOptions.onSendReport`, and "Send" passes the redacted report to your tracker or server. The tester sees the link or key that you return. [`integrations_example`](https://github.com/yelmuratoff/ispect/tree/main/integrations_example) has GitLab and Jira versions.
+- **Your own fields:** `ISpectOptions.reportFields` adds choices and text fields to the form, such as the severity or a ticket number.
+- **Failed requests in the ticket:** The text lists the last failed requests with the status, duration and a masked cURL command.
+- **Error code:** A report about an error carries a short code that is the same for the same failure, so that duplicates can be found in a tracker.
 - **Picture from the replay:** "Choose from replay" takes any recorded frame as the picture of a report.
 - **Report from anywhere:** `ISpect.openBugReport()` opens the form, and a failed log offers "Report a bug" in its menu and details. The report then names that error.
 - **Launches:** A day with several launches opens as a list with the time span, log count and error count of each. `LaunchLogs.groupByLaunch` does the same in code.

@@ -752,5 +752,9 @@
     "bugReportNotSent": "रिपोर्ट नहीं भेजी गई। आपका पाठ सुरक्षित है। फिर से प्रयास करें या फ़ाइल सहेजें।",
     "bugReportChooseFromReplay": "रीप्ले से चुनें",
     "bugReportUseFrame": "इस चित्र का उपयोग करें",
-    "bugReportRemoveError": "त्रुटि हटाएँ"
+    "bugReportRemoveError": "त्रुटि हटाएँ",
+   "bugReportErrorCode": "त्रुटि कोड: {code}",
+   "bugReportFailedRequests": "विफल अनुरोध",
+   "bugReportFieldRequired": "यह फ़ील्ड ज़रूरी है",
+   "bugReportDetails": "विवरण"
 }

@@ -334,6 +334,24 @@ class _MyAppState extends State<MyApp> {
             files: req.filePaths.map(XFile.new).toList(),
           )),
           onSendReport: _tracker.send,
+          reportFields: const [
+            ISpectReportChoice(
+              id: 'severity',
+              label: 'Severity',
+              options: ['Blocker', 'Major', 'Minor'],
+              isRequired: true,
+            ),
+            ISpectReportText(
+              id: 'ticket',
+              label: 'Ticket',
+              hint: 'SHOP-123',
+            ),
+            ISpectReportText(
+              id: 'tester',
+              label: 'Your name',
+              keepsValue: true,
+            ),
+          ],
           onPickComposerFile: _pickComposerFile,
         ),
         theme: ISpectTheme(

@@ -752,5 +752,9 @@
     "bugReportNotSent": "لم يتم إرسال التقرير. تم الاحتفاظ بنصك. حاول مرة أخرى أو احفظ الملف.",
     "bugReportChooseFromReplay": "اختيار من إعادة العرض",
     "bugReportUseFrame": "استخدام هذه الصورة",
-    "bugReportRemoveError": "إزالة الخطأ"
+    "bugReportRemoveError": "إزالة الخطأ",
+   "bugReportErrorCode": "رمز الخطأ: {code}",
+   "bugReportFailedRequests": "الطلبات الفاشلة",
+   "bugReportFieldRequired": "هذا الحقل مطلوب",
+   "bugReportDetails": "التفاصيل"
 }

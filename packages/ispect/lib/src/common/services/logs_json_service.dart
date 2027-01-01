@@ -520,7 +520,16 @@ class LogsJsonService {
           for (final change in report.activeChanges.take(
             ISpectBugReport.maxActiveChanges,
           ))
-            text('activeChange', change, ISpectBugReport.cutChange),
+            text('activeChange', change, ISpectBugReport.cutLine),
+        ],
+      if (report.fields.isNotEmpty)
+        'fields': [
+          for (final field in report.fields.take(ISpectBugReport.maxFields))
+            {
+              'id': ISpectBugReport.cutLine(field.id),
+              'label': text('label', field.label, ISpectBugReport.cutLine),
+              'value': text(field.id, field.value, ISpectBugReport.cutLine),
+            },
         ],
     }..remove('steps');
     final steps = [
@@ -866,6 +875,7 @@ final class _JsonExportEncoder {
     var block = _fitReport(report.header, report.steps, room);
     final header = {...report.header}
       ..remove('activeChanges')
+      ..remove('fields')
       ..remove('about');
     if (block == null && header.length < report.header.length) {
       _reportCut = true;

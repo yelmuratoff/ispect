@@ -2644,4 +2644,18 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportRemoveError => 'إزالة الخطأ';
+
+  @override
+  String bugReportErrorCode(String code) {
+    return 'رمز الخطأ: $code';
+  }
+
+  @override
+  String get bugReportFailedRequests => 'الطلبات الفاشلة';
+
+  @override
+  String get bugReportFieldRequired => 'هذا الحقل مطلوب';
+
+  @override
+  String get bugReportDetails => 'التفاصيل';
 }

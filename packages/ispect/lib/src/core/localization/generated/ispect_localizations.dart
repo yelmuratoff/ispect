@@ -4648,6 +4648,30 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Remove error'**
   String get bugReportRemoveError;
+
+  /// No description provided for @bugReportErrorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Error code: {code}'**
+  String bugReportErrorCode(String code);
+
+  /// No description provided for @bugReportFailedRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed requests'**
+  String get bugReportFailedRequests;
+
+  /// No description provided for @bugReportFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get bugReportFieldRequired;
+
+  /// No description provided for @bugReportDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get bugReportDetails;
 }
 
 class _ISpectGeneratedLocalizationDelegate
