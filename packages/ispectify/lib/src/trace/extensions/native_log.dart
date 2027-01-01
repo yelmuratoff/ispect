@@ -3,8 +3,6 @@ import 'package:ispectify/src/models/data.dart';
 import 'package:ispectify/src/models/diagnostic_capture_mode.dart';
 import 'package:ispectify/src/models/log_level.dart';
 import 'package:ispectify/src/models/log_type.dart';
-import 'package:ispectify/src/redaction/constants/placeholders.dart';
-import 'package:ispectify/src/redaction/redaction_toggle.dart';
 import 'package:ispectify/src/trace/trace_category_ids.dart';
 import 'package:ispectify/src/trace/trace_helpers.dart';
 import 'package:ispectify/src/trace/trace_keys.dart';
@@ -32,21 +30,11 @@ extension ISpectLoggerNativeLog on ISpectLogger {
         pen: options.penByKey(type.key),
         additionalData: <String, dynamic>{
           TraceKeys.category: TraceCategoryIds.user,
-          TraceKeys.meta: {'source': _redacted(source)},
+          TraceKeys.meta: {'source': redactTraceText(source)},
         },
         captureMode: DiagnosticCaptureMode.strict,
         resourceLimits: options.resourceLimits,
       ),
     );
-  }
-}
-
-String _redacted(String text) {
-  if (!ISpectRedaction.enabled) return text;
-  try {
-    final redacted = ISpectRedaction.resolveService().redactForExport(text);
-    return redacted is String ? redacted : defaultPlaceholder;
-  } on Object {
-    return defaultPlaceholder;
   }
 }

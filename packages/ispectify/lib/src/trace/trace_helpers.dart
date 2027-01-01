@@ -1,6 +1,8 @@
 import 'package:ispectify/src/history/serialization.dart';
 import 'package:ispectify/src/ispectify.dart';
 import 'package:ispectify/src/models/data.dart';
+import 'package:ispectify/src/redaction/constants/placeholders.dart';
+import 'package:ispectify/src/redaction/redaction_toggle.dart';
 import 'package:ispectify/src/utils/safe_object_description.dart';
 import 'package:ispectify/src/utils/string_extension.dart';
 
@@ -13,6 +15,17 @@ Object? truncateValue(Object? value, int maxLen) {
   if (value == null) return null;
   if (value is String) return truncateString(value, maxLength: maxLen);
   return value;
+}
+
+/// Applies the active redaction policy to the text of an entry.
+String redactTraceText(String text) {
+  if (!ISpectRedaction.enabled) return text;
+  try {
+    final redacted = ISpectRedaction.resolveService().redactForExport(text);
+    return redacted is String ? redacted : defaultPlaceholder;
+  } on Object {
+    return defaultPlaceholder;
+  }
 }
 
 /// Combines domain-specific trace fields with caller metadata behind the
