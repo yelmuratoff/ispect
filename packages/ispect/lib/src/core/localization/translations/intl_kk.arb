@@ -748,5 +748,7 @@
   "bugReportTextCopied": "Есеп мәтіні көшірілді",
   "bugReportEarlierSteps": "Файлдағы бұрынғы қадамдар: {count}",
   "bugReportShareFile": "Файлмен бөлісу",
-  "bugReportNotSent": "Есеп жіберілмеді. Мәтініңіз сақталды. Қайталап көріңіз немесе файлды сақтаңыз."
+  "bugReportNotSent": "Есеп жіберілмеді. Мәтініңіз сақталды. Қайталап көріңіз немесе файлды сақтаңыз.",
+  "bugReportChooseFromReplay": "Қайта ойнатудан таңдау",
+  "bugReportUseFrame": "Осы суретті пайдалану"
 }

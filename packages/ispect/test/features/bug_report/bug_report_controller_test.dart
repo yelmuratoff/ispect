@@ -535,5 +535,21 @@ void main() {
 
       expect(await sending, BugReportOutcome.sent);
     });
+
+    test('offers the current screen after a replay frame is taken', () async {
+      final withPicture = BugReportController(capture: _FakeCapture());
+      addTearDown(withPicture.dispose);
+      withPicture.open();
+      await pumpEventQueue();
+      final frame = (await _FakeCapture().take(pixelRatio: 1, maxBytes: 1024))!;
+      final other = ISpectReportImage.tryParse(
+        Uint8List.fromList(frame.image.png)..[19] = 9,
+      )!;
+
+      withPicture.useReplayFrame(other);
+
+      expect(withPicture.screenshot, same(other));
+      expect(withPicture.canUseCurrentScreen, isTrue);
+    });
   });
 }

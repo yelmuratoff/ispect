@@ -2614,4 +2614,10 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   @override
   String get bugReportNotSent =>
       'The report was not sent. Your text is kept. Try again or save the file.';
+
+  @override
+  String get bugReportChooseFromReplay => 'Choose from replay';
+
+  @override
+  String get bugReportUseFrame => 'Use this picture';
 }

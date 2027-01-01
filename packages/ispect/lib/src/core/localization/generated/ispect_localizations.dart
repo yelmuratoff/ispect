@@ -4624,6 +4624,18 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'The report was not sent. Your text is kept. Try again or save the file.'**
   String get bugReportNotSent;
+
+  /// No description provided for @bugReportChooseFromReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from replay'**
+  String get bugReportChooseFromReplay;
+
+  /// No description provided for @bugReportUseFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this picture'**
+  String get bugReportUseFrame;
 }
 
 class _ISpectGeneratedLocalizationDelegate

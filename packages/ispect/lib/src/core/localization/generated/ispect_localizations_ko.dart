@@ -2537,4 +2537,10 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   @override
   String get bugReportNotSent =>
       '보고서를 보내지 못했습니다. 입력한 글은 유지됩니다. 다시 시도하거나 파일을 저장하세요.';
+
+  @override
+  String get bugReportChooseFromReplay => '리플레이에서 선택';
+
+  @override
+  String get bugReportUseFrame => '이 사진 사용';
 }

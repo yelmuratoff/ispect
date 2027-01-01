@@ -2530,4 +2530,10 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportNotSent => '报告未发送。您输入的文字已保留。请重试或保存文件。';
+
+  @override
+  String get bugReportChooseFromReplay => '从回放中选择';
+
+  @override
+  String get bugReportUseFrame => '使用此图片';
 }

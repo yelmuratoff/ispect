@@ -290,6 +290,38 @@ void main() {
       recorder.stop();
     });
 
+    testWidgets('takes a replay frame as the picture of the report', (
+      tester,
+    ) async {
+      final recorder = await recordTwoFrames(tester);
+      await openForm(
+        tester,
+        share: false,
+        recordScreen: true,
+        size: const Size(400, 1400),
+      );
+      expect(find.text(l10n.bugReportScreenshotUnavailable), findsOneWidget);
+
+      await tester.tap(find.text(l10n.bugReportChooseFromReplay));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.bugReportUseFrame));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ReplayScreen), findsNothing);
+      expect(
+        controller.screenshot!.png,
+        controller.replayFrames.first.image.png,
+      );
+      expect(find.text(l10n.bugReportEditScreenshot), findsOneWidget);
+      expect(find.text(l10n.bugReportChooseFromReplay), findsOneWidget);
+
+      await tester.tap(find.text(l10n.bugReportRemoveScreenshot));
+      await tester.pumpAndSettle();
+
+      expect(controller.screenshot, isNull);
+      recorder.stop();
+    });
+
     testWidgets('fits the replay row on a small screen with large text', (
       tester,
     ) async {

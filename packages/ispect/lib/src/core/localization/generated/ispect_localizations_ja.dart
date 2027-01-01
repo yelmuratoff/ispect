@@ -2536,4 +2536,10 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   @override
   String get bugReportNotSent =>
       'レポートを送信できませんでした。入力内容は保持されています。再試行するか、ファイルを保存してください。';
+
+  @override
+  String get bugReportChooseFromReplay => 'リプレイから選ぶ';
+
+  @override
+  String get bugReportUseFrame => 'この画像を使用';
 }

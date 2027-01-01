@@ -210,6 +210,14 @@ class BugReportController extends ChangeNotifier {
     _notify();
   }
 
+  /// Makes the picture of a replay frame the screenshot of the draft.
+  void useReplayFrame(ISpectReportImage image) {
+    if (!kISpectEnabled || _isSending) return;
+    _screenshot = image;
+    _screenshotOpening = 0;
+    _notify();
+  }
+
   /// The most bytes a screenshot of the draft may take.
   int get screenshotMaxBytes =>
       ISpectResourceLimits.current.maxExportDocumentBytes ~/

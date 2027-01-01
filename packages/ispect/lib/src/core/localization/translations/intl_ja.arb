@@ -748,5 +748,7 @@
   "bugReportTextCopied": "レポートのテキストをコピーしました",
   "bugReportEarlierSteps": "ファイル内の以前の手順: {count}",
   "bugReportShareFile": "ファイルを共有",
-  "bugReportNotSent": "レポートを送信できませんでした。入力内容は保持されています。再試行するか、ファイルを保存してください。"
+  "bugReportNotSent": "レポートを送信できませんでした。入力内容は保持されています。再試行するか、ファイルを保存してください。",
+  "bugReportChooseFromReplay": "リプレイから選ぶ",
+  "bugReportUseFrame": "この画像を使用"
 }
