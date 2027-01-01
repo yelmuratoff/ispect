@@ -344,6 +344,93 @@ void main() {
       expect(store.values, isEmpty);
     });
 
+    test('stay whole when their deletion cannot be written', () async {
+      final controller = await launch();
+      await keep(controller, 'First');
+      now = now.add(const Duration(minutes: 1));
+      await keep(controller, 'Second');
+      final report = controller.unsent.reports.first;
+      store.failsToWrite = true;
+
+      final deletion = await controller.unsent.delete(report);
+
+      expect(deletion, (isDone: false, undo: null));
+      expect(store.values, contains(report.id));
+      store.failsToWrite = false;
+      final sent = <String>[];
+      await controller.unsent.sendAgain(report, (request) async {
+        sent.add(request.title);
+        return null;
+      });
+      expect(sent, ['Second']);
+    });
+
+    test('are gone once the list is written without them', () async {
+      final controller = await launch();
+      await keep(controller, 'First');
+      now = now.add(const Duration(minutes: 1));
+      await keep(controller, 'Second');
+      store.failsToDelete = true;
+
+      final deletion = await controller.unsent.delete(
+        controller.unsent.reports.first,
+      );
+
+      expect(deletion.isDone, isTrue);
+      expect(controller.unsent.reports.single.title, 'First');
+      store.failsToDelete = false;
+      await launch();
+      expect(store.reportKeys, hasLength(1));
+    });
+
+    test('come back into the store that is used by then', () async {
+      final controller = await launch();
+      await keep(controller, 'Broken');
+      final deletion = await controller.unsent.delete(
+        controller.unsent.reports.single,
+      );
+      final next = MemoryReportStore();
+      await controller.useStore(next);
+
+      expect(await deletion.undo!(), isTrue);
+      expect(controller.unsent.reports.single.title, 'Broken');
+      expect(next.reportKeys, hasLength(1));
+    });
+
+    test('hold the new one after the clock moved back', () async {
+      final controller = await launch();
+      for (var i = 0; i < UnsentReports.maxReports; i++) {
+        now = now.add(const Duration(minutes: 1));
+        await keep(controller, 'Report $i');
+      }
+      now = start.subtract(const Duration(hours: 1));
+
+      expect(await keep(controller, 'New'), BugReportOutcome.kept);
+      await pumpEventQueue();
+
+      expect(controller.unsent.reports.map((report) => report.title), [
+        'Report 4',
+        'Report 3',
+        'Report 2',
+        'Report 1',
+        'New',
+      ]);
+      expect(store.reportKeys, hasLength(UnsentReports.maxReports));
+    });
+
+    test('are listed at the next opening when the store was locked', () async {
+      await keep(await launch(), 'Old');
+      store.failsToRead = true;
+      final controller = await launch();
+      store.failsToRead = false;
+      expect(controller.unsent.reports, isEmpty);
+
+      controller.open();
+      await pumpEventQueue();
+
+      expect(controller.unsent.reports.single.title, 'Old');
+    });
+
     test('come back after an undone deletion', () async {
       final controller = await launch();
       await keep(controller, 'Broken');
@@ -399,6 +486,17 @@ void main() {
       await controller.useStore(MemoryReportStore(store.values));
 
       expect((await launch()).whatHappened, 'Half a sen');
+    });
+
+    test('moves to another store', () async {
+      final controller = await launch();
+      controller.whatHappened = 'Half a sen';
+      final next = MemoryReportStore();
+
+      await controller.useStore(next);
+      await controller.unsent.flushDraft();
+
+      expect(next.values['report-draft'], contains('Half a sen'));
     });
 
     test('does not replace what is typed already', () async {

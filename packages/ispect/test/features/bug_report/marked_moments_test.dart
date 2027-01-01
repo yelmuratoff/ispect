@@ -67,6 +67,23 @@ void main() {
   }
 
   group('MarkedMoments', skip: !kISpectEnabled, () {
+    test('a report may finish after the form is disposed', () async {
+      final answer = Completer<String?>();
+      final controller = BugReportController(capture: capture);
+      controller.marks.mark(note: 'Here');
+      await pumpEventQueue();
+      controller
+        ..open()
+        ..whatHappened = 'Broken';
+      final sending = controller.send(onSendReport: (_) => answer.future);
+      await pumpEventQueue();
+
+      controller.dispose();
+      answer.complete(null);
+
+      expect(await sending, BugReportOutcome.sent);
+    });
+
     test('a moment keeps the time, the screen and a picture', () async {
       logger.route('Push | /home → /cart (Page)');
 

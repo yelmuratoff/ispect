@@ -55,6 +55,7 @@ enum ScreenshotState { capturing, available, unavailable }
 final class BugReportContents {
   const BugReportContents({
     this.logs = const [],
+    this.source = const [],
     this.steps = const [],
     this.requests = 0,
     this.errors = 0,
@@ -64,6 +65,9 @@ final class BugReportContents {
   });
 
   final List<ISpectLogData> logs;
+
+  /// The logs of the whole launch that [logs] were taken from.
+  final List<ISpectLogData> source;
   final List<SessionStep> steps;
   final int requests;
   final int errors;
@@ -586,7 +590,7 @@ class BugReportController extends ChangeNotifier {
     unawaited(_takeScreenshot(pixelRatio));
     if (_isSending) return;
     _cancelLaunchLoad();
-    unawaited(unsent.deleteExpired());
+    unawaited(unsent.refresh());
     _openedAt = _clock();
     _activeChanges = List.unmodifiable(
       activeChanges.take(ISpectBugReport.maxActiveChanges),
@@ -860,6 +864,7 @@ class BugReportController extends ChangeNotifier {
       frames: List.unmodifiable(frames),
       replayDuration: _durationOf(frames),
       logs: List.unmodifiable(logs),
+      source: source,
       steps: List.unmodifiable(
         steps.length <= _maxSteps
             ? steps
@@ -962,7 +967,7 @@ class BugReportController extends ChangeNotifier {
     final text = written?.whatHappened.trim() ?? '';
     final failedRequests = await reportFailedRequests(
       contents.logs,
-      source: _source,
+      source: contents.source,
     );
     return (
       report: written,

@@ -8,6 +8,7 @@ import 'package:ispect/src/features/bug_report/presentation/screens/bug_report_s
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/fake_launch_end_source.dart';
+import '../../helpers/memory_report_store.dart';
 
 void main() {
   final l10n = ISpectGeneratedLocalizationEn();
@@ -196,6 +197,24 @@ void main() {
       await controller.send(onSendReport: onSendReport);
 
       expect(sent.single.sessionJson, contains('last words'));
+    });
+
+    test('is not kept before the logs are loaded', () async {
+      await controller.useStore(MemoryReportStore());
+      gate = Completer<void>();
+      await crash();
+      controller
+        ..open()
+        ..whatHappened = 'It crashed';
+      await controller.send(onSendReport: (_) => throw StateError('offline'));
+      expect(controller.canKeep, isTrue);
+      final loading = controller.reportLastLaunch();
+
+      expect(await controller.keepForLater(), BugReportOutcome.busy);
+
+      gate!.complete();
+      await loading;
+      expect(await controller.keepForLater(), BugReportOutcome.kept);
     });
 
     test('gives way to an error attached while the logs load', () async {

@@ -90,6 +90,7 @@ final class UnsentReports extends ChangeNotifier {
   static const _indexKey = 'unsent-reports';
   static const _draftKey = 'report-draft';
   static const _reportPrefix = 'unsent-report-';
+  static const _notLoaded = 'Unsent bug reports not loaded';
   static const _notDeleted = 'Unsent bug report not deleted';
 
   final DateTime Function() _clock;
@@ -104,6 +105,7 @@ final class UnsentReports extends ChangeNotifier {
   String? _sendingId;
   String? _failedId;
   Timer? _draftTimer;
+  ISpectBugReport? Function()? _draft;
   ISpectBugReport? Function()? _pendingDraft;
   bool _isDisposed = false;
 
@@ -117,7 +119,8 @@ final class UnsentReports extends ChangeNotifier {
   /// Whether the last attempt to send [report] again failed.
   bool hasFailed(UnsentReport report) => report.id == _failedId;
 
-  /// Deletes what expired in [store] and returns the draft that it holds.
+  /// Deletes what expired in [store] and returns the draft that it holds. An
+  /// unfinished draft moves to [store].
   Future<ISpectBugReport?> useStore(ISpectReportStore? store) async {
     final usable = _isWeb && store is ISpectFileReportStore ? null : store;
     if (!kISpectEnabled || usable == _store) return null;
@@ -128,16 +131,23 @@ final class UnsentReports extends ChangeNotifier {
     _failedId = null;
     _notify();
     if (usable == null) return null;
-    return _access<ISpectBugReport?>('Unsent bug reports not loaded', () async {
+    if (_draft case final draft? when draft() != null) storeDraft(draft);
+    return _access<ISpectBugReport?>(_notLoaded, () async {
       await _load(usable);
       return _readDraft(usable);
     });
   }
 
-  /// Deletes the reports that expired since the store was loaded.
-  Future<void> deleteExpired() async {
+  /// Loads the reports when the store could not be read before, and deletes
+  /// those that expired since.
+  Future<void> refresh() async {
     final store = _store;
     if (!kISpectEnabled || store == null) return;
+    if (!_isLoaded) {
+      await _access(_notLoaded, () async {
+        if (!_isLoaded) await _load(store);
+      });
+    }
     for (final report in _reports) {
       if (_isExpired(report.createdAt) && !isSendingReport(report)) {
         await _access(_notDeleted, () => _remove(store, report));
@@ -223,26 +233,36 @@ final class UnsentReports extends ChangeNotifier {
       } on Object catch (error) {
         _logFailure('Unsent bug report not readable', error);
       }
+      await _writeIndex(store, _without(await _listedIn(store), report));
+      _forget(report);
+      try {
+        await store.delete(report.id);
+      } on Object catch (error) {
+        _logFailure(_notDeleted, error);
+      }
       final content = sessionJson;
-      await _remove(store, report);
       return (
         isDone: true,
-        undo: content == null
-            ? null
-            : () async =>
-                  await _access(
-                    'Bug report not kept',
-                    () => _insert(store, report, content),
-                  ) ??
-                  false,
+        undo: content == null ? null : () => _putBack(report, content),
       );
     });
     return deletion ?? (isDone: false, undo: null);
   }
 
+  Future<bool> _putBack(UnsentReport report, String sessionJson) async {
+    final store = _store;
+    if (store == null) return false;
+    final isBack = await _access(
+      'Bug report not kept',
+      () => _insert(store, report, sessionJson),
+    );
+    return isBack ?? false;
+  }
+
   /// Stores what [build] returns after a pause, and deletes the stored draft
   /// when that is null.
   void storeDraft(ISpectBugReport? Function() build) {
+    _draft = build;
     if (!kISpectEnabled || _store == null) return;
     _pendingDraft = build;
     _draftTimer?.cancel();
@@ -267,6 +287,7 @@ final class UnsentReports extends ChangeNotifier {
 
   Future<void> dropDraft() async {
     final store = _store;
+    _draft = null;
     _dropPendingDraft();
     if (store == null) return;
     await _access(
@@ -346,9 +367,9 @@ final class UnsentReports extends ChangeNotifier {
   ) async {
     if (_store != store) return false;
     if (!_isLoaded) await _load(store);
-    final reports = [report, ..._reports]
+    final dropped = _reports.skip(maxReports - 1).toList();
+    final kept = [report, ..._reports.take(maxReports - 1)]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    final kept = reports.take(maxReports).toList();
     try {
       await store.write(report.id, sessionJson);
       await _writeIndex(store, kept);
@@ -357,14 +378,14 @@ final class UnsentReports extends ChangeNotifier {
       rethrow;
     }
     _setReports(store, kept);
-    for (final dropped in reports.skip(maxReports)) {
-      unawaited(_access(_notDeleted, () => store.delete(dropped.id)));
+    for (final report in dropped) {
+      unawaited(_access(_notDeleted, () => store.delete(report.id)));
     }
     return true;
   }
 
   Future<void> _remove(ISpectReportStore store, UnsentReport report) async {
-    final reports = _store == store ? _reports : await _readIndex(store);
+    final reports = await _listedIn(store);
     try {
       await store.delete(report.id);
     } finally {
@@ -372,6 +393,9 @@ final class UnsentReports extends ChangeNotifier {
     }
     _forget(report);
   }
+
+  Future<List<UnsentReport>> _listedIn(ISpectReportStore store) async =>
+      _store == store ? _reports : _readIndex(store);
 
   void _forget(UnsentReport report) {
     _reports = List.unmodifiable(_without(_reports, report));

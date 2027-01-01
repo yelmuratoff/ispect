@@ -83,7 +83,7 @@ final class MarkedMoments extends ChangeNotifier {
       _moments.map((moment) => moment.logId).where(ids.contains),
     );
     _moments = List.unmodifiable(kept);
-    notifyListeners();
+    if (!_isDisposed) notifyListeners();
   }
 
   @override
