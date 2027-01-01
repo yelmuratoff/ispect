@@ -76,6 +76,38 @@ void main() {
     expect(sent.last.body, contains(_request.sessionJson));
   });
 
+  test('keeps the markup of the text from being read by Jira', () async {
+    late String description;
+    final client = MockClient((request) async {
+      if (request.url.path.endsWith('/issue')) {
+        final body = jsonDecode(request.body) as Map<String, Object?>;
+        final fields = body['fields']! as Map<String, Object?>;
+        description = fields['description']! as String;
+        return _created();
+      }
+      return Response('[]', 200);
+    });
+
+    await _reports(client).send(
+      ISpectReportRequest(
+        title: 'Markup',
+        markdown: '',
+        report: ISpectBugReport(
+          whatHappened: 'a\\b (!) v1.2\nh1. Big\nbq. Quote',
+          expected: '',
+          createdAt: _at,
+        ),
+        sessionJson: '{}',
+        fileName: 'report.json',
+      ),
+    );
+
+    expect(
+      description,
+      contains('a&#92;b \\(\\!\\) v1.2\nh1\\. Big\nbq\\. Quote'),
+    );
+  });
+
   test('fails on an error status and attaches nothing', () async {
     var calls = 0;
     final client = MockClient((request) async {

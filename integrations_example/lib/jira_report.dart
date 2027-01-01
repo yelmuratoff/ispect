@@ -39,7 +39,10 @@ final class ISpectJiraReports {
 
   static const _maxSteps = 30;
   static final _lineBreaks = RegExp(r'\r\n|[\r\n\u2028\u2029]');
-  static final _markup = RegExp(r'[{}\[\]*_+^~|!?#-]');
+  static final _markup = RegExp(
+    r'[{}\[\]()*_+^~|!?#:\\-]|(?<=^\s*(?:h[1-6]|bq))\.',
+    multiLine: true,
+  );
 
   final Client client;
 
@@ -142,9 +145,10 @@ final class ISpectJiraReports {
     ].join('\n\n');
   }
 
-  static String _escape(String text) => text
-      .replaceAll(r'\', '&#92;')
-      .replaceAllMapped(_markup, (match) => '\\${match[0]}');
+  static String _escape(String text) => text.replaceAllMapped(
+    _markup,
+    (match) => match[0] == r'\' ? '&#92;' : '\\${match[0]}',
+  );
 
   static String _escapeLine(String text) =>
       _escape(text.replaceAll(_lineBreaks, ' '));
