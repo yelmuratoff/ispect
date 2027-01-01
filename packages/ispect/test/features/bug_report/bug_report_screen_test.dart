@@ -35,6 +35,23 @@ final class _FakeCapture implements ScreenCapture {
   }
 }
 
+final class _ISpectTextsIn
+    extends LocalizationsDelegate<ISpectGeneratedLocalization> {
+  const _ISpectTextsIn(this.locale);
+
+  final Locale locale;
+
+  @override
+  bool isSupported(Locale _) => true;
+
+  @override
+  Future<ISpectGeneratedLocalization> load(Locale _) =>
+      ISpectGeneratedLocalization.delegate.load(locale);
+
+  @override
+  bool shouldReload(_ISpectTextsIn old) => old.locale != locale;
+}
+
 void main() {
   final l10n = ISpectGeneratedLocalizationEn();
   const pathProvider = MethodChannel('plugins.flutter.io/path_provider');
@@ -101,6 +118,7 @@ void main() {
     ISpectMetadataProvider? metadataProvider,
     bool settles = true,
     void Function(ISpectScopeModel model)? configure,
+    Locale? locale,
   }) async {
     tester.view
       ..physicalSize = size
@@ -120,12 +138,21 @@ void main() {
       MaterialApp(
         localizationsDelegates: ISpectLocalization.localizationDelegates,
         supportedLocales: ISpectLocalization.supportedLocales,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
-        ),
+        builder: (context, child) {
+          final scaled = MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          );
+          return locale == null
+              ? scaled
+              : Localizations.override(
+                  context: context,
+                  delegates: [_ISpectTextsIn(locale)],
+                  child: scaled,
+                );
+        },
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
@@ -321,6 +348,44 @@ void main() {
       expect(controller.screenshot, isNull);
       recorder.stop();
     });
+
+    for (final locale in ISpectLocalization.supportedLocales) {
+      testWidgets('fits 320 px with 200% text in $locale', (tester) async {
+        final recorder = await recordTwoFrames(tester);
+        logger.error('payment failed ' * 5);
+        controller
+          ..attachAbout(logger.history.last)
+          ..whatHappened = 'Broken';
+        await openForm(
+          tester,
+          recordScreen: true,
+          locale: locale,
+          size: const Size(320, 640),
+          textScale: 2,
+          configure: (model) => model.options = model.options.copyWith(
+            onSendReport: (_) async => throw Exception('offline'),
+          ),
+        );
+        controller.useReplayFrame(controller.replayFrames.first.image);
+        await tester.pumpAndSettle();
+        await tester.tap(sendButton());
+        await tester.pumpAndSettle();
+
+        expect(controller.isNotSent, isTrue);
+        expect(tester.takeException(), isNull);
+        for (final button in [
+          find.bySubtype<FilledButton>(),
+          find.bySubtype<TextButton>(),
+        ]) {
+          for (final element in button.evaluate()) {
+            final box = element.renderObject! as RenderBox;
+            expect(box.size.width, lessThanOrEqualTo(320));
+            expect(box.size.height, greaterThanOrEqualTo(48));
+          }
+        }
+        recorder.stop();
+      });
+    }
 
     testWidgets('fits the replay row on a small screen with large text', (
       tester,
