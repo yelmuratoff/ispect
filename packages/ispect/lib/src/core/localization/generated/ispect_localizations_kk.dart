@@ -2640,4 +2640,7 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportUseFrame => 'Осы суретті пайдалану';
+
+  @override
+  String get bugReportRemoveError => 'Қатені алып тастау';
 }

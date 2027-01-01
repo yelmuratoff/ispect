@@ -2546,4 +2546,7 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportUseFrame => '이 사진 사용';
+
+  @override
+  String get bugReportRemoveError => '오류 삭제';
 }

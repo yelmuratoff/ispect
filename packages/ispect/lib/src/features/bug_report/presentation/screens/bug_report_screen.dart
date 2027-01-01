@@ -10,6 +10,7 @@ import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_about.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_field.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_preview.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_screenshot.dart';
@@ -29,8 +30,10 @@ class BugReportScreen extends StatefulWidget {
     required ISpectScopeModel model,
     required BugReportController controller,
     double pixelRatio = 1,
+    ISpectLogData? about,
   }) {
     controller.open(
+      about: about,
       metadataProvider: model.options.metadataProvider,
       pixelRatio: pixelRatio,
       activeChanges: [
@@ -286,6 +289,13 @@ class _BugReportScreenState extends State<BugReportScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (controller.about case final about?) ...[
+          BugReportAbout(
+            step: about,
+            onRemove: isSending ? null : controller.removeAbout,
+          ),
+          const Gap(16),
+        ],
         BugReportField(
           identifier: 'ispect-bug-report-what-happened',
           label: l10n.bugReportWhatHappened,

@@ -751,5 +751,6 @@
   "bugReportShareFile": "फ़ाइल साझा करें",
   "bugReportNotSent": "रिपोर्ट नहीं भेजी गई। आपका पाठ सुरक्षित है। फिर से प्रयास करें या फ़ाइल सहेजें।",
   "bugReportChooseFromReplay": "रीप्ले से चुनें",
-  "bugReportUseFrame": "इस चित्र का उपयोग करें"
+  "bugReportUseFrame": "इस चित्र का उपयोग करें",
+  "bugReportRemoveError": "त्रुटि हटाएँ"
 }

@@ -19,6 +19,7 @@ final class ISpectBugReport {
     this.screenshot,
     this.frames = const [],
     this.activeChanges = const [],
+    this.about,
   });
 
   /// The session JSON field that holds the report.
@@ -56,6 +57,9 @@ final class ISpectBugReport {
   /// What ISpect had changed in the app when the report was started.
   final List<String> activeChanges;
 
+  /// The failed step the report is about, or null.
+  final SessionStep? about;
+
   /// Texts are cut at 4,000 characters, [steps] to the newest 200 and [frames]
   /// to the newest 300. [activeChanges] keeps the first 50, each cut at 200
   /// characters.
@@ -76,6 +80,7 @@ final class ISpectBugReport {
     'from': from?.toIso8601String(),
     'whatHappened': cutText(whatHappened),
     'expected': cutText(expected),
+    if (about case final about?) 'about': about.toJson(),
     if (activeChanges.isNotEmpty)
       'activeChanges': [
         for (final change in activeChanges.take(maxActiveChanges))
@@ -170,6 +175,7 @@ final class ISpectBugReport {
               if (SessionStep.tryParse(step) case final parsed?) parsed,
           ], _maxSteps),
         ),
+        about: SessionStep.tryParse(json['about']),
         screenshot: screenshot,
         frames: List.unmodifiable(frames),
         activeChanges: rawChanges is List

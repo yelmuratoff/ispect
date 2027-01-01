@@ -751,5 +751,6 @@
   "bugReportShareFile": "Поделиться файлом",
   "bugReportNotSent": "Отчёт не отправлен. Ваш текст сохранён. Повторите попытку или сохраните файл.",
   "bugReportChooseFromReplay": "Выбрать из повтора",
-  "bugReportUseFrame": "Взять этот кадр"
+  "bugReportUseFrame": "Взять этот кадр",
+  "bugReportRemoveError": "Убрать ошибку"
 }

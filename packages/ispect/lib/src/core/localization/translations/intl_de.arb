@@ -751,5 +751,6 @@
   "bugReportShareFile": "Datei teilen",
   "bugReportNotSent": "Der Bericht wurde nicht gesendet. Ihr Text bleibt erhalten. Versuchen Sie es erneut oder speichern Sie die Datei.",
   "bugReportChooseFromReplay": "Aus der Wiedergabe wählen",
-  "bugReportUseFrame": "Dieses Bild verwenden"
+  "bugReportUseFrame": "Dieses Bild verwenden",
+  "bugReportRemoveError": "Fehler entfernen"
 }

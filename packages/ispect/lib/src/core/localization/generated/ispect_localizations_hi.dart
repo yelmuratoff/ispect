@@ -2630,4 +2630,7 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportUseFrame => 'इस चित्र का उपयोग करें';
+
+  @override
+  String get bugReportRemoveError => 'त्रुटि हटाएँ';
 }

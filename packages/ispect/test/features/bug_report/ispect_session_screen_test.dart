@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/core/localization/generated/ispect_localizations_en.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_about.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/report_image_view.dart';
 import 'package:ispect/src/features/bug_report/services/session_file_loader.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/logs_screen.dart';
@@ -33,6 +34,7 @@ void main() {
     bool withReport = true,
     bool cutTap = false,
     List<String> activeChanges = const [],
+    bool aboutFailure = false,
   }) async {
     logger
       ..logData(
@@ -64,6 +66,7 @@ void main() {
                 from: t0.subtract(const Duration(minutes: 4)),
                 steps: SessionSteps.of(logs),
                 activeChanges: activeChanges,
+                about: aboutFailure ? SessionSteps.of(logs).last : null,
               )
             : null,
       ),
@@ -185,6 +188,37 @@ void main() {
       });
     });
   }
+
+  testWidgets('shows the error of a report and opens its entry', (
+    tester,
+  ) async {
+    await pumpSession(
+      tester,
+      await sessionJson(tester, aboutFailure: true),
+      size: _desktop,
+    );
+
+    expect(
+      top(tester, find.text(l10n.error)),
+      lessThan(top(tester, find.text(l10n.bugReportWhatHappened))),
+    );
+    await tester.tap(find.byType(BugReportAbout));
+    await tester.pumpAndSettle();
+
+    final detail = tester.widget<LogDetailView>(find.byType(LogDetailView));
+    expect(detail.activeData.id, logger.history.last.id);
+  });
+
+  testWidgets('opens a report whose error cannot be read', (tester) async {
+    final content = await sessionJson(tester, aboutFailure: true);
+    final document = jsonDecode(content) as Map<String, Object?>;
+    (document['report']! as Map<String, Object?>)['about'] = 'broken';
+
+    await pumpSession(tester, jsonEncode(document), size: _desktop);
+
+    expect(find.byType(BugReportAbout), findsNothing);
+    expect(find.text(_whatHappened), findsOneWidget);
+  });
 
   testWidgets('shows loading before the file is decoded', (tester) async {
     final content = await sessionJson(tester);

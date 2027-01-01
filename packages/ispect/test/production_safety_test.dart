@@ -452,6 +452,17 @@ void main() {
     );
   }, skip: kISpectEnabled);
 
+  testWidgets('no bug report form opens without the flag', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (_, child) => ISpectBuilder.wrap(child: child!),
+        home: const SizedBox.shrink(),
+      ),
+    );
+
+    expect(ISpect.openBugReport(), isFalse);
+  }, skip: kISpectEnabled);
+
   testWidgets('a session screen shows nothing without the flag', (
     tester,
   ) async {

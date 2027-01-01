@@ -8,6 +8,7 @@ import 'package:ispect/src/common/observers/route_observer.dart';
 import 'package:ispect/src/common/services/error_handler_options.dart';
 import 'package:ispect/src/common/services/error_handler_service.dart';
 import 'package:ispect/src/common/utils/logs_file/factory/logs_file_factory.dart';
+import 'package:ispect/src/features/bug_report/services/bug_report_hosts.dart';
 import 'package:ispectify/ispectify.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -201,6 +202,20 @@ final class ISpect {
 
   /// Removes a client previously passed to [registerSender] by its id.
   static void unregisterSender(String id) => _senders.unregister(id);
+
+  /// Opens the bug report form of the mounted `ISpectBuilder`, from any place.
+  ///
+  /// With [about], the report is about that failed log, and the time window
+  /// widens to reach it. A log that is not a failure is not attached. While the
+  /// form is open, no second form is opened.
+  ///
+  /// Returns false, and does nothing, when `kISpectEnabled` is `false`, ISpect
+  /// is turned off or no `ISpectBuilder` is mounted. Call it from a callback,
+  /// not during a build.
+  static bool openBugReport({ISpectLogData? about}) {
+    if (!kISpectEnabled) return false;
+    return BugReportHosts.open(about);
+  }
 
   /// Disposes current ISpect state (useful for testing or hot restart).
   ///

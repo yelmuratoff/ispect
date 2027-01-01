@@ -2632,4 +2632,7 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportUseFrame => 'ئەم وێنەیە بەکاربهێنە';
+
+  @override
+  String get bugReportRemoveError => 'لابردنی هەڵە';
 }
