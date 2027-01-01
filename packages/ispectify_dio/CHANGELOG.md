@@ -34,13 +34,17 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **`ispect_native`:** Says why the last launch ended (ANR, crash, native crash, watchdog or a kill by the system), and brings requests of OkHttp and `URLSession` clients and native logs into the log viewer. Its iOS native code stays in builds without `ISPECT_ENABLED`, where it captures nothing. The README lists the limits of each platform.
 - **`ispect_list`:** `ListView` and `SliverList` replacements for long lists with different item heights. They jump to any index without building the items in between, keep the visible item in place when items are added, removed or filtered (`keepVisibleItem`), and can stick to the end. `package:ispect_list/positioned_list.dart` replaces `scrollable_positioned_list`. Works without `ISPECT_ENABLED`. `ispect` uses it for logs and JSON instead of `super_sliver_list`.
 - **`ispect_devtools`:** A dev dependency that shows the running app's logs in a Flutter DevTools tab.
-- **Integrations to copy:** [`integrations_example`](https://github.com/yelmuratoff/ispect/tree/main/integrations_example) holds adapters for GoRouter, AutoRoute, Sentry, Crashlytics, Supabase, MQTT, Firebase Auth, push notifications and background tasks. Their tests use no live service.
+- **Integrations to copy:** [`integrations_example`](https://github.com/yelmuratoff/ispect/tree/main/integrations_example) holds adapters for GoRouter, AutoRoute, Sentry, Crashlytics, Supabase, MQTT, Firebase Auth, push notifications, background tasks, GitLab and Jira. Their tests use no live service.
 
 ### Reports and Sessions
 
 - **Steps:** The log viewer lists taps, app state changes, failed requests and errors in order, under the screen they happened on. The share button sends, saves or copies them as Markdown. Set `ISpectOptions(recordUserActions: true)` to record taps, long presses, backgrounding and memory pressure. It is off by default and never keeps a label, typed text or position.
 - **Bug reports:** "Report a bug" in the panel collects what went wrong with the steps and logs in one session file, sent through `onShare` or saved. ISpect 7.2.0 imports the file but does not show the report.
 - **Screenshots and replay:** A report can include a picture of the open screen, which the tester can edit. `ISpectOptions(recordScreen: true)` adds a short replay and is off by default. Text, images and custom painting are masked before a picture exists. `ISpectMask` covers or uncovers a region.
+- **Ticket text:** A report is also written as Markdown, with steps and app details. It is the text of a shared report, and "Copy text" copies it.
+- **Direct sending:** Set `ISpectOptions.onSendReport`, and "Send" passes the redacted report to your tracker or server. The tester sees the link or key that you return. [`integrations_example`](https://github.com/yelmuratoff/ispect/tree/main/integrations_example) has GitLab and Jira versions.
+- **Picture from the replay:** "Choose from replay" takes any recorded frame as the picture of a report.
+- **Report from anywhere:** `ISpect.openBugReport()` opens the form, and a failed log offers "Report a bug" in its menu and details. The report then names that error.
 - **Launches:** A day with several launches opens as a list with the time span, log count and error count of each. `LaunchLogs.groupByLaunch` does the same in code.
 - **HAR export:** The log viewer exports HTTP requests as a HAR file with headers, query values and bodies redacted.
 
