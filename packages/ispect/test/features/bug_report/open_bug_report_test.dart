@@ -165,6 +165,16 @@ void main() {
       expect(controller.window, BugReportWindow.session);
     });
 
+    test('holds a failed log that came after the form was opened', () {
+      controller.open();
+      final failure = log('late failure', time: now);
+
+      controller.attachAbout(failure);
+
+      expect(controller.contents.logs, [failure]);
+      expect(controller.contents.steps.single.logId, failure.id);
+    });
+
     test('takes no log that is not a failure', () {
       controller.open(about: log('fine', failed: false, time: now));
 
@@ -303,6 +313,45 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(BugReportAbout), findsOneWidget);
+    });
+
+    testWidgets('names the failed response of a request', (tester) async {
+      await mountHost(tester);
+      final request = log('GET /cart', failed: false);
+      logger.logData(
+        ISpectLogData(
+          'GET /cart failed',
+          key: ISpectLogType.httpError.key,
+          logLevel: LogLevel.error,
+        ),
+      );
+      final response = logger.history.last;
+      await tester.pumpWidget(
+        host(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showLogContextMenu(
+                context: context,
+                position: Offset.zero,
+                data: request,
+                correlatedData: response,
+              ),
+              child: const Text('menu'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('menu'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(menuAction);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<BugReportAbout>(find.byType(BugReportAbout)).step.logId,
+        response.id,
+      );
     });
 
     testWidgets('is not offered for a log that did not fail', (tester) async {

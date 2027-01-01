@@ -500,9 +500,6 @@ class _ReplayLayoutState extends State<ReplayLayout> {
 
 /// The replay of a draft on its own screen. Place it below an
 /// [ISpectScopeController].
-///
-/// With [canPickFrame], the screen offers to take the shown frame and pops with
-/// its [ISpectReportImage].
 class ReplayScreen extends StatefulWidget {
   const ReplayScreen({
     required this.frames,

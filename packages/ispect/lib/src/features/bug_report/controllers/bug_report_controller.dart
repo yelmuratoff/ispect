@@ -160,16 +160,13 @@ class BugReportController extends ChangeNotifier {
   List<String> get activeChanges => _activeChanges;
   Map<String, Object?> get metadataFields => _metadataFields;
 
-  /// The failed step the draft is about.
   SessionStep? get about => _about;
   BugReportMetadataState get metadataState => _metadataState;
   bool get isSending => _isSending;
   bool get hasFailed => _hasFailed;
 
-  /// Whether the failure of [hasFailed] was in sending, not in the export.
   bool get isNotSent => _isNotSent;
 
-  /// What the last successful sending returned, or empty.
   String get sentLink => _sentLink;
   bool get isTextMissing => _isTextMissing;
   String get savedPath => _savedPath;
@@ -215,7 +212,6 @@ class BugReportController extends ChangeNotifier {
     _notify();
   }
 
-  /// Makes the picture of a replay frame the screenshot of the draft.
   void useReplayFrame(ISpectReportImage image) {
     if (!kISpectEnabled || _isSending) return;
     _screenshot = image;
@@ -261,10 +257,10 @@ class BugReportController extends ChangeNotifier {
     _notify();
   }
 
-  /// Makes the draft about [log] and widens the window to reach it. Does
-  /// nothing for a log that is not a failure.
   void attachAbout(ISpectLogData log) {
     if (!kISpectEnabled || _isSending || !_setAbout(log)) return;
+    final history = ISpect.loggerIfInitialized?.history ?? const [];
+    if (!_logs.contains(log) && history.contains(log)) _logs = [..._logs, log];
     _contents = _contentsFor(_window);
     _notify();
   }
@@ -547,9 +543,6 @@ class BugReportController extends ChangeNotifier {
     return metadata;
   }
 
-  /// The title and the Markdown of [report], written from what the redacting
-  /// export gives back. [_Ticket.markdown] is null when the export had no room
-  /// for the report.
   Future<_Ticket> _ticketOf(
     ISpectBugReport report,
     ISpectMetadata? metadata,
@@ -614,7 +607,6 @@ class BugReportController extends ChangeNotifier {
     about: _about,
   );
 
-  /// The Markdown of the draft. [send] still has the draft afterwards.
   Future<({BugReportOutcome outcome, String? text})> copyText({
     ISpectGeneratedLocalization? l10n,
   }) async {

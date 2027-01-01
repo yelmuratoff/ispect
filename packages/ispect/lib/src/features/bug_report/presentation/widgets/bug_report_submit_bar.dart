@@ -18,13 +18,11 @@ class BugReportSubmitBar extends StatelessWidget {
 
   final bool canShare;
 
-  /// Whether the main action sends the report to a tracker.
   final bool sendsReport;
   final bool isSending;
   final String? failure;
   final VoidCallback onSubmit;
 
-  /// Shares or saves the file when the main action does something else.
   final VoidCallback onExportFile;
   final VoidCallback onCopyText;
 

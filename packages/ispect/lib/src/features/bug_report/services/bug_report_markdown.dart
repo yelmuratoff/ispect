@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/features/bug_report/presentation/report_metadata_lines.dart';
 
-/// The metadata fields of a session file that describe the export, not the app.
 const sessionExportFields = {
   'exportedAt',
   'version',
@@ -15,12 +14,9 @@ const sessionExportFields = {
 
 const _maxSteps = 30;
 
-/// [time] as a report shows it.
 String reportStamp(DateTime time) =>
     time.toIso8601String().substring(0, 19).replaceFirst('T', ' ');
 
-/// The text of a ticket for [report]. [report] and [metadata] have to be what
-/// the redacting export gives back.
 String bugReportMarkdown(
   ISpectBugReport report, {
   required Map<String, Object?> metadata,
