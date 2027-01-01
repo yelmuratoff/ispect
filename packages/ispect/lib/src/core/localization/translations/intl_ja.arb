@@ -775,5 +775,7 @@
    "bugReportNotKept": "レポートをこの端末に保存できませんでした。",
    "bugReportUnsent": "未送信のレポート: {count}",
    "bugReportDeleteUnsent": "削除",
-   "bugReportStillUnsent": "レポートはまだ送信されていません。接続が戻ったら再試行してください。"
+   "bugReportStillUnsent": "レポートはまだ送信されていません。接続が戻ったら再試行してください。",
+   "bugReportNotDeleted": "レポートを削除できませんでした。",
+   "sessionResponsesReplaced": "以前に追加した応答を置き換えました"
 }

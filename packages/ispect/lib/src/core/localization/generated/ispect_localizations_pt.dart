@@ -2739,4 +2739,11 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   @override
   String get bugReportStillUnsent =>
       'O relatório ainda não foi enviado. Tente de novo quando a conexão voltar.';
+
+  @override
+  String get bugReportNotDeleted => 'Não foi possível excluir o relatório.';
+
+  @override
+  String get sessionResponsesReplaced =>
+      'As respostas adicionadas antes foram substituídas';
 }

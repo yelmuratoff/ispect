@@ -4786,6 +4786,18 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'The report is still not sent. Try again when the connection is back.'**
   String get bugReportStillUnsent;
+
+  /// No description provided for @bugReportNotDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the report.'**
+  String get bugReportNotDeleted;
+
+  /// No description provided for @sessionResponsesReplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaced the responses added earlier'**
+  String get sessionResponsesReplaced;
 }
 
 class _ISpectGeneratedLocalizationDelegate

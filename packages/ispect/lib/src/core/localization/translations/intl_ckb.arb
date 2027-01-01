@@ -803,5 +803,7 @@
    "bugReportNotKept": "نەتوانرا ڕاپۆرتەکە لەسەر ئەم ئامێرە هەڵبگیرێت.",
    "bugReportUnsent": "ڕاپۆرتە نەنێردراوەکان: {count}",
    "bugReportDeleteUnsent": "سڕینەوە",
-   "bugReportStillUnsent": "ڕاپۆرتەکە هێشتا نەنێردراوە. کاتێک پەیوەندی گەڕایەوە هەوڵ بدەوە."
+   "bugReportStillUnsent": "ڕاپۆرتەکە هێشتا نەنێردراوە. کاتێک پەیوەندی گەڕایەوە هەوڵ بدەوە.",
+   "bugReportNotDeleted": "نەتوانرا ڕاپۆرتەکە بسڕدرێتەوە.",
+   "sessionResponsesReplaced": "وەڵامە پێشووەکان گۆڕدران"
 }

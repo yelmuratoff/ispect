@@ -1378,5 +1378,7 @@
      }
    },
    "bugReportDeleteUnsent": "Delete",
-   "bugReportStillUnsent": "The report is still not sent. Try again when the connection is back."
+   "bugReportStillUnsent": "The report is still not sent. Try again when the connection is back.",
+   "bugReportNotDeleted": "Could not delete the report.",
+   "sessionResponsesReplaced": "Replaced the responses added earlier"
 }

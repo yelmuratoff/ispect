@@ -2619,4 +2619,10 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportStillUnsent => '报告仍未发送。请在恢复连接后重试。';
+
+  @override
+  String get bugReportNotDeleted => '无法删除报告。';
+
+  @override
+  String get sessionResponsesReplaced => '已替换之前添加的响应';
 }

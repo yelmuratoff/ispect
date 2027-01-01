@@ -9,6 +9,7 @@ class BugReportSubmitBar extends StatelessWidget {
     required this.canShare,
     required this.sendsReport,
     required this.isSending,
+    required this.isBusy,
     required this.failure,
     required this.onSubmit,
     required this.onExportFile,
@@ -22,6 +23,9 @@ class BugReportSubmitBar extends StatelessWidget {
   /// Whether the main action sends the report to a tracker.
   final bool sendsReport;
   final bool isSending;
+
+  /// Whether the actions have to wait.
+  final bool isBusy;
   final String? failure;
   final VoidCallback onSubmit;
 
@@ -77,7 +81,7 @@ class BugReportSubmitBar extends StatelessWidget {
                   context.ispectMinButtonSize.height,
                 ),
               ),
-              onPressed: isSending ? null : onSubmit,
+              onPressed: isBusy ? null : onSubmit,
               icon: Icon(sends ? Icons.send_rounded : Icons.save_alt_rounded),
               label: Text(sends ? l10n.composerSend : l10n.bugReportSave),
             ),
@@ -92,13 +96,13 @@ class BugReportSubmitBar extends StatelessWidget {
                   identifier: 'ispect-bug-report-send-later',
                   icon: Icons.schedule_send_rounded,
                   label: l10n.bugReportSendLater,
-                  onPressed: isSending ? null : onSendLater,
+                  onPressed: isBusy ? null : onSendLater,
                 ),
               _SecondaryAction(
                 identifier: 'ispect-bug-report-copy-text',
                 icon: Icons.copy_rounded,
                 label: l10n.bugReportCopyText,
-                onPressed: isSending ? null : onCopyText,
+                onPressed: isBusy ? null : onCopyText,
               ),
               if (sendsReport)
                 _SecondaryAction(
@@ -107,7 +111,7 @@ class BugReportSubmitBar extends StatelessWidget {
                   label: canShare
                       ? l10n.bugReportShareFile
                       : l10n.bugReportSave,
-                  onPressed: isSending ? null : onExportFile,
+                  onPressed: isBusy ? null : onExportFile,
                 ),
             ],
           ),

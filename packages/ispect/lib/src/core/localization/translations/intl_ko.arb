@@ -775,5 +775,7 @@
     "bugReportNotKept": "보고서를 이 기기에 보관하지 못했습니다.",
     "bugReportUnsent": "보내지 않은 보고서: {count}",
     "bugReportDeleteUnsent": "삭제",
-    "bugReportStillUnsent": "보고서를 아직 보내지 못했습니다. 연결되면 다시 시도하세요."
+    "bugReportStillUnsent": "보고서를 아직 보내지 못했습니다. 연결되면 다시 시도하세요.",
+    "bugReportNotDeleted": "보고서를 삭제하지 못했습니다.",
+    "sessionResponsesReplaced": "이전에 추가한 응답을 바꿨습니다"
 }

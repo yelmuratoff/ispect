@@ -230,11 +230,16 @@ final class ISpectOptions {
   ///
   /// Without it, which is the default, nothing of a draft or an unsent report
   /// is written to disk. The entries are redacted, hold at most five reports
-  /// and are deleted after seven days. [ISpectFileReportStore] keeps them in
-  /// files:
+  /// and are deleted after seven days, when ISpect starts or the form opens.
+  /// [ISpectFileReportStore] keeps them in files:
   /// ```dart
-  /// ISpectOptions(reportStore: ISpectFileReportStore())
+  /// final reportStore = ISpectFileReportStore();
+  ///
+  /// ISpectOptions(reportStore: reportStore)
   /// ```
+  ///
+  /// Create the store once and not in a `build` method, since another store is
+  /// loaded again.
   ///
   /// Not called without `ISPECT_ENABLED`.
   final ISpectReportStore? reportStore;
@@ -347,7 +352,8 @@ final class ISpectOptions {
   /// why the last one did, and the bug report form can report it when it
   /// crashed or hung.
   ///
-  /// Not called without `ISPECT_ENABLED`.
+  /// Create it once and not in a `build` method, since another source is asked
+  /// again. Not called without `ISPECT_ENABLED`.
   final LaunchEndSource? launchEnds;
 
   /// Captures what native code of the app writes to its log. The Tools screen

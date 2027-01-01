@@ -1,8 +1,11 @@
 import 'package:ispect/ispect.dart';
 
 final class MemoryReportStore implements ISpectReportStore {
-  final values = <String, String>{};
+  MemoryReportStore([Map<String, String>? values]) : values = values ?? {};
+
+  final Map<String, String> values;
   int calls = 0;
+  bool failsToRead = false;
   bool failsToWrite = false;
   bool failsToDelete = false;
 
@@ -18,6 +21,7 @@ final class MemoryReportStore implements ISpectReportStore {
   @override
   Future<String?> read(String key) async {
     calls++;
+    if (failsToRead) throw StateError('locked');
     return values[key];
   }
 

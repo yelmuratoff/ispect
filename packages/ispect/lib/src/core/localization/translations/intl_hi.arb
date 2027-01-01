@@ -775,5 +775,7 @@
    "bugReportNotKept": "रिपोर्ट इस डिवाइस पर नहीं रखी जा सकी।",
    "bugReportUnsent": "न भेजी गई रिपोर्ट: {count}",
    "bugReportDeleteUnsent": "हटाएँ",
-   "bugReportStillUnsent": "रिपोर्ट अब भी नहीं भेजी गई। कनेक्शन लौटने पर फिर कोशिश करें।"
+   "bugReportStillUnsent": "रिपोर्ट अब भी नहीं भेजी गई। कनेक्शन लौटने पर फिर कोशिश करें।",
+   "bugReportNotDeleted": "रिपोर्ट हटाई नहीं जा सकी।",
+   "sessionResponsesReplaced": "पहले जोड़े गए जवाब बदल दिए गए"
 }

@@ -2707,4 +2707,10 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
   @override
   String get bugReportStillUnsent =>
       'The report is still not sent. Try again when the connection is back.';
+
+  @override
+  String get bugReportNotDeleted => 'Could not delete the report.';
+
+  @override
+  String get sessionResponsesReplaced => 'Replaced the responses added earlier';
 }

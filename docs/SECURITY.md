@@ -184,17 +184,26 @@ error message. These pass through redaction, which masks only the values it
 recognizes. ISpect sends nothing by itself: it hands the report to `onSendReport`
 or `onShare`, or saves it.
 
+The text of a ticket (`ISpectReportRequest.markdown`, also "Copy text") is read by
+more people than the attached file. It repeats the description, the steps, the
+error, and up to five failed requests, each with its address and a cURL command
+that has the redacted headers and body. Build your own text from
+`ISpectReportRequest.report` in `onSendReport` to leave them out.
+
 Nothing of a draft or an unsent report is written to disk by default.
 `ISpectOptions(reportStore: ISpectFileReportStore())` turns that on:
 
 - The unfinished text and the values of `reportFields` are stored after a pause in
   typing. Pictures of a draft are not stored.
 - A report that `onSendReport` could not send is stored only when the tester taps
-  "Send later". It holds the same redacted session file, with its masked pictures.
+  "Send later". It holds the same redacted session file, with its masked pictures,
+  and the text of the ticket.
 - At most five reports are kept. A sixth deletes the oldest. Reports and the draft
-  are deleted when they are sent or deleted in the form, and at the next start of
-  ISpect with the same store once they are seven days old.
+  are deleted when they are sent or deleted in the form. Once they are seven days
+  old, the next start of ISpect with the same store deletes them, and opening the
+  form deletes the reports.
 - ISpect never sends a kept report by itself.
+- An app that turns redaction off stores all of this unmasked.
 - The files are in `ispect_reports` in the cache directory of the app, readable
   only by its owner on macOS and Linux. They are not encrypted. Implement
   `ISpectReportStore` to encrypt them. When you remove the option, delete that

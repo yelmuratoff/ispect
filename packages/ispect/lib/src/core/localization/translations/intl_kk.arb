@@ -775,5 +775,7 @@
     "bugReportNotKept": "Есепті осы құрылғыда сақтау мүмкін болмады.",
     "bugReportUnsent": "Жіберілмеген есептер: {count}",
     "bugReportDeleteUnsent": "Жою",
-    "bugReportStillUnsent": "Есеп әлі жіберілмеді. Байланыс қалпына келгенде қайталап көріңіз."
+    "bugReportStillUnsent": "Есеп әлі жіберілмеді. Байланыс қалпына келгенде қайталап көріңіз.",
+    "bugReportNotDeleted": "Есепті жою мүмкін болмады.",
+    "sessionResponsesReplaced": "Бұрын қосылған жауаптар ауыстырылды"
 }

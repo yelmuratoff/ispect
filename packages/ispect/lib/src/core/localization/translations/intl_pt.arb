@@ -775,5 +775,7 @@
     "bugReportNotKept": "Não foi possível manter o relatório neste dispositivo.",
     "bugReportUnsent": "Relatórios não enviados: {count}",
     "bugReportDeleteUnsent": "Excluir",
-    "bugReportStillUnsent": "O relatório ainda não foi enviado. Tente de novo quando a conexão voltar."
+    "bugReportStillUnsent": "O relatório ainda não foi enviado. Tente de novo quando a conexão voltar.",
+    "bugReportNotDeleted": "Não foi possível excluir o relatório.",
+    "sessionResponsesReplaced": "As respostas adicionadas antes foram substituídas"
 }

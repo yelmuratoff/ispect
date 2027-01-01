@@ -803,5 +803,7 @@
     "bugReportNotKept": "ڕاپۆرت ل سەر ڤی ئامیری نەهاتە پاراستن.",
     "bugReportUnsent": "ڕاپۆرتێن نەهنارتی: {count}",
     "bugReportDeleteUnsent": "ژێببە",
-    "bugReportStillUnsent": "ڕاپۆرت هێشتا نەهاتیە هنارتن. دەمێ پەیوەندی زڤڕی دووبارە هەول بدە."
+    "bugReportStillUnsent": "ڕاپۆرت هێشتا نەهاتیە هنارتن. دەمێ پەیوەندی زڤڕی دووبارە هەول بدە.",
+    "bugReportNotDeleted": "ڕاپۆرت نەهاتە ژێبرن.",
+    "sessionResponsesReplaced": "بەرسڤێن بەرێ زێدەکری هاتنە گوهۆڕین"
 }

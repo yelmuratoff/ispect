@@ -775,5 +775,7 @@
    "bugReportNotKept": "Der Bericht konnte nicht auf diesem Gerät gespeichert werden.",
    "bugReportUnsent": "Nicht gesendete Berichte: {count}",
    "bugReportDeleteUnsent": "Löschen",
-   "bugReportStillUnsent": "Der Bericht ist noch nicht gesendet. Versuchen Sie es erneut, wenn die Verbindung wieder da ist."
+   "bugReportStillUnsent": "Der Bericht ist noch nicht gesendet. Versuchen Sie es erneut, wenn die Verbindung wieder da ist.",
+   "bugReportNotDeleted": "Der Bericht konnte nicht gelöscht werden.",
+   "sessionResponsesReplaced": "Zuvor hinzugefügte Antworten ersetzt"
 }

@@ -2749,4 +2749,10 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   @override
   String get bugReportStillUnsent =>
       'Отчёт всё ещё не отправлен. Повторите, когда появится связь.';
+
+  @override
+  String get bugReportNotDeleted => 'Не удалось удалить отчёт.';
+
+  @override
+  String get sessionResponsesReplaced => 'Добавленные раньше ответы заменены';
 }

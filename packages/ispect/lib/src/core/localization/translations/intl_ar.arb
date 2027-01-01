@@ -775,5 +775,7 @@
    "bugReportNotKept": "تعذّر حفظ التقرير على هذا الجهاز.",
    "bugReportUnsent": "التقارير غير المرسلة: {count}",
    "bugReportDeleteUnsent": "حذف",
-   "bugReportStillUnsent": "لم يُرسل التقرير بعد. أعد المحاولة عند عودة الاتصال."
+   "bugReportStillUnsent": "لم يُرسل التقرير بعد. أعد المحاولة عند عودة الاتصال.",
+   "bugReportNotDeleted": "تعذّر حذف التقرير.",
+   "sessionResponsesReplaced": "تم استبدال الردود المضافة سابقًا"
 }

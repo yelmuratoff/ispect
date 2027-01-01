@@ -775,5 +775,7 @@
    "bugReportNotKept": "No se pudo guardar el informe en este dispositivo.",
    "bugReportUnsent": "Informes sin enviar: {count}",
    "bugReportDeleteUnsent": "Eliminar",
-   "bugReportStillUnsent": "El informe sigue sin enviarse. Inténtelo de nuevo cuando vuelva la conexión."
+   "bugReportStillUnsent": "El informe sigue sin enviarse. Inténtelo de nuevo cuando vuelva la conexión.",
+   "bugReportNotDeleted": "No se pudo eliminar el informe.",
+   "sessionResponsesReplaced": "Se reemplazaron las respuestas añadidas antes"
 }

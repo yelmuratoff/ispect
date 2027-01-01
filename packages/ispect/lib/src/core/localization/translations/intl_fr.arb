@@ -775,5 +775,7 @@
    "bugReportNotKept": "Impossible de conserver le rapport sur cet appareil.",
    "bugReportUnsent": "Rapports non envoyés : {count}",
    "bugReportDeleteUnsent": "Supprimer",
-   "bugReportStillUnsent": "Le rapport n’est toujours pas envoyé. Réessayez quand la connexion sera rétablie."
+   "bugReportStillUnsent": "Le rapport n’est toujours pas envoyé. Réessayez quand la connexion sera rétablie.",
+   "bugReportNotDeleted": "Impossible de supprimer le rapport.",
+   "sessionResponsesReplaced": "Réponses ajoutées précédemment remplacées"
 }

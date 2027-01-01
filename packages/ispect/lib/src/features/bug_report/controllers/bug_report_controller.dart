@@ -163,6 +163,7 @@ class BugReportController extends ChangeNotifier {
   _LaunchSource? _launch;
   bool _isLaunchSeen = false;
   bool _isLoadingLaunch = false;
+  int _launchLoad = 0;
   List<ISpectReportField> _customFields = const [];
   final _fieldValues = <String, String>{};
   Set<String> _missingFields = const {};
@@ -307,8 +308,8 @@ class BugReportController extends ChangeNotifier {
       return;
     }
     _isLoadingLaunch = true;
+    final load = ++_launchLoad;
     _notify();
-    final opening = _opening;
     var logs = const <ISpectLogData>[];
     try {
       logs = await _launchLogs(end);
@@ -319,15 +320,19 @@ class BugReportController extends ChangeNotifier {
         message: 'Failed to load the logs of the last launch',
       );
     }
+    if (load != _launchLoad) return;
     _isLoadingLaunch = false;
-    if (opening == _opening && !_isSending) {
-      _launch = _sourceOf(end, logs);
-      if (logs.lastOrNull case final last?) {
-        _widenWindow(last.time, until: _until);
-      }
-      _contents = _contentsFor(_window);
+    _launch = _sourceOf(end, logs);
+    if (logs.lastOrNull case final last?) {
+      _widenWindow(last.time, until: _until);
     }
+    _contents = _contentsFor(_window);
     _notify();
+  }
+
+  void _cancelLaunchLoad() {
+    _launchLoad++;
+    _isLoadingLaunch = false;
   }
 
   static _LaunchSource _sourceOf(LaunchEnd end, List<ISpectLogData> logs) {
@@ -383,6 +388,9 @@ class BugReportController extends ChangeNotifier {
 
   BugReportMetadataState get metadataState => _metadataState;
   bool get isSending => _isSending;
+
+  /// Whether the report cannot leave the form yet.
+  bool get isBusy => _isSending || _isLoadingLaunch;
   bool get hasFailed => _hasFailed;
 
   /// Whether the failure of [hasFailed] was in sending, not in the export.
@@ -469,6 +477,7 @@ class BugReportController extends ChangeNotifier {
     if (opening != _opening) return;
     _opening++;
     _isOpen = false;
+    _cancelLaunchLoad();
     _captureTimer?.cancel();
     _candidate = null;
     _screenshotState = ScreenshotState.unavailable;
@@ -490,6 +499,7 @@ class BugReportController extends ChangeNotifier {
   /// nothing for a log that is not a failure.
   void attachAbout(ISpectLogData log) {
     if (!kISpectEnabled || _isSending || !_setAbout(log)) return;
+    _cancelLaunchLoad();
     _launch = null;
     _contents = _contentsFor(_window);
     _notify();
@@ -575,6 +585,8 @@ class BugReportController extends ChangeNotifier {
     _isOpen = true;
     unawaited(_takeScreenshot(pixelRatio));
     if (_isSending) return;
+    _cancelLaunchLoad();
+    unawaited(unsent.deleteExpired());
     _openedAt = _clock();
     _activeChanges = List.unmodifiable(
       activeChanges.take(ISpectBugReport.maxActiveChanges),
@@ -620,7 +632,7 @@ class BugReportController extends ChangeNotifier {
     ISpectSendReportCallback? onSendReport,
     ISpectGeneratedLocalization? l10n,
   }) async {
-    if (!kISpectEnabled || _isSending) return BugReportOutcome.busy;
+    if (!kISpectEnabled || isBusy) return BugReportOutcome.busy;
     final missing = _findMissing();
     if (missing != null) return missing;
     _isSending = true;
@@ -689,7 +701,7 @@ class BugReportController extends ChangeNotifier {
   Future<BugReportOutcome> keepForLater({
     ISpectGeneratedLocalization? l10n,
   }) async {
-    if (!kISpectEnabled || _isSending || !canKeep) return BugReportOutcome.busy;
+    if (!kISpectEnabled || isBusy || !canKeep) return BugReportOutcome.busy;
     final missing = _findMissing();
     if (missing != null) return missing;
     _isSending = true;
@@ -1021,7 +1033,7 @@ class BugReportController extends ChangeNotifier {
   Future<({BugReportOutcome outcome, String? text})> copyText({
     ISpectGeneratedLocalization? l10n,
   }) async {
-    if (!kISpectEnabled || _isSending) {
+    if (!kISpectEnabled || isBusy) {
       return (outcome: BugReportOutcome.busy, text: null);
     }
     final missing = _findMissing();

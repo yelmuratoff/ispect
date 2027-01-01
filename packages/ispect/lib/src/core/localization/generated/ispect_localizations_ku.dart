@@ -2709,4 +2709,10 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   @override
   String get bugReportStillUnsent =>
       'ڕاپۆرت هێشتا نەهاتیە هنارتن. دەمێ پەیوەندی زڤڕی دووبارە هەول بدە.';
+
+  @override
+  String get bugReportNotDeleted => 'ڕاپۆرت نەهاتە ژێبرن.';
+
+  @override
+  String get sessionResponsesReplaced => 'بەرسڤێن بەرێ زێدەکری هاتنە گوهۆڕین';
 }

@@ -2626,4 +2626,10 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportStillUnsent => 'レポートはまだ送信されていません。接続が戻ったら再試行してください。';
+
+  @override
+  String get bugReportNotDeleted => 'レポートを削除できませんでした。';
+
+  @override
+  String get sessionResponsesReplaced => '以前に追加した応答を置き換えました';
 }

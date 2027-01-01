@@ -2726,4 +2726,10 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   @override
   String get bugReportStillUnsent =>
       'Есеп әлі жіберілмеді. Байланыс қалпына келгенде қайталап көріңіз.';
+
+  @override
+  String get bugReportNotDeleted => 'Есепті жою мүмкін болмады.';
+
+  @override
+  String get sessionResponsesReplaced => 'Бұрын қосылған жауаптар ауыстырылды';
 }

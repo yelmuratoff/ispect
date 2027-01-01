@@ -176,6 +176,50 @@ void main() {
       expect(controller.isLoadingLaunch, isFalse);
     });
 
+    test('is not sent before the logs are loaded', () async {
+      gate = Completer<void>();
+      await crash();
+      controller
+        ..open()
+        ..whatHappened = 'It crashed';
+      final loading = controller.reportLastLaunch();
+
+      expect(
+        await controller.send(onSendReport: onSendReport),
+        BugReportOutcome.busy,
+      );
+      expect((await controller.copyText()).outcome, BugReportOutcome.busy);
+      expect(sent, isEmpty);
+
+      gate!.complete();
+      await loading;
+      await controller.send(onSendReport: onSendReport);
+
+      expect(sent.single.sessionJson, contains('last words'));
+    });
+
+    test('gives way to an error attached while the logs load', () async {
+      gate = Completer<void>();
+      await crash();
+      controller.open();
+      final loading = controller.reportLastLaunch();
+
+      controller.attachAbout(
+        ISpectLogData(
+          'failure',
+          time: now,
+          key: ISpectLogType.error.key,
+          logLevel: LogLevel.error,
+        ),
+      );
+      expect(controller.isLoadingLaunch, isFalse);
+      gate!.complete();
+      await loading;
+
+      expect(controller.isAboutLastLaunch, isFalse);
+      expect(controller.about!.text, 'failure');
+    });
+
     test('leaves the last launch for an error of this one', () async {
       await crash();
       controller.open();

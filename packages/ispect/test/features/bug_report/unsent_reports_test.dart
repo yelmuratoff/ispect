@@ -262,6 +262,88 @@ void main() {
       expect(store.values, contains('other-key'));
     });
 
+    test('are not lost when the store is locked at the start', () async {
+      await keep(await launch(), 'Old');
+      store.failsToRead = true;
+      final controller = await launch();
+      now = now.add(const Duration(minutes: 1));
+
+      expect(await keep(controller, 'New'), BugReportOutcome.notKept);
+      expect(controller.whatHappened, 'New');
+
+      store.failsToRead = false;
+      expect(await controller.keepForLater(), BugReportOutcome.kept);
+      for (final unsent in [controller.unsent, (await launch()).unsent]) {
+        expect(unsent.reports.map((report) => report.title), ['New', 'Old']);
+      }
+    });
+
+    test('are listed even if the old ones cannot be deleted', () async {
+      await keep(await launch(), 'Old');
+      now = start.add(const Duration(days: 3));
+      await keep(await launch(), 'New');
+      now = start.add(UnsentReports.keptFor);
+      store.failsToDelete = true;
+
+      expect((await launch()).unsent.reports.single.title, 'New');
+    });
+
+    test('are deleted at the next opening once they are a week old', () async {
+      final controller = await launch();
+      await keep(controller, 'Broken');
+      now = start.add(UnsentReports.keptFor);
+
+      controller.open();
+      await pumpEventQueue();
+
+      expect(controller.unsent.reports, isEmpty);
+      expect(store.values, isEmpty);
+    });
+
+    test('can be deleted when their file is unreadable', () async {
+      final controller = await launch();
+      await keep(controller, 'Broken');
+      store.failsToRead = true;
+
+      final deletion = await controller.unsent.delete(
+        controller.unsent.reports.single,
+      );
+
+      expect(deletion, (isDone: true, undo: null));
+      expect(store.values, isEmpty);
+    });
+
+    test('are not offered again when only the list stays behind', () async {
+      final controller = await launch();
+      await keep(controller, 'First');
+      now = now.add(const Duration(minutes: 1));
+      await keep(controller, 'Second');
+      store.failsToWrite = true;
+      await controller.unsent.sendAgain(
+        controller.unsent.reports.first,
+        (_) async => null,
+      );
+      store.failsToWrite = false;
+
+      expect((await launch()).unsent.reports.single.title, 'First');
+    });
+
+    test('leave the store that was replaced while they were sent', () async {
+      final controller = await launch();
+      await keep(controller, 'Broken');
+      final answer = Completer<String?>();
+      final sending = controller.unsent.sendAgain(
+        controller.unsent.reports.single,
+        (_) => answer.future,
+      );
+      await controller.useStore(MemoryReportStore(store.values));
+      answer.complete(null);
+
+      expect(await sending, '');
+      expect(controller.unsent.reports, isEmpty);
+      expect(store.values, isEmpty);
+    });
+
     test('come back after an undone deletion', () async {
       final controller = await launch();
       await keep(controller, 'Broken');
@@ -308,6 +390,15 @@ void main() {
 
       expect(store.calls, 1);
       expect(store.values['report-draft'], contains('"Bro"'));
+    });
+
+    test('is written before another store takes over', () async {
+      final controller = await launch();
+      controller.whatHappened = 'Half a sen';
+
+      await controller.useStore(MemoryReportStore(store.values));
+
+      expect((await launch()).whatHappened, 'Half a sen');
     });
 
     test('does not replace what is typed already', () async {
@@ -464,6 +555,16 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(l10n.bugReportUnsent(1)), findsOneWidget);
+    });
+
+    testWidgets('says that a kept report was not deleted', (tester) async {
+      await openForm(tester, onSendReport: offline, kept: ['Broken']);
+      store.failsToDelete = true;
+      await tap(tester, find.text(l10n.bugReportUnsent(1)));
+      await tap(tester, byId('ispect-bug-report-delete-unsent'));
+
+      expect(find.text(l10n.bugReportNotDeleted), findsOneWidget);
+      expect(find.text('Broken'), findsOneWidget);
     });
 
     testWidgets('only deletes kept reports without a way to send', (

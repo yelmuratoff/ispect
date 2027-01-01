@@ -2716,4 +2716,10 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   @override
   String get bugReportStillUnsent =>
       'रिपोर्ट अब भी नहीं भेजी गई। कनेक्शन लौटने पर फिर कोशिश करें।';
+
+  @override
+  String get bugReportNotDeleted => 'रिपोर्ट हटाई नहीं जा सकी।';
+
+  @override
+  String get sessionResponsesReplaced => 'पहले जोड़े गए जवाब बदल दिए गए';
 }

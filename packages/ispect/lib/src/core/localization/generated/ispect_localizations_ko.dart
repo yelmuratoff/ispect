@@ -2626,4 +2626,10 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportStillUnsent => '보고서를 아직 보내지 못했습니다. 연결되면 다시 시도하세요.';
+
+  @override
+  String get bugReportNotDeleted => '보고서를 삭제하지 못했습니다.';
+
+  @override
+  String get sessionResponsesReplaced => '이전에 추가한 응답을 바꿨습니다';
 }

@@ -98,6 +98,7 @@ final class UnsentReports extends ChangeNotifier {
   final Duration _draftDelay;
 
   ISpectReportStore? _store;
+  bool _isLoaded = false;
   Future<void> _lastAccess = Future.value();
   List<UnsentReport> _reports = const [];
   String? _sendingId;
@@ -120,26 +121,28 @@ final class UnsentReports extends ChangeNotifier {
   Future<ISpectBugReport?> useStore(ISpectReportStore? store) async {
     final usable = _isWeb && store is ISpectFileReportStore ? null : store;
     if (!kISpectEnabled || usable == _store) return null;
-    _dropPendingDraft();
+    usable == null ? _dropPendingDraft() : unawaited(flushDraft());
     _store = usable;
+    _isLoaded = false;
     _reports = const [];
     _failedId = null;
     _notify();
     if (usable == null) return null;
     return _access<ISpectBugReport?>('Unsent bug reports not loaded', () async {
-      final reports = await _readIndex(usable);
-      final kept = [
-        for (final report in reports)
-          if (!_isExpired(report.createdAt)) report,
-      ];
-      await _deleteOthers(usable, kept.map((report) => report.id).toSet());
-      if (kept.length != reports.length) await _writeIndex(usable, kept);
-      if (_store == usable) {
-        _reports = List.unmodifiable(kept);
-        _notify();
-      }
+      await _load(usable);
       return _readDraft(usable);
     });
+  }
+
+  /// Deletes the reports that expired since the store was loaded.
+  Future<void> deleteExpired() async {
+    final store = _store;
+    if (!kISpectEnabled || store == null) return;
+    for (final report in _reports) {
+      if (_isExpired(report.createdAt) && !isSendingReport(report)) {
+        await _access(_notDeleted, () => _remove(store, report));
+      }
+    }
   }
 
   /// Returns false when the store did not take [request].
@@ -195,14 +198,12 @@ final class UnsentReports extends ChangeNotifier {
       ).timeout(_sendTimeout);
       link = sent?.trim() ?? '';
     } on Object catch (error) {
-      ISpect.loggerIfInitialized?.error(
-        'Bug report not sent again: ${error.runtimeType}',
-      );
+      _logFailure('Bug report not sent again', error);
       _failedId = report.id;
     }
     if (link != null) {
       await _access(_notDeleted, () => _remove(store, report));
-      _setReports(store, _without(report));
+      _forget(report);
     }
     _sendingId = null;
     _notify();
@@ -216,16 +217,22 @@ final class UnsentReports extends ChangeNotifier {
       return (isDone: false, undo: null);
     }
     final deletion = await _access<UnsentReportDeletion>(_notDeleted, () async {
-      final sessionJson = await store.read(report.id);
+      String? sessionJson;
+      try {
+        sessionJson = await store.read(report.id);
+      } on Object catch (error) {
+        _logFailure('Unsent bug report not readable', error);
+      }
+      final content = sessionJson;
       await _remove(store, report);
       return (
         isDone: true,
-        undo: sessionJson == null
+        undo: content == null
             ? null
             : () async =>
                   await _access(
                     'Bug report not kept',
-                    () => _insert(store, report, sessionJson),
+                    () => _insert(store, report, content),
                   ) ??
                   false,
       );
@@ -307,11 +314,28 @@ final class UnsentReports extends ChangeNotifier {
           jsonEncode([for (final report in reports) report.toJson()]),
         );
 
-  Future<void> _deleteOthers(ISpectReportStore store, Set<String> ids) async {
-    for (final key in await store.keys()) {
-      if (key.startsWith(_reportPrefix) && !ids.contains(key)) {
-        await store.delete(key);
+  /// Lists what [store] holds. Throws when it cannot be read, and then nothing
+  /// of it is deleted.
+  Future<void> _load(ISpectReportStore store) async {
+    final keys = (await store.keys()).toSet();
+    final listed = await _readIndex(store);
+    if (_store != store) return;
+    final kept = [
+      for (final report in listed)
+        if (keys.contains(report.id) && !_isExpired(report.createdAt)) report,
+    ];
+    _isLoaded = true;
+    _setReports(store, kept);
+    final ids = {for (final report in kept) report.id};
+    try {
+      for (final key in keys) {
+        if (key.startsWith(_reportPrefix) && !ids.contains(key)) {
+          await store.delete(key);
+        }
       }
+      if (kept.length != listed.length) await _writeIndex(store, kept);
+    } on Object catch (error) {
+      _logFailure(_notDeleted, error);
     }
   }
 
@@ -321,6 +345,7 @@ final class UnsentReports extends ChangeNotifier {
     String sessionJson,
   ) async {
     if (_store != store) return false;
+    if (!_isLoaded) await _load(store);
     final reports = [report, ..._reports]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final kept = reports.take(maxReports).toList();
@@ -339,15 +364,25 @@ final class UnsentReports extends ChangeNotifier {
   }
 
   Future<void> _remove(ISpectReportStore store, UnsentReport report) async {
-    if (_store != store) return;
-    final kept = _without(report);
-    await _writeIndex(store, kept);
-    _setReports(store, kept);
-    await store.delete(report.id);
+    final reports = _store == store ? _reports : await _readIndex(store);
+    try {
+      await store.delete(report.id);
+    } finally {
+      await _writeIndex(store, _without(reports, report));
+    }
+    _forget(report);
   }
 
-  List<UnsentReport> _without(UnsentReport report) => [
-    for (final other in _reports)
+  void _forget(UnsentReport report) {
+    _reports = List.unmodifiable(_without(_reports, report));
+    _notify();
+  }
+
+  static List<UnsentReport> _without(
+    List<UnsentReport> reports,
+    UnsentReport report,
+  ) => [
+    for (final other in reports)
       if (other.id != report.id) other,
   ];
 
@@ -368,10 +403,13 @@ final class UnsentReports extends ChangeNotifier {
     try {
       return await _enqueue(action);
     } on Object catch (error) {
-      ISpect.loggerIfInitialized?.error('$failure: ${error.runtimeType}');
+      _logFailure(failure, error);
       return null;
     }
   }
+
+  static void _logFailure(String failure, Object error) =>
+      ISpect.loggerIfInitialized?.error('$failure: ${error.runtimeType}');
 
   void _notify() {
     if (!_isDisposed) notifyListeners();

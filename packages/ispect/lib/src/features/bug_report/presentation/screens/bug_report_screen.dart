@@ -145,7 +145,17 @@ class _BugReportScreenState extends State<BugReportScreen> {
     final l10n = context.ispectL10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final (:isDone, :undo) = await widget.controller.unsent.delete(report);
-    if (!isDone || messenger == null || !messenger.mounted) return;
+    if (messenger == null || !messenger.mounted) return;
+    if (!isDone) {
+      unawaited(
+        ISpectToaster.showErrorToast(
+          null,
+          title: l10n.bugReportNotDeleted,
+          messenger: messenger,
+        ),
+      );
+      return;
+    }
     showUndoSnackBar(
       messenger,
       message: l10n.storageDeleted(report.title),
@@ -361,6 +371,7 @@ class _BugReportScreenState extends State<BugReportScreen> {
                       canShare: canShare,
                       sendsReport: sendsReport,
                       isSending: isSending,
+                      isBusy: controller.isBusy,
                       failure: !controller.hasFailed
                           ? null
                           : controller.isNotSent

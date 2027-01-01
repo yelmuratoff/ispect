@@ -4,8 +4,9 @@ import 'package:ispect/src/features/bug_report/store/file_report_store_web.dart'
 
 /// Keeps the draft of a bug report and the reports that could not be sent.
 ///
-/// ISpect writes only redacted text here, never an unmasked picture, and
-/// deletes what is older than seven days. Implement it to keep the entries
+/// ISpect writes only redacted text here, unless the app turned redaction off,
+/// never an unmasked picture, and deletes what is older than seven days.
+/// Implement it to keep the entries
 /// somewhere else than in files, for example encrypted. Use a store for ISpect
 /// alone: [keys] must not return the keys of the app.
 abstract interface class ISpectReportStore {

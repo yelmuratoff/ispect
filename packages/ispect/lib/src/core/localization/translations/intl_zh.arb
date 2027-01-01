@@ -775,5 +775,7 @@
     "bugReportNotKept": "无法将报告保存在此设备上。",
     "bugReportUnsent": "未发送的报告：{count}",
     "bugReportDeleteUnsent": "删除",
-    "bugReportStillUnsent": "报告仍未发送。请在恢复连接后重试。"
+    "bugReportStillUnsent": "报告仍未发送。请在恢复连接后重试。",
+    "bugReportNotDeleted": "无法删除报告。",
+    "sessionResponsesReplaced": "已替换之前添加的响应"
 }
