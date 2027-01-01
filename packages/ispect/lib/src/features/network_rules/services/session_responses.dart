@@ -78,6 +78,7 @@ Future<List<SessionResponse>> sessionResponsesOf(
     final draft = NetworkRuleDraft.fromTransaction(transaction);
     final action = draft?.rule.action;
     if (draft == null || action is! NetworkRespondAction) continue;
+    if (!_isOneEndpoint(draft.rule.match)) continue;
     final previous = lastOf[draft.rule.match];
     if (previous != null && previous.action == action) {
       previous.count++;
@@ -110,19 +111,44 @@ Future<List<SessionResponse>> sessionResponsesOf(
   ];
 }
 
-/// Puts [responses] into [rules] in place of those of another session.
-void addSessionResponses(
+/// Puts [responses] into [rules] in place of those added earlier, the rules
+/// for a fixed path before those with an id in it.
+///
+/// Returns whether earlier ones were removed.
+bool addSessionResponses(
   List<SessionResponse> responses, {
   ISpectNetworkRules? rules,
 }) {
   final target = rules ?? ISpectNetworkRules.shared;
-  for (final rule in target.rules) {
-    if (rule.id.startsWith(sessionRulePrefix)) target.remove(rule.id);
-  }
-  for (final response in responses) {
-    target.put(response.rule);
-  }
+  final hasReplaced = removeSessionResponses(target);
+  final ordered = [for (final response in responses) response.rule];
+  mergeSort(
+    ordered,
+    compare: (a, b) => _anyParts(a.match).compareTo(_anyParts(b.match)),
+  );
+  ordered.forEach(target.put);
+  return hasReplaced;
 }
+
+/// Returns whether [rules] had responses of a session.
+bool removeSessionResponses(ISpectNetworkRules rules) {
+  final added = [
+    for (final rule in rules.rules)
+      if (rule.id.startsWith(sessionRulePrefix)) rule.id,
+  ];
+  for (final id in added) {
+    rules.remove(id);
+  }
+  return added.isNotEmpty;
+}
+
+/// How much of a request [match] leaves open.
+int _anyParts(NetworkRuleMatch match) =>
+    '{'.allMatches(match.pathPattern ?? '').length * 2 +
+    (match.graphqlOperation == null ? 1 : 0);
+
+bool _isOneEndpoint(NetworkRuleMatch match) =>
+    match.host != null && !(match.pathPattern ?? '*').contains('*');
 
 bool _isBodyMissing(NetworkRuleDraft draft, NetworkRespondAction action) =>
     action.body == null &&

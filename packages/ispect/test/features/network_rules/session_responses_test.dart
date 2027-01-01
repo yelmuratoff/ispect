@@ -69,6 +69,17 @@ void main() {
       expect(answer(_profile), isNull);
     });
 
+    test('keeps a fixed path apart from one with an id', () async {
+      const users = 'https://api.example.com/users';
+      await add([
+        ...exchange(1, url: '$users/42', body: {'name': 'Ann'}),
+        ...exchange(2, url: '$users/me', body: {'name': 'Me'}),
+      ]);
+
+      expect(answer('$users/me')?.body, {'name': 'Me'});
+      expect(answer('$users/42')?.body, {'name': 'Ann'});
+    });
+
     test('orders the responses by time when the file lists them '
         'newest first', () async {
       final logs = [
@@ -79,6 +90,16 @@ void main() {
 
       expect(answer(_cart)?.body, {'total': 1});
       expect(answer(_cart)?.body, {'total': 2});
+    });
+
+    test('leaves out responses that would answer other requests', () async {
+      await add([
+        ...exchange(1, url: '/v1/cart'),
+        ...exchange(2, url: 'https://api.example.com/**'),
+        ...exchange(3, url: 'https://api.example.com/v1/*'),
+      ]);
+
+      expect(rules.rules, isEmpty);
     });
 
     test('joins equal responses in a row', () async {
@@ -208,6 +229,31 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets('undoes the replacement of earlier ones', (tester) async {
+      await add(exchange(1));
+      final edited = rules.rules.single.copyWith(name: 'Edited');
+      rules.put(edited);
+      await pump(
+        tester,
+        SessionResponsesScreen(
+          logs: [
+            ...exchange(1, url: _profile),
+            ...exchange(2),
+          ],
+          rules: rules,
+        ),
+      );
+      await tester.tap(addButton());
+      await tester.pumpAndSettle();
+      expect(rules.rules, hasLength(2));
+      expect(find.text(l10n.sessionResponsesReplaced), findsOneWidget);
+
+      await tester.tap(find.text(l10n.screenshotEditorUndo));
+      await tester.pumpAndSettle();
+
+      expect(rules.rules, [edited]);
+    });
 
     testWidgets('a report offers them', (tester) async {
       final report = ISpectBugReport(

@@ -11,8 +11,10 @@ import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/common/widgets/repeat_count_badge.dart';
+import 'package:ispect/src/common/widgets/undo_snack_bar.dart';
 import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_badges.dart';
+import 'package:ispect/src/features/network_rules/controllers/network_rules_controller.dart';
 import 'package:ispect/src/features/network_rules/presentation/screens/network_rules_screen.dart';
 import 'package:ispect/src/features/network_rules/services/session_responses.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,7 +66,11 @@ class _SessionResponsesScreenState extends State<SessionResponsesScreen> {
   }
 
   void _add(List<SessionResponse> responses) {
-    addSessionResponses(responses, rules: widget.rules);
+    final l10n = context.ispectL10n;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final rules = widget.rules ?? ISpectNetworkRules.shared;
+    final restore = networkRulesUndoPoint(rules);
+    final hasReplaced = addSessionResponses(responses, rules: rules);
     unawaited(
       Navigator.of(context).pushReplacement(
         NetworkRulesScreen.route(
@@ -72,6 +78,17 @@ class _SessionResponsesScreenState extends State<SessionResponsesScreen> {
           rules: widget.rules,
         ),
       ),
+    );
+    if (!hasReplaced || messenger == null) return;
+    showUndoSnackBar(
+      messenger,
+      message: l10n.sessionResponsesReplaced,
+      undoLabel: l10n.screenshotEditorUndo,
+      undoFailedMessage: l10n.networkRulePinFailed,
+      undo: () {
+        removeSessionResponses(rules);
+        return restore();
+      },
     );
   }
 
