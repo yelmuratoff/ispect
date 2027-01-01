@@ -750,5 +750,6 @@
   "bugReportShareFile": "Compartilhar arquivo",
   "bugReportNotSent": "O relatório não foi enviado. Seu texto foi mantido. Tente novamente ou salve o arquivo.",
   "bugReportChooseFromReplay": "Escolher da reprodução",
-  "bugReportUseFrame": "Usar esta imagem"
+  "bugReportUseFrame": "Usar esta imagem",
+  "bugReportRemoveError": "Remover o erro"
 }

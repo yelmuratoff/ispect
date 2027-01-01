@@ -2620,4 +2620,7 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportUseFrame => 'Use this picture';
+
+  @override
+  String get bugReportRemoveError => 'Remove error';
 }

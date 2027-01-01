@@ -2536,4 +2536,7 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportUseFrame => '使用此图片';
+
+  @override
+  String get bugReportRemoveError => '移除错误';
 }

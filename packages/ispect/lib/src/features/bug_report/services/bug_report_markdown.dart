@@ -33,7 +33,15 @@ String bugReportMarkdown(
     for (final MapEntry(:key, :value) in metadata.entries)
       if (!sessionExportFields.contains(key)) key: value,
   };
+  final about = report.about;
   final sections = [
+    (
+      l10n.error,
+      about == null
+          ? ''
+          : '${reportStamp(about.time)} '
+                '${SessionSteps.escapeMarkdown(about.text)}',
+    ),
     (l10n.bugReportWhatHappened, report.whatHappened),
     (l10n.bugReportExpected, report.expected),
     (

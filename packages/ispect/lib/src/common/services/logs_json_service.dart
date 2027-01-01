@@ -514,6 +514,7 @@ class LogsJsonService {
       ...json,
       'whatHappened': text('whatHappened', report.whatHappened),
       'expected': text('expected', report.expected),
+      if (report.about case final about?) 'about': prepare(about.toJson()),
       if (report.activeChanges.isNotEmpty)
         'activeChanges': [
           for (final change in report.activeChanges.take(
@@ -863,7 +864,9 @@ final class _JsonExportEncoder {
 
   String _reserveReport(_PreparedReport report, int room) {
     var block = _fitReport(report.header, report.steps, room);
-    final header = {...report.header}..remove('activeChanges');
+    final header = {...report.header}
+      ..remove('activeChanges')
+      ..remove('about');
     if (block == null && header.length < report.header.length) {
       _reportCut = true;
       block = _fitReport(header, report.steps, room);

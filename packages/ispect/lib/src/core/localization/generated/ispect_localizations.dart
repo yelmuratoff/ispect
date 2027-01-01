@@ -4636,6 +4636,12 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Use this picture'**
   String get bugReportUseFrame;
+
+  /// No description provided for @bugReportRemoveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove error'**
+  String get bugReportRemoveError;
 }
 
 class _ISpectGeneratedLocalizationDelegate

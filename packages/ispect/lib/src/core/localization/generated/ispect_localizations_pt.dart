@@ -2647,4 +2647,7 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportUseFrame => 'Usar esta imagem';
+
+  @override
+  String get bugReportRemoveError => 'Remover o erro';
 }

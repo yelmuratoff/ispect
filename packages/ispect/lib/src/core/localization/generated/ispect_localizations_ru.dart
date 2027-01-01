@@ -2658,4 +2658,7 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportUseFrame => 'Взять этот кадр';
+
+  @override
+  String get bugReportRemoveError => 'Убрать ошибку';
 }

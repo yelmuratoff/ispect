@@ -750,5 +750,6 @@
   "bugReportShareFile": "مشاركة الملف",
   "bugReportNotSent": "لم يتم إرسال التقرير. تم الاحتفاظ بنصك. حاول مرة أخرى أو احفظ الملف.",
   "bugReportChooseFromReplay": "اختيار من إعادة العرض",
-  "bugReportUseFrame": "استخدام هذه الصورة"
+  "bugReportUseFrame": "استخدام هذه الصورة",
+  "bugReportRemoveError": "إزالة الخطأ"
 }

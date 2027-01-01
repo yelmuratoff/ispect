@@ -778,5 +778,6 @@
   "bugReportShareFile": "هاوبەشکردنی فایل",
   "bugReportNotSent": "ڕاپۆرتەکە نەنێردرا. دەقەکەت پارێزراوە. دووبارە هەوڵبدە یان فایلەکە پاشەکەوت بکە.",
   "bugReportChooseFromReplay": "هەڵبژاردن لە دووبارە لێدانەوە",
-  "bugReportUseFrame": "ئەم وێنەیە بەکاربهێنە"
+  "bugReportUseFrame": "ئەم وێنەیە بەکاربهێنە",
+  "bugReportRemoveError": "لابردنی هەڵە"
 }

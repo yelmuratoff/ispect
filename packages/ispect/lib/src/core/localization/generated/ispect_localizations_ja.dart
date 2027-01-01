@@ -2542,4 +2542,7 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
 
   @override
   String get bugReportUseFrame => 'この画像を使用';
+
+  @override
+  String get bugReportRemoveError => 'エラーを削除';
 }

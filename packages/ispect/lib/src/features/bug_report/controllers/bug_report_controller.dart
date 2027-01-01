@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/services/network_transaction_service.dart';
@@ -109,6 +110,7 @@ class BugReportController extends ChangeNotifier {
 
   List<ISpectReplayFrame> _frames = const [];
   List<String> _activeChanges = const [];
+  SessionStep? _about;
   bool _includesReplay = true;
   int _opening = 0;
   Timer? _captureTimer;
@@ -157,6 +159,9 @@ class BugReportController extends ChangeNotifier {
   /// What ISpect had changed in the app when the form was opened.
   List<String> get activeChanges => _activeChanges;
   Map<String, Object?> get metadataFields => _metadataFields;
+
+  /// The failed step the draft is about.
+  SessionStep? get about => _about;
   BugReportMetadataState get metadataState => _metadataState;
   bool get isSending => _isSending;
   bool get hasFailed => _hasFailed;
@@ -256,12 +261,41 @@ class BugReportController extends ChangeNotifier {
     _notify();
   }
 
+  /// Makes the draft about [log] and widens the window to reach it. Does
+  /// nothing for a log that is not a failure.
+  void attachAbout(ISpectLogData log) {
+    if (!kISpectEnabled || _isSending || !_setAbout(log)) return;
+    _contents = _contentsFor(_window);
+    _notify();
+  }
+
+  void removeAbout() {
+    if (_isSending || _about == null) return;
+    _about = null;
+    _notify();
+  }
+
+  bool _setAbout(ISpectLogData log) {
+    final step = SessionSteps.of([
+      log,
+    ]).where((step) => step.isFailure).firstOrNull;
+    if (step == null) return false;
+    _about = step;
+    _window = BugReportWindow.values.skip(_window.index).firstWhere((window) {
+      final duration = window.duration;
+      return duration == null ||
+          !step.time.isBefore(_openedAt.subtract(duration));
+    });
+    return true;
+  }
+
   /// Fixes the logs, replay frames and [activeChanges], so that what happens
   /// while the form is filled in does not move the window.
   void open({
     ISpectMetadataProvider? metadataProvider,
     double pixelRatio = 1,
     List<String> activeChanges = const [],
+    ISpectLogData? about,
   }) {
     if (!kISpectEnabled) return;
     unawaited(_takeScreenshot(pixelRatio));
@@ -275,6 +309,7 @@ class BugReportController extends ChangeNotifier {
     _hasFailed = false;
     _isNotSent = false;
     _isTextMissing = false;
+    if (about != null) _setAbout(about);
     _contents = _contentsFor(_window);
     _metadata = _loadMetadata(metadataProvider);
     _notify();
@@ -377,6 +412,7 @@ class BugReportController extends ChangeNotifier {
     expected = '';
     _window = BugReportWindow.fiveMinutes;
     _screenshot = null;
+    _about = null;
     _includesReplay = true;
     _isSending = false;
     _sentCount++;
@@ -530,6 +566,7 @@ class BugReportController extends ChangeNotifier {
         from: report.from,
         steps: report.steps,
         activeChanges: report.activeChanges,
+        about: report.about,
       ),
     );
     final written = service.getReportFromJson(json);
@@ -574,6 +611,7 @@ class BugReportController extends ChangeNotifier {
         ? contents.frames
         : const [],
     activeChanges: _activeChanges,
+    about: _about,
   );
 
   /// The Markdown of the draft. [send] still has the draft afterwards.

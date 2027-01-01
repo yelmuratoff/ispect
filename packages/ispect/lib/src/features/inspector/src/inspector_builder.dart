@@ -13,6 +13,7 @@ import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/ispect_default_palette.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:ispect/src/features/bug_report/presentation/screens/bug_report_screen.dart';
+import 'package:ispect/src/features/bug_report/services/bug_report_hosts.dart';
 import 'package:ispect/src/features/display/display_overrides_host.dart';
 import 'package:ispect/src/features/http_composer/presentation/screens/http_composer_screen.dart';
 import 'package:ispect/src/features/inspector/src/layout_aware_traversal_policy.dart';
@@ -117,7 +118,8 @@ class ISpectBuilder extends StatefulWidget {
   State<ISpectBuilder> createState() => _ISpectBuilderState();
 }
 
-class _ISpectBuilderState extends State<ISpectBuilder> {
+class _ISpectBuilderState extends State<ISpectBuilder>
+    implements BugReportHost {
   late ISpectScopeModel model;
   late final ISpectLogPageController _logPageController;
   late final DraggablePanelController _panelController;
@@ -192,6 +194,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
       ..addListener(_syncScreenRecorder);
     _syncLifecycleRecorder();
     _syncScreenRecorder();
+    BugReportHosts.register(this);
   }
 
   RenderBox? _hostBox() {
@@ -291,6 +294,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
       return;
     }
 
+    BugReportHosts.unregister(this);
     for (final plugin in _activePlugins) {
       plugin.onDispose();
     }
@@ -508,7 +512,7 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
             if (settings.isLogPageEnabled)
               PanelAction(
                 icon: Icons.bug_report_outlined,
-                onPressed: _launchBugReport,
+                onPressed: () => _showBugReport(null),
                 label: context.ispectL10n.bugReport,
                 tooltip: context.ispectL10n.bugReport,
               ),
@@ -671,25 +675,36 @@ class _ISpectBuilderState extends State<ISpectBuilder> {
     );
   }
 
-  Future<void> _launchBugReport() async {
+  @override
+  bool get canOpenBugReport => model.isISpectEnabled;
+
+  @override
+  bool openBugReport(ISpectLogData? about) => _showBugReport(about);
+
+  bool _showBugReport(ISpectLogData? about) {
     final navigator = _navigatorKey.currentState;
-    if (navigator == null) return;
+    if (navigator == null) return false;
 
     _panelController.collapse();
     final previous = _bugReportRoute;
     if (previous != null &&
         previous.isActive &&
         previous.navigator == navigator) {
-      if (previous.isCurrent) return;
+      if (previous.isCurrent) {
+        if (about != null) _bugReportController.attachAbout(about);
+        return true;
+      }
       navigator.removeRoute(previous);
     }
     final route = BugReportScreen.route(
       model: model,
       controller: _bugReportController,
       pixelRatio: View.of(navigator.context).devicePixelRatio,
+      about: about,
     );
     _bugReportRoute = route;
-    await navigator.push(route);
+    unawaited(navigator.push(route));
+    return true;
   }
 
   Future<void> _launchPluginScreen(

@@ -10,6 +10,7 @@ import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
+import 'package:ispect/src/features/bug_report/services/reportable_log.dart';
 import 'package:ispect/src/features/http_composer/presentation/screens/http_composer_screen.dart';
 import 'package:ispect/src/features/json_viewer/widgets/json_screen_banner.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/log_card/network_transaction_badges.dart';
@@ -140,6 +141,7 @@ class _LogDetailViewState extends State<LogDetailView> {
         activeData.key == ISpectLogType.grpcRequest.key;
     final log = widget.activeData;
     final mock = NetworkRuleEditorScreen.draftFromLog(log, correlatedLog);
+    final reportable = reportableLogOf(log, correlated: correlatedLog);
     _jsonScreen = JsonScreen(
       key: UniqueKey(),
       data: _viewerSnapshot(),
@@ -149,6 +151,7 @@ class _LogDetailViewState extends State<LogDetailView> {
         if (HttpComposerScreen.canOpenFromLog(log))
           _EditAndResendAction(log: log),
         if (mock != null) _MockRequestAction(rule: mock.rule),
+        if (reportable != null) _ReportBugAction(log: reportable),
       ],
     );
   }
@@ -262,6 +265,22 @@ class _LogDetailViewState extends State<LogDetailView> {
       ],
     );
   }
+}
+
+class _ReportBugAction extends StatelessWidget {
+  const _ReportBugAction({required this.log});
+
+  final ISpectLogData log;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    identifier: 'ispect-log-detail-report-bug',
+    child: ISpectAppBarIconButton(
+      icon: Icons.bug_report_outlined,
+      tooltip: context.ispectL10n.bugReport,
+      onPressed: () => ISpect.openBugReport(about: log),
+    ),
+  );
 }
 
 class _EditAndResendAction extends StatelessWidget {

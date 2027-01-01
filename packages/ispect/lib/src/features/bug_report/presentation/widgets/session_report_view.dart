@@ -3,6 +3,7 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/widgets/bottom_sheet_header.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/features/bug_report/presentation/report_metadata_lines.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_about.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/report_image_view.dart';
 import 'package:ispect/src/features/bug_report/services/bug_report_markdown.dart';
 import 'package:ispect/src/features/bug_report/services/session_file_loader.dart';
@@ -44,6 +45,11 @@ class SessionReportView extends StatelessWidget {
           if (file.logs.isEmpty) ...[
             Text(l10n.sessionEmpty, style: style),
             const Gap(12),
+          ],
+          if (report.about case final about?) ...[
+            _Heading(l10n.error),
+            BugReportAbout(step: about, onTap: _openStep(about)),
+            const Gap(16),
           ],
           _Heading(l10n.bugReportWhatHappened),
           Text(report.whatHappened, style: style),

@@ -750,5 +750,6 @@
   "bugReportShareFile": "파일 공유",
   "bugReportNotSent": "보고서를 보내지 못했습니다. 입력한 글은 유지됩니다. 다시 시도하거나 파일을 저장하세요.",
   "bugReportChooseFromReplay": "리플레이에서 선택",
-  "bugReportUseFrame": "이 사진 사용"
+  "bugReportUseFrame": "이 사진 사용",
+  "bugReportRemoveError": "오류 삭제"
 }

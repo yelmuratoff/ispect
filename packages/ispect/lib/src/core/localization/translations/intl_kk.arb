@@ -750,5 +750,6 @@
   "bugReportShareFile": "Файлмен бөлісу",
   "bugReportNotSent": "Есеп жіберілмеді. Мәтініңіз сақталды. Қайталап көріңіз немесе файлды сақтаңыз.",
   "bugReportChooseFromReplay": "Қайта ойнатудан таңдау",
-  "bugReportUseFrame": "Осы суретті пайдалану"
+  "bugReportUseFrame": "Осы суретті пайдалану",
+  "bugReportRemoveError": "Қатені алып тастау"
 }
