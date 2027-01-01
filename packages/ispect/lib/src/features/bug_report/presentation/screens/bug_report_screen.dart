@@ -55,6 +55,8 @@ class BugReportScreen extends StatefulWidget {
 }
 
 class _BugReportScreenState extends State<BugReportScreen> {
+  static const _maxActionsShare = 0.6;
+
   late final _whatHappened = TextEditingController(
     text: widget.controller.whatHappened,
   );
@@ -220,62 +222,74 @@ class _BugReportScreenState extends State<BugReportScreen> {
       ),
       body: SafeArea(
         child: ISpectPageWidth(
-          child: Column(
-            children: [
-              Expanded(
-                child: CustomScrollView(
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                      sliver: SliverToBoxAdapter(child: _buildFields(context)),
-                    ),
-                    SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      sliver: BugReportPreview(
-                        controller: controller,
-                        isStepsExpanded: _isStepsExpanded,
-                        onToggleSteps: () => setState(
-                          () => _isStepsExpanded = !_isStepsExpanded,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Column(
+              children: [
+                Expanded(
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                        sliver: SliverToBoxAdapter(
+                          child: _buildFields(context),
                         ),
                       ),
-                    ),
-                    SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      sliver: SliverToBoxAdapter(
-                        child: BugReportSetup(
-                          needsMetadata:
-                              controller.metadataState ==
-                              BugReportMetadataState.notConfigured,
-                          needsTaps: !options.recordUserActions,
-                          needsShare: controller.needsShareSetup(
-                            options.onShare,
-                            options.onSendReport,
-                          ),
-                          isExpanded: _isSetupExpanded,
-                          onToggle: () => setState(
-                            () => _isSetupExpanded = !_isSetupExpanded,
+                      SliverPadding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        sliver: BugReportPreview(
+                          controller: controller,
+                          isStepsExpanded: _isStepsExpanded,
+                          onToggleSteps: () => setState(
+                            () => _isStepsExpanded = !_isStepsExpanded,
                           ),
                         ),
                       ),
-                    ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 12)),
-                  ],
+                      SliverPadding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        sliver: SliverToBoxAdapter(
+                          child: BugReportSetup(
+                            needsMetadata:
+                                controller.metadataState ==
+                                BugReportMetadataState.notConfigured,
+                            needsTaps: !options.recordUserActions,
+                            needsShare: controller.needsShareSetup(
+                              options.onShare,
+                              options.onSendReport,
+                            ),
+                            isExpanded: _isSetupExpanded,
+                            onToggle: () => setState(
+                              () => _isSetupExpanded = !_isSetupExpanded,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                    ],
+                  ),
                 ),
-              ),
-              BugReportSubmitBar(
-                canShare: canShare,
-                sendsReport: sendsReport,
-                isSending: isSending,
-                failure: !controller.hasFailed
-                    ? null
-                    : controller.isNotSent
-                    ? l10n.bugReportNotSent
-                    : l10n.bugReportFailed,
-                onSubmit: _submit,
-                onExportFile: () => _submit(exportsFile: true),
-                onCopyText: _copyText,
-              ),
-            ],
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: constraints.maxHeight * _maxActionsShare,
+                  ),
+                  child: SingleChildScrollView(
+                    reverse: true,
+                    child: BugReportSubmitBar(
+                      canShare: canShare,
+                      sendsReport: sendsReport,
+                      isSending: isSending,
+                      failure: !controller.hasFailed
+                          ? null
+                          : controller.isNotSent
+                          ? l10n.bugReportNotSent
+                          : l10n.bugReportFailed,
+                      onSubmit: _submit,
+                      onExportFile: () => _submit(exportsFile: true),
+                      onCopyText: _copyText,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
