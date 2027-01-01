@@ -2527,4 +2527,10 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String bugReportEarlierSteps(int count) {
     return '文件中更早的步骤：$count';
   }
+
+  @override
+  String get bugReportShareFile => '分享文件';
+
+  @override
+  String get bugReportNotSent => '报告未发送。您输入的文字已保留。请重试或保存文件。';
 }

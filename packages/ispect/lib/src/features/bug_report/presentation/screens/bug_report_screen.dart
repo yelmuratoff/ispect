@@ -8,6 +8,7 @@ import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
+import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_field.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_preview.dart';
@@ -95,35 +96,59 @@ class _BugReportScreenState extends State<BugReportScreen> {
     route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit({bool exportsFile = false}) async {
     final controller = widget.controller;
     final l10n = context.ispectL10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
+    final options = context.iSpect.options;
     final outcome = await controller.send(
-      onShare: context.iSpect.options.onShare,
+      onShare: options.onShare,
+      onSendReport: exportsFile ? null : options.onSendReport,
       l10n: l10n,
     );
     switch (outcome) {
       case BugReportOutcome.busy || BugReportOutcome.copied:
         return;
-      case BugReportOutcome.failed:
+      case BugReportOutcome.failed || BugReportOutcome.notSent:
         if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) return;
+        if (messenger == null || !messenger.mounted) return;
         unawaited(
           ISpectToaster.showErrorToast(
             null,
-            title: l10n.bugReportFailed,
+            title: outcome == BugReportOutcome.notSent
+                ? l10n.bugReportNotSent
+                : l10n.bugReportFailed,
             messenger: messenger,
           ),
         );
       case BugReportOutcome.missingText:
         _showMissingText();
-      case BugReportOutcome.shared || BugReportOutcome.saved:
+      case BugReportOutcome.shared ||
+          BugReportOutcome.saved ||
+          BugReportOutcome.sent:
+        if (messenger == null || !messenger.mounted) return;
+        final link = outcome == BugReportOutcome.sent
+            ? controller.sentLink
+            : '';
         unawaited(
           ISpectToaster.showSuccessToast(
             null,
-            title: outcome == BugReportOutcome.shared
-                ? l10n.bugReportSent
-                : l10n.bugReportSaved(controller.savedPath),
+            title: outcome == BugReportOutcome.saved
+                ? l10n.bugReportSaved(controller.savedPath)
+                : l10n.bugReportSent,
+            message: link.isEmpty ? null : link,
+            action: link.isEmpty
+                ? null
+                : SnackBarAction(
+                    label: l10n.copy,
+                    textColor: ISpectConstants.toastForegroundColor,
+                    onPressed: () => copyClipboard(
+                      null,
+                      value: link,
+                      l10n: l10n,
+                      messenger: messenger,
+                    ),
+                  ),
             messenger: messenger,
           ),
         );
@@ -181,6 +206,7 @@ class _BugReportScreenState extends State<BugReportScreen> {
     final controller = widget.controller;
     final options = context.iSpect.options;
     final canShare = controller.sharesThrough(options.onShare);
+    final sendsReport = options.onSendReport != null;
     final isSending = controller.isSending;
 
     return Scaffold(
@@ -220,6 +246,7 @@ class _BugReportScreenState extends State<BugReportScreen> {
                           needsTaps: !options.recordUserActions,
                           needsShare: controller.needsShareSetup(
                             options.onShare,
+                            options.onSendReport,
                           ),
                           isExpanded: _isSetupExpanded,
                           onToggle: () => setState(
@@ -234,9 +261,15 @@ class _BugReportScreenState extends State<BugReportScreen> {
               ),
               BugReportSubmitBar(
                 canShare: canShare,
+                sendsReport: sendsReport,
                 isSending: isSending,
-                hasFailed: controller.hasFailed,
+                failure: !controller.hasFailed
+                    ? null
+                    : controller.isNotSent
+                    ? l10n.bugReportNotSent
+                    : l10n.bugReportFailed,
                 onSubmit: _submit,
+                onExportFile: () => _submit(exportsFile: true),
                 onCopyText: _copyText,
               ),
             ],

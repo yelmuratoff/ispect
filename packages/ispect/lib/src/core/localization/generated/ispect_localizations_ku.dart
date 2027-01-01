@@ -2610,4 +2610,11 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   String bugReportEarlierSteps(int count) {
     return 'پێنگاڤێن بەرێ د فایلێ دا: $count';
   }
+
+  @override
+  String get bugReportShareFile => 'فایلێ بارڤە بکە';
+
+  @override
+  String get bugReportNotSent =>
+      'ڕاپۆرت نەهاتە هنارتن. نڤیسینا تە پاراستیە. دووبارە هەول بدە یان فایلێ پاشەکەوت بکە.';
 }

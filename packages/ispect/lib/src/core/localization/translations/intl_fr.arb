@@ -747,5 +747,7 @@
    "performanceOverlayPaused": "En pause",
   "bugReportCopyText": "Copier le texte",
   "bugReportTextCopied": "Texte du rapport copié",
-  "bugReportEarlierSteps": "Étapes précédentes dans le fichier : {count}"
+  "bugReportEarlierSteps": "Étapes précédentes dans le fichier : {count}",
+  "bugReportShareFile": "Partager le fichier",
+  "bugReportNotSent": "Le rapport n’a pas été envoyé. Votre texte est conservé. Réessayez ou enregistrez le fichier."
 }

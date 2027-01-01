@@ -773,5 +773,64 @@ void main() {
 
       expect(find.text(l10n.bugReportWhatHappenedRequired), findsOneWidget);
     });
+
+    testWidgets('sends through the tracker and shows the link to copy', (
+      tester,
+    ) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await openForm(
+        tester,
+        configure: (model) => model.options = model.options.copyWith(
+          onSendReport: (_) async => 'https://example.com/issues/7',
+        ),
+      );
+      await tester.enterText(whatHappened(), 'Broken');
+
+      expect(find.text(l10n.bugReportShareFile), findsOneWidget);
+      await tester.tap(sendButton());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BugReportScreen), findsNothing);
+      expect(find.text(l10n.bugReportSent), findsOneWidget);
+      expect(find.text('https://example.com/issues/7'), findsOneWidget);
+      await tester.tap(find.text(l10n.copy));
+      await tester.pumpAndSettle();
+      expect(copied, 'https://example.com/issues/7');
+    });
+
+    testWidgets('says that the report was not sent and keeps the text', (
+      tester,
+    ) async {
+      await openForm(
+        tester,
+        share: false,
+        configure: (model) => model.options = model.options.copyWith(
+          onSendReport: (_) async => throw Exception('offline'),
+        ),
+      );
+      await tester.enterText(whatHappened(), 'Broken');
+
+      expect(find.text(l10n.bugReportSave), findsOneWidget);
+      await tester.tap(sendButton());
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.bugReportNotSent), findsOneWidget);
+      expect(find.text('Broken'), findsOneWidget);
+    });
   });
 }

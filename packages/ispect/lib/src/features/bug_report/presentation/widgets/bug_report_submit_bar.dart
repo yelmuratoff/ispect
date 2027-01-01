@@ -3,26 +3,35 @@ import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The main action of the form, with the progress and the failure of it.
+/// The actions of the form, with the progress and the failure of them.
 class BugReportSubmitBar extends StatelessWidget {
   const BugReportSubmitBar({
     required this.canShare,
+    required this.sendsReport,
     required this.isSending,
-    required this.hasFailed,
+    required this.failure,
     required this.onSubmit,
+    required this.onExportFile,
     required this.onCopyText,
     super.key,
   });
 
   final bool canShare;
+
+  /// Whether the main action sends the report to a tracker.
+  final bool sendsReport;
   final bool isSending;
-  final bool hasFailed;
+  final String? failure;
   final VoidCallback onSubmit;
+
+  /// Shares or saves the file when the main action does something else.
+  final VoidCallback onExportFile;
   final VoidCallback onCopyText;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.ispectL10n;
+    final sends = sendsReport || canShare;
     return Padding(
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -33,7 +42,7 @@ class BugReportSubmitBar extends StatelessWidget {
             LinearProgressIndicator(semanticsLabel: l10n.bugReportSending),
             const Gap(8),
           ],
-          if (hasFailed) ...[
+          if (failure case final failure?) ...[
             Semantics(
               liveRegion: true,
               child: Row(
@@ -45,7 +54,7 @@ class BugReportSubmitBar extends StatelessWidget {
                   const Gap(8),
                   Expanded(
                     child: Text(
-                      l10n.bugReportFailed,
+                      failure,
                       style: TextStyle(
                         color: context.appTheme.colorScheme.error,
                       ),
@@ -65,10 +74,8 @@ class BugReportSubmitBar extends StatelessWidget {
                 ),
               ),
               onPressed: isSending ? null : onSubmit,
-              icon: Icon(
-                canShare ? Icons.send_rounded : Icons.save_alt_rounded,
-              ),
-              label: Text(canShare ? l10n.composerSend : l10n.bugReportSave),
+              icon: Icon(sends ? Icons.send_rounded : Icons.save_alt_rounded),
+              label: Text(sends ? l10n.composerSend : l10n.bugReportSave),
             ),
           ),
           const Gap(4),
@@ -82,6 +89,15 @@ class BugReportSubmitBar extends StatelessWidget {
                 label: l10n.bugReportCopyText,
                 onPressed: isSending ? null : onCopyText,
               ),
+              if (sendsReport)
+                _SecondaryAction(
+                  identifier: 'ispect-bug-report-file',
+                  icon: canShare ? Icons.share_rounded : Icons.save_alt_rounded,
+                  label: canShare
+                      ? l10n.bugReportShareFile
+                      : l10n.bugReportSave,
+                  onPressed: isSending ? null : onExportFile,
+                ),
             ],
           ),
         ],

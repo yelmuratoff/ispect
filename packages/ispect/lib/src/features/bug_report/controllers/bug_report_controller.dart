@@ -25,7 +25,16 @@ enum BugReportWindow {
       index + 1 < values.length ? values[index + 1] : null;
 }
 
-enum BugReportOutcome { busy, missingText, failed, shared, saved, copied }
+enum BugReportOutcome {
+  busy,
+  missingText,
+  failed,
+  shared,
+  saved,
+  sent,
+  notSent,
+  copied,
+}
 
 enum BugReportMetadataState { notConfigured, loading, ready, failed }
 
@@ -66,7 +75,7 @@ typedef BugReportShare =
 typedef BugReportSave =
     Future<String> Function(String content, {required String fileName});
 
-typedef _Ticket = ({String title, String? markdown});
+typedef _Ticket = ({String title, String? markdown, ISpectBugReport? report});
 
 /// Keeps the draft of a bug report and turns it into a session file.
 class BugReportController extends ChangeNotifier {
@@ -122,6 +131,8 @@ class BugReportController extends ChangeNotifier {
   int _metadataGeneration = 0;
   bool _isSending = false;
   bool _hasFailed = false;
+  bool _isNotSent = false;
+  String _sentLink = '';
   bool _isTextMissing = false;
   bool _isDisposed = false;
   String _savedPath = '';
@@ -134,8 +145,10 @@ class BugReportController extends ChangeNotifier {
   bool sharesThrough(ISpectShareCallback? onShare) =>
       !_isWeb && onShare != null;
 
-  bool needsShareSetup(ISpectShareCallback? onShare) =>
-      !_isWeb && onShare == null;
+  bool needsShareSetup(
+    ISpectShareCallback? onShare, [
+    ISpectSendReportCallback? onSendReport,
+  ]) => !_isWeb && onShare == null && onSendReport == null;
 
   String get whatHappened => _whatHappened;
   BugReportWindow get window => _window;
@@ -147,6 +160,12 @@ class BugReportController extends ChangeNotifier {
   BugReportMetadataState get metadataState => _metadataState;
   bool get isSending => _isSending;
   bool get hasFailed => _hasFailed;
+
+  /// Whether the failure of [hasFailed] was in sending, not in the export.
+  bool get isNotSent => _isNotSent;
+
+  /// What the last successful sending returned, or empty.
+  String get sentLink => _sentLink;
   bool get isTextMissing => _isTextMissing;
   String get savedPath => _savedPath;
   ScreenshotState get screenshotState => _screenshotState;
@@ -246,6 +265,7 @@ class BugReportController extends ChangeNotifier {
     _logs = List.of(ISpect.loggerIfInitialized?.history ?? const []);
     _frames = _recorder?.framesBetween(null, _openedAt) ?? const [];
     _hasFailed = false;
+    _isNotSent = false;
     _isTextMissing = false;
     _contents = _contentsFor(_window);
     _metadata = _loadMetadata(metadataProvider);
@@ -259,19 +279,23 @@ class BugReportController extends ChangeNotifier {
     _notify();
   }
 
-  /// Shares the report through [onShare], or saves it to a file without one and
-  /// on the web.
+  /// Sends the report through [onSendReport]. Without it, shares the report
+  /// through [onShare], or saves it to a file without one and on the web.
   Future<BugReportOutcome> send({
     ISpectShareCallback? onShare,
+    ISpectSendReportCallback? onSendReport,
     ISpectGeneratedLocalization? l10n,
   }) async {
     if (!kISpectEnabled || _isSending) return BugReportOutcome.busy;
     if (_isTextBlank()) return BugReportOutcome.missingText;
     _isSending = true;
     _hasFailed = false;
+    _isNotSent = false;
+    _sentLink = '';
     _notify();
 
     final BugReportOutcome outcome;
+    ISpectReportRequest? request;
     try {
       final contents = _contents;
       final report = _draft(contents);
@@ -284,7 +308,22 @@ class BugReportController extends ChangeNotifier {
       );
       final date = _openedAt.toIso8601String().substring(0, 10);
       final fileName = 'ispect-report-$date';
-      if (onShare == null || _isWeb) {
+      if (onSendReport != null) {
+        final ticket = await _ticketOf(report, metadata, l10n);
+        final markdown = ticket.markdown;
+        final written = ticket.report;
+        if (markdown == null || written == null) {
+          throw StateError('The export has no room for the report');
+        }
+        request = ISpectReportRequest(
+          title: ticket.title,
+          markdown: markdown,
+          report: service.getReportFromJson(content) ?? written,
+          sessionJson: content,
+          fileName: '$fileName.json',
+        );
+        outcome = BugReportOutcome.sent;
+      } else if (onShare == null || _isWeb) {
         _savedPath = await _save(content, fileName: fileName);
         outcome = BugReportOutcome.saved;
       } else {
@@ -309,6 +348,21 @@ class BugReportController extends ChangeNotifier {
       _hasFailed = true;
       _notify();
       return BugReportOutcome.failed;
+    }
+
+    if (request != null && onSendReport != null) {
+      try {
+        _sentLink = (await onSendReport(request))?.trim() ?? '';
+      } on Object catch (error) {
+        ISpect.loggerIfInitialized?.error(
+          'Bug report not sent: ${error.runtimeType}',
+        );
+        _isSending = false;
+        _hasFailed = true;
+        _isNotSent = true;
+        _notify();
+        return BugReportOutcome.notSent;
+      }
     }
 
     _whatHappened = '';
@@ -473,6 +527,7 @@ class BugReportController extends ChangeNotifier {
     final written = service.getReportFromJson(json);
     final text = written?.whatHappened.trim() ?? '';
     return (
+      report: written,
       title: text.isEmpty
           ? _fallbackSubject
           : String.fromCharCodes(

@@ -775,5 +775,7 @@
    "performanceOverlayPaused": "ڕاگیراوە",
   "bugReportCopyText": "کۆپیکردنی دەق",
   "bugReportTextCopied": "دەقی ڕاپۆرت کۆپی کرا",
-  "bugReportEarlierSteps": "هەنگاوە پێشووەکان لە فایلەکەدا: {count}"
+  "bugReportEarlierSteps": "هەنگاوە پێشووەکان لە فایلەکەدا: {count}",
+  "bugReportShareFile": "هاوبەشکردنی فایل",
+  "bugReportNotSent": "ڕاپۆرتەکە نەنێردرا. دەقەکەت پارێزراوە. دووبارە هەوڵبدە یان فایلەکە پاشەکەوت بکە."
 }
