@@ -44,7 +44,11 @@ final class ISpectGitLabReports {
   /// Read before every report, so that a fresh token can be given.
   final FutureOr<Map<String, String>> Function() authHeaders;
 
+  static final _quickAction = RegExp(r'^(\s*)/', multiLine: true);
+
   /// Returns the address of the new issue.
+  ///
+  /// GitLab runs a line such as `/close` as a command, so these are escaped.
   Future<String?> send(ISpectReportRequest request) async {
     final headers = await authHeaders();
     final upload = MultipartRequest('POST', _endpoint('uploads'))
@@ -57,13 +61,17 @@ final class ISpectGitLabReports {
         ),
       );
     final file = _decode(await Response.fromStream(await client.send(upload)));
+    final text = request.markdown.replaceAllMapped(
+      _quickAction,
+      (match) => '${match[1]}\\/',
+    );
     final issue = _decode(
       await client.post(
         _endpoint('issues'),
         headers: {...headers, 'Content-Type': 'application/json'},
         body: jsonEncode({
           'title': request.title,
-          'description': '${request.markdown}\n\n${file['markdown']}',
+          'description': '$text\n\n${file['markdown']}',
         }),
       ),
     );

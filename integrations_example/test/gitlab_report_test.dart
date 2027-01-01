@@ -66,6 +66,29 @@ void main() {
     });
   });
 
+  test('keeps GitLab from running a typed line as a command', () async {
+    final bodies = <String>[];
+    final client = MockClient((request) async {
+      bodies.add(request.body);
+      return Response(jsonEncode({'markdown': '[a](/b)'}), 201);
+    });
+
+    await _reports(client).send(
+      ISpectReportRequest(
+        title: _request.title,
+        markdown: 'Opened a/b\n/close\n  /assign @someone',
+        report: _request.report,
+        sessionJson: _request.sessionJson,
+        fileName: _request.fileName,
+      ),
+    );
+
+    expect(
+      (jsonDecode(bodies.last) as Map<String, Object?>)['description'],
+      startsWith('Opened a/b\n\\/close\n  \\/assign @someone\n'),
+    );
+  });
+
   test('fails on an error status and creates no issue', () async {
     var calls = 0;
     final client = MockClient((request) async {
