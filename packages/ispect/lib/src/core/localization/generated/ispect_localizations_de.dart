@@ -2716,4 +2716,24 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
   @override
   String get markLogDesc =>
       'Ein Moment, den der Tester für einen Fehlerbericht markiert hat';
+
+  @override
+  String get sessionResponses => 'Serverantworten wiederholen';
+
+  @override
+  String get sessionResponsesHint =>
+      'Die App erhält diese Antworten aus der Datei, statt den Server zu fragen.';
+
+  @override
+  String get sessionResponsesMasked =>
+      'Enthält verdeckte Werte. Wird ausgeschaltet hinzugefügt.';
+
+  @override
+  String get sessionResponsesMaskedHint =>
+      'Ergänzen Sie die verdeckten Werte in den Netzwerkregeln und schalten Sie die Antworten dann ein.';
+
+  @override
+  String sessionResponsesAdd(int count) {
+    return 'Antworten hinzufügen: $count';
+  }
 }

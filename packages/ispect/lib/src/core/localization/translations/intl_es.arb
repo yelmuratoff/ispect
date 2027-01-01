@@ -764,5 +764,10 @@
    "momentMarked": "Momento marcado. Descríbalo después en el informe de error.",
    "bugReportMarks": "Momentos marcados",
    "bugReportRemoveMark": "Quitar la marca",
-   "markLogDesc": "Un momento que el probador marcó para un informe de error"
+   "markLogDesc": "Un momento que el probador marcó para un informe de error",
+   "sessionResponses": "Repetir respuestas del servidor",
+   "sessionResponsesHint": "La app recibe estas respuestas del archivo en lugar de preguntar al servidor.",
+   "sessionResponsesMasked": "Tiene valores ocultos. Se añade desactivada.",
+   "sessionResponsesMaskedHint": "Complete los valores ocultos en las reglas de red y active después esas respuestas.",
+   "sessionResponsesAdd": "Añadir respuestas: {count}"
 }

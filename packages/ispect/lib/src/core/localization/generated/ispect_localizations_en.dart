@@ -2665,4 +2665,23 @@ class ISpectGeneratedLocalizationEn extends ISpectGeneratedLocalization {
 
   @override
   String get markLogDesc => 'A moment the tester marked for a bug report';
+
+  @override
+  String get sessionResponses => 'Repeat server responses';
+
+  @override
+  String get sessionResponsesHint =>
+      'The app gets these responses from the file instead of asking the server.';
+
+  @override
+  String get sessionResponsesMasked => 'Has hidden values. Added turned off.';
+
+  @override
+  String get sessionResponsesMaskedHint =>
+      'Fill in the hidden values in the network rules, then turn those responses on.';
+
+  @override
+  String sessionResponsesAdd(int count) {
+    return 'Add responses: $count';
+  }
 }

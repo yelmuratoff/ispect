@@ -1346,5 +1346,17 @@
    "momentMarked": "Moment marked. Describe it later in the bug report.",
    "bugReportMarks": "Marked moments",
    "bugReportRemoveMark": "Remove mark",
-   "markLogDesc": "A moment the tester marked for a bug report"
+   "markLogDesc": "A moment the tester marked for a bug report",
+   "sessionResponses": "Repeat server responses",
+   "sessionResponsesHint": "The app gets these responses from the file instead of asking the server.",
+   "sessionResponsesMasked": "Has hidden values. Added turned off.",
+   "sessionResponsesMaskedHint": "Fill in the hidden values in the network rules, then turn those responses on.",
+   "sessionResponsesAdd": "Add responses: {count}",
+   "@sessionResponsesAdd": {
+     "placeholders": {
+       "count": {
+         "type": "int"
+       }
+     }
+   }
 }

@@ -2705,4 +2705,24 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   @override
   String get markLogDesc =>
       'Момент, который тестировщик отметил для отчёта об ошибке';
+
+  @override
+  String get sessionResponses => 'Повторить ответы сервера';
+
+  @override
+  String get sessionResponsesHint =>
+      'Приложение получит эти ответы из файла, а не от сервера.';
+
+  @override
+  String get sessionResponsesMasked =>
+      'Есть скрытые значения. Добавится выключенным.';
+
+  @override
+  String get sessionResponsesMaskedHint =>
+      'Заполните скрытые значения в сетевых правилах, затем включите эти ответы.';
+
+  @override
+  String sessionResponsesAdd(int count) {
+    return 'Добавить ответы: $count';
+  }
 }

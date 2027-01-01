@@ -2666,4 +2666,24 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
 
   @override
   String get markLogDesc => 'دەمەکێ تاقیکەری بۆ ڕاپۆرتا خەلەتیێ نیشانکری';
+
+  @override
+  String get sessionResponses => 'بەرسڤێن سێرڤەری دووبارە بکە';
+
+  @override
+  String get sessionResponsesHint =>
+      'ئەپ ڤان بەرسڤان ژ فایلێ وەردگریت، نە ژ سێرڤەری.';
+
+  @override
+  String get sessionResponsesMasked =>
+      'بهایێن ڤەشارتی تێدا هەنە. گرتی دهێتە زێدەکرن.';
+
+  @override
+  String get sessionResponsesMaskedHint =>
+      'بهایێن ڤەشارتی د یاسایێن تۆڕێ دا تژی بکە، پاشی وان بەرسڤان ڤەکە.';
+
+  @override
+  String sessionResponsesAdd(int count) {
+    return 'بەرسڤان زێدە بکە: $count';
+  }
 }

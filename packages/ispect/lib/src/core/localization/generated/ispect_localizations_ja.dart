@@ -2586,4 +2586,22 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
 
   @override
   String get markLogDesc => 'テスターがバグ報告用に記録した瞬間';
+
+  @override
+  String get sessionResponses => 'サーバーの応答を再現';
+
+  @override
+  String get sessionResponsesHint => 'アプリはサーバーに問い合わせず、ファイル内のこの応答を受け取ります。';
+
+  @override
+  String get sessionResponsesMasked => '伏せられた値があります。オフの状態で追加されます。';
+
+  @override
+  String get sessionResponsesMaskedHint =>
+      'ネットワークルールで伏せられた値を入力してから、その応答をオンにしてください。';
+
+  @override
+  String sessionResponsesAdd(int count) {
+    return '応答を追加: $count';
+  }
 }

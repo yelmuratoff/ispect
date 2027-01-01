@@ -111,7 +111,9 @@ such data. When the storage fails to save the removal of a pin, the rule can
 return at the next launch. A mock made from a
 captured request holds its method, host, path pattern, GraphQL operation,
 status, response headers and body; masked headers are left out, and masked body
-values are listed for you to fill in. A paused request holds the real URL,
+values are listed for you to fill in. "Repeat server responses" makes such mocks
+from a session file, after a tap on "Add responses". The file decides what the app
+receives, so use it only with files you trust. A paused request holds the real URL,
 headers and body, and the edit screen shows them unmasked. Those values are not
 written to the log except through the normal, redacted request entry. Every
 result ISpect caused is marked: with `network-rule` in the log entry metadata

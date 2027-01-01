@@ -2682,4 +2682,23 @@ class ISpectGeneratedLocalizationAr extends ISpectGeneratedLocalization {
 
   @override
   String get markLogDesc => 'لحظة ميّزها المختبِر لبلاغ خطأ';
+
+  @override
+  String get sessionResponses => 'تكرار ردود الخادم';
+
+  @override
+  String get sessionResponsesHint =>
+      'يحصل التطبيق على هذه الردود من الملف بدلاً من سؤال الخادم.';
+
+  @override
+  String get sessionResponsesMasked => 'يحتوي على قيم مخفية. يُضاف متوقفًا.';
+
+  @override
+  String get sessionResponsesMaskedHint =>
+      'املأ القيم المخفية في قواعد الشبكة، ثم شغّل تلك الردود.';
+
+  @override
+  String sessionResponsesAdd(int count) {
+    return 'إضافة الردود: $count';
+  }
 }

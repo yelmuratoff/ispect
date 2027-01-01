@@ -792,5 +792,10 @@
     "momentMarked": "دەم هاتە نیشانکرن. پاشی د ڕاپۆرتا خەلەتیێ دا وەسف بکە.",
     "bugReportMarks": "دەمێن نیشانکری",
     "bugReportRemoveMark": "نیشانێ راکە",
-    "markLogDesc": "دەمەکێ تاقیکەری بۆ ڕاپۆرتا خەلەتیێ نیشانکری"
+    "markLogDesc": "دەمەکێ تاقیکەری بۆ ڕاپۆرتا خەلەتیێ نیشانکری",
+    "sessionResponses": "بەرسڤێن سێرڤەری دووبارە بکە",
+    "sessionResponsesHint": "ئەپ ڤان بەرسڤان ژ فایلێ وەردگریت، نە ژ سێرڤەری.",
+    "sessionResponsesMasked": "بهایێن ڤەشارتی تێدا هەنە. گرتی دهێتە زێدەکرن.",
+    "sessionResponsesMaskedHint": "بهایێن ڤەشارتی د یاسایێن تۆڕێ دا تژی بکە، پاشی وان بەرسڤان ڤەکە.",
+    "sessionResponsesAdd": "بەرسڤان زێدە بکە: {count}"
 }

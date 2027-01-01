@@ -19,6 +19,8 @@ import 'package:ispect/src/features/log_viewer/presentation/widgets/settings/set
 import 'package:ispect/src/features/log_viewer/presentation/widgets/share_all_logs_sheet.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/share_steps_sheet.dart';
 import 'package:ispect/src/features/log_viewer/services/file_processing_service.dart';
+import 'package:ispect/src/features/network_rules/presentation/screens/session_responses_screen.dart';
+import 'package:ispect/src/features/network_rules/services/session_responses.dart';
 import 'package:ispect/src/features/tools/presentation/screens/tools_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -183,6 +185,8 @@ class _LogsScreenState extends State<LogsScreen> {
   List<ISpectActionItem> _buildSettingsActions(BuildContext context) => [
     _buildErrorSummaryAction(context),
     _buildToolsAction(),
+    if (widget.logs case final logs? when canRepeatResponses(logs))
+      _buildSessionResponsesAction(logs),
     _buildShareLogsAction(context),
     if (widget.options.observer case final ISpectNavigatorObserver observer)
       _buildNavigationFlowAction(observer),
@@ -276,6 +280,14 @@ class _LogsScreenState extends State<LogsScreen> {
       context,
     ).push(ToolsScreen.route(model: ISpect.read(this.context))),
   );
+
+  ISpectActionItem _buildSessionResponsesAction(List<ISpectLogData> logs) =>
+      ISpectActionItem(
+        title: context.ispectL10n.sessionResponses,
+        icon: Icons.replay_rounded,
+        description: context.ispectL10n.sessionResponsesHint,
+        onTap: (_) => SessionResponsesScreen.open(context, logs: logs),
+      );
 
   ISpectActionItem _buildDailySessionsAction() => ISpectActionItem(
     title: context.ispectL10n.dailySessions,

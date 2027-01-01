@@ -2674,4 +2674,24 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
 
   @override
   String get markLogDesc => 'ساتێک کە تاقیکەرەوە بۆ ڕاپۆرتی هەڵە نیشانی کردووە';
+
+  @override
+  String get sessionResponses => 'دووبارەکردنەوەی وەڵامەکانی سێرڤەر';
+
+  @override
+  String get sessionResponsesHint =>
+      'ئەپەکە لەبری پرسیارکردن لە سێرڤەر ئەم وەڵامانە لە پەڕگەکە وەردەگرێت.';
+
+  @override
+  String get sessionResponsesMasked =>
+      'بەهای شاردراوەی تێدایە. بە کوژاوەیی زیاد دەکرێت.';
+
+  @override
+  String get sessionResponsesMaskedHint =>
+      'بەها شاردراوەکان لە یاساکانی تۆڕدا پڕ بکەرەوە، پاشان ئەو وەڵامانە هەڵبکە.';
+
+  @override
+  String sessionResponsesAdd(int count) {
+    return 'زیادکردنی وەڵامەکان: $count';
+  }
 }

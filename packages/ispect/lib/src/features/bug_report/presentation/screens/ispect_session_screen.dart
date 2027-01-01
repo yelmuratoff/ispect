@@ -13,6 +13,8 @@ import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/session_report_view.dart';
 import 'package:ispect/src/features/bug_report/services/session_file_loader.dart';
 import 'package:ispect/src/features/log_viewer/presentation/screens/session_logs_screen.dart';
+import 'package:ispect/src/features/network_rules/presentation/screens/session_responses_screen.dart';
+import 'package:ispect/src/features/network_rules/services/session_responses.dart';
 import 'package:ispect/src/features/replay/replay_player.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,6 +44,7 @@ class _ISpectSessionScreenState extends State<ISpectSessionScreen> {
   SessionFile? _file;
   Map<String, ISpectLogData> _logsById = const {};
   FormatException? _error;
+  bool _canRepeatResponses = false;
   int _generation = 0;
 
   @override
@@ -74,6 +77,7 @@ class _ISpectSessionScreenState extends State<ISpectSessionScreen> {
     setState(() {
       _file = file;
       _error = error;
+      _canRepeatResponses = canRepeatResponses(file?.logs ?? const []);
       _logsById = {
         for (final log in file?.logs ?? const <ISpectLogData>[]) log.id: log,
       };
@@ -166,21 +170,12 @@ class _ISpectSessionScreenState extends State<ISpectSessionScreen> {
         ),
         bottom: file.logs.isEmpty
             ? null
-            : Padding(
-                padding: const EdgeInsets.all(12),
-                child: Semantics(
-                  identifier: 'ispect-session-open-logs',
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      minimumSize: Size.fromHeight(
-                        context.ispectMinButtonSize.height,
-                      ),
-                    ),
-                    onPressed: _openLogs,
-                    icon: const Icon(Icons.list_alt_rounded),
-                    label: Text(l10n.sessionOpenLogs),
-                  ),
-                ),
+            : _SessionActions(
+                onOpenLogs: _openLogs,
+                onRepeatResponses: _canRepeatResponses
+                    ? () =>
+                          SessionResponsesScreen.open(context, logs: file.logs)
+                    : null,
               ),
       );
     }
@@ -256,6 +251,52 @@ class _ISpectSessionScreenState extends State<ISpectSessionScreen> {
           ],
         ),
       ),
+    ),
+  );
+}
+
+class _SessionActions extends StatelessWidget {
+  const _SessionActions({
+    required this.onOpenLogs,
+    required this.onRepeatResponses,
+  });
+
+  final VoidCallback onOpenLogs;
+  final VoidCallback? onRepeatResponses;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(12),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          identifier: 'ispect-session-open-logs',
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              minimumSize: Size.fromHeight(context.ispectMinButtonSize.height),
+            ),
+            onPressed: onOpenLogs,
+            icon: const Icon(Icons.list_alt_rounded),
+            label: Text(context.ispectL10n.sessionOpenLogs),
+          ),
+        ),
+        if (onRepeatResponses != null) ...[
+          const Gap(4),
+          Semantics(
+            identifier: 'ispect-session-repeat-responses',
+            child: TextButton.icon(
+              style: TextButton.styleFrom(
+                minimumSize: context.ispectMinButtonSize,
+              ),
+              onPressed: onRepeatResponses,
+              icon: const Icon(Icons.replay_rounded),
+              label: Text(context.ispectL10n.sessionResponses),
+            ),
+          ),
+        ],
+      ],
     ),
   );
 }

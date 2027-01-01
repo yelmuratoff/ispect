@@ -4720,6 +4720,36 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'A moment the tester marked for a bug report'**
   String get markLogDesc;
+
+  /// No description provided for @sessionResponses.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat server responses'**
+  String get sessionResponses;
+
+  /// No description provided for @sessionResponsesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app gets these responses from the file instead of asking the server.'**
+  String get sessionResponsesHint;
+
+  /// No description provided for @sessionResponsesMasked.
+  ///
+  /// In en, this message translates to:
+  /// **'Has hidden values. Added turned off.'**
+  String get sessionResponsesMasked;
+
+  /// No description provided for @sessionResponsesMaskedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the hidden values in the network rules, then turn those responses on.'**
+  String get sessionResponsesMaskedHint;
+
+  /// No description provided for @sessionResponsesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add responses: {count}'**
+  String sessionResponsesAdd(int count);
 }
 
 class _ISpectGeneratedLocalizationDelegate

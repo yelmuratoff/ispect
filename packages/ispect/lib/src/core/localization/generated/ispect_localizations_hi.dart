@@ -2673,4 +2673,24 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
 
   @override
   String get markLogDesc => 'बग रिपोर्ट के लिए टेस्टर द्वारा चिह्नित पल';
+
+  @override
+  String get sessionResponses => 'सर्वर के जवाब दोहराएँ';
+
+  @override
+  String get sessionResponsesHint =>
+      'ऐप सर्वर से पूछने के बजाय ये जवाब फ़ाइल से लेता है।';
+
+  @override
+  String get sessionResponsesMasked =>
+      'इसमें छिपे मान हैं। बंद करके जोड़ा जाता है।';
+
+  @override
+  String get sessionResponsesMaskedHint =>
+      'नेटवर्क नियमों में छिपे मान भरें, फिर वे जवाब चालू करें।';
+
+  @override
+  String sessionResponsesAdd(int count) {
+    return 'जवाब जोड़ें: $count';
+  }
 }

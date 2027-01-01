@@ -764,5 +764,10 @@
     "momentMarked": "已标记。稍后可在错误报告中描述。",
     "bugReportMarks": "已标记的时刻",
     "bugReportRemoveMark": "移除标记",
-    "markLogDesc": "测试人员为错误报告标记的时刻"
+    "markLogDesc": "测试人员为错误报告标记的时刻",
+    "sessionResponses": "重现服务器响应",
+    "sessionResponsesHint": "应用将从文件获取这些响应，而不是请求服务器。",
+    "sessionResponsesMasked": "包含隐藏的值。将以关闭状态添加。",
+    "sessionResponsesMaskedHint": "请在网络规则中填写隐藏的值，然后开启这些响应。",
+    "sessionResponsesAdd": "添加响应：{count}"
 }

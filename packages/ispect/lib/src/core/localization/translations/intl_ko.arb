@@ -764,5 +764,10 @@
     "momentMarked": "순간을 표시했습니다. 나중에 버그 신고에서 설명하세요.",
     "bugReportMarks": "표시한 순간",
     "bugReportRemoveMark": "표시 삭제",
-    "markLogDesc": "테스터가 버그 신고용으로 표시한 순간"
+    "markLogDesc": "테스터가 버그 신고용으로 표시한 순간",
+    "sessionResponses": "서버 응답 재현",
+    "sessionResponsesHint": "앱이 서버에 묻지 않고 파일의 이 응답을 받습니다.",
+    "sessionResponsesMasked": "가려진 값이 있습니다. 꺼진 상태로 추가됩니다.",
+    "sessionResponsesMaskedHint": "네트워크 규칙에서 가려진 값을 채운 뒤 해당 응답을 켜세요.",
+    "sessionResponsesAdd": "응답 추가: {count}"
 }

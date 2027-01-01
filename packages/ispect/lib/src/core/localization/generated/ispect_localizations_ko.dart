@@ -2587,4 +2587,21 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
 
   @override
   String get markLogDesc => '테스터가 버그 신고용으로 표시한 순간';
+
+  @override
+  String get sessionResponses => '서버 응답 재현';
+
+  @override
+  String get sessionResponsesHint => '앱이 서버에 묻지 않고 파일의 이 응답을 받습니다.';
+
+  @override
+  String get sessionResponsesMasked => '가려진 값이 있습니다. 꺼진 상태로 추가됩니다.';
+
+  @override
+  String get sessionResponsesMaskedHint => '네트워크 규칙에서 가려진 값을 채운 뒤 해당 응답을 켜세요.';
+
+  @override
+  String sessionResponsesAdd(int count) {
+    return '응답 추가: $count';
+  }
 }

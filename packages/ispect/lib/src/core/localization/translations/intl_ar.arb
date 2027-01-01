@@ -764,5 +764,10 @@
    "momentMarked": "تم تمييز اللحظة. صِفها لاحقًا في بلاغ الخطأ.",
    "bugReportMarks": "اللحظات المميزة",
    "bugReportRemoveMark": "إزالة العلامة",
-   "markLogDesc": "لحظة ميّزها المختبِر لبلاغ خطأ"
+   "markLogDesc": "لحظة ميّزها المختبِر لبلاغ خطأ",
+   "sessionResponses": "تكرار ردود الخادم",
+   "sessionResponsesHint": "يحصل التطبيق على هذه الردود من الملف بدلاً من سؤال الخادم.",
+   "sessionResponsesMasked": "يحتوي على قيم مخفية. يُضاف متوقفًا.",
+   "sessionResponsesMaskedHint": "املأ القيم المخفية في قواعد الشبكة، ثم شغّل تلك الردود.",
+   "sessionResponsesAdd": "إضافة الردود: {count}"
 }

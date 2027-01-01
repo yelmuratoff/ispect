@@ -2683,4 +2683,24 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
 
   @override
   String get markLogDesc => 'Тестер қате туралы есеп үшін белгілеген сәт';
+
+  @override
+  String get sessionResponses => 'Сервер жауаптарын қайталау';
+
+  @override
+  String get sessionResponsesHint =>
+      'Қолданба серверге сұрау жібермей, бұл жауаптарды файлдан алады.';
+
+  @override
+  String get sessionResponsesMasked =>
+      'Жасырын мәндері бар. Өшірулі күйде қосылады.';
+
+  @override
+  String get sessionResponsesMaskedHint =>
+      'Жасырын мәндерді желі ережелерінде толтырып, содан кейін сол жауаптарды қосыңыз.';
+
+  @override
+  String sessionResponsesAdd(int count) {
+    return 'Жауаптарды қосу: $count';
+  }
 }

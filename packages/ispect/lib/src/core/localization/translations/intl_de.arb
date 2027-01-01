@@ -764,5 +764,10 @@
    "momentMarked": "Moment markiert. Beschreiben Sie ihn später im Fehlerbericht.",
    "bugReportMarks": "Markierte Momente",
    "bugReportRemoveMark": "Markierung entfernen",
-   "markLogDesc": "Ein Moment, den der Tester für einen Fehlerbericht markiert hat"
+   "markLogDesc": "Ein Moment, den der Tester für einen Fehlerbericht markiert hat",
+   "sessionResponses": "Serverantworten wiederholen",
+   "sessionResponsesHint": "Die App erhält diese Antworten aus der Datei, statt den Server zu fragen.",
+   "sessionResponsesMasked": "Enthält verdeckte Werte. Wird ausgeschaltet hinzugefügt.",
+   "sessionResponsesMaskedHint": "Ergänzen Sie die verdeckten Werte in den Netzwerkregeln und schalten Sie die Antworten dann ein.",
+   "sessionResponsesAdd": "Antworten hinzufügen: {count}"
 }

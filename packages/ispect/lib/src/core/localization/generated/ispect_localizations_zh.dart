@@ -2580,4 +2580,21 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
 
   @override
   String get markLogDesc => '测试人员为错误报告标记的时刻';
+
+  @override
+  String get sessionResponses => '重现服务器响应';
+
+  @override
+  String get sessionResponsesHint => '应用将从文件获取这些响应，而不是请求服务器。';
+
+  @override
+  String get sessionResponsesMasked => '包含隐藏的值。将以关闭状态添加。';
+
+  @override
+  String get sessionResponsesMaskedHint => '请在网络规则中填写隐藏的值，然后开启这些响应。';
+
+  @override
+  String sessionResponsesAdd(int count) {
+    return '添加响应：$count';
+  }
 }

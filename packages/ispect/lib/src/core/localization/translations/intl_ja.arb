@@ -764,5 +764,10 @@
    "momentMarked": "記録しました。あとでバグ報告に説明を書いてください。",
    "bugReportMarks": "記録した瞬間",
    "bugReportRemoveMark": "記録を削除",
-   "markLogDesc": "テスターがバグ報告用に記録した瞬間"
+   "markLogDesc": "テスターがバグ報告用に記録した瞬間",
+   "sessionResponses": "サーバーの応答を再現",
+   "sessionResponsesHint": "アプリはサーバーに問い合わせず、ファイル内のこの応答を受け取ります。",
+   "sessionResponsesMasked": "伏せられた値があります。オフの状態で追加されます。",
+   "sessionResponsesMaskedHint": "ネットワークルールで伏せられた値を入力してから、その応答をオンにしてください。",
+   "sessionResponsesAdd": "応答を追加: {count}"
 }
