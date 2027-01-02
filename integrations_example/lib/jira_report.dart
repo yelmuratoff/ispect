@@ -15,6 +15,11 @@
 /// session file is attached to the issue. Jira Cloud takes a tester's own API
 /// token as `Basic` authorization.
 ///
+/// The issue carries the ID of the report, so a report that is sent again
+/// returns the issue that exists already. Jira finds a new issue only after
+/// some seconds or minutes, and a report sent again before that creates a
+/// second one.
+///
 /// Do not ship a service token in the app, since anyone with the build can read
 /// it. Point `baseUrl` at your own backend, which adds the token, or use the
 /// token of the tester who signed in.
@@ -35,6 +40,7 @@ final class ISpectJiraReports {
     required this.projectKey,
     required this.authHeaders,
     this.issueType = 'Bug',
+    this.searchPath = const ['search', 'jql'],
   });
 
   static const _maxSteps = 30;
@@ -53,14 +59,20 @@ final class ISpectJiraReports {
 
   final String issueType;
 
+  /// Where issues are searched below `rest/api/2`. The default is the one of
+  /// Jira Cloud. Another Jira may need `['search']`.
+  final List<String> searchPath;
+
   /// Read before every report, so that a fresh token can be given.
   final FutureOr<Map<String, String>> Function() authHeaders;
 
-  /// Returns the key of the new issue, with a note when the session file could
-  /// not be attached. That is not a failure, since sending the report again
-  /// would create a second issue.
+  /// Returns the key of the new issue, or of the one that an earlier attempt
+  /// created. A session file that could not be attached adds a note to the key
+  /// and is not a failure, since the issue exists.
   Future<String?> send(ISpectReportRequest request) async {
     final headers = await authHeaders();
+    final existing = await _find(request.id, headers);
+    if (existing != null) return existing;
     final response = await client.post(
       _endpoint(const ['issue']),
       headers: {...headers, 'Content-Type': 'application/json'},
@@ -82,6 +94,34 @@ final class ISpectJiraReports {
       return '$key (the session file was not attached)';
     }
     return key;
+  }
+
+  /// Returns null when the search fails, so that the report is still sent.
+  Future<String?> _find(String id, Map<String, String> headers) async {
+    try {
+      final response = await client.get(
+        _endpoint(searchPath).replace(
+          queryParameters: {
+            'jql': 'project = "$projectKey" AND description ~ "$id"',
+            'fields': 'description',
+          },
+        ),
+        headers: headers,
+      );
+      _check(response);
+      final found = jsonDecode(response.body) as Map<String, Object?>;
+      for (final issue in found['issues']! as List<Object?>) {
+        if (issue case {
+          'key': final String key,
+          'fields': {'description': final String description},
+        } when description.contains(id)) {
+          return key;
+        }
+      }
+    } on Object {
+      return null;
+    }
+    return null;
   }
 
   Future<void> _attach(
@@ -150,6 +190,7 @@ final class ISpectJiraReports {
         for (final change in report.activeChanges) '* ${_escapeLine(change)}',
       ],
       'Reported at': [_escape(report.createdAt.toIso8601String())],
+      'Report ID': [request.id],
     };
     return [
       for (final MapEntry(:key, :value) in sections.entries)

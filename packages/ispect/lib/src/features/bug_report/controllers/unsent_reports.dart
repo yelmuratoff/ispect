@@ -10,6 +10,7 @@ import 'package:ispect/src/features/bug_report/services/session_file_loader.dart
 final class UnsentReport {
   const UnsentReport({
     required this.id,
+    required this.requestId,
     required this.createdAt,
     required this.title,
     required this.markdown,
@@ -18,7 +19,11 @@ final class UnsentReport {
     required this.failedRequests,
   });
 
+  /// The key of the session file in the store.
   final String id;
+
+  /// The [ISpectReportRequest.id] that the report was first sent with.
+  final String requestId;
   final DateTime createdAt;
   final String title;
   final String markdown;
@@ -30,6 +35,7 @@ final class UnsentReport {
 
   Map<String, Object?> toJson() => {
     'id': id,
+    'requestId': requestId,
     'createdAt': createdAt.toIso8601String(),
     'title': title,
     'markdown': markdown,
@@ -48,12 +54,14 @@ final class UnsentReport {
     if (report == null || createdAt == null) return null;
     if (json case {
       'id': final String id,
+      'requestId': final String requestId,
       'title': final String title,
       'markdown': final String markdown,
       'fileName': final String fileName,
     }) {
       return UnsentReport(
         id: id,
+        requestId: requestId,
         createdAt: createdAt,
         title: title,
         markdown: markdown,
@@ -167,6 +175,7 @@ final class UnsentReports extends ChangeNotifier {
         store,
         UnsentReport(
           id: '$_reportPrefix${now.microsecondsSinceEpoch}',
+          requestId: request.id,
           createdAt: now,
           title: request.title,
           markdown: request.markdown,
@@ -197,6 +206,7 @@ final class UnsentReports extends ChangeNotifier {
       if (sessionJson == null) throw StateError('The session file is gone');
       final sent = await onSendReport(
         ISpectReportRequest(
+          id: report.requestId,
           title: report.title,
           markdown: report.markdown,
           report: await loadSessionReport(sessionJson) ?? report.report,

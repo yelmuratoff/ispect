@@ -94,14 +94,17 @@ final class DemoTracker {
   static const _latency = Duration(seconds: 1);
 
   final DemoSettings _settings;
-  int _issues = 0;
+  final _issues = <String, String>{};
 
   Future<String?> send(ISpectReportRequest request) async {
     await Future<void>.delayed(_latency);
     if (_settings.reportFails) {
       throw Exception('The demo tracker is down');
     }
-    return 'https://tracker.example.com/issues/DEMO-${++_issues}';
+    return _issues.putIfAbsent(
+      request.id,
+      () => 'https://tracker.example.com/issues/DEMO-${_issues.length + 1}',
+    );
   }
 }
 

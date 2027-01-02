@@ -516,6 +516,75 @@ void main() {
       expect(logger.history.last.message, 'Bug report not sent: StateError');
     });
 
+    group('the id of a request', () {
+      const severity = ISpectReportText(id: 'severity', label: 'Severity');
+
+      Future<String> failToSend() async {
+        late String id;
+        await controller.send(
+          onSendReport: (request) async {
+            id = request.id;
+            throw StateError('offline');
+          },
+        );
+        return id;
+      }
+
+      setUp(
+        () => controller
+          ..open(customFields: const [severity])
+          ..whatHappened = 'Broken',
+      );
+
+      test('stays when the same report is sent again', () async {
+        final id = await failToSend();
+
+        expect(id, matches(RegExp(r'^[a-z0-9]{16}$')));
+        expect(await failToSend(), id);
+
+        controller
+          ..close(controller.opening)
+          ..open(customFields: const [severity]);
+        expect(await failToSend(), id);
+      });
+
+      final changes = <String, void Function()>{
+        'the text': () => controller.whatHappened = 'Broken badly',
+        'the expectation': () => controller.expected = 'Works',
+        'a field': () => controller.setFieldValue(severity, 'High'),
+        'the window': () => controller.selectWindow(BugReportWindow.session),
+        'the error': () => controller.attachAbout(
+          ISpectLogData(
+            'failed',
+            time: now,
+            key: ISpectLogType.error.key,
+            logLevel: LogLevel.error,
+          ),
+        ),
+      };
+      for (final MapEntry(key: name, value: change) in changes.entries) {
+        test('is new once $name changed', () async {
+          final id = await failToSend();
+          change();
+
+          expect(await failToSend(), isNot(id));
+        });
+      }
+
+      test('is new for the next report with the same text', () async {
+        late String id;
+        await controller.send(
+          onSendReport: (request) async {
+            id = request.id;
+            return null;
+          },
+        );
+        controller.whatHappened = 'Broken';
+
+        expect(await failToSend(), isNot(id));
+      });
+    });
+
     test('sends once however often it is asked to', () async {
       final answer = Completer<String?>();
       var calls = 0;

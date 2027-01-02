@@ -10,6 +10,7 @@ import 'package:meta/meta.dart';
 @immutable
 final class ISpectReportRequest {
   const ISpectReportRequest({
+    required this.id,
     required this.title,
     required this.markdown,
     required this.report,
@@ -17,6 +18,14 @@ final class ISpectReportRequest {
     required this.fileName,
     this.failedRequests = const [],
   });
+
+  /// Identifies the report. It stays the same when the same report is sent
+  /// again and is new once the tester changed it.
+  ///
+  /// Holds only letters and digits. Write it into the ticket and look for it
+  /// before creating another one, since a report that seemed to fail may have
+  /// arrived.
+  final String id;
 
   /// The first line of the description, cut to 80 characters.
   final String title;
@@ -37,5 +46,5 @@ final class ISpectReportRequest {
   final List<ISpectFailedRequest> failedRequests;
 
   @override
-  String toString() => 'ISpectReportRequest(fileName: $fileName)';
+  String toString() => 'ISpectReportRequest(id: $id, fileName: $fileName)';
 }

@@ -84,6 +84,7 @@ final class BugReportDocument {
   ///
   /// Throws [StateError] when the export has no room for the report.
   Future<ISpectReportRequest> request({
+    required String id,
     required String fileName,
     ISpectGeneratedLocalization? l10n,
   }) async {
@@ -95,6 +96,7 @@ final class BugReportDocument {
       throw StateError('The export has no room for the report');
     }
     return ISpectReportRequest(
+      id: id,
       title: title,
       markdown: markdown,
       report: await loadSessionReport(content) ?? written,

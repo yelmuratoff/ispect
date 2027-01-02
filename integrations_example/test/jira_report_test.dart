@@ -9,6 +9,7 @@ import 'package:ispect/ispect.dart';
 final _at = DateTime(2026);
 
 final _request = ISpectReportRequest(
+  id: '0a1b2c3d4e5f6071',
   title: 'Cart stays empty',
   markdown: '### What went wrong?\n\nCart stays empty',
   report: ISpectBugReport(
@@ -38,10 +39,18 @@ ISpectJiraReports _reports(Client client) => ISpectJiraReports(
 
 Response _created() => Response(jsonEncode({'key': 'SHOP-7'}), 201);
 
+/// Finds no earlier issue and leaves the rest to [answer].
+MockClient _client(Future<Response> Function(Request request) answer) =>
+    MockClient(
+      (request) async => request.method == 'GET'
+          ? Response('{"issues":[]}', 200)
+          : answer(request),
+    );
+
 void main() {
   test('creates the issue in wiki markup and attaches the file', () async {
     final sent = <Request>[];
-    final client = MockClient((request) async {
+    final client = _client((request) async {
       sent.add(request);
       return sent.length == 1 ? _created() : Response('[]', 200);
     });
@@ -70,6 +79,7 @@ void main() {
       description,
       contains('Earlier steps in the file: 1\n# Tap \\{2\\}'),
     );
+    expect(description, endsWith('h3. Report ID\n0a1b2c3d4e5f6071'));
     expect(description, isNot(contains('###')));
     expect(description, isNot(contains('h3. Expected')));
     expect(sent.last.headers['X-Atlassian-Token'], 'no-check');
@@ -78,7 +88,7 @@ void main() {
 
   test('keeps the markup of the text from being read by Jira', () async {
     late String description;
-    final client = MockClient((request) async {
+    final client = _client((request) async {
       if (request.url.path.endsWith('/issue')) {
         final body = jsonDecode(request.body) as Map<String, Object?>;
         final fields = body['fields']! as Map<String, Object?>;
@@ -90,6 +100,7 @@ void main() {
 
     await _reports(client).send(
       ISpectReportRequest(
+        id: _request.id,
         title: 'Markup',
         markdown: '',
         report: ISpectBugReport(
@@ -110,7 +121,7 @@ void main() {
 
   test('writes the code, the details and the failed requests', () async {
     late String description;
-    final client = MockClient((request) async {
+    final client = _client((request) async {
       if (request.url.path.endsWith('/issue')) {
         final body = jsonDecode(request.body) as Map<String, Object?>;
         final fields = body['fields']! as Map<String, Object?>;
@@ -122,6 +133,7 @@ void main() {
 
     await _reports(client).send(
       ISpectReportRequest(
+        id: _request.id,
         title: 'Cart',
         markdown: '',
         report: ISpectBugReport(
@@ -170,9 +182,52 @@ void main() {
     );
   });
 
+  test('returns the issue that holds the report already', () async {
+    final asked = <Uri>[];
+    final client = MockClient((request) async {
+      asked.add(request.url);
+      return Response(
+        jsonEncode({
+          'issues': [
+            {
+              'key': 'SHOP-1',
+              'fields': {'description': 'Another'},
+            },
+            {
+              'key': 'SHOP-2',
+              'fields': {'description': 'h3. Report ID\n${_request.id}'},
+            },
+          ],
+        }),
+        200,
+      );
+    });
+
+    expect(await _reports(client).send(_request), 'SHOP-2');
+    expect(asked.single.path, '/jira/rest/api/2/search/jql');
+    expect(asked.single.queryParameters, {
+      'jql': 'project = "SHOP" AND description ~ "0a1b2c3d4e5f6071"',
+      'fields': 'description',
+    });
+  });
+
+  for (final answer in [Response('no', 404), Response('{}', 200)]) {
+    test('sends when the search answers ${answer.body}', () async {
+      final client = MockClient(
+        (request) async => request.method == 'GET'
+            ? answer
+            : request.url.path.endsWith('/issue')
+            ? _created()
+            : Response('[]', 200),
+      );
+
+      expect(await _reports(client).send(_request), 'SHOP-7');
+    });
+  }
+
   test('fails on an error status and attaches nothing', () async {
     var calls = 0;
-    final client = MockClient((request) async {
+    final client = _client((request) async {
       calls++;
       return Response('no', 400);
     });
@@ -187,7 +242,7 @@ void main() {
 
   test('keeps the key when the file is not attached', () async {
     var calls = 0;
-    final client = MockClient(
+    final client = _client(
       (request) async => ++calls == 1 ? _created() : Response('no', 413),
     );
 

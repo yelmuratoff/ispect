@@ -122,6 +122,8 @@ class BugReportController extends ChangeNotifier {
   bool _isDisposed = false;
   String _savedPath = '';
   int _sentCount = 0;
+  String _requestId = '';
+  List<Object?> _identified = const [];
 
   /// Grows each time a report leaves the form and the draft is cleared.
   int get sentCount => _sentCount;
@@ -560,8 +562,31 @@ class BugReportController extends ChangeNotifier {
 
   Future<ISpectReportRequest> _request(
     ISpectGeneratedLocalization? l10n,
-  ) async =>
-      (await _document()).request(fileName: '$_fileName.json', l10n: l10n);
+  ) async {
+    final id = _identify();
+    final document = await _document();
+    return document.request(id: id, fileName: '$_fileName.json', l10n: l10n);
+  }
+
+  /// The id of the draft, which changes only with what the tester chose.
+  String _identify() {
+    final launch = _launch;
+    final choices = [
+      _whatHappened,
+      _expected,
+      for (final field in _fields.filledIn) ...[field.id, field.value],
+      launch?.until ?? _aboutLog?.id,
+      screenshot,
+      _window,
+      _includesReplay,
+      for (final moment in markedMoments) moment.logId,
+    ];
+    if (!listEquals(choices, _identified)) {
+      _identified = choices;
+      _requestId = generateTraceId();
+    }
+    return _requestId;
+  }
 
   Future<BugReportDocument> _document() async {
     final contents = _contents;
@@ -614,6 +639,7 @@ class BugReportController extends ChangeNotifier {
     _fields.clear();
     _includesReplay = true;
     _isSending = false;
+    _identified = const [];
     _sentCount++;
     marks.remove(sentMarks);
     unawaited(unsent.dropDraft());

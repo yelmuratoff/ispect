@@ -132,6 +132,29 @@ void main() {
       expect(store.values, isEmpty);
     });
 
+    test('keep the id they were first sent with', () async {
+      final ids = <String>[];
+      Future<String?> send(ISpectReportRequest request) async {
+        ids.add(request.id);
+        if (ids.length < 3) throw StateError('offline');
+        return null;
+      }
+
+      final controller = await launch();
+      controller
+        ..open()
+        ..whatHappened = 'Broken';
+      await controller.send(onSendReport: send);
+      await controller.keepForLater();
+      for (var i = 0; i < 2; i++) {
+        final unsent = (await launch()).unsent;
+        await unsent.sendAgain(unsent.reports.single, send);
+      }
+
+      expect(ids, hasLength(3));
+      expect(ids.toSet(), hasLength(1));
+    });
+
     test('carry the text as it is when they are kept', () async {
       final controller = await launch();
       controller
