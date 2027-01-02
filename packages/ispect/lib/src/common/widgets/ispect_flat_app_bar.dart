@@ -1,7 +1,6 @@
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
-import 'package:ispect/src/common/widgets/ispect_input.dart';
 import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -98,7 +97,7 @@ ButtonStyle ispectToolbarButtonStyle(BuildContext context) {
     iconSize: context.ispectAppBarIconSize,
     visualDensity: VisualDensity.standard,
     tapTargetSize: context.ispectTapTargetSize,
-    shape: ISpectSquircle.border(radius: ISpectInputStyle.radius),
+    shape: ISpectSquircle.border(),
   );
 }
 

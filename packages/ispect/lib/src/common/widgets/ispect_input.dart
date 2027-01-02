@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 /// [ISpectSearchField] so search bars and plain text fields read as one
 /// system.
 abstract final class ISpectInputStyle {
-  static const double radius = 10;
   static const double fontSize = 14;
   static const int hintMaxLines = 2;
   static const int errorMaxLines = 3;
@@ -33,7 +32,7 @@ abstract final class ISpectInputStyle {
 }
 
 /// Returns an [InputDecoration] that matches the rest of ISpect's surfaces:
-/// filled card-color background, 10px radius, subtle neutral border, primary
+/// filled card-color background, card radius, subtle neutral border, primary
 /// accent on focus.
 InputDecoration ispectInputDecoration(
   BuildContext context, {
@@ -55,7 +54,6 @@ InputDecoration ispectInputDecoration(
 
   InputBorder border(Color color, {double width = 1}) =>
       ISpectSquircle.inputBorder(
-        radius: ISpectInputStyle.radius,
         holdsLabel: labelText != null,
         side: BorderSide(color: color, width: width),
       );

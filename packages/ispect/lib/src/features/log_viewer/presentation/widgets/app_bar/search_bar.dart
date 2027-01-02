@@ -35,9 +35,7 @@ class ISpectSearchField extends StatelessWidget {
       controller: controller,
       backgroundColor: WidgetStatePropertyAll(context.ispectCardColor),
       constraints: BoxConstraints(minHeight: context.ispectInputMinHeight),
-      shape: WidgetStatePropertyAll(
-        ISpectSquircle.border(radius: ISpectInputStyle.radius),
-      ),
+      shape: WidgetStatePropertyAll(ISpectSquircle.border()),
       side: WidgetStatePropertyAll(
         BorderSide(color: context.ispectSubtleBorderColor),
       ),

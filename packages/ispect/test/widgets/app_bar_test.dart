@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/src/common/utils/severity_bar.dart';
+import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/features/log_viewer/controllers/ispect_view_controller.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/app_bar.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/app_bar/filter_button.dart';
@@ -255,7 +256,9 @@ void main() {
             isA<RoundedSuperellipseBorder>().having(
               (shape) => shape.borderRadius,
               'corners',
-              const BorderRadius.all(Radius.circular(10)),
+              const BorderRadius.all(
+                Radius.circular(ISpectConstants.cardBorderRadius),
+              ),
             ),
           );
         }
