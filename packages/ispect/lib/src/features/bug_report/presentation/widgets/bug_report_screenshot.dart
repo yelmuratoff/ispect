@@ -19,9 +19,8 @@ class BugReportScreenshot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.ispectL10n;
-    final style = TextStyle(color: context.appTheme.textColor);
+    final mutedStyle = TextStyle(color: context.ispectMutedColor);
     final isSending = controller.isSending;
-    final covered = Text(l10n.bugReportScreenshotCovered, style: style);
     final hasReplay = controller.replayFrames.isNotEmpty;
     final pickFromReplay = isSending
         ? null
@@ -38,8 +37,8 @@ class BugReportScreenshot extends StatelessWidget {
           image: screenshot,
           semanticsLabel: l10n.reportScreenshot,
         ),
-        const Gap(4),
-        covered,
+        const Gap(8),
+        Text(l10n.bugReportScreenshotCovered, style: mutedStyle),
         Wrap(
           spacing: 8,
           children: [
@@ -93,14 +92,12 @@ class BugReportScreenshot extends StatelessWidget {
               const Gap(8),
               Expanded(
                 child: ExcludeSemantics(
-                  child: Text(l10n.bugReportCapturing, style: style),
+                  child: Text(l10n.bugReportCapturing, style: mutedStyle),
                 ),
               ),
             ],
           ),
-          const Gap(4),
-          covered,
-          if (hasReplay) replayButton,
+          if (hasReplay) ...[const Gap(8), replayButton],
         ],
         ScreenshotState.available => [
           Wrap(
@@ -121,12 +118,10 @@ class BugReportScreenshot extends StatelessWidget {
               if (hasReplay) _ReplayPickButton(onPressed: pickFromReplay),
             ],
           ),
-          const Gap(4),
-          covered,
         ],
         ScreenshotState.unavailable => [
-          Text(l10n.bugReportScreenshotUnavailable, style: style),
-          if (hasReplay) ...[const Gap(4), replayButton],
+          Text(l10n.bugReportScreenshotUnavailable, style: mutedStyle),
+          if (hasReplay) ...[const Gap(8), replayButton],
         ],
       };
     }

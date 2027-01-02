@@ -8,11 +8,16 @@ import 'package:ispect/src/features/bug_report/controllers/bug_report_controller
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_field.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The fields that the app adds to the form.
+/// Some of the fields that the app adds to the form.
 class BugReportCustomFields extends StatefulWidget {
-  const BugReportCustomFields({required this.controller, super.key});
+  const BugReportCustomFields({
+    required this.controller,
+    required this.fields,
+    super.key,
+  });
 
   final BugReportController controller;
+  final List<ISpectReportField> fields;
 
   @override
   State<BugReportCustomFields> createState() => BugReportCustomFieldsState();
@@ -37,7 +42,7 @@ class BugReportCustomFieldsState extends State<BugReportCustomFields> {
   /// Scrolls to the first field without the value it needs.
   void showMissing() {
     final controller = widget.controller;
-    for (final field in controller.customFields) {
+    for (final field in widget.fields) {
       if (!controller.isMissing(field)) continue;
       final focusNode = _focusNodes[field.id];
       focusNode == null
@@ -54,7 +59,7 @@ class BugReportCustomFieldsState extends State<BugReportCustomFields> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      for (final field in widget.controller.customFields) ...[
+      for (final field in widget.fields) ...[
         KeyedSubtree(
           key: _keys.putIfAbsent(field.id, GlobalKey.new),
           child: switch (field) {
@@ -108,7 +113,6 @@ class _TextField extends StatelessWidget {
       readOnly: controller.isSending,
       isSingleLine: true,
       hintText: field.hint,
-      helperText: field.isRequired ? null : l10n.bugReportOptional,
       errorText: controller.isMissing(field)
           ? l10n.bugReportFieldRequired
           : null,
@@ -159,19 +163,15 @@ class _ChoiceField extends StatelessWidget {
                 ),
             ],
           ),
-          if (isMissing || !field.isRequired)
+          if (isMissing)
             Semantics(
-              liveRegion: isMissing,
+              liveRegion: true,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                 child: Text(
-                  isMissing
-                      ? l10n.bugReportFieldRequired
-                      : l10n.bugReportOptional,
+                  l10n.bugReportFieldRequired,
                   style: context.appTheme.textTheme.bodySmall?.copyWith(
-                    color: isMissing
-                        ? context.appTheme.colorScheme.error
-                        : context.ispectMutedColor,
+                    color: context.appTheme.colorScheme.error,
                   ),
                 ),
               ),

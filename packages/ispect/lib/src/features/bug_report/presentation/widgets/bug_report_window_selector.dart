@@ -2,6 +2,7 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
+import 'package:ispect/src/features/bug_report/presentation/report_summaries.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_field.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,12 +33,7 @@ class BugReportWindowSelector extends StatelessWidget {
               Semantics(
                 identifier: 'ispect-bug-report-window-${window.name}',
                 child: ChoiceChip(
-                  label: Text(switch (window.duration) {
-                    null => l10n.bugReportWindowSession,
-                    final duration => l10n.bugReportWindowMinutes(
-                      duration.inMinutes,
-                    ),
-                  }),
+                  label: Text(reportWindowLabel(window, l10n)),
                   selected: window == selected,
                   materialTapTargetSize: context.ispectTapTargetSize,
                   onSelected: onSelected == null

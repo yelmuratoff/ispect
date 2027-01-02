@@ -229,6 +229,16 @@ class BugReportController extends ChangeNotifier {
   /// The fields of the app, each id once.
   List<ISpectReportField> get customFields => _fields.all;
 
+  List<ISpectReportField> get requiredFields => [
+    for (final field in customFields)
+      if (field.isRequired) field,
+  ];
+
+  List<ISpectReportField> get optionalFields => [
+    for (final field in customFields)
+      if (!field.isRequired) field,
+  ];
+
   String fieldValue(ISpectReportField field) => _fields.valueOf(field);
 
   /// Whether sending was stopped because [field] has no value.

@@ -16,7 +16,6 @@ class BugReportField extends StatelessWidget {
     required this.readOnly,
     this.isSingleLine = false,
     this.hintText,
-    this.helperText,
     this.errorText,
     super.key,
   });
@@ -31,7 +30,6 @@ class BugReportField extends StatelessWidget {
   final bool readOnly;
   final bool isSingleLine;
   final String? hintText;
-  final String? helperText;
   final String? errorText;
 
   @override
@@ -59,7 +57,6 @@ class BugReportField extends StatelessWidget {
             decoration: ispectInputDecoration(
               context,
               hintText: hintText,
-              helperText: helperText,
               errorText: errorText,
             ),
           ),

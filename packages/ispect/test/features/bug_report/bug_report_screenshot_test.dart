@@ -191,7 +191,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(l10n.bugReportAddScreenshot), findsOneWidget);
-      expect(find.text(l10n.bugReportScreenshotCovered), findsOneWidget);
+      expect(find.text(l10n.bugReportScreenshotCovered), findsNothing);
     });
 
     testWidgets('adds, removes and adds the picture again', (tester) async {

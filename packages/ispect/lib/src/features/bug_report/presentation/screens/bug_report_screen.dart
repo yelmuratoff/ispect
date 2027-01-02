@@ -8,11 +8,13 @@ import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_page_width.dart';
+import 'package:ispect/src/common/widgets/ispect_reveal.dart';
 import 'package:ispect/src/common/widgets/ispect_theme_scope.dart';
 import 'package:ispect/src/common/widgets/undo_snack_bar.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:ispect/src/features/bug_report/controllers/unsent_reports.dart';
+import 'package:ispect/src/features/bug_report/presentation/report_summaries.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_about.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_custom_fields.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_field.dart';
@@ -20,10 +22,10 @@ import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_l
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_marks.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_preview.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_screenshot.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_section.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_setup.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_submit_bar.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_unsent.dart';
-import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_window_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The form of a bug report. [controller] outlives the screen and keeps the
@@ -74,6 +76,8 @@ class _BugReportScreenState extends State<BugReportScreen> {
   final _whatHappenedFocus = FocusNode();
   final _expectedFocus = FocusNode();
   final _customFields = GlobalKey<BugReportCustomFieldsState>();
+  bool _isDetailsExpanded = false;
+  bool _isIncludedExpanded = false;
   bool _isStepsExpanded = false;
   bool _isSetupExpanded = false;
   bool _isUnsentExpanded = false;
@@ -183,6 +187,9 @@ class _BugReportScreenState extends State<BugReportScreen> {
       case BugReportOutcome.busy || BugReportOutcome.copied:
         return;
       case BugReportOutcome.failed || BugReportOutcome.notSent:
+        if (mounted && outcome == BugReportOutcome.failed) {
+          setState(() => _isIncludedExpanded = true);
+        }
         if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) return;
         if (messenger == null || !messenger.mounted) return;
         unawaited(
@@ -331,15 +338,14 @@ class _BugReportScreenState extends State<BugReportScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 sliver: BugReportPreview(
                   controller: controller,
+                  isExpanded: _isIncludedExpanded,
+                  onToggle: () => setState(
+                    () => _isIncludedExpanded = !_isIncludedExpanded,
+                  ),
                   isStepsExpanded: _isStepsExpanded,
                   onToggleSteps: () =>
                       setState(() => _isStepsExpanded = !_isStepsExpanded),
-                ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                sliver: SliverToBoxAdapter(
-                  child: BugReportSetup(
+                  setup: BugReportSetup(
                     needsMetadata:
                         controller.metadataState ==
                         BugReportMetadataState.notConfigured,
@@ -428,18 +434,12 @@ class _BugReportScreenState extends State<BugReportScreen> {
           onChanged: (value) => controller.whatHappened = value,
         ),
         const Gap(16),
-        BugReportField(
-          identifier: 'ispect-bug-report-expected',
-          label: l10n.bugReportExpected,
-          controller: _expected,
-          focusNode: _expectedFocus,
-          readOnly: isSending,
-          helperText: l10n.bugReportOptional,
-          onChanged: (value) => controller.expected = value,
-        ),
-        const Gap(16),
-        if (controller.customFields.isNotEmpty)
-          BugReportCustomFields(key: _customFields, controller: controller),
+        if (controller.requiredFields case final fields when fields.isNotEmpty)
+          BugReportCustomFields(
+            key: _customFields,
+            controller: controller,
+            fields: fields,
+          ),
         if (!controller.isAboutLastLaunch) ...[
           BugReportScreenshot(controller: controller),
           const Gap(16),
@@ -452,11 +452,36 @@ class _BugReportScreenState extends State<BugReportScreen> {
           ),
           const Gap(16),
         ],
-        BugReportWindowSelector(
-          selected: controller.window,
-          onSelected: isSending ? null : controller.selectWindow,
+        BugReportSectionHeader(
+          identifier: 'ispect-bug-report-details',
+          title: l10n.bugReportDetails,
+          note: l10n.bugReportOptional,
+          summary: reportDetailsSummary(controller, l10n),
+          isExpanded: _isDetailsExpanded,
+          onPressed: () =>
+              setState(() => _isDetailsExpanded = !_isDetailsExpanded),
         ),
-        const Gap(16),
+        ISpectReveal(
+          isExpanded: _isDetailsExpanded,
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BugReportField(
+                identifier: 'ispect-bug-report-expected',
+                label: l10n.bugReportExpected,
+                controller: _expected,
+                focusNode: _expectedFocus,
+                readOnly: isSending,
+                onChanged: (value) => controller.expected = value,
+              ),
+              const Gap(16),
+              BugReportCustomFields(
+                controller: controller,
+                fields: controller.optionalFields,
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

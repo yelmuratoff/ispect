@@ -505,6 +505,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.bug_report_outlined));
       await tester.pumpAndSettle();
+      await tester.tap(
+        find.bySemanticsIdentifier('ispect-bug-report-included'),
+      );
+      await tester.pumpAndSettle();
     }
 
     Finder replayRow(int count) => find.textContaining(

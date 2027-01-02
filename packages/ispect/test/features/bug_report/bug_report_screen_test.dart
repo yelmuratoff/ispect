@@ -164,6 +164,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> unfold(WidgetTester tester, String part) async {
+    final header = find.bySemanticsIdentifier('ispect-bug-report-$part');
+    await tester.scrollUntilVisible(
+      header,
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await reveal(tester, header);
+    await tester.tap(header);
+    await tester.pumpAndSettle();
+  }
+
   group('BugReportScreen', skip: !kISpectEnabled, () {
     const customFields = [
       ISpectReportChoice(
@@ -195,6 +212,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(l10n.bugReportFieldRequired), findsNothing);
+      await unfold(tester, 'details');
       final ticket = find.descendant(
         of: find.bySemanticsIdentifier('ispect-bug-report-field-ticket'),
         matching: find.byType(TextField),
@@ -224,8 +242,68 @@ void main() {
             model.options = model.options.copyWith(reportFields: customFields),
       );
 
+      await unfold(tester, 'details');
+      await unfold(tester, 'included');
+
       expect(find.text('Severity'), findsOneWidget);
+      expect(find.text('Ticket'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('asks only for what it needs until more is unfolded', (
+      tester,
+    ) async {
+      await openForm(
+        tester,
+        configure: (model) =>
+            model.options = model.options.copyWith(reportFields: customFields),
+      );
+
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.text('Severity'), findsOneWidget);
+      expect(find.text('${l10n.bugReportExpected} · Ticket'), findsOneWidget);
+
+      await unfold(tester, 'details');
+
+      expect(find.byType(TextField), findsNWidgets(3));
+      expect(find.text('Ticket'), findsOneWidget);
+    });
+
+    testWidgets('shows the answers of the folded details', (tester) async {
+      await openForm(
+        tester,
+        configure: (model) =>
+            model.options = model.options.copyWith(reportFields: customFields),
+      );
+      await unfold(tester, 'details');
+      await tester.enterText(expected(), 'The price\nstays');
+      await tester.enterText(find.byType(TextField).at(2), ' SHOP-7 ');
+      await unfold(tester, 'details');
+
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.text('SHOP-7 · The price stays'), findsOneWidget);
+
+      await unfold(tester, 'details');
+
+      expect(find.text('The price\nstays'), findsOneWidget);
+      expect(find.text(' SHOP-7 '), findsOneWidget);
+    });
+
+    testWidgets('unfolds the time window after a failed export', (
+      tester,
+    ) async {
+      fails = true;
+      await openForm(tester);
+      await tester.enterText(whatHappened(), 'Broken');
+      expect(find.text(l10n.bugReportWindow), findsNothing);
+
+      await tester.tap(sendButton());
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(l10n.bugReportWindow, skipOffstage: false),
+        findsOneWidget,
+      );
     });
 
     testWidgets('lists the changes taken at opening above the steps', (
@@ -238,6 +316,7 @@ void main() {
         configure: (value) => model = value..tools.display.textScale = 2,
       );
 
+      await unfold(tester, 'included');
       model.tools.display.textScale = null;
       await tester.enterText(whatHappened(), 'Broken');
       await tester.pumpAndSettle();
@@ -264,6 +343,7 @@ void main() {
 
     testWidgets('has no changes section without changes', (tester) async {
       await openForm(tester, size: const Size(400, 1600));
+      await unfold(tester, 'included');
 
       expect(find.text(l10n.bugReportChanges), findsNothing);
     });
@@ -272,12 +352,14 @@ void main() {
       tester,
     ) async {
       await openForm(tester);
+      await unfold(tester, 'included');
 
       expect(find.byType(SwitchListTile), findsNothing);
     });
 
     testWidgets('has no replay row without replay frames', (tester) async {
       await openForm(tester, recordScreen: true);
+      await unfold(tester, 'included');
 
       expect(find.byType(SwitchListTile, skipOffstage: false), findsNothing);
     });
@@ -308,6 +390,7 @@ void main() {
     }
 
     Future<Finder> revealReplayRow(WidgetTester tester) async {
+      await unfold(tester, 'included');
       final row = find.byType(SwitchListTile);
       await tester.scrollUntilVisible(
         row,
@@ -416,6 +499,8 @@ void main() {
         );
         controller.useReplayFrame(controller.replayFrames.first.image);
         await tester.pumpAndSettle();
+        await unfold(tester, 'details');
+        await unfold(tester, 'included');
         await tester.tap(sendButton());
         await tester.pumpAndSettle();
 
@@ -462,6 +547,8 @@ void main() {
         tester.widget<TextField>(whatHappened()).focusNode!.hasFocus,
         isTrue,
       );
+      await unfold(tester, 'details');
+      await unfold(tester, 'included');
       final labels = [
         l10n.bugReportWhatHappened,
         l10n.bugReportExpected,
@@ -484,12 +571,25 @@ void main() {
         metadataProvider: () => const ISpectMetadata(appName: 'Shop'),
       );
 
-      expect(find.text(l10n.logCount(1)), findsOneWidget);
-      expect(find.text(l10n.bugReportRequestCount(0)), findsOneWidget);
-      expect(find.text(l10n.errorCount(1)), findsOneWidget);
+      expect(
+        find.text(
+          '${l10n.bugReportWindowMinutes(5)} · ${l10n.logCount(1)} · '
+          '${l10n.errorCount(1)}',
+        ),
+        findsOneWidget,
+      );
+      await unfold(tester, 'included');
+
+      expect(
+        find.text(
+          '${l10n.logCount(1)} · ${l10n.bugReportRequestCount(0)} · '
+          '${l10n.errorCount(1)}',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('App: Shop'), findsOneWidget);
-      expect(find.text(l10n.bugReportMasked), findsOneWidget);
-      expect(find.text(l10n.bugReportTextAsWritten), findsOneWidget);
+      expect(find.textContaining(l10n.bugReportMasked), findsOneWidget);
+      expect(find.textContaining(l10n.bugReportTextAsWritten), findsOneWidget);
       expect(find.byType(StepTile), findsNothing);
 
       await reveal(tester, find.text(l10n.bugReportStepCount(1)));
@@ -506,6 +606,11 @@ void main() {
         metadataProvider: () => metadata.future,
         settles: false,
       );
+      await tester.tap(
+        find.bySemanticsIdentifier('ispect-bug-report-included'),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
 
       expect(find.bySemanticsLabel(l10n.loading), findsOneWidget);
       expect(find.bySemanticsLabel(l10n.bugReportSending), findsNothing);
@@ -520,6 +625,8 @@ void main() {
       tester,
     ) async {
       await openForm(tester);
+      expect(find.textContaining(l10n.bugReportNoEntries), findsOneWidget);
+      await unfold(tester, 'included');
 
       expect(find.text(l10n.bugReportNoEntries), findsOneWidget);
       await reveal(tester, find.text(l10n.bugReportLongerWindow));
@@ -536,6 +643,7 @@ void main() {
 
       expect(find.text(l10n.bugReportSave), findsOneWidget);
       expect(find.text(l10n.composerSend), findsNothing);
+      await unfold(tester, 'included');
       final setup = find.text(l10n.bugReportSetup, skipOffstage: false);
       expect(find.text(stepsSetupLine, skipOffstage: false), findsNothing);
       await tester.dragUntilVisible(
@@ -566,6 +674,7 @@ void main() {
 
     testWidgets('moves to the required field when it is empty', (tester) async {
       await openForm(tester);
+      await unfold(tester, 'details');
       await tester.tap(expected());
       await tester.pumpAndSettle();
 
@@ -708,7 +817,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Half written'), findsOneWidget);
-      expect(find.text(l10n.logCount(1)), findsOneWidget);
+      expect(find.textContaining(l10n.logCount(1)), findsOneWidget);
     });
 
     testWidgets('fits a small screen with large text and a keyboard', (
@@ -722,6 +831,8 @@ void main() {
         size: const Size(360, 800),
         textScale: 2,
       );
+      await unfold(tester, 'details');
+      await unfold(tester, 'included');
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       await tester.pumpAndSettle();
 
@@ -868,6 +979,7 @@ void main() {
       await open();
       await tester.tap(whatHappened());
       await tester.enterText(whatHappened(), 'Typed in the form');
+      await unfold(tester, 'included');
       await tester.tap(find.byType(ChoiceChip).first);
       await tester.pumpAndSettle();
       await tester.pageBack();
