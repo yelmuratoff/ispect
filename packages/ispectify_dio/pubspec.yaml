@@ -20,7 +20,6 @@ dependency_overrides:
     path: ../ispectify
 
 dependencies:
-  ansicolor: ^2.0.3
   dio: ^5.8.0+1
   ispectify: ^8.0.0
 

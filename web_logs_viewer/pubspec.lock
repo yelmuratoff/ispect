@@ -222,7 +222,7 @@ packages:
     source: sdk
     version: "0.0.0"
   http:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: http
       sha256: "87721a4a50b19c7f1d49001e51409bddc46303966ce89a65af4f4e6004896412"
@@ -254,7 +254,7 @@ packages:
     source: hosted
     version: "1.0.0"
   intl:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: intl
       sha256: "1ca20c894b1717686a2319b8548763d812bc0aabdac580420a44c5178c57a867"
@@ -309,13 +309,6 @@ packages:
     dependency: "direct main"
     description:
       path: "../packages/ispectify_bloc"
-      relative: true
-    source: path
-    version: "8.0.0"
-  ispectify_db:
-    dependency: "direct main"
-    description:
-      path: "../packages/ispectify_db"
       relative: true
     source: path
     version: "8.0.0"

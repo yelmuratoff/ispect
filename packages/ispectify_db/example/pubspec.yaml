@@ -22,7 +22,6 @@ dependencies:
   ispectify: ^8.0.0
   ispectify_db:
     path: ..
-  collection: ^1.18.0
 
   # Pure Dart DB packages
   hive_ce: ^2.19.0
