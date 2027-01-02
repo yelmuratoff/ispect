@@ -6,6 +6,7 @@ import 'package:ispect/src/core/localization/generated/ispect_localizations_en.d
 import 'package:ispect/src/features/bug_report/services/bug_report_contents.dart';
 import 'package:ispect/src/features/bug_report/services/bug_report_markdown.dart';
 import 'package:ispect/src/features/bug_report/services/report_failed_requests.dart';
+import 'package:ispect/src/features/bug_report/services/session_file_loader.dart';
 
 /// The text of a ticket. The Markdown and the report are null when the export
 /// had no room for the report.
@@ -96,7 +97,7 @@ final class BugReportDocument {
     return ISpectReportRequest(
       title: title,
       markdown: markdown,
-      report: _service.getReportFromJson(content) ?? written,
+      report: await loadSessionReport(content) ?? written,
       sessionJson: content,
       fileName: fileName,
       failedRequests: failedRequests,

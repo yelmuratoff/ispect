@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:ispect/ispect.dart';
+import 'package:ispect/src/features/bug_report/services/session_file_loader.dart';
 
 /// A report that waits in the store to be sent again.
 @immutable
@@ -198,9 +199,7 @@ final class UnsentReports extends ChangeNotifier {
         ISpectReportRequest(
           title: report.title,
           markdown: report.markdown,
-          report:
-              const LogsJsonService().getReportFromJson(sessionJson) ??
-              report.report,
+          report: await loadSessionReport(sessionJson) ?? report.report,
           sessionJson: sessionJson,
           fileName: report.fileName,
           failedRequests: report.failedRequests,

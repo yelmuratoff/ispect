@@ -42,12 +42,44 @@ typedef _SessionInput = ({
   RedactionService redactionService,
 });
 
+typedef _ReportInput = ({
+  String content,
+  DiagnosticResourceLimits resourceLimits,
+});
+
+/// Reads the report of a session file with its pictures, off the UI isolate
+/// for large content where isolates exist. Returns null when the content has
+/// none that can be read.
+Future<ISpectBugReport?> loadSessionReport(String content) async {
+  final input = (
+    content: content,
+    resourceLimits: ISpectResourceLimits.current,
+  );
+  try {
+    return await processContent(
+      _readReport,
+      input,
+      contentLength: content.length,
+      policy: _processingPolicy,
+      debugLabel: 'ISpect report',
+    );
+  } on Object {
+    return _readReport(input);
+  }
+}
+
+ISpectBugReport? _readReport(_ReportInput input) => LogsJsonService(
+  resourceLimits: input.resourceLimits,
+).getReportFromJson(input.content);
+
+DiagnosticProcessingPolicy get _processingPolicy =>
+    ISpect.loggerIfInitialized?.options.processingPolicy ??
+    DiagnosticProcessingPolicy.balanced;
+
 /// Decodes a session file, off the UI isolate for large content where isolates
 /// exist. Throws [FormatException] when the content is not a readable session.
 Future<SessionFile> loadSessionFile(String content) async {
-  final policy =
-      ISpect.loggerIfInitialized?.options.processingPolicy ??
-      DiagnosticProcessingPolicy.balanced;
+  final policy = _processingPolicy;
   final input = (
     content: content,
     resourceLimits: ISpectResourceLimits.current,

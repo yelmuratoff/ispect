@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -35,6 +36,30 @@ String _session(Map<String, Object?> pictures) => jsonEncode({
 });
 
 void main() {
+  group('loadSessionReport', skip: !kISpectEnabled, () {
+    final large = _session({
+      'screenshot': {'png': base64Encode(_png(padding: 512 * 1024))},
+      'frames': [_frame(1)],
+    });
+
+    test('lets the app go on while it reads a large file', () async {
+      var wentOn = false;
+      Timer.run(() => wentOn = true);
+
+      final report = await loadSessionReport(large);
+
+      expect(wentOn, isTrue);
+      expect(report!.screenshot!.png, _png(padding: 512 * 1024));
+      expect(report.frames, hasLength(1));
+    });
+
+    test('returns null for content without a report', () async {
+      expect(await loadSessionReport('{"logs":[]}'), isNull);
+      expect(await loadSessionReport('not json'), isNull);
+      expect(await loadSessionReport('x' * 512 * 1024), isNull);
+    });
+  });
+
   group('loadSessionFile pictures', skip: !kISpectEnabled, () {
     test('reads them', () async {
       final file = await loadSessionFile(
