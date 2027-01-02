@@ -6,6 +6,7 @@ import 'package:ispect/src/core/localization/generated/ispect_localizations_en.d
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:ispect/src/features/bug_report/controllers/unsent_reports.dart';
 import 'package:ispect/src/features/bug_report/presentation/screens/bug_report_screen.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_submit_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/ispect_texts_in.dart';
@@ -697,6 +698,66 @@ void main() {
       expect(byId('ispect-bug-report-send-again'), findsNothing);
       expect(byId('ispect-bug-report-delete-unsent'), findsOneWidget);
     });
+
+    const layouts = <String, ({Size size, double textScale, double keyboard})>{
+      'on a phone': (size: Size(400, 900), textScale: 1, keyboard: 0),
+      'over a keyboard': (size: Size(400, 900), textScale: 1, keyboard: 320),
+      'with large text': (size: Size(320, 640), textScale: 2, keyboard: 0),
+      'on a desktop': (size: Size(1400, 900), textScale: 1, keyboard: 0),
+    };
+    for (final MapEntry(key: name, value: layout) in layouts.entries) {
+      testWidgets('keeps a message off the actions $name', (tester) async {
+        final controller = await openForm(
+          tester,
+          onSendReport: (_) async => 'https://tracker.example.com/SHOP-1',
+          kept: ['Broken'],
+          size: layout.size,
+          textScale: layout.textScale,
+        );
+        tester.view.viewInsets = FakeViewPadding(bottom: layout.keyboard);
+        await tester.pumpAndSettle();
+        await tap(tester, byId('ispect-bug-report-unsent'));
+        await tap(tester, byId('ispect-bug-report-send-again'));
+
+        expect(tester.takeException(), isNull);
+        expect(controller.unsent.reports, isEmpty);
+        final message = tester.getRect(
+          find
+              .descendant(
+                of: find.byType(SnackBar),
+                matching: find.byType(Material),
+              )
+              .first,
+        );
+        final actions = tester.getRect(find.byType(BugReportSubmitBar));
+        final send = tester.getRect(byId('ispect-bug-report-send'));
+        expect(message.top, greaterThanOrEqualTo(0));
+        expect(message.overlaps(send), isFalse);
+        expect(
+          actions.bottom,
+          lessThanOrEqualTo(layout.size.height - layout.keyboard),
+        );
+      });
+    }
+
+    for (final (:keyboard, :isVisible) in [
+      (keyboard: 320.0, isVisible: false),
+      (keyboard: 0.0, isVisible: true),
+    ]) {
+      testWidgets('sending ${isVisible ? 'keeps' : 'ends'} text input with a '
+          '${keyboard.toInt()} px keyboard', (tester) async {
+        await openForm(tester, onSendReport: offline, text: 'Broken');
+        await tester.showKeyboard(find.byType(EditableText).first);
+        tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+        await tester.pumpAndSettle();
+        expect(tester.testTextInput.isVisible, isTrue);
+
+        await tester.tap(byId('ispect-bug-report-send'));
+        await tester.pumpAndSettle();
+
+        expect(tester.testTextInput.isVisible, isVisible);
+      });
+    }
 
     for (final locale in ISpectLocalization.supportedLocales) {
       testWidgets('fits 320 px with 200% text in $locale', (tester) async {

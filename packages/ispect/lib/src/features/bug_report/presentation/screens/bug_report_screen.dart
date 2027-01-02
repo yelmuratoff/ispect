@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
@@ -62,7 +63,6 @@ class BugReportScreen extends StatefulWidget {
 }
 
 class _BugReportScreenState extends State<BugReportScreen> {
-  static const _maxActionsShare = 0.6;
   static const _linkToastDuration = Duration(seconds: 10);
 
   late final _whatHappened = TextEditingController(
@@ -111,7 +111,13 @@ class _BugReportScreenState extends State<BugReportScreen> {
     route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
   }
 
+  void _hideKeyboard() {
+    if (MediaQuery.viewInsetsOf(context).bottom == 0) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+  }
+
   Future<void> _submit({bool exportsFile = false}) async {
+    _hideKeyboard();
     final controller = widget.controller;
     final l10n = context.ispectL10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -125,6 +131,7 @@ class _BugReportScreenState extends State<BugReportScreen> {
   }
 
   Future<void> _sendLater() async {
+    _hideKeyboard();
     final l10n = context.ispectL10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final outcome = await widget.controller.keepForLater(l10n: l10n);
@@ -135,6 +142,7 @@ class _BugReportScreenState extends State<BugReportScreen> {
     UnsentReport report,
     ISpectSendReportCallback onSendReport,
   ) async {
+    _hideKeyboard();
     final l10n = context.ispectL10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final link = await widget.controller.unsent.sendAgain(report, onSendReport);
@@ -142,6 +150,7 @@ class _BugReportScreenState extends State<BugReportScreen> {
   }
 
   Future<void> _deleteUnsent(UnsentReport report) async {
+    _hideKeyboard();
     final l10n = context.ispectL10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final (:isDone, :undo) = await widget.controller.unsent.delete(report);
@@ -257,6 +266,7 @@ class _BugReportScreenState extends State<BugReportScreen> {
   }
 
   Future<void> _copyText() async {
+    _hideKeyboard();
     final l10n = context.ispectL10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final copy = await widget.controller.copyText(l10n: l10n);
@@ -311,82 +321,60 @@ class _BugReportScreenState extends State<BugReportScreen> {
       ),
       body: SafeArea(
         child: ISpectPageWidth(
-          child: LayoutBuilder(
-            builder: (context, constraints) => Column(
-              children: [
-                Expanded(
-                  child: CustomScrollView(
-                    slivers: [
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                        sliver: SliverToBoxAdapter(
-                          child: _buildFields(context),
-                        ),
-                      ),
-                      SliverPadding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        sliver: BugReportPreview(
-                          controller: controller,
-                          isStepsExpanded: _isStepsExpanded,
-                          onToggleSteps: () => setState(
-                            () => _isStepsExpanded = !_isStepsExpanded,
-                          ),
-                        ),
-                      ),
-                      SliverPadding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        sliver: SliverToBoxAdapter(
-                          child: BugReportSetup(
-                            needsMetadata:
-                                controller.metadataState ==
-                                BugReportMetadataState.notConfigured,
-                            needsTaps: !options.recordUserActions,
-                            needsShare: controller.needsShareSetup(
-                              options.onShare,
-                              options.onSendReport,
-                            ),
-                            isExpanded: _isSetupExpanded,
-                            onToggle: () => setState(
-                              () => _isSetupExpanded = !_isSetupExpanded,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 12)),
-                    ],
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                sliver: SliverToBoxAdapter(child: _buildFields(context)),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                sliver: BugReportPreview(
+                  controller: controller,
+                  isStepsExpanded: _isStepsExpanded,
+                  onToggleSteps: () =>
+                      setState(() => _isStepsExpanded = !_isStepsExpanded),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                sliver: SliverToBoxAdapter(
+                  child: BugReportSetup(
+                    needsMetadata:
+                        controller.metadataState ==
+                        BugReportMetadataState.notConfigured,
+                    needsTaps: !options.recordUserActions,
+                    needsShare: controller.needsShareSetup(
+                      options.onShare,
+                      options.onSendReport,
+                    ),
+                    isExpanded: _isSetupExpanded,
+                    onToggle: () =>
+                        setState(() => _isSetupExpanded = !_isSetupExpanded),
                   ),
                 ),
-                Container(
-                  constraints: BoxConstraints(
-                    maxHeight: constraints.maxHeight * _maxActionsShare,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      top: BorderSide(color: context.ispectSubtleBorderColor),
-                    ),
-                  ),
-                  child: SingleChildScrollView(
-                    reverse: true,
-                    child: BugReportSubmitBar(
-                      canShare: canShare,
-                      sendsReport: sendsReport,
-                      isSending: isSending,
-                      isBusy: controller.isBusy,
-                      failure: !controller.hasFailed
-                          ? null
-                          : controller.isNotSent
-                          ? l10n.bugReportNotSent
-                          : l10n.bugReportFailed,
-                      onSubmit: _submit,
-                      onExportFile: () => _submit(exportsFile: true),
-                      onCopyText: _copyText,
-                      onSendLater: controller.canKeep ? _sendLater : null,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 12)),
+            ],
           ),
+        ),
+      ),
+      bottomNavigationBar: _BottomActions(
+        headerHeight: kToolbarHeight + MediaQuery.paddingOf(context).top,
+        child: BugReportSubmitBar(
+          canShare: canShare,
+          sendsReport: sendsReport,
+          isSending: isSending,
+          isBusy: controller.isBusy,
+          failure: !controller.hasFailed
+              ? null
+              : controller.isNotSent
+              ? l10n.bugReportNotSent
+              : l10n.bugReportFailed,
+          onSubmit: _submit,
+          onExportFile: () => _submit(exportsFile: true),
+          onCopyText: _copyText,
+          onSendLater: controller.canKeep ? _sendLater : null,
         ),
       ),
     );
@@ -472,4 +460,42 @@ class _BugReportScreenState extends State<BugReportScreen> {
       ],
     );
   }
+}
+
+/// Keeps the actions above the keyboard and leaves room for the fields. As the
+/// bottom bar of the [Scaffold], it also keeps messages off the actions.
+class _BottomActions extends StatelessWidget {
+  const _BottomActions({required this.headerHeight, required this.child});
+
+  static const _maxShare = 0.6;
+
+  final double headerHeight;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    child: SafeArea(
+      top: false,
+      child: LayoutBuilder(
+        builder: (context, constraints) => ISpectPageWidth(
+          heightFactor: 1,
+          child: Container(
+            constraints: BoxConstraints(
+              maxHeight: math.max(
+                0,
+                (constraints.maxHeight - headerHeight) * _maxShare,
+              ),
+            ),
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: context.ispectSubtleBorderColor),
+              ),
+            ),
+            child: SingleChildScrollView(reverse: true, child: child),
+          ),
+        ),
+      ),
+    ),
+  );
 }
