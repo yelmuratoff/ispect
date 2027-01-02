@@ -2620,11 +2620,19 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   }
 
   @override
-  String get bugReportShareFile => 'هاوبەشکردنی فایل';
+  String bugReportSendTo(String destination) {
+    return 'ناردن بۆ $destination';
+  }
+
+  @override
+  String get bugReportSendToTracker => 'ناردن بۆ سیستەمی بەدواداچوون';
+
+  @override
+  String get bugReportDraftCleared => 'ڕەشنووسی ڕاپۆرتەکە سڕایەوە';
 
   @override
   String get bugReportNotSent =>
-      'ڕاپۆرتەکە نەنێردرا. دەقەکەت پارێزراوە. دووبارە هەوڵبدە یان فایلەکە پاشەکەوت بکە.';
+      'ڕاپۆرتەکە نەنێردرا. دەقەکەت پارێزراوە. دووبارە هەوڵبدە یان ڕێگەیەکی تر هەڵبژێرە.';
 
   @override
   String get bugReportChooseFromReplay => 'هەڵبژاردن لە دووبارە لێدانەوە';

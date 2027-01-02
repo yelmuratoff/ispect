@@ -10,13 +10,14 @@ const Duration _kUndoDuration = Duration(seconds: 10);
 /// Says what was removed and offers to bring it back for ten seconds.
 ///
 /// Without [undo] the bar only reports. When [undo] completes with false the
-/// user sees [undoFailedMessage].
+/// user sees [undoFailedMessage]. [onExpired] runs once it is too late to undo.
 void showUndoSnackBar(
   ScaffoldMessengerState messenger, {
   required String message,
   required String undoLabel,
   required String undoFailedMessage,
   required Future<bool> Function()? undo,
+  VoidCallback? onExpired,
 }) {
   messenger.hideCurrentSnackBar();
   final snackBar = messenger.showSnackBar(
@@ -39,7 +40,12 @@ void showUndoSnackBar(
   final timer = Timer(_kUndoDuration, () {
     if (messenger.mounted) snackBar.close();
   });
-  unawaited(snackBar.closed.whenComplete(timer.cancel));
+  unawaited(
+    snackBar.closed.then((reason) {
+      timer.cancel();
+      if (reason != SnackBarClosedReason.action) onExpired?.call();
+    }),
+  );
 }
 
 Future<void> _undo(

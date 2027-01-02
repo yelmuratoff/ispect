@@ -2665,11 +2665,19 @@ class ISpectGeneratedLocalizationFr extends ISpectGeneratedLocalization {
   }
 
   @override
-  String get bugReportShareFile => 'Partager le fichier';
+  String bugReportSendTo(String destination) {
+    return 'Envoyer vers $destination';
+  }
+
+  @override
+  String get bugReportSendToTracker => 'Envoyer vers l’outil de suivi';
+
+  @override
+  String get bugReportDraftCleared => 'Brouillon du rapport effacé';
 
   @override
   String get bugReportNotSent =>
-      'Le rapport n’a pas été envoyé. Votre texte est conservé. Réessayez ou enregistrez le fichier.';
+      'Le rapport n’a pas été envoyé. Votre texte est conservé. Réessayez ou choisissez un autre moyen.';
 
   @override
   String get bugReportChooseFromReplay => 'Choisir dans la relecture';

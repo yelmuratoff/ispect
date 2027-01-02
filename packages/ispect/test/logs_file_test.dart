@@ -251,6 +251,45 @@ Future<void> main(List<String> arguments) async {
       await sharedFile.delete();
     });
 
+    test('shares pictures after the file', () async {
+      var paths = <String>[];
+
+      await LogsFileFactory.shareFile(
+        'log content',
+        fileName: 'share_test',
+        pictures: [
+          Uint8List.fromList([1, 2]),
+          Uint8List.fromList([3]),
+        ],
+        onShare: (request) async => paths = request.filePaths,
+      );
+
+      expect(paths.map((path) => path.split('.').last), ['json', 'png', 'png']);
+      expect(await File(paths[1]).readAsBytes(), [1, 2]);
+      expect(await File(paths[2]).readAsBytes(), [3]);
+    });
+
+    test('removes every file when sharing fails', () async {
+      var paths = <String>[];
+
+      await expectLater(
+        LogsFileFactory.shareFile(
+          'log content',
+          pictures: [
+            Uint8List.fromList([1]),
+          ],
+          onShare: (request) async {
+            paths = request.filePaths;
+            throw StateError('no share');
+          },
+        ),
+        throwsStateError,
+      );
+
+      expect(paths, hasLength(2));
+      expect(paths.where((path) => File(path).existsSync()), isEmpty);
+    });
+
     test('concurrent shares use distinct files without overwriting', () async {
       final sharedPaths = <String>[];
 

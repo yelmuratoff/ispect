@@ -2660,11 +2660,19 @@ class ISpectGeneratedLocalizationDe extends ISpectGeneratedLocalization {
   }
 
   @override
-  String get bugReportShareFile => 'Datei teilen';
+  String bugReportSendTo(String destination) {
+    return 'An $destination senden';
+  }
+
+  @override
+  String get bugReportSendToTracker => 'An Tracker senden';
+
+  @override
+  String get bugReportDraftCleared => 'Berichtsentwurf geleert';
 
   @override
   String get bugReportNotSent =>
-      'Der Bericht wurde nicht gesendet. Ihr Text bleibt erhalten. Versuchen Sie es erneut oder speichern Sie die Datei.';
+      'Der Bericht wurde nicht gesendet. Ihr Text bleibt erhalten. Versuchen Sie es erneut oder wählen Sie einen anderen Weg.';
 
   @override
   String get bugReportChooseFromReplay => 'Aus der Wiedergabe wählen';

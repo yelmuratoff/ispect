@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ispect/src/core/res/ispect_callbacks.dart';
 
 /// Abstract base class for cross-platform log file operations.
@@ -54,10 +56,13 @@ abstract class BaseLogsFile {
   /// Creates and immediately shares a log file.
   ///
   /// **Convenience method** that combines [createFile] and [shareFile].
+  /// [pictures] are PNG files that are shared after it on native and ignored on
+  /// web.
   Future<void> createAndShareFile(
     String logs, {
     String fileName = 'ispect_all_logs',
     String fileType = 'json',
+    List<Uint8List> pictures = const [],
     ISpectShareCallback? onShare,
   }) async {
     final file = await createFile(logs, fileName: fileName, fileType: fileType);

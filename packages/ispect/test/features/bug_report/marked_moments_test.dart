@@ -156,6 +156,31 @@ void main() {
       expect(request.report.frames, hasLength(1));
     });
 
+    test('shares its picture next to the file unless it is off', () async {
+      final shared = <List<Uint8List>>[];
+      final controller = BugReportController(
+        capture: capture,
+        share:
+            (
+              content, {
+              required fileName,
+              required pictures,
+              required onShare,
+            }) async => shared.add(pictures),
+      );
+      addTearDown(controller.dispose);
+      controller.marks.mark(note: 'Wrong total');
+      await pumpEventQueue();
+      controller.open();
+
+      await controller.send(onShare: (_) async {});
+      controller.includesReplay = false;
+      await controller.send(onShare: (_) async {});
+
+      expect(shared.first, hasLength(1));
+      expect(shared.last, isEmpty);
+    });
+
     test('takes in a picture that arrives while the form is open', () async {
       final gate = capture.gate = Completer<void>();
       controller.marks.mark();
@@ -287,18 +312,6 @@ void main() {
       expect(find.byType(BugReportMarks), findsOneWidget);
       expect(find.text('Wrong total'), findsOneWidget);
 
-      for (var left = 2; left > 0; left--) {
-        final remove = find.byTooltip(l10n.bugReportRemoveMark).first;
-        await tester.ensureVisible(remove);
-        await tester.pumpAndSettle();
-        await tester.tap(remove);
-        await tester.pumpAndSettle();
-      }
-
-      expect(find.byType(BugReportMarks), findsNothing);
-    });
-  });
-}
       await tester.ensureVisible(find.text('Wrong total'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Wrong total'));
@@ -311,3 +324,15 @@ void main() {
       Navigator.of(tester.element(find.byType(StepTile).first)).pop();
       await tester.pumpAndSettle();
 
+      for (var left = 2; left > 0; left--) {
+        final remove = find.byTooltip(l10n.bugReportRemoveMark).first;
+        await tester.ensureVisible(remove);
+        await tester.pumpAndSettle();
+        await tester.tap(remove);
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.byType(BugReportMarks), findsNothing);
+    });
+  });
+}

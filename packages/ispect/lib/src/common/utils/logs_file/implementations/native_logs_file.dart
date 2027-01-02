@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:ispect/src/common/utils/date_formatter.dart';
 import 'package:ispect/src/common/utils/logs_file/base/base_logs_file.dart';
@@ -286,6 +287,7 @@ class NativeLogsFile extends BaseLogsFile {
     String logs, {
     String fileName = 'ispect_all_logs',
     String fileType = 'json',
+    List<Uint8List> pictures = const [],
     ISpectShareCallback? onShare,
   }) {
     if (onShare == null) {
@@ -298,38 +300,51 @@ class NativeLogsFile extends BaseLogsFile {
       onShare: onShare,
       fileName: fileName,
       fileType: fileType,
+      pictures: pictures,
     );
   }
 
-  /// Creates a temp log file and hands it to the platform share sheet.
+  /// Creates a temp log file, and one for each of [pictures], and hands them to
+  /// the platform share sheet.
   ///
-  /// The file remains available for [_shareRetention] after success so share
+  /// A file remains available for [_shareRetention] after success so share
   /// extensions can read it asynchronously. A delayed best-effort deletion,
   /// startup cleanup, and later-share sweeps bound its lifetime.
   ///
-  /// On failure the just-created file is removed best-effort, since no share
-  /// happened and the file is orphaned.
+  /// On failure the just-created files are removed best-effort, since no share
+  /// happened and they are orphaned.
   static Future<void> createAndShareLogs(
     String logs, {
     required ISpectShareCallback onShare,
     String fileName = 'ispect_all_logs',
     String fileType = 'json',
+    List<Uint8List> pictures = const [],
   }) async {
     var leaseAcquired = false;
-    File? file;
+    final files = <File>[];
     try {
       await _beginShareOperation();
       leaseAcquired = true;
       await _sweepStaleShareFiles();
-      file = await _createTemporaryFile(logs, fileName, fileType);
-      _inFlightSharePaths.add(file.path);
-      await _shareFile(file, onShare: onShare);
-      _scheduleBestEffortDelete(file);
+      Future<void> add(List<int> bytes, String type) async {
+        final file = await _createTemporaryFile(bytes, fileName, type);
+        files.add(file);
+        _inFlightSharePaths.add(file.path);
+      }
+
+      await add(utf8.encode(logs), fileType);
+      for (final picture in pictures) {
+        await add(picture, 'png');
+      }
+      await _shareFiles(files, onShare: onShare);
+      files.forEach(_scheduleBestEffortDelete);
     } catch (_) {
-      if (file != null) await _bestEffortDelete(file);
+      await Future.wait(files.map(_bestEffortDelete));
       rethrow;
     } finally {
-      if (file != null) _inFlightSharePaths.remove(file.path);
+      for (final file in files) {
+        _inFlightSharePaths.remove(file.path);
+      }
       if (leaseAcquired) await _endShareOperation();
     }
   }
@@ -430,7 +445,7 @@ class NativeLogsFile extends BaseLogsFile {
 
   /// Creates temporary file for sharing
   static Future<File> _createTemporaryFile(
-    String logs,
+    List<int> bytes,
     String fileName,
     String fileType,
   ) async {
@@ -453,7 +468,7 @@ class NativeLogsFile extends BaseLogsFile {
       await _validateRegularFile(file, parent: dir, label: 'share file');
       await handle.truncate(0);
       await handle.setPosition(0);
-      await handle.writeString(logs);
+      await handle.writeFrom(bytes);
       await handle.flush();
     } catch (_) {
       try {
@@ -474,14 +489,14 @@ class NativeLogsFile extends BaseLogsFile {
     return file;
   }
 
-  /// Shares file through system dialog
-  static Future<void> _shareFile(
-    File file, {
+  /// Shares files through system dialog
+  static Future<void> _shareFiles(
+    List<File> files, {
     required ISpectShareCallback onShare,
   }) async {
     await onShare(
       ISpectShareRequest(
-        filePaths: [file.path],
+        filePaths: [for (final file in files) file.path],
         text: 'ISpect Application Logs',
         subject: 'Application Logs - ${DateTime.now().toIso8601String()}',
       ),

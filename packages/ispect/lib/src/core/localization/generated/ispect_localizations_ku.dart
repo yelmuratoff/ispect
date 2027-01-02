@@ -2611,11 +2611,19 @@ class ISpectGeneratedLocalizationKu extends ISpectGeneratedLocalization {
   }
 
   @override
-  String get bugReportShareFile => 'فایلێ بارڤە بکە';
+  String bugReportSendTo(String destination) {
+    return 'بفرێستە بۆ $destination';
+  }
+
+  @override
+  String get bugReportSendToTracker => 'بفرێستە بۆ سیستەمێ دووڤچوونێ';
+
+  @override
+  String get bugReportDraftCleared => 'ڕەشنڤیسا ڕاپۆرتێ هاتە ژێبرن';
 
   @override
   String get bugReportNotSent =>
-      'ڕاپۆرت نەهاتە هنارتن. نڤیسینا تە پاراستیە. دووبارە هەول بدە یان فایلێ پاشەکەوت بکە.';
+      'ڕاپۆرت نەهاتە هنارتن. نڤیسینا تە پاراستیە. دووبارە هەول بدە یان ڕێکەکا دی هەلبژێرە.';
 
   @override
   String get bugReportChooseFromReplay => 'ژ دووبارە لێدانێ هەلبژێرە';

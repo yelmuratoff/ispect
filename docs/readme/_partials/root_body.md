@@ -290,12 +290,13 @@ ISpectOptions(
     // Return a link or a ticket key, and throw when sending fails.
     return null;
   },
+  reportDestination: 'Jira',
 )
 ```
 
 - **Steps:** the log viewer lists screens, taps, app state changes, failed requests and errors in order. The share button sends, saves or copies them as Markdown. A tap keeps the widget type, a string `ValueKey` or `Semantics.identifier` and the route, never a label, typed text or position.
-- **Report a bug:** from the panel, a tester writes what went wrong, checks what will be included and sends a session file through `onShare`. Without `onShare`, and on web, the file is saved. "Copy text" copies the report as Markdown.
-- **Send to a tracker:** with `onSendReport`, "Send" passes the redacted title, Markdown, report and session file to your code, on web too. Sharing or saving the file stays as a second button. See the GitLab and Jira versions in [`integrations_example`](https://github.com/yelmuratoff/ispect/tree/main/integrations_example).
+- **Report a bug:** from the panel, a tester writes what went wrong, checks what will be included and shares it through `onShare`, for example to a team chat. `request.filePaths` starts with the session file, followed by the masked pictures as PNG files, and `request.text` is the report as Markdown. Without `onShare`, and on web, the file is saved. "Copy text" copies the Markdown.
+- **Send to a tracker:** with `onSendReport`, a second button passes the redacted title, Markdown, report and session file to your code, on web too. `reportDestination` names it, as in "Send to Jira". It becomes the main button when the app cannot share. See the GitLab and Jira versions in [`integrations_example`](https://github.com/yelmuratoff/ispect/tree/main/integrations_example).
 - **No second ticket:** a report that seemed to fail may have arrived. `request.id` stays the same when the same report is sent again, so write it into the ticket and look for it before you create one. The GitLab and Jira versions do that.
 - **Your own fields:** `reportFields` adds choices and text fields to the form, such as the severity or a ticket number. A required field has to be filled in before the report is sent.
 - **Send later:** with `reportStore: ISpectFileReportStore()`, a report that `onSendReport` could not send can be kept on the device and sent again from the form. An unfinished text returns after a restart. Redacted data of at most five reports is stored and deleted after seven days. Nothing is stored without the option or on web. Implement `ISpectReportStore` to keep it somewhere else, for example encrypted.

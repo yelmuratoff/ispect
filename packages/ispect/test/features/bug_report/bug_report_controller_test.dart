@@ -51,15 +51,24 @@ void main() {
     fails = false;
     controller = BugReportController(
       clock: () => now,
-      share: (content, {required fileName, required onShare}) async {
-        await gate?.future;
-        if (fails) throw StateError('no share');
-        contents.add(content);
-        fileNames.add(fileName);
-        await onShare(
-          const ISpectShareRequest(filePaths: ['report.json'], subject: 'x'),
-        );
-      },
+      share:
+          (
+            content, {
+            required fileName,
+            required pictures,
+            required onShare,
+          }) async {
+            await gate?.future;
+            if (fails) throw StateError('no share');
+            contents.add(content);
+            fileNames.add(fileName);
+            await onShare(
+              const ISpectShareRequest(
+                filePaths: ['report.json'],
+                subject: 'x',
+              ),
+            );
+          },
       save: (content, {required fileName}) async {
         contents.add(content);
         fileNames.add(fileName);
@@ -243,7 +252,7 @@ void main() {
       expect(contents, isEmpty);
     });
 
-    test('shares the report, then clears the draft', () async {
+    test('shares the report and keeps the draft until it is cleared', () async {
       log('recent');
       controller
         ..open()
@@ -263,9 +272,39 @@ void main() {
       expect(fileNames.single, 'ispect-report-2026-03-04');
       expect(requests.single.subject, 'Payment "failed"');
       expect(requests.single.filePaths, ['report.json']);
+      expect(controller.expected, 'A receipt');
+      expect(controller.hasSharedDraft, isTrue);
+
+      controller.clearSharedDraft();
+
       expect(controller.whatHappened, isEmpty);
       expect(controller.expected, isEmpty);
       expect(controller.window, BugReportWindow.fiveMinutes);
+    });
+
+    test('the next opening starts without the shared draft', () async {
+      controller
+        ..open()
+        ..whatHappened = 'Broken';
+      await controller.send(onShare: onShare);
+      controller
+        ..close(controller.opening)
+        ..open();
+
+      expect(controller.whatHappened, isEmpty);
+    });
+
+    test('the next opening keeps a shared draft that was kept', () async {
+      controller
+        ..open()
+        ..whatHappened = 'Broken';
+      await controller.send(onShare: onShare);
+      controller
+        ..close(controller.opening)
+        ..keepSharedDraft()
+        ..open();
+
+      expect(controller.whatHappened, 'Broken');
     });
 
     test('saves the file without a share callback', () async {

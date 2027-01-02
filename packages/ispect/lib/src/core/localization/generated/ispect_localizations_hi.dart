@@ -2617,11 +2617,19 @@ class ISpectGeneratedLocalizationHi extends ISpectGeneratedLocalization {
   }
 
   @override
-  String get bugReportShareFile => 'फ़ाइल साझा करें';
+  String bugReportSendTo(String destination) {
+    return '$destination पर भेजें';
+  }
+
+  @override
+  String get bugReportSendToTracker => 'ट्रैकर पर भेजें';
+
+  @override
+  String get bugReportDraftCleared => 'रिपोर्ट का मसौदा हटा दिया गया';
 
   @override
   String get bugReportNotSent =>
-      'रिपोर्ट नहीं भेजी गई। आपका पाठ सुरक्षित है। फिर से प्रयास करें या फ़ाइल सहेजें।';
+      'रिपोर्ट नहीं भेजी गई। आपका पाठ सुरक्षित है। फिर से प्रयास करें या कोई दूसरा तरीका चुनें।';
 
   @override
   String get bugReportChooseFromReplay => 'रीप्ले से चुनें';

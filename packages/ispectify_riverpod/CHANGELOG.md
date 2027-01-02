@@ -39,10 +39,10 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 ### Reports and Sessions
 
 - **Steps:** The log viewer lists taps, app state changes, failed requests and errors in order, under the screen they happened on. The share button sends, saves or copies them as Markdown. Set `ISpectOptions(recordUserActions: true)` to record taps, long presses, backgrounding and memory pressure. It is off by default and never keeps a label, typed text or position.
-- **Bug reports:** "Report a bug" in the panel collects what went wrong with the steps and logs in one session file, sent through `onShare` or saved. ISpect 7.2.0 imports the file but does not show the report.
+- **Bug reports:** "Report a bug" in the panel collects what went wrong with the steps and logs in one session file. "Share" passes the file, the masked pictures and the text to `onShare`, and without `onShare` the file is saved. ISpect 7.2.0 imports the file but does not show the report.
 - **Screenshots and replay:** A report can include a picture of the open screen, which the tester can edit. `ISpectOptions(recordScreen: true)` adds a short replay and is off by default. Text, images and custom painting are masked before a picture exists. `ISpectMask` covers or uncovers a region.
 - **Ticket text:** A report is also written as Markdown, with steps and app details. It is the text of a shared report, and "Copy text" copies it.
-- **Direct sending:** Set `ISpectOptions.onSendReport`, and "Send" passes the redacted report to your tracker or server. The tester sees the link or key that you return. [`integrations_example`](https://github.com/yelmuratoff/ispect/tree/main/integrations_example) has GitLab and Jira versions.
+- **Direct sending:** Set `ISpectOptions.onSendReport`, and a second button passes the redacted report to your tracker or server. `reportDestination` names the button, as in "Send to Jira". The tester sees the link or key that you return. [`integrations_example`](https://github.com/yelmuratoff/ispect/tree/main/integrations_example) has GitLab and Jira versions.
 - **No second ticket:** `ISpectReportRequest.id` stays the same when the same report is sent again. The GitLab and Jira versions write it into the ticket and return the one that exists.
 - **Your own fields:** `ISpectOptions.reportFields` adds choices and text fields to the form, such as the severity or a ticket number.
 - **Failed requests in the ticket:** The text lists the last failed requests with the status, duration and a masked cURL command.

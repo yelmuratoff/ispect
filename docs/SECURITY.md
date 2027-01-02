@@ -184,6 +184,10 @@ error message. These pass through redaction, which masks only the values it
 recognizes. ISpect sends nothing by itself: it hands the report to `onSendReport`
 or `onShare`, or saves it.
 
+"Share" also passes the masked screenshot and the pictures of marked moments as
+separate PNG files, so a chat shows them to everyone in it. Remove a picture or a
+moment in the form to leave it out.
+
 The text of a ticket (`ISpectReportRequest.markdown`, also "Copy text") is read by
 more people than the attached file. It repeats the description, the steps, the
 error, and up to five failed requests, each with its address and a cURL command

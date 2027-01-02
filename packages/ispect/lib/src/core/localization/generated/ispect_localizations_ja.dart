@@ -2532,11 +2532,19 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   }
 
   @override
-  String get bugReportShareFile => 'ファイルを共有';
+  String bugReportSendTo(String destination) {
+    return '$destination に送信';
+  }
+
+  @override
+  String get bugReportSendToTracker => 'トラッカーに送信';
+
+  @override
+  String get bugReportDraftCleared => 'レポートの下書きを消去しました';
 
   @override
   String get bugReportNotSent =>
-      'レポートを送信できませんでした。入力内容は保持されています。再試行するか、ファイルを保存してください。';
+      'レポートを送信できませんでした。入力内容は保持されています。再試行するか、別の方法を選んでください。';
 
   @override
   String get bugReportChooseFromReplay => 'リプレイから選ぶ';

@@ -2628,11 +2628,19 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   }
 
   @override
-  String get bugReportShareFile => 'Файлмен бөлісу';
+  String bugReportSendTo(String destination) {
+    return 'Жіберу: $destination';
+  }
+
+  @override
+  String get bugReportSendToTracker => 'Трекерге жіберу';
+
+  @override
+  String get bugReportDraftCleared => 'Есептің қолжазбасы тазартылды';
 
   @override
   String get bugReportNotSent =>
-      'Есеп жіберілмеді. Мәтініңіз сақталды. Қайталап көріңіз немесе файлды сақтаңыз.';
+      'Есеп жіберілмеді. Мәтініңіз сақталды. Қайталап көріңіз немесе басқа тәсілді таңдаңыз.';
 
   @override
   String get bugReportChooseFromReplay => 'Қайта ойнатудан таңдау';

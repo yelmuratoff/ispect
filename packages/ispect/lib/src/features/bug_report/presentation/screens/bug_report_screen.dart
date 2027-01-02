@@ -122,7 +122,7 @@ class _BugReportScreenState extends State<BugReportScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
   }
 
-  Future<void> _submit({bool exportsFile = false}) async {
+  Future<void> _submit({required bool exportsFile}) async {
     _hideKeyboard();
     final controller = widget.controller;
     final l10n = context.ispectL10n;
@@ -219,7 +219,10 @@ class _BugReportScreenState extends State<BugReportScreen> {
       case BugReportOutcome.sent:
         _showSent(widget.controller.sentLink, l10n, messenger);
       case BugReportOutcome.shared:
-        _showSent('', l10n, messenger);
+        final isLeft = !mounted || !(ModalRoute.of(context)?.isActive ?? false);
+        final isReopened =
+            widget.controller.isOpen && widget.controller.opening != _opening;
+        if (isLeft && !isReopened) _clearShared(l10n, messenger);
       case BugReportOutcome.saved || BugReportOutcome.kept:
         if (messenger == null || !messenger.mounted) return;
         unawaited(
@@ -233,6 +236,35 @@ class _BugReportScreenState extends State<BugReportScreen> {
           ),
         );
     }
+  }
+
+  void _onLeft() {
+    if (!widget.controller.hasSharedDraft) return;
+    _clearShared(context.ispectL10n, ScaffoldMessenger.maybeOf(context));
+  }
+
+  void _clearShared(
+    ISpectGeneratedLocalization l10n,
+    ScaffoldMessengerState? messenger,
+  ) {
+    final controller = widget.controller;
+    if (messenger == null || !messenger.mounted) {
+      controller.clearSharedDraft();
+      return;
+    }
+    showUndoSnackBar(
+      messenger,
+      message: l10n.bugReportDraftCleared,
+      undoLabel: l10n.screenshotEditorUndo,
+      undoFailedMessage: l10n.bugReportNotKept,
+      undo: () async {
+        controller.keepSharedDraft();
+        return true;
+      },
+      onExpired: () {
+        if (!controller.isOpen) controller.clearSharedDraft();
+      },
+    );
   }
 
   void _showSent(
@@ -305,11 +337,16 @@ class _BugReportScreenState extends State<BugReportScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ISpectThemeScope(
-    child: Builder(
-      builder: (context) => ListenableBuilder(
-        listenable: widget.controller,
-        builder: (context, _) => _buildScaffold(context),
+  Widget build(BuildContext context) => PopScope<Object?>(
+    onPopInvokedWithResult: (didPop, _) {
+      if (didPop) _onLeft();
+    },
+    child: ISpectThemeScope(
+      child: Builder(
+        builder: (context) => ListenableBuilder(
+          listenable: widget.controller,
+          builder: (context, _) => _buildScaffold(context),
+        ),
       ),
     ),
   );
@@ -371,7 +408,14 @@ class _BugReportScreenState extends State<BugReportScreen> {
         headerHeight: kToolbarHeight + MediaQuery.paddingOf(context).top,
         child: BugReportSubmitBar(
           canShare: canShare,
-          sendsReport: sendsReport,
+          destination: !sendsReport
+              ? null
+              : switch (options.reportDestination?.trim()) {
+                  final name? when name.isNotEmpty => l10n.bugReportSendTo(
+                    name,
+                  ),
+                  _ => l10n.bugReportSendToTracker,
+                },
           isSending: isSending,
           isBusy: controller.isBusy,
           failure: !controller.hasFailed
@@ -379,7 +423,7 @@ class _BugReportScreenState extends State<BugReportScreen> {
               : controller.isNotSent
               ? l10n.bugReportNotSent
               : l10n.bugReportFailed,
-          onSubmit: _submit,
+          onSendReport: () => _submit(exportsFile: false),
           onExportFile: () => _submit(exportsFile: true),
           onCopyText: _copyText,
           onSendLater: controller.canKeep ? _sendLater : null,
@@ -452,6 +496,9 @@ class _BugReportScreenState extends State<BugReportScreen> {
             when moments.isNotEmpty) ...[
           BugReportMarks(
             moments: moments,
+            onOpen: (moment) => unawaited(
+              openReportReplay(context, controller, startAt: moment.time),
+            ),
             onRemove: isSending ? null : controller.removeMark,
           ),
           const Gap(16),
@@ -496,9 +543,6 @@ class _BugReportScreenState extends State<BugReportScreen> {
                         focusNode: _expectedFocus,
                         readOnly: isSending,
                         onChanged: (value) => controller.expected = value,
-            onOpen: (moment) => unawaited(
-              openReportReplay(context, controller, startAt: moment.time),
-            ),
                       ),
                       const Gap(16),
                       BugReportCustomFields(

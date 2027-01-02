@@ -2533,11 +2533,19 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   }
 
   @override
-  String get bugReportShareFile => '파일 공유';
+  String bugReportSendTo(String destination) {
+    return '$destination에 보내기';
+  }
+
+  @override
+  String get bugReportSendToTracker => '트래커에 보내기';
+
+  @override
+  String get bugReportDraftCleared => '보고서 초안을 지웠습니다';
 
   @override
   String get bugReportNotSent =>
-      '보고서를 보내지 못했습니다. 입력한 글은 유지됩니다. 다시 시도하거나 파일을 저장하세요.';
+      '보고서를 보내지 못했습니다. 입력한 글은 유지됩니다. 다시 시도하거나 다른 방법을 선택하세요.';
 
   @override
   String get bugReportChooseFromReplay => '리플레이에서 선택';

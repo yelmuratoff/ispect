@@ -72,6 +72,7 @@ final class ISpectOptions {
     this.logBuilder,
     this.onShare,
     this.onSendReport,
+    this.reportDestination,
     this.reportFields = const [],
     this.reportStore,
     this.onOpenFile,
@@ -215,9 +216,14 @@ final class ISpectOptions {
 
   /// Sends a bug report from its form, for example to GitLab or Jira.
   ///
-  /// When set, "Send" in the form calls it instead of [onShare], which stays
-  /// for sharing the file.
+  /// The form offers it next to [onShare], on a button that names
+  /// [reportDestination].
   final ISpectSendReportCallback? onSendReport;
+
+  /// Where [onSendReport] sends a report, for example `Jira`.
+  ///
+  /// The button reads "Send to Jira" then, and "Send to tracker" without it.
+  final String? reportDestination;
 
   /// The fields that the bug report form asks for besides its own, for example
   /// the severity or a ticket number.
@@ -392,6 +398,7 @@ final class ISpectOptions {
     ISpectLogDataBuilder? logBuilder,
     ISpectShareCallback? onShare,
     ISpectSendReportCallback? onSendReport,
+    String? reportDestination,
     List<ISpectReportField>? reportFields,
     ISpectReportStore? reportStore,
     ISpectOpenFileCallback? onOpenFile,
@@ -425,6 +432,7 @@ final class ISpectOptions {
     logBuilder: logBuilder ?? this.logBuilder,
     onShare: onShare ?? this.onShare,
     onSendReport: onSendReport ?? this.onSendReport,
+    reportDestination: reportDestination ?? this.reportDestination,
     reportFields: reportFields ?? this.reportFields,
     reportStore: reportStore ?? this.reportStore,
     onOpenFile: onOpenFile ?? this.onOpenFile,
@@ -465,6 +473,7 @@ final class ISpectOptions {
         other.logBuilder == logBuilder &&
         other.onShare == onShare &&
         other.onSendReport == onSendReport &&
+        other.reportDestination == reportDestination &&
         listEquals(other.reportFields, reportFields) &&
         other.reportStore == reportStore &&
         other.onOpenFile == onOpenFile &&
@@ -503,6 +512,7 @@ final class ISpectOptions {
     logBuilder,
     onShare,
     onSendReport,
+    reportDestination,
     _deepEquality.hash(reportFields),
     reportStore,
     onOpenFile,
@@ -540,6 +550,7 @@ final class ISpectOptions {
       logBuilder: $logBuilder,
       onShare: $onShare,
       onSendReport: $onSendReport,
+      reportDestination: $reportDestination,
       reportFields: ${reportFields.length},
       reportStore: $reportStore,
       onOpenFile: $onOpenFile,

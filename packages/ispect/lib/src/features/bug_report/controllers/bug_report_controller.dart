@@ -41,6 +41,7 @@ typedef BugReportShare =
     Future<void> Function(
       String content, {
       required String fileName,
+      required List<Uint8List> pictures,
       required ISpectShareCallback onShare,
     });
 
@@ -124,9 +125,23 @@ class BugReportController extends ChangeNotifier {
   int _sentCount = 0;
   String _requestId = '';
   List<Object?> _identified = const [];
+  List<Object?> _shared = const [];
 
   /// Grows each time a report leaves the form and the draft is cleared.
   int get sentCount => _sentCount;
+
+  bool get isOpen => _isOpen;
+
+  /// Whether the draft is the same as when it was last shared.
+  bool get hasSharedDraft => listEquals(_shared, _choices);
+
+  /// Clears the draft that was shared and not changed since.
+  void clearSharedDraft() {
+    if (!_isSending && hasSharedDraft) _clearDraft();
+  }
+
+  /// Keeps the shared draft for the next opening of the form.
+  void keepSharedDraft() => _shared = const [];
 
   /// A browser can only download the file, so [onShare] is not used there.
   bool sharesThrough(ISpectShareCallback? onShare) =>
@@ -421,6 +436,7 @@ class BugReportController extends ChangeNotifier {
     ISpectLogData? about,
   }) {
     if (!kISpectEnabled) return;
+    if (!_isOpen) clearSharedDraft();
     _isOpen = true;
     unawaited(_screenshot.take(pixelRatio));
     if (_isSending) return;
@@ -460,6 +476,9 @@ class BugReportController extends ChangeNotifier {
 
   /// Sends the report through [onSendReport]. Without it, shares the report
   /// through [onShare], or saves it to a file without one and on the web.
+  ///
+  /// A shared draft stays until [clearSharedDraft], because nothing tells
+  /// whether the tester picked a recipient.
   Future<BugReportOutcome> send({
     ISpectShareCallback? onShare,
     ISpectSendReportCallback? onSendReport,
@@ -485,12 +504,14 @@ class BugReportController extends ChangeNotifier {
         _savedPath = await _save(content, fileName: _fileName);
         outcome = BugReportOutcome.saved;
       } else {
+        final shared = _choices;
         final document = await _document();
         final content = await document.export();
         final ticket = await document.ticket(l10n);
         await _share(
           content,
           fileName: _fileName,
+          pictures: _pictures(document.report),
           onShare: (request) => onShare(
             request.copyWith(
               subject: ticket.title,
@@ -498,7 +519,10 @@ class BugReportController extends ChangeNotifier {
             ),
           ),
         );
-        outcome = BugReportOutcome.shared;
+        _shared = shared;
+        _isSending = false;
+        _notify();
+        return BugReportOutcome.shared;
       }
     } on Object catch (error) {
       ISpect.loggerIfInitialized?.error(
@@ -591,19 +615,28 @@ class BugReportController extends ChangeNotifier {
     return document.request(id: id, fileName: '$_fileName.json', l10n: l10n);
   }
 
-  /// The id of the draft, which changes only with what the tester chose.
+  /// The pictures that a chat can show next to the session file.
+  List<Uint8List> _pictures(ISpectBugReport report) => [
+    ?report.screenshot?.png,
+    if (_includesReplay)
+      for (final moment in markedMoments) ?moment.frame?.image.png,
+  ];
+
+  /// What the tester chose for the draft.
+  List<Object?> get _choices => [
+    _whatHappened,
+    _expected,
+    for (final field in _fields.filledIn) ...[field.id, field.value],
+    _launch?.until ?? _aboutLog?.id,
+    screenshot,
+    _window,
+    _includesReplay,
+    for (final moment in markedMoments) moment.logId,
+  ];
+
+  /// The id of the draft, which changes only with [_choices].
   String _identify() {
-    final launch = _launch;
-    final choices = [
-      _whatHappened,
-      _expected,
-      for (final field in _fields.filledIn) ...[field.id, field.value],
-      launch?.until ?? _aboutLog?.id,
-      screenshot,
-      _window,
-      _includesReplay,
-      for (final moment in markedMoments) moment.logId,
-    ];
+    final choices = _choices;
     if (!listEquals(choices, _identified)) {
       _identified = choices;
       _requestId = generateTraceId();
@@ -663,6 +696,7 @@ class BugReportController extends ChangeNotifier {
     _includesReplay = true;
     _isSending = false;
     _identified = const [];
+    _shared = const [];
     _sentCount++;
     marks.remove(sentMarks);
     unawaited(unsent.dropDraft());
@@ -704,9 +738,14 @@ class BugReportController extends ChangeNotifier {
   static Future<void> _shareFile(
     String content, {
     required String fileName,
+    required List<Uint8List> pictures,
     required ISpectShareCallback onShare,
-  }) =>
-      LogsFileFactory.shareFile(content, fileName: fileName, onShare: onShare);
+  }) => LogsFileFactory.shareFile(
+    content,
+    fileName: fileName,
+    pictures: pictures,
+    onShare: onShare,
+  );
 
   static Future<String> _saveFile(String content, {required String fileName}) =>
       LogsFileFactory.saveToDevice(content, fileName: fileName);

@@ -335,6 +335,7 @@ class _MyAppState extends State<MyApp> {
             files: req.filePaths.map(XFile.new).toList(),
           )),
           onSendReport: _tracker.send,
+          reportDestination: 'demo tracker',
           reportStore: _reportStore,
           reportFields: const [
             ISpectReportChoice(

@@ -70,12 +70,18 @@ void main() {
     gate = null;
     fails = false;
     controller = BugReportController(
-      share: (content, {required fileName, required onShare}) async {
-        await gate?.future;
-        if (fails) throw StateError('no share');
-        contents.add(content);
-        await onShare(const ISpectShareRequest(filePaths: ['report.json']));
-      },
+      share:
+          (
+            content, {
+            required fileName,
+            required pictures,
+            required onShare,
+          }) async {
+            await gate?.future;
+            if (fails) throw StateError('no share');
+            contents.add(content);
+            await onShare(const ISpectShareRequest(filePaths: ['report.json']));
+          },
       save: (content, {required fileName}) async {
         contents.add(content);
         return '$fileName.json';
@@ -501,7 +507,10 @@ void main() {
         await tester.pumpAndSettle();
         await unfold(tester, 'details');
         await unfold(tester, 'included');
-        await tester.tap(sendButton());
+        final send = find.bySemanticsIdentifier('ispect-bug-report-send');
+        await tester.ensureVisible(send);
+        await tester.pumpAndSettle();
+        await tester.tap(send);
         await tester.pumpAndSettle();
 
         expect(controller.isNotSent, isTrue);
@@ -701,7 +710,9 @@ void main() {
       expect(contents, isEmpty);
     });
 
-    testWidgets('shows progress, then closes and confirms', (tester) async {
+    testWidgets('shows progress, then keeps the form until it is left', (
+      tester,
+    ) async {
       gate = Completer<void>();
       await openForm(tester);
       await tester.enterText(whatHappened(), 'Broken');
@@ -717,10 +728,47 @@ void main() {
       gate!.complete();
       await tester.pumpAndSettle();
 
-      expect(find.byType(BugReportScreen), findsNothing);
-      expect(find.text(l10n.bugReportSent), findsOneWidget);
-      expect(controller.whatHappened, isEmpty);
+      expect(find.byType(BugReportScreen), findsOneWidget);
+      expect(find.text(l10n.bugReportSent), findsNothing);
+      expect(find.text('Broken'), findsOneWidget);
       expect(contents, hasLength(1));
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.bugReportDraftCleared), findsOneWidget);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      expect(controller.whatHappened, isEmpty);
+    });
+
+    testWidgets('brings a shared draft back with undo', (tester) async {
+      await openForm(tester);
+      await tester.enterText(whatHappened(), 'Broken');
+      await tester.tap(sendButton());
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(l10n.screenshotEditorUndo));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Broken'), findsOneWidget);
+    });
+
+    testWidgets('keeps a draft that was changed after sharing', (tester) async {
+      await openForm(tester);
+      await tester.enterText(whatHappened(), 'Broken');
+      await tester.tap(sendButton());
+      await tester.pumpAndSettle();
+      await tester.enterText(whatHappened(), 'Broken again');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.bugReportDraftCleared), findsNothing);
+      expect(controller.whatHappened, 'Broken again');
     });
 
     testWidgets('keeps the draft and says what to do after a failure', (
@@ -750,7 +798,7 @@ void main() {
       expect(find.byType(BugReportScreen), findsNothing);
     }
 
-    testWidgets('confirms a report sent after the form was left', (
+    testWidgets('clears a draft that was shared after the form was left', (
       tester,
     ) async {
       await sendAndLeave(tester);
@@ -758,7 +806,9 @@ void main() {
       gate!.complete();
       await tester.pumpAndSettle();
 
-      expect(find.text(l10n.bugReportSent), findsOneWidget);
+      expect(find.text(l10n.bugReportDraftCleared), findsOneWidget);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
       expect(controller.whatHappened, isEmpty);
     });
 
@@ -773,7 +823,7 @@ void main() {
       expect(controller.whatHappened, 'Broken');
     });
 
-    testWidgets('closes a reopened form once its draft is sent', (
+    testWidgets('keeps a reopened form when its draft is shared', (
       tester,
     ) async {
       await sendAndLeave(tester);
@@ -785,8 +835,9 @@ void main() {
       gate!.complete();
       await tester.pumpAndSettle();
 
-      expect(find.byType(BugReportScreen), findsNothing);
-      expect(find.text(l10n.bugReportSent), findsOneWidget);
+      expect(find.byType(BugReportScreen), findsOneWidget);
+      expect(find.text(l10n.bugReportDraftCleared), findsNothing);
+      expect(find.text('Broken'), findsOneWidget);
       expect(contents, hasLength(1));
     });
 
@@ -794,8 +845,13 @@ void main() {
       controller.dispose();
       controller = BugReportController(
         isWeb: true,
-        share: (content, {required fileName, required onShare}) async =>
-            fail('a browser download does not reach onShare'),
+        share:
+            (
+              content, {
+              required fileName,
+              required pictures,
+              required onShare,
+            }) async => fail('a browser download does not reach onShare'),
         save: (content, {required fileName}) async {
           contents.add(content);
           return '$fileName.json';
@@ -906,8 +962,10 @@ void main() {
       return Offset(390, (rows.first + rows.last) / 2);
     }
 
-    testWidgets('sends a report in three taps and the text', (tester) async {
+    testWidgets('shares a report in three taps and the text', (tester) async {
       final sent = <String>[];
+      bool isBusy() =>
+          find.byType(LinearProgressIndicator).evaluate().isNotEmpty;
       await pumpApp(
         tester,
         onShare: (request) async =>
@@ -920,11 +978,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(whatHappened(), 'Checkout is stuck');
       await tester.tap(sendButton());
-      for (
-        var i = 0;
-        i < 2000 && find.byType(BugReportScreen).evaluate().isNotEmpty;
-        i++
-      ) {
+      for (var i = 0; i < 2000 && (sent.isEmpty || isBusy()); i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 5)),
         );
@@ -938,7 +992,7 @@ void main() {
       );
       final report = const LogsJsonService().getReportFromJson(sent.single)!;
       expect(report.whatHappened, 'Checkout is stuck');
-      expect(find.byType(BugReportScreen), findsNothing);
+      expect(find.byType(BugReportScreen), findsOneWidget);
 
       await tester.pump(const Duration(days: 1));
     });
@@ -1070,8 +1124,11 @@ void main() {
       );
       await tester.enterText(whatHappened(), 'Broken');
 
-      expect(find.text(l10n.bugReportShareFile), findsOneWidget);
-      await tester.tap(sendButton());
+      expect(
+        find.descendant(of: sendButton(), matching: find.text(l10n.share)),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(l10n.bugReportSendToTracker));
       await tester.pumpAndSettle();
 
       expect(find.byType(BugReportScreen), findsNothing);
@@ -1092,7 +1149,7 @@ void main() {
         ),
       );
       await tester.enterText(whatHappened(), 'Broken');
-      await tester.tap(sendButton());
+      await tester.tap(find.text(l10n.bugReportSendToTracker));
       await tester.pumpAndSettle();
       expect(find.text('https://example.com/issues/7'), findsOneWidget);
 
@@ -1117,11 +1174,32 @@ void main() {
       );
       await tester.enterText(whatHappened(), 'Broken');
 
-      await tester.tap(find.text(l10n.bugReportShareFile));
+      await tester.tap(find.text(l10n.share));
       await tester.pumpAndSettle();
 
       expect(sends, 0);
       expect(contents, hasLength(1));
+    });
+
+    testWidgets('names the tracker, and makes it the main action alone', (
+      tester,
+    ) async {
+      await openForm(
+        tester,
+        share: false,
+        configure: (model) => model.options = model.options.copyWith(
+          onSendReport: (_) async => null,
+          reportDestination: 'Jira',
+        ),
+      );
+
+      expect(
+        find.descendant(
+          of: sendButton(),
+          matching: find.text(l10n.bugReportSendTo('Jira')),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('says that the report was not sent and keeps the text', (

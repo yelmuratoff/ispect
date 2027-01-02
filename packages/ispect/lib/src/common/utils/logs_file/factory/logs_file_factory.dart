@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ispect/src/common/utils/logs_file/base/base_logs_file.dart';
 import 'package:ispect/src/common/utils/logs_file/factory/stub_factory.dart'
     if (dart.library.io) 'package:ispect/src/common/utils/logs_file/factory/native_factory.dart'
@@ -65,11 +67,13 @@ class LogsFileFactory {
   /// **Parameters:**
   /// - [logs]: The log content to share
   /// - [fileName]: Base name for the file (default: 'ispect_all_logs')
+  /// - [pictures]: PNG files to share after it, ignored on web
   /// - [onShare]: Required on native, ignored on web
   static Future<void> shareFile(
     String logs, {
     String fileName = 'ispect_all_logs',
     String fileType = 'json',
+    List<Uint8List> pictures = const [],
     ISpectShareCallback? onShare,
   }) async {
     final handler = create();
@@ -77,6 +81,7 @@ class LogsFileFactory {
       logs,
       fileName: fileName,
       fileType: fileType,
+      pictures: pictures,
       onShare: onShare,
     );
   }

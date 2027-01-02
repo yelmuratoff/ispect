@@ -2650,11 +2650,19 @@ class ISpectGeneratedLocalizationRu extends ISpectGeneratedLocalization {
   }
 
   @override
-  String get bugReportShareFile => 'Поделиться файлом';
+  String bugReportSendTo(String destination) {
+    return 'Отправить в $destination';
+  }
+
+  @override
+  String get bugReportSendToTracker => 'Отправить в трекер';
+
+  @override
+  String get bugReportDraftCleared => 'Черновик отчёта очищен';
 
   @override
   String get bugReportNotSent =>
-      'Отчёт не отправлен. Ваш текст сохранён. Повторите попытку или сохраните файл.';
+      'Отчёт не отправлен. Ваш текст сохранён. Повторите попытку или выберите другой способ.';
 
   @override
   String get bugReportChooseFromReplay => 'Выбрать из повтора';

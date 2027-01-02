@@ -2527,10 +2527,18 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   }
 
   @override
-  String get bugReportShareFile => '分享文件';
+  String bugReportSendTo(String destination) {
+    return '发送到 $destination';
+  }
 
   @override
-  String get bugReportNotSent => '报告未发送。您输入的文字已保留。请重试或保存文件。';
+  String get bugReportSendToTracker => '发送到跟踪系统';
+
+  @override
+  String get bugReportDraftCleared => '报告草稿已清空';
+
+  @override
+  String get bugReportNotSent => '报告未发送。您输入的文字已保留。请重试或选择其他方式。';
 
   @override
   String get bugReportChooseFromReplay => '从回放中选择';

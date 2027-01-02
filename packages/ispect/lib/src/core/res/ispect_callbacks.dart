@@ -9,12 +9,14 @@ import 'package:ispectify/ispectify.dart';
 /// Invoked when the user shares logs from the inspector panel.
 ///
 /// Implementations typically hand [request] to `share_plus` or a platform
-/// share sheet.
+/// share sheet. A bug report comes with its session file first, followed by its
+/// masked pictures as PNG files.
 typedef ISpectShareCallback = Future<void> Function(ISpectShareRequest request);
 
 /// Sends a bug report to a tracker or a server.
 ///
-/// Called when a tester presses "Send" in the bug report form. Every field of
+/// Called when a tester presses "Send to tracker" in the bug report form, which
+/// `ISpectOptions.reportDestination` renames. Every field of
 /// [request] is redacted. It works on web. Nothing is written to disk unless
 /// `ISpectOptions.reportStore` is set and the tester presses "Send later".
 ///

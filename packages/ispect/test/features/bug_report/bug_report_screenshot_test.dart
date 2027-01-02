@@ -56,9 +56,15 @@ void main() {
               root ??
               () => hostKey.currentContext?.findRenderObject() as RenderBox?,
         ),
-        share: (content, {required fileName, required onShare}) async {
-          contents.add(content);
-        },
+        share:
+            (
+              content, {
+              required fileName,
+              required pictures,
+              required onShare,
+            }) async {
+              contents.add(content);
+            },
         save: (content, {required fileName}) async {
           contents.add(content);
           return '$fileName.json';
@@ -426,6 +432,7 @@ void main() {
       addTearDown(ISpectNavigatorObserver.resetCurrent);
       final panel = DraggablePanelController();
       addTearDown(panel.dispose);
+      Uint8List? picture;
       final sent = <String>[];
       await tester.pumpWidget(
         MaterialApp(
@@ -434,8 +441,10 @@ void main() {
           builder: (context, child) => ISpectBuilder.wrap(
             controller: panel,
             options: ISpectOptions(
-              onShare: (request) async =>
-                  sent.add(File(request.filePaths.single).readAsStringSync()),
+              onShare: (request) async {
+                sent.add(File(request.filePaths.first).readAsStringSync());
+                picture = File(request.filePaths.last).readAsBytesSync();
+              },
             ),
             child: child!,
           ),
@@ -465,8 +474,8 @@ void main() {
 
       expect(sent.single, isNot(contains('hunter2-secret')));
       expect(
-        const LogsJsonService().getReportFromJson(sent.single)!.screenshot,
-        isNotNull,
+        picture,
+        const LogsJsonService().getReportFromJson(sent.single)!.screenshot!.png,
       );
       await tester.pump(const Duration(days: 1));
     });

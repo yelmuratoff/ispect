@@ -7,11 +7,11 @@ import 'package:material_ui/material_ui.dart';
 class BugReportSubmitBar extends StatelessWidget {
   const BugReportSubmitBar({
     required this.canShare,
-    required this.sendsReport,
+    required this.destination,
     required this.isSending,
     required this.isBusy,
     required this.failure,
-    required this.onSubmit,
+    required this.onSendReport,
     required this.onExportFile,
     required this.onCopyText,
     required this.onSendLater,
@@ -20,16 +20,17 @@ class BugReportSubmitBar extends StatelessWidget {
 
   final bool canShare;
 
-  /// Whether the main action sends the report to a tracker.
-  final bool sendsReport;
+  /// The label of the action that sends the report to a tracker, or null when
+  /// there is none.
+  final String? destination;
   final bool isSending;
 
   /// Whether the actions have to wait.
   final bool isBusy;
   final String? failure;
-  final VoidCallback onSubmit;
+  final VoidCallback onSendReport;
 
-  /// Shares or saves the file when the main action does something else.
+  /// Shares the report, or saves it when [canShare] is false.
   final VoidCallback onExportFile;
   final VoidCallback onCopyText;
 
@@ -39,7 +40,23 @@ class BugReportSubmitBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.ispectL10n;
-    final sends = sendsReport || canShare;
+    final file = BugReportAction(
+      identifier: 'ispect-bug-report-file',
+      icon: canShare ? Icons.share_rounded : Icons.save_alt_rounded,
+      label: canShare ? l10n.share : l10n.bugReportSave,
+      onPressed: isBusy ? null : onExportFile,
+    );
+    final tracker = switch (destination) {
+      final label? => BugReportAction(
+        identifier: 'ispect-bug-report-send',
+        icon: Icons.send_rounded,
+        label: label,
+        onPressed: isBusy ? null : onSendReport,
+      ),
+      null => null,
+    };
+    final main = canShare ? file : tracker ?? file;
+    final other = canShare ? tracker : (tracker == null ? null : file);
     return Padding(
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -74,15 +91,15 @@ class BugReportSubmitBar extends StatelessWidget {
             const Gap(8),
           ],
           Semantics(
-            identifier: 'ispect-bug-report-send',
+            identifier: main.identifier,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(kMinInteractiveDimension),
                 visualDensity: VisualDensity.standard,
               ),
-              onPressed: isBusy ? null : onSubmit,
-              icon: Icon(sends ? Icons.send_rounded : Icons.save_alt_rounded),
-              label: Text(sends ? l10n.composerSend : l10n.bugReportSave),
+              onPressed: main.onPressed,
+              icon: Icon(main.icon),
+              label: Text(main.label),
             ),
           ),
           const Gap(8),
@@ -101,15 +118,7 @@ class BugReportSubmitBar extends StatelessWidget {
                 label: l10n.bugReportCopyText,
                 onPressed: isBusy ? null : onCopyText,
               ),
-              if (sendsReport)
-                BugReportAction(
-                  identifier: 'ispect-bug-report-file',
-                  icon: canShare ? Icons.share_rounded : Icons.save_alt_rounded,
-                  label: canShare
-                      ? l10n.bugReportShareFile
-                      : l10n.bugReportSave,
-                  onPressed: isBusy ? null : onExportFile,
-                ),
+              ?other,
             ],
           ),
         ],

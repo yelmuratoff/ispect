@@ -1313,8 +1313,17 @@
        }
      }
    },
-   "bugReportShareFile": "Share file",
-   "bugReportNotSent": "The report was not sent. Your text is kept. Try again or save the file.",
+   "bugReportSendTo": "Send to {destination}",
+   "@bugReportSendTo": {
+     "placeholders": {
+       "destination": {
+         "type": "String"
+       }
+     }
+   },
+   "bugReportSendToTracker": "Send to tracker",
+   "bugReportDraftCleared": "Report draft cleared",
+   "bugReportNotSent": "The report was not sent. Your text is kept. Try again or choose another way.",
    "bugReportChooseFromReplay": "Choose from replay",
    "bugReportUseFrame": "Use this picture",
    "bugReportRemoveError": "Remove error",
