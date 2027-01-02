@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:ispect/ispect.dart';
+import 'package:ispect/src/common/utils/content_processing.dart';
 import 'package:ispect/src/common/utils/resource_limits.dart';
 import 'package:ispect/src/features/bug_report/services/bug_report_markdown.dart';
 
@@ -54,14 +55,12 @@ Future<SessionFile> loadSessionFile(String content) async {
     redactionEnabled: ISpectRedaction.enabled,
     redactionService: ISpectRedaction.service,
   );
-  if (content.length < policy.backgroundProcessingThresholdBytes) {
-    return _decode(input);
-  }
-  if (kIsWeb) return Future(() => _decode(input));
   try {
-    return await compute(
-      _decodeInBackground,
+    return await processContent(
+      _decodeWithPolicy,
       input,
+      contentLength: content.length,
+      policy: policy,
       debugLabel: 'ISpect session import',
     );
   } on FormatException {
@@ -71,7 +70,7 @@ Future<SessionFile> loadSessionFile(String content) async {
   }
 }
 
-Future<SessionFile> _decodeInBackground(_SessionInput input) =>
+Future<SessionFile> _decodeWithPolicy(_SessionInput input) =>
     ISpectRedaction.runWithPolicy(
       enabled: input.redactionEnabled,
       service: input.redactionService,

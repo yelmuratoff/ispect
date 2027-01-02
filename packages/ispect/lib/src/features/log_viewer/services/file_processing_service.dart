@@ -1,5 +1,5 @@
-import 'package:flutter/foundation.dart';
 import 'package:ispect/ispect.dart';
+import 'package:ispect/src/common/utils/content_processing.dart';
 import 'package:ispect/src/common/utils/json_input_preflight.dart';
 import 'package:ispect/src/common/utils/resource_limits.dart';
 import 'package:ispect/src/features/log_viewer/domain/models/file_format.dart';
@@ -34,18 +34,16 @@ class FileProcessingService {
   Future<FileProcessingResult> processPastedContentAsync(String content) {
     final limits = _resourceLimits;
     final scheduling = _processingPolicy;
-    if (content.length > limits.maxImportCharacters ||
-        content.length < scheduling.backgroundProcessingThresholdBytes) {
+    if (content.length > limits.maxImportCharacters) {
       return Future<FileProcessingResult>.value(processPastedContent(content));
     }
-    if (kIsWeb) {
-      return Future<FileProcessingResult>(() => processPastedContent(content));
-    }
-    return compute(_processPastedContentInBackground, (
-      content: content,
-      resourceLimits: limits,
-      processingPolicy: scheduling,
-    ), debugLabel: 'ISpect JSON import');
+    return processContent(
+      _processPastedContentInBackground,
+      (content: content, resourceLimits: limits, processingPolicy: scheduling),
+      contentLength: content.length,
+      policy: scheduling,
+      debugLabel: 'ISpect JSON import',
+    );
   }
 
   /// Process pasted content with auto-detected format
