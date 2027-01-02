@@ -337,6 +337,7 @@ class ReplayLayout extends StatefulWidget {
     this.header = const [],
     this.onOpenStep,
     this.autofocus = false,
+    this.startAt,
     super.key,
   });
 
@@ -350,6 +351,9 @@ class ReplayLayout extends StatefulWidget {
   final VoidCallback? Function(SessionStep step)? onOpenStep;
 
   final bool autofocus;
+
+  /// The moment shown first, or null for the beginning.
+  final DateTime? startAt;
 
   @override
   State<ReplayLayout> createState() => _ReplayLayoutState();
@@ -365,9 +369,22 @@ class _ReplayLayoutState extends State<ReplayLayout> {
   bool _wasPlaying = false;
   bool _isPlayerScrolled = false;
 
+  bool get _hasFrames => widget.frames.isNotEmpty;
+
   ReplayController _createController() =>
       ReplayController(frames: widget.frames, steps: widget.steps)
         ..addListener(_followStep);
+
+  @override
+  void initState() {
+    super.initState();
+    final startAt = widget.startAt;
+    if (startAt == null) return;
+    _controller.seekToTime(startAt);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _scrollToStep(_controller.stepIndex);
+    });
+  }
 
   @override
   void didUpdateWidget(ReplayLayout oldWidget) {
@@ -399,8 +416,13 @@ class _ReplayLayoutState extends State<ReplayLayout> {
     _wasPlaying = isPlaying;
     if (step == _followedStep && !hasStarted) return;
     _followedStep = step;
-    if (!follows || step == null || (_scrollHold?.isActive ?? false)) return;
-    if (_isPlayerScrolled || !_list.isAttached || !_scroll.hasClients) return;
+    if (!follows || (_scrollHold?.isActive ?? false)) return;
+    _scrollToStep(step);
+  }
+
+  void _scrollToStep(int? step) {
+    if (step == null || _isPlayerScrolled) return;
+    if (!_list.isAttached || !_scroll.hasClients) return;
     _list.jumpToItem(index: step, scrollController: _scroll, alignment: 0.5);
   }
 
@@ -429,7 +451,8 @@ class _ReplayLayoutState extends State<ReplayLayout> {
       final isWide = constraints.maxWidth >= replayWideWidth;
       final isPinned =
           MediaQuery.sizeOf(context).height >= _kPinnedMinScreenHeight;
-      _isPlayerScrolled = !isWide && !isPinned;
+      _isPlayerScrolled = !isWide && !isPinned && _hasFrames;
+      if (!_hasFrames) return _buildSteps();
       final player = ReplayPlayer(
         key: _playerKey,
         controller: _controller,
@@ -487,7 +510,7 @@ class _ReplayLayoutState extends State<ReplayLayout> {
                     step: step,
                     isSelected: _controller.stepIndex == index,
                     onTap: widget.onOpenStep?.call(step),
-                    onShowMoment: () => _showMoment(index),
+                    onShowMoment: _hasFrames ? () => _showMoment(index) : null,
                   ),
                 );
               },
@@ -508,12 +531,16 @@ class ReplayScreen extends StatefulWidget {
     required this.frames,
     required this.steps,
     this.canPickFrame = false,
+    this.startAt,
     super.key,
   });
 
   final List<ISpectReplayFrame> frames;
   final List<SessionStep> steps;
   final bool canPickFrame;
+
+  /// The moment shown first, or null for the beginning.
+  final DateTime? startAt;
 
   @override
   State<ReplayScreen> createState() => _ReplayScreenState();
@@ -551,6 +578,7 @@ class _ReplayScreenState extends State<ReplayScreen> {
                       frames: widget.frames,
                       steps: widget.steps,
                       autofocus: true,
+                      startAt: widget.startAt,
                     ),
                   ),
                   if (widget.canPickFrame) _UseFrameButton(onTap: _pickFrame),

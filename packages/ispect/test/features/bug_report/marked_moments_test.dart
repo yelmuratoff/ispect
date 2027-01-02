@@ -7,6 +7,7 @@ import 'package:ispect/src/core/localization/generated/ispect_localizations_en.d
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:ispect/src/features/bug_report/controllers/marked_moments.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_marks.dart';
+import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
 import 'package:ispect/src/features/screen_capture/screen_capture.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -298,3 +299,15 @@ void main() {
     });
   });
 }
+      await tester.ensureVisible(find.text('Wrong total'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Wrong total'));
+      await tester.pumpAndSettle();
+      final shown = tester
+          .widgetList<StepTile>(find.byType(StepTile))
+          .where((tile) => tile.isSelected)
+          .single;
+      expect(shown.step.text, contains('Wrong total'));
+      Navigator.of(tester.element(find.byType(StepTile).first)).pop();
+      await tester.pumpAndSettle();
+

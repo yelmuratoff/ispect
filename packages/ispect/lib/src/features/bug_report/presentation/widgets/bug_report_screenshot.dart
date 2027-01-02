@@ -5,10 +5,10 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
+import 'package:ispect/src/features/bug_report/presentation/open_report_replay.dart';
 import 'package:ispect/src/features/bug_report/presentation/screens/screenshot_editor_screen.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_actions.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/report_image_view.dart';
-import 'package:ispect/src/features/replay/replay_player.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The screenshot part of the form.
@@ -127,17 +127,10 @@ class BugReportScreenshot extends StatelessWidget {
   }
 
   Future<void> _pickFromReplay(BuildContext context) async {
-    final model = ISpect.read(context);
-    final frames = controller.replayFrames;
-    final steps = controller.contents.steps;
-    final picked = await Navigator.of(context).push(
-      MaterialPageRoute<ISpectReportImage>(
-        builder: (_) => ISpectScopeController(
-          model: model,
-          child: ReplayScreen(frames: frames, steps: steps, canPickFrame: true),
-        ),
-        settings: const RouteSettings(name: 'ISpect Replay'),
-      ),
+    final picked = await openReportReplay(
+      context,
+      controller,
+      canPickFrame: true,
     );
     if (picked != null) controller.useReplayFrame(picked);
   }

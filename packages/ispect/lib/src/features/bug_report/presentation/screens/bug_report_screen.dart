@@ -15,6 +15,7 @@ import 'package:ispect/src/common/widgets/undo_snack_bar.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
 import 'package:ispect/src/features/bug_report/controllers/unsent_reports.dart';
+import 'package:ispect/src/features/bug_report/presentation/open_report_replay.dart';
 import 'package:ispect/src/features/bug_report/presentation/report_summaries.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_about.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_custom_fields.dart';
@@ -495,6 +496,9 @@ class _BugReportScreenState extends State<BugReportScreen> {
                         focusNode: _expectedFocus,
                         readOnly: isSending,
                         onChanged: (value) => controller.expected = value,
+            onOpen: (moment) => unawaited(
+              openReportReplay(context, controller, startAt: moment.time),
+            ),
                       ),
                       const Gap(16),
                       BugReportCustomFields(

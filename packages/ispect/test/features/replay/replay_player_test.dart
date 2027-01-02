@@ -76,6 +76,7 @@ void main() {
     int steps = 40,
     List<Widget> header = const [],
     VoidCallback? Function(SessionStep step)? onOpenStep,
+    DateTime? startAt,
   }) async {
     resize(tester, size);
     await tester.pumpWidget(
@@ -85,12 +86,37 @@ void main() {
           steps: _steps(steps),
           header: header,
           onOpenStep: onOpenStep,
+          startAt: startAt,
         ),
         textScale: textScale,
       ),
     );
     await tester.pump();
   }
+
+  testWidgets('opens at a moment with its step in view', (tester) async {
+    await pumpLayout(tester, startAt: _steps(40)[30].time);
+    await tester.pump();
+
+    final shown = tester
+        .widgetList<StepTile>(find.byType(StepTile))
+        .where((tile) => tile.isSelected);
+    expect(shown.single.number, 31);
+  });
+
+  testWidgets('shows the steps alone when there is no picture', (tester) async {
+    await pumpLayout(tester, frames: 0, startAt: _steps(40)[30].time);
+    await tester.pump();
+
+    expect(find.byType(ReplayPlayer), findsNothing);
+    expect(_identified('ispect-step-show-moment'), findsNothing);
+    expect(
+      tester
+          .widgetList<StepTile>(find.byType(StepTile))
+          .where((tile) => tile.isSelected),
+      hasLength(1),
+    );
+  });
 
   ReplayController controllerOf(WidgetTester tester) =>
       tester.widget<ReplayPlayer>(find.byType(ReplayPlayer)).controller;

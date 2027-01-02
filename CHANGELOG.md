@@ -49,7 +49,7 @@ These notes cover everything since 7.2.0. The 7.x line gets no more fixes. Follo
 - **Error code:** A report about an error carries a short code that is the same for the same failure, so that duplicates can be found in a tracker.
 - **Picture from the replay:** "Choose from replay" takes any recorded frame as the picture of a report.
 - **Report from anywhere:** `ISpect.openBugReport()` opens the form, and a failed log offers "Report a bug" in its menu and details. The report then names that error.
-- **Marked moments:** "Mark moment" in the panel, or `ISpect.markMoment()`, keeps the time, the open screen and a masked picture without stopping the test. The next report lists the moments.
+- **Marked moments:** "Mark moment" in the panel, or `ISpect.markMoment()`, keeps the time, the open screen and a masked picture without stopping the test. The next report lists the moments, and a tap on one shows its picture and the steps around it.
 - **Report after a crash:** With `launchEnds` set, the form offers to report the last launch when it crashed or hung, with its reason and logs.
 - **Unsent reports:** With `ISpectOptions(reportStore: ISpectFileReportStore())`, a report that could not be sent can be kept and sent again from the form, and an unfinished text returns after a restart. Only redacted data is stored, and it is deleted after seven days. Nothing is stored without the option.
 - **Launches:** A day with several launches opens as a list with the time span, log count and error count of each. `LaunchLogs.groupByLaunch` does the same in code.

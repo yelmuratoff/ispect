@@ -64,6 +64,16 @@ void main() {
     expect(controller.stepIndex, 1);
   });
 
+  test('seeks to the latest step at a time', () {
+    final controller = _controller()..seekToTime(_at(6));
+
+    expect(controller.stepIndex, 1);
+    expect(controller.frameIndex, 1);
+    controller.seekToTime(_at(1));
+    expect(controller.stepIndex, isNull);
+    expect(controller.frameIndex, 0);
+  });
+
   test('seeks to the screen at the time of a step', () {
     final controller = _controller()..seekToStep(2);
 

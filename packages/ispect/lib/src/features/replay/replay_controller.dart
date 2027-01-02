@@ -102,6 +102,14 @@ class ReplayController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Pauses on the latest step at [time], or on the first picture.
+  void seekToTime(DateTime time) {
+    final index = _order.lastWhereOrNull(
+      (index) => !steps[index].time.isAfter(time),
+    );
+    index == null ? seekToFrame(0) : seekToStep(index);
+  }
+
   void nextStep() {
     if (hasNextStep) seekToStep(_order[_stepPosition + 1]);
   }

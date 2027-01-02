@@ -1,18 +1,17 @@
 import 'dart:async';
 
-import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/utils/squircle.dart';
 import 'package:ispect/src/common/widgets/ispect_reveal.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
+import 'package:ispect/src/features/bug_report/presentation/open_report_replay.dart';
 import 'package:ispect/src/features/bug_report/presentation/report_metadata_lines.dart';
 import 'package:ispect/src/features/bug_report/presentation/report_summaries.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_actions.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_row.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_window_selector.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/steps/step_tile.dart';
-import 'package:ispect/src/features/replay/replay_player.dart';
 import 'package:ispect_list/ispect_list.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -201,7 +200,8 @@ class _ReplayRow extends StatelessWidget {
                 ),
                 icon: const Icon(Icons.play_circle_outline_rounded),
                 tooltip: l10n.replayPlay,
-                onPressed: () => _play(context),
+                onPressed: () =>
+                    unawaited(openReportReplay(context, controller)),
               ),
             ),
             MergeSemantics(
@@ -217,23 +217,6 @@ class _ReplayRow extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  void _play(BuildContext context) {
-    final model = ISpect.read(context);
-    final frames = controller.replayFrames;
-    final steps = controller.contents.steps;
-    unawaited(
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ISpectScopeController(
-            model: model,
-            child: ReplayScreen(frames: frames, steps: steps),
-          ),
-          settings: const RouteSettings(name: 'ISpect Replay'),
         ),
       ),
     );
