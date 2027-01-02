@@ -5,24 +5,24 @@ import 'package:ispect/src/common/widgets/ispect_snack_bar.dart';
 import 'package:ispect/src/core/res/constants/ispect_constants.dart';
 import 'package:material_ui/material_ui.dart';
 
-const Duration _kUndoDuration = Duration(seconds: 10);
+/// How long an undo bar stays.
+const Duration undoDuration = Duration(seconds: 10);
 
 /// Says what was removed and offers to bring it back for ten seconds.
 ///
 /// Without [undo] the bar only reports. When [undo] completes with false the
-/// user sees [undoFailedMessage]. [onExpired] runs once it is too late to undo.
-void showUndoSnackBar(
+/// user sees [undoFailedMessage].
+ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showUndoSnackBar(
   ScaffoldMessengerState messenger, {
   required String message,
   required String undoLabel,
   required String undoFailedMessage,
   required Future<bool> Function()? undo,
-  VoidCallback? onExpired,
 }) {
   messenger.hideCurrentSnackBar();
   final snackBar = messenger.showSnackBar(
     ispectSnackBar(
-      duration: _kUndoDuration,
+      duration: undoDuration,
       content: Text(
         message,
         style: const TextStyle(color: ISpectConstants.toastForegroundColor),
@@ -37,15 +37,11 @@ void showUndoSnackBar(
             ),
     ),
   );
-  final timer = Timer(_kUndoDuration, () {
+  final timer = Timer(undoDuration, () {
     if (messenger.mounted) snackBar.close();
   });
-  unawaited(
-    snackBar.closed.then((reason) {
-      timer.cancel();
-      if (reason != SnackBarClosedReason.action) onExpired?.call();
-    }),
-  );
+  unawaited(snackBar.closed.whenComplete(timer.cancel));
+  return snackBar;
 }
 
 Future<void> _undo(

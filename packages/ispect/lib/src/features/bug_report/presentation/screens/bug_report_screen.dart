@@ -252,7 +252,8 @@ class _BugReportScreenState extends State<BugReportScreen> {
       controller.clearSharedDraft();
       return;
     }
-    showUndoSnackBar(
+    controller.clearSharedDraftAfter(undoDuration);
+    final bar = showUndoSnackBar(
       messenger,
       message: l10n.bugReportDraftCleared,
       undoLabel: l10n.screenshotEditorUndo,
@@ -261,9 +262,17 @@ class _BugReportScreenState extends State<BugReportScreen> {
         controller.keepSharedDraft();
         return true;
       },
-      onExpired: () {
-        if (!controller.isOpen) controller.clearSharedDraft();
-      },
+    );
+    void hideOnceReopened() {
+      if (controller.opening == _opening || !messenger.mounted) return;
+      messenger.hideCurrentSnackBar();
+    }
+
+    controller.addListener(hideOnceReopened);
+    unawaited(
+      bar.closed.whenComplete(
+        () => controller.removeListener(hideOnceReopened),
+      ),
     );
   }
 

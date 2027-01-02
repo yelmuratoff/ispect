@@ -91,23 +91,27 @@ class ReplayController extends ChangeNotifier {
   void seekToStep(int index) {
     if (index < 0 || index >= steps.length) return;
     _stop();
-    final time = steps[index].time;
-    final next = frames.indexWhere((frame) => frame.time.isAfter(time));
-    _frameIndex = switch (next) {
-      -1 => frames.isEmpty ? 0 : frames.length - 1,
-      0 => 0,
-      _ => next - 1,
-    };
+    _frameIndex = _frameAt(steps[index].time);
     _chosenStep = index;
     notifyListeners();
   }
 
-  /// Pauses on the latest step at [time], or on the first picture.
+  /// Pauses on the latest step at [time], or on the picture shown then.
   void seekToTime(DateTime time) {
     final index = _order.lastWhereOrNull(
       (index) => !steps[index].time.isAfter(time),
     );
-    index == null ? seekToFrame(0) : seekToStep(index);
+    if (index != null) return seekToStep(index);
+    seekToFrame(_frameAt(time));
+  }
+
+  int _frameAt(DateTime time) {
+    final next = frames.indexWhere((frame) => frame.time.isAfter(time));
+    return switch (next) {
+      -1 => frames.isEmpty ? 0 : frames.length - 1,
+      0 => 0,
+      _ => next - 1,
+    };
   }
 
   void nextStep() {

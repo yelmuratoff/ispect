@@ -74,6 +74,13 @@ void main() {
     expect(controller.frameIndex, 0);
   });
 
+  test('seeks to the picture at a time before every step', () {
+    final controller = _controller(frames: [0, 5, 9], steps: [20])
+      ..seekToTime(_at(6));
+
+    expect(controller.frameIndex, 1);
+  });
+
   test('seeks to the screen at the time of a step', () {
     final controller = _controller()..seekToStep(2);
 

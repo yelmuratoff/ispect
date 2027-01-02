@@ -758,6 +758,45 @@ void main() {
       expect(find.text('Broken'), findsOneWidget);
     });
 
+    Future<void> shareAndLeave(WidgetTester tester) async {
+      await openForm(tester);
+      await tester.enterText(whatHappened(), 'Broken');
+      await tester.tap(sendButton());
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.bugReportDraftCleared), findsOneWidget);
+    }
+
+    testWidgets('keeps a shared draft when the form opens in time', (
+      tester,
+    ) async {
+      await shareAndLeave(tester);
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Broken'), findsOneWidget);
+      expect(find.text(l10n.bugReportDraftCleared), findsNothing);
+    });
+
+    testWidgets('another message does not clear a shared draft early', (
+      tester,
+    ) async {
+      await shareAndLeave(tester);
+
+      tester
+          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first)
+          .hideCurrentSnackBar();
+      await tester.pumpAndSettle();
+
+      expect(controller.whatHappened, 'Broken');
+      await tester.pump(const Duration(seconds: 11));
+      expect(controller.whatHappened, isEmpty);
+    });
+
     testWidgets('keeps a draft that was changed after sharing', (tester) async {
       await openForm(tester);
       await tester.enterText(whatHappened(), 'Broken');

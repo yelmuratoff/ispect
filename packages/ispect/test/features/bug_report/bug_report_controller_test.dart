@@ -282,16 +282,33 @@ void main() {
       expect(controller.window, BugReportWindow.fiveMinutes);
     });
 
-    test('the next opening starts without the shared draft', () async {
+    test('an opening before the shared draft is cleared keeps it', () async {
       controller
         ..open()
         ..whatHappened = 'Broken';
       await controller.send(onShare: onShare);
       controller
         ..close(controller.opening)
+        ..clearSharedDraftAfter(Duration.zero)
         ..open();
+      await Future<void>.delayed(Duration.zero);
 
-      expect(controller.whatHappened, isEmpty);
+      expect(controller.whatHappened, 'Broken');
+    });
+
+    test('a failure to send after sharing keeps the draft', () async {
+      controller
+        ..open()
+        ..whatHappened = 'Broken';
+      await controller.send(onShare: onShare);
+      final outcome = await controller.send(
+        onSendReport: (_) async => throw StateError('offline'),
+      );
+
+      expect(outcome, BugReportOutcome.notSent);
+      expect(controller.hasSharedDraft, isFalse);
+      controller.clearSharedDraft();
+      expect(controller.whatHappened, 'Broken');
     });
 
     test('the next opening keeps a shared draft that was kept', () async {

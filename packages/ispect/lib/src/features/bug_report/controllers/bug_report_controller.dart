@@ -126,6 +126,7 @@ class BugReportController extends ChangeNotifier {
   String _requestId = '';
   List<Object?> _identified = const [];
   List<Object?> _shared = const [];
+  Timer? _sharedDraftTimer;
 
   /// Grows each time a report leaves the form and the draft is cleared.
   int get sentCount => _sentCount;
@@ -140,8 +141,17 @@ class BugReportController extends ChangeNotifier {
     if (!_isSending && hasSharedDraft) _clearDraft();
   }
 
+  /// Clears the shared draft after [delay], unless the form opens before.
+  void clearSharedDraftAfter(Duration delay) {
+    _sharedDraftTimer?.cancel();
+    _sharedDraftTimer = Timer(delay, clearSharedDraft);
+  }
+
   /// Keeps the shared draft for the next opening of the form.
-  void keepSharedDraft() => _shared = const [];
+  void keepSharedDraft() {
+    _sharedDraftTimer?.cancel();
+    _shared = const [];
+  }
 
   /// A browser can only download the file, so [onShare] is not used there.
   bool sharesThrough(ISpectShareCallback? onShare) =>
@@ -436,7 +446,7 @@ class BugReportController extends ChangeNotifier {
     ISpectLogData? about,
   }) {
     if (!kISpectEnabled) return;
-    if (!_isOpen) clearSharedDraft();
+    _sharedDraftTimer?.cancel();
     _isOpen = true;
     unawaited(_screenshot.take(pixelRatio));
     if (_isSending) return;
@@ -497,6 +507,7 @@ class BugReportController extends ChangeNotifier {
     ISpectReportRequest? request;
     try {
       if (onSendReport != null) {
+        keepSharedDraft();
         request = await _request(l10n);
         outcome = BugReportOutcome.sent;
       } else if (onShare == null || _isWeb) {
@@ -725,6 +736,7 @@ class BugReportController extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
+    _sharedDraftTimer?.cancel();
     _screenshot.dispose();
     marks
       ..removeListener(_onMarksChanged)
