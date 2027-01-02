@@ -1983,6 +1983,10 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   String get bugReportWhatHappenedRequired => 'Descreva o que deu errado';
 
   @override
+  String get bugReportProblemRequired =>
+      'Descreva o problema ou adicione uma captura de tela';
+
+  @override
   String get bugReportExpected => 'O que você esperava?';
 
   @override
@@ -2010,11 +2014,6 @@ class ISpectGeneratedLocalizationPt extends ISpectGeneratedLocalization {
   @override
   String bugReportStepCount(int count) {
     return 'Passos: $count';
-  }
-
-  @override
-  String bugReportReplay(int count, String time) {
-    return 'Quadros da reprodução: $count, abrangendo $time';
   }
 
   @override

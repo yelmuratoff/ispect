@@ -348,7 +348,10 @@ void main() {
     testWidgets('fits 360 px with large text', (tester) async {
       await pumpHost(tester, size: const Size(360, 800), textScale: 2);
       await openForm(tester);
-      final add = find.bySubtype<OutlinedButton>();
+      final add = find.widgetWithText(
+        OutlinedButton,
+        l10n.bugReportAddScreenshot,
+      );
       await tester.ensureVisible(add);
       await tester.pumpAndSettle();
       expect(tester.getSize(add).height, greaterThanOrEqualTo(48));

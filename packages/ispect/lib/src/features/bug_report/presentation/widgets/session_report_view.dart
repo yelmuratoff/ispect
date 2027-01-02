@@ -53,9 +53,11 @@ class SessionReportView extends StatelessWidget {
             ),
             const Gap(16),
           ],
-          _Heading(l10n.bugReportWhatHappened),
-          Text(report.whatHappened, style: style),
-          const Gap(16),
+          if (report.whatHappened.trim().isNotEmpty) ...[
+            _Heading(l10n.bugReportWhatHappened),
+            Text(report.whatHappened, style: style),
+            const Gap(16),
+          ],
           if (report.expected.trim().isNotEmpty) ...[
             _Heading(l10n.bugReportExpected),
             Text(report.expected, style: style),

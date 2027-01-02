@@ -1966,6 +1966,10 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   String get bugReportWhatHappenedRequired => 'باسی ئەوە بکە کە ڕوویدا';
 
   @override
+  String get bugReportProblemRequired =>
+      'باسی کێشەکە بکە یان وێنەی شاشە زیاد بکە';
+
+  @override
   String get bugReportExpected => 'چاوەڕێی چیت دەکرد؟';
 
   @override
@@ -1993,11 +1997,6 @@ class ISpectGeneratedLocalizationCkb extends ISpectGeneratedLocalization {
   @override
   String bugReportStepCount(int count) {
     return 'هەنگاوەکان: $count';
-  }
-
-  @override
-  String bugReportReplay(int count, String time) {
-    return 'چوارچێوەکانی دووبارە لێدانەوە: $count، ماوەی $time';
   }
 
   @override

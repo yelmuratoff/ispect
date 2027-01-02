@@ -47,14 +47,22 @@ String reportContentsSummary(
   ].join(_separator);
 }
 
-/// How many records of each kind the report holds.
+/// How many records the report holds, with the requests and errors among them.
 String reportCounts(
   BugReportContents contents,
   ISpectGeneratedLocalization l10n,
 ) => [
   l10n.logCount(contents.logs.length),
-  l10n.bugReportRequestCount(contents.requests),
-  l10n.errorCount(contents.errors),
+  if (contents.requests > 0) l10n.bugReportRequestCount(contents.requests),
+  if (contents.errors > 0) l10n.errorCount(contents.errors),
 ].join(_separator);
+
+/// The time that the replay covers, or null when it is under a second.
+String? reportReplayLength(BugReportContents contents) {
+  final duration = contents.replayDuration;
+  if (duration.inSeconds == 0) return null;
+  final seconds = (duration.inSeconds % 60).toString().padLeft(2, '0');
+  return '${duration.inMinutes}:$seconds';
+}
 
 String _onOneLine(String text) => text.trim().replaceAll(RegExp(r'\s+'), ' ');

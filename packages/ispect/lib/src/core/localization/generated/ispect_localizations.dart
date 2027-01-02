@@ -3539,6 +3539,12 @@ abstract class ISpectGeneratedLocalization {
   /// **'Describe what went wrong'**
   String get bugReportWhatHappenedRequired;
 
+  /// No description provided for @bugReportProblemRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the problem or add a screenshot'**
+  String get bugReportProblemRequired;
+
   /// No description provided for @bugReportExpected.
   ///
   /// In en, this message translates to:
@@ -3586,12 +3592,6 @@ abstract class ISpectGeneratedLocalization {
   /// In en, this message translates to:
   /// **'Steps: {count}'**
   String bugReportStepCount(int count);
-
-  /// No description provided for @bugReportReplay.
-  ///
-  /// In en, this message translates to:
-  /// **'Replay frames: {count}, covering {time}'**
-  String bugReportReplay(int count, String time);
 
   /// No description provided for @bugReportNoEntries.
   ///

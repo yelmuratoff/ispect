@@ -62,8 +62,7 @@ class _ReportImageViewState extends State<ReportImageView> {
   }
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.centerStart,
+  Widget build(BuildContext context) => Center(
     child: ConstrainedBox(
       constraints: const BoxConstraints(
         minWidth: kMinInteractiveDimension,
@@ -88,7 +87,10 @@ class _ReportImageViewState extends State<ReportImageView> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  _ReportImage(provider: _provider),
+                  ClipPath.shape(
+                    shape: ISpectSquircle.border(),
+                    child: _ReportImage(provider: _provider),
+                  ),
                   Material(
                     type: MaterialType.transparency,
                     child: InkWell(

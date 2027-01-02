@@ -30,7 +30,7 @@ class BugReportMarks extends StatelessWidget {
         BugReportFieldLabel(context.ispectL10n.bugReportMarks),
         const Gap(8),
         ISpectBorderedSurface(
-          backgroundColor: Colors.transparent,
+          backgroundColor: context.ispectCardColor,
           child: Column(
             children: [
               for (final moment in moments)

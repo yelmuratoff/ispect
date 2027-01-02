@@ -40,7 +40,7 @@ class BugReportAbout extends StatelessWidget {
         semanticsIdentifier: onTap == null
             ? null
             : 'ispect-bug-report-open-about',
-        backgroundColor: Colors.transparent,
+        backgroundColor: context.ispectCardColor,
         child: Row(
           children: [
             Icon(

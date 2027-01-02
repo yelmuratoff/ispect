@@ -266,7 +266,20 @@ class BugReportController extends ChangeNotifier {
 
   /// What the last successful sending returned, or empty.
   String get sentLink => _sentLink;
-  bool get isTextMissing => _isTextMissing;
+
+  /// Whether sending was stopped because nothing tells what the problem is.
+  bool get isTextMissing => _isTextMissing && !_showsProblem;
+
+  /// Whether a picture can be added to the draft.
+  bool get canAddPicture =>
+      replayFrames.isNotEmpty || screenshotState != ScreenshotState.unavailable;
+
+  bool get _showsProblem =>
+      isAboutLastLaunch ||
+      about != null ||
+      screenshot != null ||
+      markedMoments.isNotEmpty;
+
   String get savedPath => _savedPath;
   ScreenshotState get screenshotState => _screenshot.state;
 
@@ -629,7 +642,7 @@ class BugReportController extends ChangeNotifier {
 
   /// Marks what the report cannot be sent without.
   BugReportOutcome? _findMissing() {
-    _isTextMissing = _whatHappened.trim().isEmpty;
+    _isTextMissing = _whatHappened.trim().isEmpty && !_showsProblem;
     final isFieldMissing = _fields.findMissing();
     if (!_isTextMissing && !isFieldMissing) return null;
     _notify();

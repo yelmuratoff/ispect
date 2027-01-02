@@ -1900,6 +1900,9 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   String get bugReportWhatHappenedRequired => '请描述出现的问题';
 
   @override
+  String get bugReportProblemRequired => '请描述问题或添加截图';
+
+  @override
   String get bugReportExpected => '您期望的结果是什么？';
 
   @override
@@ -1927,11 +1930,6 @@ class ISpectGeneratedLocalizationZh extends ISpectGeneratedLocalization {
   @override
   String bugReportStepCount(int count) {
     return '步骤：$count';
-  }
-
-  @override
-  String bugReportReplay(int count, String time) {
-    return '回放帧数：$count，时长 $time';
   }
 
   @override

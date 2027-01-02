@@ -1976,6 +1976,10 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   String get bugReportWhatHappenedRequired => 'Не дұрыс болмағанын сипаттаңыз';
 
   @override
+  String get bugReportProblemRequired =>
+      'Мәселені сипаттаңыз немесе скриншот қосыңыз';
+
+  @override
   String get bugReportExpected => 'Не болады деп күттіңіз?';
 
   @override
@@ -2003,11 +2007,6 @@ class ISpectGeneratedLocalizationKk extends ISpectGeneratedLocalization {
   @override
   String bugReportStepCount(int count) {
     return 'Қадамдар: $count';
-  }
-
-  @override
-  String bugReportReplay(int count, String time) {
-    return 'Қайта ойнату кадрлары: $count, қамтитын уақыт $time';
   }
 
   @override

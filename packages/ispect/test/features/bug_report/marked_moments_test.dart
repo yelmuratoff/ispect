@@ -84,6 +84,17 @@ void main() {
       expect(await sending, BugReportOutcome.sent);
     });
 
+    test('a moment can take the place of the text', () async {
+      controller.marks.mark(note: 'Here');
+      await pumpEventQueue();
+      controller.open();
+
+      expect(
+        await controller.send(onSendReport: (_) async => null),
+        BugReportOutcome.sent,
+      );
+    });
+
     test('a moment keeps the time, the screen and a picture', () async {
       logger.route('Push | /home → /cart (Page)');
 

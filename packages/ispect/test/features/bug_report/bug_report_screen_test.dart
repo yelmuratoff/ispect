@@ -354,7 +354,7 @@ void main() {
       await openForm(tester);
       await unfold(tester, 'included');
 
-      expect(find.byType(SwitchListTile), findsNothing);
+      expect(find.byType(Switch), findsNothing);
     });
 
     testWidgets('has no replay row without replay frames', (tester) async {
@@ -391,7 +391,7 @@ void main() {
 
     Future<Finder> revealReplayRow(WidgetTester tester) async {
       await unfold(tester, 'included');
-      final row = find.byType(SwitchListTile);
+      final row = find.byType(Switch);
       await tester.scrollUntilVisible(
         row,
         100,
@@ -406,7 +406,7 @@ void main() {
       return row;
     }
 
-    testWidgets('counts the replay frames and leaves them out on request', (
+    testWidgets('tells the replay length and leaves it out on request', (
       tester,
     ) async {
       final recorder = await recordTwoFrames(tester);
@@ -414,11 +414,11 @@ void main() {
       await tester.enterText(whatHappened(), 'Broken');
       final row = await revealReplayRow(tester);
 
-      expect(find.text(l10n.bugReportReplay(2, '1:05')), findsOneWidget);
-      expect(tester.widget<SwitchListTile>(row).value, isTrue);
+      expect(find.text('1:05'), findsOneWidget);
+      expect(tester.widget<Switch>(row).value, isTrue);
       await tester.tap(row);
       await tester.pumpAndSettle();
-      expect(tester.widget<SwitchListTile>(row).value, isFalse);
+      expect(tester.widget<Switch>(row).value, isFalse);
       await tester.tap(sendButton());
       await tester.pumpAndSettle();
 
@@ -435,7 +435,7 @@ void main() {
       logger.error('payment failed');
       await openForm(tester, share: false, recordScreen: true);
       await revealReplayRow(tester);
-      final play = find.text(l10n.replayPlay);
+      final play = find.byTooltip(l10n.replayPlay);
       await reveal(tester, play);
 
       await tester.tap(play);
@@ -534,8 +534,8 @@ void main() {
       final row = await revealReplayRow(tester);
 
       expect(tester.takeException(), isNull);
-      expect(find.text(l10n.bugReportReplay(2, '1:05')), findsOneWidget);
-      expect(tester.widget<SwitchListTile>(row).value, isTrue);
+      expect(find.text('1:05'), findsOneWidget);
+      expect(tester.widget<Switch>(row).value, isTrue);
       expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
       recorder.stop();
     });
@@ -581,10 +581,7 @@ void main() {
       await unfold(tester, 'included');
 
       expect(
-        find.text(
-          '${l10n.logCount(1)} · ${l10n.bugReportRequestCount(0)} · '
-          '${l10n.errorCount(1)}',
-        ),
+        find.text('${l10n.logCount(1)} · ${l10n.errorCount(1)}'),
         findsOneWidget,
       );
       expect(find.text('App: Shop'), findsOneWidget);
@@ -671,6 +668,21 @@ void main() {
       }
       expect(find.text(bugReportShareSetupLine), findsOneWidget);
     });
+
+    testWidgets(
+      'asks for the text or a picture when nothing tells the problem',
+      (tester) async {
+        final recorder = await recordTwoFrames(tester);
+        await openForm(tester, recordScreen: true);
+
+        await tester.tap(sendButton());
+        await tester.pumpAndSettle();
+
+        expect(find.text(l10n.bugReportProblemRequired), findsOneWidget);
+        expect(contents, isEmpty);
+        recorder.stop();
+      },
+    );
 
     testWidgets('moves to the required field when it is empty', (tester) async {
       await openForm(tester);

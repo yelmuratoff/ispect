@@ -1,6 +1,6 @@
 import 'package:ispect/src/common/extensions/context.dart';
-import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_actions.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The actions of the form, with the progress and the failure of them.
@@ -77,35 +77,32 @@ class BugReportSubmitBar extends StatelessWidget {
             identifier: 'ispect-bug-report-send',
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                minimumSize: Size.fromHeight(
-                  context.ispectMinButtonSize.height,
-                ),
+                minimumSize: const Size.fromHeight(kMinInteractiveDimension),
+                visualDensity: VisualDensity.standard,
               ),
               onPressed: isBusy ? null : onSubmit,
               icon: Icon(sends ? Icons.send_rounded : Icons.save_alt_rounded),
               label: Text(sends ? l10n.composerSend : l10n.bugReportSave),
             ),
           ),
-          const Gap(4),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            children: [
+          const Gap(8),
+          BugReportActions(
+            actions: [
               if (onSendLater case final onSendLater?)
-                _SecondaryAction(
+                BugReportAction(
                   identifier: 'ispect-bug-report-send-later',
                   icon: Icons.schedule_send_rounded,
                   label: l10n.bugReportSendLater,
                   onPressed: isBusy ? null : onSendLater,
                 ),
-              _SecondaryAction(
+              BugReportAction(
                 identifier: 'ispect-bug-report-copy-text',
                 icon: Icons.copy_rounded,
                 label: l10n.bugReportCopyText,
                 onPressed: isBusy ? null : onCopyText,
               ),
               if (sendsReport)
-                _SecondaryAction(
+                BugReportAction(
                   identifier: 'ispect-bug-report-file',
                   icon: canShare ? Icons.share_rounded : Icons.save_alt_rounded,
                   label: canShare
@@ -119,29 +116,4 @@ class BugReportSubmitBar extends StatelessWidget {
       ),
     );
   }
-}
-
-class _SecondaryAction extends StatelessWidget {
-  const _SecondaryAction({
-    required this.identifier,
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
-
-  final String identifier;
-  final IconData icon;
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    identifier: identifier,
-    child: TextButton.icon(
-      style: TextButton.styleFrom(minimumSize: context.ispectMinButtonSize),
-      onPressed: onPressed,
-      icon: Icon(icon),
-      label: Text(label),
-    ),
-  );
 }

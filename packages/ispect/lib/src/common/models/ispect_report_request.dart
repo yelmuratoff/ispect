@@ -27,7 +27,8 @@ final class ISpectReportRequest {
   /// arrived.
   final String id;
 
-  /// The first line of the description, cut to 80 characters.
+  /// The first line of the description, or of the error in a report without
+  /// one, cut to 80 characters.
   final String title;
 
   /// The text of the ticket as Markdown.

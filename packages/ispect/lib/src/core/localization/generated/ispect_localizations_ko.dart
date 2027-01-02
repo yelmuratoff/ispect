@@ -1903,6 +1903,9 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   String get bugReportWhatHappenedRequired => '무엇이 잘못되었는지 설명해 주세요';
 
   @override
+  String get bugReportProblemRequired => '문제를 설명하거나 스크린샷을 추가해 주세요';
+
+  @override
   String get bugReportExpected => '어떻게 되기를 기대했나요?';
 
   @override
@@ -1930,11 +1933,6 @@ class ISpectGeneratedLocalizationKo extends ISpectGeneratedLocalization {
   @override
   String bugReportStepCount(int count) {
     return '단계: $count';
-  }
-
-  @override
-  String bugReportReplay(int count, String time) {
-    return '리플레이 프레임: $count, 기간 $time';
   }
 
   @override

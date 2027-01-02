@@ -58,6 +58,9 @@ class BugReportField extends StatelessWidget {
               context,
               hintText: hintText,
               errorText: errorText,
+              fillColor:
+                  context.ispectThemeBackground ??
+                  context.appTheme.scaffoldBackgroundColor,
             ),
           ),
         ],

@@ -1,10 +1,11 @@
 import 'package:ispect/src/common/extensions/context.dart';
-import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
+import 'package:ispect/src/common/widgets/ispect_reveal.dart';
 import 'package:ispect/src/core/res/constants/ispect_font_size.dart';
 import 'package:ispect/src/features/bug_report/controllers/unsent_reports.dart';
-import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_expander.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_actions.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The reports that wait to be sent again, folded until they are asked for.
@@ -27,41 +28,54 @@ class BugReportUnsent extends StatelessWidget {
   final ValueChanged<UnsentReport> onDelete;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      BugReportExpander(
-        identifier: 'ispect-bug-report-unsent',
-        label: context.ispectL10n.bugReportUnsent(unsent.reports.length),
-        isExpanded: isExpanded,
-        onPressed: onToggle,
-      ),
-      if (isExpanded)
-        for (final report in unsent.reports)
-          Padding(
-            key: ValueKey(report.id),
-            padding: const EdgeInsets.only(top: 8),
-            child: _UnsentReportCard(
-              report: report,
-              isSending: unsent.isSendingReport(report),
-              hasFailed: unsent.hasFailed(report),
-              onSend: unsent.isSending ? null : onSend,
-              canSend: onSend != null,
-              onDelete: onDelete,
-            ),
+  Widget build(BuildContext context) => ISpectBorderedSurface(
+    backgroundColor: context.ispectCardColor,
+    padding: EdgeInsets.zero,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BugReportRow(
+          identifier: 'ispect-bug-report-unsent',
+          icon: Icons.schedule_send_rounded,
+          title: context.ispectL10n.bugReportUnsent(unsent.reports.length),
+          isHeader: true,
+          isExpanded: isExpanded,
+          onPressed: onToggle,
+        ),
+        ISpectReveal(
+          isExpanded: isExpanded,
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final report in unsent.reports) ...[
+                const Divider(),
+                _UnsentReport(
+                  key: ValueKey(report.id),
+                  report: report,
+                  isSending: unsent.isSendingReport(report),
+                  hasFailed: unsent.hasFailed(report),
+                  onSend: unsent.isSending ? null : onSend,
+                  canSend: onSend != null,
+                  onDelete: onDelete,
+                ),
+              ],
+            ],
           ),
-    ],
+        ),
+      ],
+    ),
   );
 }
 
-class _UnsentReportCard extends StatelessWidget {
-  const _UnsentReportCard({
+class _UnsentReport extends StatelessWidget {
+  const _UnsentReport({
     required this.report,
     required this.isSending,
     required this.hasFailed,
     required this.canSend,
     required this.onSend,
     required this.onDelete,
+    super.key,
   });
 
   final UnsentReport report;
@@ -75,8 +89,8 @@ class _UnsentReportCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.ispectL10n;
     final onSend = this.onSend;
-    return ISpectBorderedSurface(
-      backgroundColor: Colors.transparent,
+    return Padding(
+      padding: const EdgeInsets.all(BugReportRow.inset),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -108,30 +122,20 @@ class _UnsentReportCard extends StatelessWidget {
             ),
           ],
           const Gap(8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
+          BugReportActions(
+            actions: [
               if (canSend)
-                Semantics(
+                BugReportAction(
                   identifier: 'ispect-bug-report-send-again',
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: context.ispectMinButtonSize,
-                    ),
-                    onPressed: onSend == null ? null : () => onSend(report),
-                    child: Text(l10n.retry),
-                  ),
+                  icon: Icons.refresh_rounded,
+                  label: l10n.retry,
+                  onPressed: onSend == null ? null : () => onSend(report),
                 ),
-              Semantics(
+              BugReportAction(
                 identifier: 'ispect-bug-report-delete-unsent',
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    minimumSize: context.ispectMinButtonSize,
-                  ),
-                  onPressed: isSending ? null : () => onDelete(report),
-                  child: Text(l10n.bugReportDeleteUnsent),
-                ),
+                icon: Icons.delete_outline_rounded,
+                label: l10n.bugReportDeleteUnsent,
+                onPressed: isSending ? null : () => onDelete(report),
               ),
             ],
           ),

@@ -6,6 +6,7 @@ import 'package:ispect/src/common/extensions/context.dart';
 import 'package:ispect/src/common/utils/copy_clipboard.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_app_bar_title.dart';
+import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/common/widgets/ispect_flat_app_bar.dart';
 import 'package:ispect/src/common/widgets/ispect_page_width.dart';
 import 'package:ispect/src/common/widgets/ispect_reveal.dart';
@@ -21,8 +22,8 @@ import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_f
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_launch.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_marks.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_preview.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_row.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_screenshot.dart';
-import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_section.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_setup.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_submit_bar.dart';
 import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_unsent.dart';
@@ -331,7 +332,7 @@ class _BugReportScreenState extends State<BugReportScreen> {
           child: CustomScrollView(
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                padding: const EdgeInsets.all(12),
                 sliver: SliverToBoxAdapter(child: _buildFields(context)),
               ),
               SliverPadding(
@@ -428,9 +429,11 @@ class _BugReportScreenState extends State<BugReportScreen> {
           controller: _whatHappened,
           focusNode: _whatHappenedFocus,
           readOnly: isSending,
-          errorText: controller.isTextMissing
-              ? l10n.bugReportWhatHappenedRequired
-              : null,
+          errorText: !controller.isTextMissing
+              ? null
+              : controller.canAddPicture
+              ? l10n.bugReportProblemRequired
+              : l10n.bugReportWhatHappenedRequired,
           onChanged: (value) => controller.whatHappened = value,
         ),
         const Gap(16),
@@ -452,32 +455,55 @@ class _BugReportScreenState extends State<BugReportScreen> {
           ),
           const Gap(16),
         ],
-        BugReportSectionHeader(
-          identifier: 'ispect-bug-report-details',
-          title: l10n.bugReportDetails,
-          note: l10n.bugReportOptional,
-          summary: reportDetailsSummary(controller, l10n),
-          isExpanded: _isDetailsExpanded,
-          onPressed: () =>
-              setState(() => _isDetailsExpanded = !_isDetailsExpanded),
-        ),
-        ISpectReveal(
-          isExpanded: _isDetailsExpanded,
-          builder: (context) => Column(
+        ISpectBorderedSurface(
+          backgroundColor: context.ispectCardColor,
+          padding: EdgeInsets.zero,
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              BugReportField(
-                identifier: 'ispect-bug-report-expected',
-                label: l10n.bugReportExpected,
-                controller: _expected,
-                focusNode: _expectedFocus,
-                readOnly: isSending,
-                onChanged: (value) => controller.expected = value,
+              BugReportRow(
+                identifier: 'ispect-bug-report-details',
+                icon: Icons.edit_note_rounded,
+                title: l10n.bugReportDetails,
+                isHeader: true,
+                note: l10n.bugReportOptional,
+                details: [
+                  if (!_isDetailsExpanded)
+                    reportDetailsSummary(controller, l10n),
+                ],
+                detailsMaxLines: 2,
+                isExpanded: _isDetailsExpanded,
+                onPressed: () =>
+                    setState(() => _isDetailsExpanded = !_isDetailsExpanded),
               ),
-              const Gap(16),
-              BugReportCustomFields(
-                controller: controller,
-                fields: controller.optionalFields,
+              ISpectReveal(
+                isExpanded: _isDetailsExpanded,
+                builder: (context) => Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    BugReportRow.inset,
+                    4,
+                    BugReportRow.inset,
+                    0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      BugReportField(
+                        identifier: 'ispect-bug-report-expected',
+                        label: l10n.bugReportExpected,
+                        controller: _expected,
+                        focusNode: _expectedFocus,
+                        readOnly: isSending,
+                        onChanged: (value) => controller.expected = value,
+                      ),
+                      const Gap(16),
+                      BugReportCustomFields(
+                        controller: controller,
+                        fields: controller.optionalFields,
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),

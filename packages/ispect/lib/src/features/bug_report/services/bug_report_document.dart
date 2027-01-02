@@ -58,7 +58,11 @@ final class BugReportDocument {
       ),
     );
     final written = _service.getReportFromJson(json);
-    final text = written?.whatHappened.trim() ?? '';
+    final subject = [
+      written?.whatHappened,
+      written?.about?.text,
+      written?.expected,
+    ].map((text) => text?.trim() ?? '').where((text) => text.isNotEmpty);
     final failedRequests = await reportFailedRequests(
       contents.logs,
       source: contents.source,
@@ -66,9 +70,11 @@ final class BugReportDocument {
     return (
       report: written,
       failedRequests: failedRequests,
-      title: text.isEmpty
+      title: subject.isEmpty
           ? _fallbackSubject
-          : _subjectOf(const LineSplitter().convert(text).first.trim()),
+          : _subjectOf(
+              const LineSplitter().convert(subject.first).first.trim(),
+            ),
       markdown: written == null
           ? null
           : bugReportMarkdown(

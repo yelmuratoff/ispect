@@ -480,6 +480,47 @@ void main() {
       expect(controller.sentLink, isEmpty);
     });
 
+    test('needs no text about an error and takes the title from it', () async {
+      controller
+        ..open()
+        ..attachAbout(
+          ISpectLogData(
+            'Payment failed',
+            time: now,
+            key: ISpectLogType.error.key,
+            logLevel: LogLevel.error,
+          ),
+        );
+      late ISpectReportRequest sent;
+
+      final outcome = await controller.send(
+        onSendReport: (request) async {
+          sent = request;
+          return null;
+        },
+      );
+
+      expect(outcome, BugReportOutcome.sent);
+      expect(sent.title, contains('Payment failed'));
+      expect(sent.markdown, isNot(contains('What went wrong?')));
+    });
+
+    test('takes a picture in place of the text', () async {
+      final withPicture = BugReportController(capture: _FakeCapture());
+      addTearDown(withPicture.dispose);
+      withPicture.open();
+      await pumpEventQueue();
+      Future<BugReportOutcome> send() =>
+          withPicture.send(onSendReport: (_) async => null);
+
+      expect(await send(), BugReportOutcome.missingText);
+      expect(withPicture.isTextMissing, isTrue);
+      withPicture.attachScreenshot();
+
+      expect(withPicture.isTextMissing, isFalse);
+      expect(await send(), BugReportOutcome.sent);
+    });
+
     test('puts the picture into the request', () async {
       final withPicture = BugReportController(capture: _FakeCapture());
       addTearDown(withPicture.dispose);

@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/extensions/context.dart';
-import 'package:ispect/src/common/utils/desktop_metrics.dart';
 import 'package:ispect/src/common/widgets/gap/gap.dart';
 import 'package:ispect/src/common/widgets/ispect_bordered_surface.dart';
 import 'package:ispect/src/features/bug_report/controllers/bug_report_controller.dart';
+import 'package:ispect/src/features/bug_report/presentation/widgets/bug_report_actions.dart';
 import 'package:ispect/src/features/log_viewer/presentation/widgets/last_launch_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,11 +31,9 @@ class BugReportLaunch extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       child: ISpectBorderedSurface(
-        backgroundColor: isChosen
-            ? context.ispectCardColor
-            : Colors.transparent,
+        backgroundColor: context.ispectCardColor,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               isChosen ? l10n.bugReportAboutLastLaunch : l10n.lastLaunch,
@@ -48,23 +46,21 @@ class BugReportLaunch extends StatelessWidget {
               Text(l10n.launchLogsMissing, style: textTheme.bodySmall),
             ],
             const Gap(8),
-            Semantics(
-              identifier: 'ispect-bug-report-switch-launch',
-              child: OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: context.ispectMinButtonSize,
-                ),
-                onPressed: isBusy
-                    ? null
-                    : isChosen
-                    ? controller.reportThisLaunch
-                    : () => unawaited(controller.reportLastLaunch()),
-                child: Text(
-                  isChosen
+            BugReportActions(
+              actions: [
+                BugReportAction(
+                  identifier: 'ispect-bug-report-switch-launch',
+                  icon: isChosen ? Icons.undo_rounded : Icons.history_rounded,
+                  label: isChosen
                       ? l10n.bugReportCurrentLaunch
                       : l10n.bugReportLastLaunch,
+                  onPressed: isBusy
+                      ? null
+                      : isChosen
+                      ? controller.reportThisLaunch
+                      : () => unawaited(controller.reportLastLaunch()),
                 ),
-              ),
+              ],
             ),
           ],
         ),

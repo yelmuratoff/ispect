@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispect/ispect.dart';
 import 'package:ispect/src/common/widgets/ispect_modal_tracker.dart';
-import 'package:ispect/src/core/localization/generated/ispect_localizations_en.dart';
 import 'package:ispect/src/features/bug_report/presentation/screens/bug_report_screen.dart';
 import 'package:ispect/src/features/replay/screen_recorder.dart';
 import 'package:ispect/src/features/screen_capture/screen_capture.dart';
@@ -429,7 +428,6 @@ void main() {
   });
 
   group('ISpectBuilder screen recording', skip: !kISpectEnabled, () {
-    final l10n = ISpectGeneratedLocalizationEn();
     late DraggablePanelController panel;
     late ValueNotifier<double> hostWidth;
     late ValueNotifier<bool> hasModal;
@@ -511,10 +509,14 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Finder replayRow(int count) => find.textContaining(
-      l10n.bugReportReplay(count, ''),
-      skipOffstage: false,
-    );
+    void expectReplayOf(WidgetTester tester, int frames) {
+      expect(
+        find.bySemanticsIdentifier('ispect-bug-report-replay'),
+        findsOneWidget,
+      );
+      final form = tester.widget<BugReportScreen>(find.byType(BugReportScreen));
+      expect(form.controller.replayFrames, hasLength(frames));
+    }
 
     testWidgets('shows the frames of the host in the report form', (
       tester,
@@ -525,7 +527,7 @@ void main() {
 
       await openForm(tester);
 
-      expect(replayRow(2), findsOneWidget);
+      expectReplayOf(tester, 2);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -555,7 +557,7 @@ void main() {
       await draw(tester, 160);
       await openForm(tester);
 
-      expect(replayRow(2), findsOneWidget);
+      expectReplayOf(tester, 2);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -573,7 +575,7 @@ void main() {
       await draw(tester, 160);
       await openForm(tester);
 
-      expect(replayRow(2), findsOneWidget);
+      expectReplayOf(tester, 2);
       await tester.pumpWidget(const SizedBox());
     });
 

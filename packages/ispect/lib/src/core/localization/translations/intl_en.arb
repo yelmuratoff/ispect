@@ -909,6 +909,7 @@
    "bugReport": "Report a bug",
    "bugReportWhatHappened": "What went wrong?",
    "bugReportWhatHappenedRequired": "Describe what went wrong",
+   "bugReportProblemRequired": "Describe the problem or add a screenshot",
    "bugReportExpected": "What did you expect?",
    "bugReportOptional": "Optional",
    "bugReportWindow": "Time window",
@@ -935,17 +936,6 @@
       "placeholders": {
          "count": {
             "type": "int"
-         }
-      }
-   },
-   "bugReportReplay": "Replay frames: {count}, covering {time}",
-   "@bugReportReplay": {
-      "placeholders": {
-         "count": {
-            "type": "int"
-         },
-         "time": {
-            "type": "String"
          }
       }
    },

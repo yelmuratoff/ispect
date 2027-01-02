@@ -1903,6 +1903,9 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   String get bugReportWhatHappenedRequired => '起きた問題を入力してください';
 
   @override
+  String get bugReportProblemRequired => '問題を入力するか、スクリーンショットを追加してください';
+
+  @override
   String get bugReportExpected => 'どうなることを期待していましたか？';
 
   @override
@@ -1930,11 +1933,6 @@ class ISpectGeneratedLocalizationJa extends ISpectGeneratedLocalization {
   @override
   String bugReportStepCount(int count) {
     return '手順: $count';
-  }
-
-  @override
-  String bugReportReplay(int count, String time) {
-    return 'リプレイのフレーム: $count、対象時間 $time';
   }
 
   @override

@@ -341,7 +341,6 @@ class _MyAppState extends State<MyApp> {
               id: 'severity',
               label: 'Severity',
               options: ['Blocker', 'Major', 'Minor'],
-              isRequired: true,
             ),
             ISpectReportText(
               id: 'ticket',
